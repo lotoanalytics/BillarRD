@@ -92,6 +92,29 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 #mapa{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;color:#eaf2ff;
   background:radial-gradient(ellipse at 50% 30%,#13284a 0%,#0a1428 60%,#050a16 100%);padding-bottom:env(safe-area-inset-bottom)}
 #mapa[hidden]{display:none}
+/* ---------- Mapa de Reyes acomodado (todo a la vista, sin moverlo) ---------- */
+#mapa .tabs{display:none}
+#mapa .ml,#mapa .bar{display:none}
+#mfoto{display:none}
+.mh{justify-content:space-between;padding:8px 12px}
+.mh .logo{font-size:15px;padding:2px 8px}
+.mh .mt{flex:none;position:absolute;left:50%;transform:translateX(-50%);font-size:20px;letter-spacing:1px;text-shadow:0 0 12px #ffd23f55}
+.mh .mt svg{width:26px;height:20px}
+#mclose{min-height:38px}
+#mscroll{align-items:center;overflow:hidden;perspective:1300px}
+#mimg{transform:rotateX(14deg);transform-origin:50% 55%;transform-style:preserve-3d;filter:drop-shadow(0 16px 26px #000b) drop-shadow(0 0 18px #4aa3ff33);transition:transform .4s}
+#mimg .pin:not(.xl){transform:translate(-50%,-50%) rotateX(-14deg)}
+#mcard{position:static;max-width:none;margin:0 0 10px}
+#mcard:not([hidden])~.mb2{display:none}
+.mb2 button{min-height:48px;font-size:15px}
+@media (orientation:landscape){
+ #mapa{display:grid;grid-template-columns:1fr minmax(220px,28%);grid-template-rows:auto 1fr}
+ #mapa .mh{grid-column:1/3}
+ #mview,#tview{grid-column:1;grid-row:2;min-height:0}
+ #mapa .mf{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:10px;border-top:0;border-left:1px solid #2a4a7a;padding:12px calc(12px + env(safe-area-inset-right)) 12px 12px;overflow:auto}
+ .mb2{flex-direction:column}
+}
+
 #mapa::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;background:linear-gradient(#5aa0ff 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,#5aa0ff 1px,transparent 1px) 0 0/40px 40px}
 .mh{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #2a4a7a;box-shadow:0 2px 0 #ff3b5c55}
 .logo{font-weight:900;font-style:italic;font-size:clamp(14px,4vw,18px);white-space:nowrap;padding:3px 8px;border:2px solid #8fb8ff;border-radius:8px;letter-spacing:.5px}
@@ -1332,7 +1355,9 @@ function drawMap(){
   $('mprog').textContent=r?'Corona #'+r:'Sin corona';$('mbar').style.width=(r?(33-r)/32*100:0)+'%';
   callout(selP);fitMap();
 }
-function fitMap(){const sc=$('mscroll'),w=Math.min(sc.clientWidth,sc.clientHeight*IMW/IMH*1.0);const m=$('mimg');m.style.width=Math.max(w,Math.min(sc.clientWidth,560))+'px';m.style.fontSize=(m.clientWidth/IMW*16)+'px'}
+// el mapa entero cabe en su espacio (sin tener que moverlo), con un poquito de margen por la inclinación 3D
+function fitMap(){const sc=$('mscroll');if(!sc.clientWidth)return;const w=Math.min(sc.clientWidth*.96,(sc.clientHeight*.97)*IMW/IMH);const m=$('mimg');m.style.width=Math.max(120,w)+'px';m.style.fontSize=(m.clientWidth/IMW*16)+'px'}
+window.addEventListener('resize',()=>{if(!$('mapa').hidden)fitMap()});
 function callout(name){selP=name;const mp=getProv(),r=myRank(),mine=name===mp&&r>0;
   $('callout').innerHTML=mine?`<b>${esc(name.toUpperCase())} - Corona #${r}</b><span>▪ Rey: TÚ</span><span>▪ Para quitarte la corona</span><span>▪ te tienen que desafiar</span>`
     :`<b>${esc(name.toUpperCase())}</b><span>▪ ${name===mp?'Tu provincia, sin corona':'Sin rey todavía'}</span><span>▪ La defiende el Guardián</span><span>▪ ¡Juega contra él!</span>`}
@@ -1369,12 +1394,14 @@ function drawTabla(){
       <div class="s ${me?'y':ok?'a':''}">${me?'Tuya':ok?'Disponible':'Bloqueado'}</div></div>`}
   $('tview').innerHTML=h;
 }
-function openMap(){$('mapa').hidden=false;$('home').hidden=true;$('mcard').hidden=true;{const mp=getProv();if(mp)selP=mp}drawMap();drawTabla()}
-function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('mview').hidden=t!=='map';$('tview').hidden=t!=='tab';if(t==='map')fitMap()}
+function openMap(){$('mapa').hidden=false;$('home').hidden=true;$('mcard').hidden=true;{const mp=getProv();if(mp)selP=mp}setTab('map');drawMap();drawTabla();requestAnimationFrame(fitMap)}
+function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('mview').hidden=t!=='map';$('tview').hidden=t!=='tab';$('mrank').textContent=t==='tab'?'Ver el mapa':'Ranking 1-32';if(t==='map')fitMap()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $('mimg').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(g)provCard(g.dataset.p)});
 $('tview').addEventListener('click',e=>{const g=e.target.closest('[data-r]');if(g)rankCard(+g.dataset.r)});
-$('mrank').onclick=()=>setTab('tab');
+$('mrank').onclick=()=>setTab($('tview').hidden?'tab':'map');
+// la tarjeta de la provincia va en el panel de los botones
+$('mapa').querySelector('.mf').prepend($('mcard'));
 $('mchal').onclick=()=>{let r=unlockedRank();while(r<=32&&owned(r))r++;if(r>32)r=unlockedRank();rankCard(r)};
 function startGuardian(name){$('mapa').hidden=true;G.challenge=null;G.provGame={name};breaker=0;G.score=[0,0];newGame();
   const mine=name===getProv()&&!myRank();setMsg('Partida contra el Guardián de '+name+(mine?'. ¡Gánale y te vuelves Rey de '+name+'!':'. ¡Tú rompes!'))}
