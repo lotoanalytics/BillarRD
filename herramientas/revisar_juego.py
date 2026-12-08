@@ -41,7 +41,9 @@ with sync_playwright() as p:
     t('#hsClan','clanes lateral');shot(pg,'clanes');t('#mx','cerrar menú')
     # ---- menú: cada opción
     for op in ['tienda','prov','amigos','cosas','reglas','ajustes']:
-        t('#hmenu','abrir menú');t('#mlist [data-p="%s"]'%op,'menú '+op,500);shot(pg,'menu_'+op)
+        if op in('tienda','prov','cosas'):t('#htop [data-p="%s"]'%op,'arriba '+op,500)  # Tienda, Colección y Provincia están arriba en el inicio
+        else:t('#hmenu','abrir menú');t('#mlist [data-p="%s"]'%op,'menú '+op,500)
+        shot(pg,'menu_'+op)
         if op=='tienda':
             for tab in ['t','f','m']:
                 t('#ttabs [data-t="%s"]'%tab,'tienda pestaña '+tab,300,opcional=True)

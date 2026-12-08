@@ -435,7 +435,8 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 @media (orientation:landscape) and (max-height:600px){
  #home{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:12px;row-gap:6px;padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));align-items:center}
  .hp{grid-column:1;grid-row:1;justify-self:start;align-self:start;width:400px;padding:8px;zoom:.68}
- .hlogo{grid-column:2;grid-row:1;justify-self:end;align-self:start;margin:6px 6px 0;font-size:26px}
+ .hlogo{grid-column:3;grid-row:1;justify-self:end;align-self:start;margin:6px 6px 0;font-size:26px}
+ .htop{grid-column:2;grid-row:1;align-self:start;justify-self:center;margin-top:4px;min-width:0;max-width:100%}
  .hcar{grid-column:1/3;grid-row:2;height:100%;width:100%;padding:4px 0 6px;justify-content:center;gap:clamp(12px,3vw,34px);overflow:visible;scroll-snap-type:none}
  .hcard{height:100%;max-width:none;transform:none;opacity:1;box-shadow:0 0 16px color-mix(in srgb,var(--g) 55%,transparent),0 8px 24px #000c;transition:transform .15s,box-shadow .2s}
  .hcard:active{transform:scale(.96)}
@@ -467,6 +468,23 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 #pdif{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #pdif .card{position:relative;width:min(640px,94vw);text-align:center;padding:18px 18px 16px;border-radius:24px;border:1px solid #ffffff22;
   background:radial-gradient(ellipse at 50% -10%,#2a4a86 0%,#13244a 45%,#0a1430 100%);box-shadow:0 20px 60px #000c,inset 0 1px 0 #ffffff22;animation:pdin .22s ease-out}
+/* botones de arriba del inicio: Tienda, Colección y Provincia (estilo futurista, esquinas cortadas y línea de luz) */
+.htop{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px auto}
+.htop button{--cut:12px;position:relative;display:flex;align-items:center;gap:9px;min-width:0;padding:7px 14px 7px 8px;border:0;cursor:pointer;color:#fff;text-align:left;
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--g) 30%,#0b1630) 0%,#0a1430 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 55%,transparent);transition:transform .12s,filter .2s}
+.htop button::before{content:"";position:absolute;left:var(--cut);right:18%;top:0;height:2px;background:linear-gradient(90deg,var(--g),transparent);box-shadow:0 0 10px var(--g)}
+.htop button::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff22 50%,transparent 60%) -150% 0/250% 100% no-repeat;animation:htbr 5s infinite}
+.htop button:nth-child(2)::after{animation-delay:1.6s}.htop button:nth-child(3)::after{animation-delay:3.2s}
+@keyframes htbr{0%,70%{background-position:-150% 0}100%{background-position:150% 0}}
+.htop button:active{transform:scale(.95);filter:brightness(1.3)}
+.htop .ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(color-mix(in srgb,var(--g) 70%,#fff),var(--g));box-shadow:0 0 12px color-mix(in srgb,var(--g) 60%,transparent)}
+.htop .ic::after{inset:8px;background:#06101f}
+.htop b{display:block;font:italic 900 15px system-ui;letter-spacing:1px;color:var(--g);text-shadow:0 0 10px color-mix(in srgb,var(--g) 60%,transparent)}
+.htop small{display:block;font:600 10px system-ui;color:#b7c8e6;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+#mlist .mi[hidden]{display:none}
+@media (orientation:landscape) and (max-width:1150px){.htop{flex-wrap:nowrap;gap:8px}.htop small{display:none}.htop button{flex:0 1 auto;padding:6px 12px 6px 6px;gap:7px}.htop .ic{width:28px;height:28px;border-radius:8px}.htop .ic::after{inset:6px}.htop b{font-size:13px}}
+@media (orientation:landscape) and (max-width:780px){.htop .ic{display:none!important}.htop button{padding:7px 10px!important}#home .hlogo{font-size:20px}.htop{gap:6px}.htop button{--cut:9px;padding:5px 9px 5px 5px}.htop .ic{width:24px;height:24px}.htop .ic::after{inset:5px}.htop b{font-size:11px;letter-spacing:.5px}}
 @keyframes pdin{from{transform:scale(.94) translateY(8px);opacity:0}to{transform:none;opacity:1}}
 #pdif .pdk{display:block;font:900 11px system-ui;letter-spacing:2px;color:#ffd23f}
 #pdif h2{margin:2px 0 0;font:900 clamp(20px,5vw,28px) system-ui;color:#fff}
@@ -580,7 +598,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 @media (orientation:landscape) and (max-height:600px){
  .mdraw{padding-top:max(8px,env(safe-area-inset-top))}
  .mhead{margin-bottom:8px}.mhead b{font-size:20px}.mx{width:38px;height:38px}
- #mlist{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;grid-auto-rows:1fr;padding-bottom:4px}
+ #mlist{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;grid-auto-rows:minmax(0,150px);align-content:center;padding-bottom:4px}
  #mlist .mi{min-height:0;height:100%;padding:12px 16px}
  #mlist .mi span b{font-size:19px}#mlist .mi span small{font-size:13px}
  #mlist .ic{width:48px;height:48px}
@@ -638,6 +656,11 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
     <div class="hrec"><b id="hw">0</b><small>ganadas</small><span class="hcoin" title="Tus monedas"><i></i><b id="hcoin">0</b></span></div>
     <button class="hmenu" id="hmenu" aria-label="Abrir menú"><i></i><i></i><i></i></button>
   </div>
+  <nav class="htop" id="htop" aria-label="Accesos">
+    <button data-p="tienda" style="--g:#ffd23f"><i class="ic ic-shop"></i><span><b>TIENDA</b><small>Mesas, tacos y marcos</small></span></button>
+    <button data-p="cosas" style="--g:#3fd0ff"><i class="ic ic-bag"></i><span><b>COLECCIÓN</b><small>Lo que tienes</small></span></button>
+    <button data-p="prov" style="--g:#3ddc84"><i class="ic ic-pin"></i><span><b>PROVINCIA</b><small id="htprov">Escoge la tuya</small></span></button>
+  </nav>
   <div class="hlogo">BILLAR <span>RD</span></div>
   <div class="hcar" id="hcar">
     <button class="hcard" data-m="maquina" style="--g:#cfd8e6"><img alt="" src="img/modo_maquina.webp"><span class="ht"><b>JUGAR CON LA MÁQUINA</b><small>Práctica libre, escoge la dificultad</small></span></button>
@@ -657,10 +680,10 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <aside class="mdraw" id="mdraw" aria-label="Menú">
     <div class="mhead"><b>MENÚ</b><button class="mx" id="mx" aria-label="Cerrar">✕</button></div>
     <div id="mlist">
-      <button class="mi" data-p="tienda"><i class="ic ic-shop"></i><span><b>Tienda</b><small>Tacos, mesas y marcos</small></span></button>
-      <button class="mi" data-p="prov"><i class="ic ic-pin"></i><span><b>Mi provincia</b><small id="miprov">Escoge de dónde eres</small></span></button>
+      <button class="mi" data-p="tienda" hidden><i class="ic ic-shop"></i><span><b>Tienda</b><small>Tacos, mesas y marcos</small></span></button>
+      <button class="mi" data-p="prov" hidden><i class="ic ic-pin"></i><span><b>Mi provincia</b><small id="miprov">Escoge de dónde eres</small></span></button>
       <button class="mi" data-p="amigos"><i class="ic ic-friends"></i><span><b>Amigos</b><small>Busca jugadores y mira sus perfiles</small></span></button>
-      <button class="mi" data-p="cosas"><i class="ic ic-bag"></i><span><b>Colección</b><small>Tus mesas, tus tacos y tus marcos</small></span></button>
+      <button class="mi" data-p="cosas" hidden><i class="ic ic-bag"></i><span><b>Colección</b><small>Tus mesas, tus tacos y tus marcos</small></span></button>
       <button class="mi" data-p="reglas"><i class="ic ic-book"></i><span><b>Cómo se juega</b><small>Reglas y controles</small></span></button>
       <button class="mi" data-p="clanes" hidden><i class="ic ic-friends"></i><span><b>Clanes</b><small>Tu clan</small></span></button>
       <button class="mi" data-p="ajustes"><i class="ic ic-gear"></i><span><b>Ajustes</b><small>Volumen, música y vibración</small></span></button>
@@ -1159,10 +1182,15 @@ const stopped=()=>balls.every(b=>b.in||(b.vx===0&&b.vy===0));
 /* ---------- sonido físico: pulsos de contacto, sin tonos que suenen a cristal ---------- */
 // El sonido de un choque es casi solo el pulso del contacto: la fuerza sube y baja en el tiempo de contacto
 // y el aire responde con un solo ciclo. Bola-bola ~0.25-0.5 ms, punta de cuero ~1 ms, banda de goma ~6 ms.
-let ac=null,dry=null,wet=null,noise=null,sWin=0,sCnt=0;
+let ac=null,dry=null,wet=null,noise=null,master=null,sWin=0,sCnt=0;
 function audio(){try{
   if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const sr=ac.sampleRate;
-    const comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;comp.connect(ac.destination);
+    // salida general: todo (efectos y música) pasa por aquí. Quita los graves que la bocina del celular no puede
+    // dar (eso hacía que sonara «pocho», como bocina dañada) y un limitador que nunca deja pasar de 0 dB.
+    master=ac.createGain();master.gain.value=.8;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=110;hp.Q.value=.5;
+    const lim=ac.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;
+    master.connect(hp);hp.connect(lim);lim.connect(ac.destination);
+    const comp=ac.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.connect(master);
     dry=ac.createGain();dry.gain.value=((window.__opt&&window.__opt.volEfectos)??100)/100;dry.connect(comp);
     const rev=ac.createConvolver(),len=Math.floor(sr*.32),ir=ac.createBuffer(2,len,sr);
     for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){const t=i/sr;lp+=(Math.random()*2-1-lp)*.35;
@@ -1190,11 +1218,11 @@ function rhodes(t,m,dur,vol){const f=hz(m),c=ac.createOscillator(),md=ac.createO
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.setTargetAtTime(vol*.55,t+.006,.35);g.gain.setTargetAtTime(0,t+dur,.25);
   g.connect(MUSICA.in);[c,md,tn].forEach(o=>{o.start(t);o.stop(t+dur+1.2)})}
 function bajo(t,m,dur,vol){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
-  o.type='sine';o2.type='triangle';o.frequency.value=o2.frequency.value=hz(m);f.type='lowpass';f.frequency.value=650;
+  o.type='sine';o2.type='triangle';o.frequency.value=o2.frequency.value=hz(m);f.type='lowpass';f.frequency.value=900;
   const g2=ac.createGain();g2.gain.value=.7;o2.connect(g2);g2.connect(f);o.connect(f);f.connect(g);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.setTargetAtTime(vol*.7,t+.02,.2);g.gain.setTargetAtTime(0,t+dur,.08);
   g.connect(MUSICA.in);o.start(t);o2.start(t);o.stop(t+dur+.5);o2.stop(t+dur+.5)}
-function bombo(t,vol){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);
+function bombo(t,vol){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(70,t+.1);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(MUSICA.in);o.start(t);o.stop(t+.35)}
 function caja(t,vol){const s=ac.createBufferSource();s.buffer=noise;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1700;f.Q.value=.7;
   const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);s.connect(f);f.connect(g);g.connect(MUSICA.in);s.start(t,Math.random()*.02,.22);
@@ -1227,10 +1255,10 @@ function musTick(){if(!ac||!MUSICA.on)return;const md=musModo();
   if(md!==MUSICA.mode){MUSICA.mode=md;volAplicar(.6);if(MUSICA.lp)MUSICA.lp.frequency.setTargetAtTime(md==='inicio'?4200:2600,ac.currentTime,.5)}
   musSched(ac.currentTime+.2)}
 // cadena de la música: voces → filtro tibio → sala (reverberación corta) → volumen → compresor
-function musCadena(){MUSICA.g=ac.createGain();MUSICA.g.gain.value=0;const c=ac.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=3;c.knee.value=10;MUSICA.g.connect(c);c.connect(ac.destination);
+function musCadena(){MUSICA.g=ac.createGain();MUSICA.g.gain.value=0;const c=ac.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=3;c.knee.value=10;MUSICA.g.connect(c);c.connect(master||ac.destination);
   MUSICA.lp=ac.createBiquadFilter();MUSICA.lp.type='lowpass';MUSICA.lp.frequency.value=4200;MUSICA.lp.Q.value=.3;MUSICA.in=ac.createGain();MUSICA.in.connect(MUSICA.lp);MUSICA.lp.connect(MUSICA.g);
   const sr=ac.sampleRate,len=Math.floor(sr*1.6),ir=ac.createBuffer(2,len,sr);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
-  const rv=ac.createConvolver();rv.buffer=ir;const wg=ac.createGain();wg.gain.value=.18;MUSICA.lp.connect(rv);rv.connect(wg);wg.connect(MUSICA.g);discoRuido()}
+  const rv=ac.createConvolver();rv.buffer=ir;const wg=ac.createGain();wg.gain.value=.18;MUSICA.lp.connect(rv);rv.connect(wg);wg.connect(MUSICA.g)}
 function musicaOn(){if(!window.__opt||!window.__opt.musica)return;audio();if(!ac||MUSICA.on)return;
   if(!MUSICA.g)musCadena();
   MUSICA.on=true;MUSICA.mode='';MUSICA.next=ac.currentTime+.1;MUSICA.mode=musModo();volAplicar(.4);MUSICA.timer=setInterval(musTick,40)}
@@ -1342,6 +1370,40 @@ function over(w,why){
   setTimeout(()=>{$('over').hidden=false;setTimeout(()=>monedasVuelan(mo),450)},700);
 }
 /* monedas que salen del premio y vuelan a tu dinero, con su sonido de moneda; el número va subiendo */
+/* ---------- efectos de la interfaz (como en juegos profesionales): uno distinto para cada cosa ----------
+   Todos hechos por código y cortos: clic suave, «whoosh» al abrir y al cerrar, tic de pestaña, interruptor,
+   «pop» de objeto, campanita de confirmar, arranque de modo, sonar del mapa, fichas y error.
+   Respetan el botón Sonido y la barra de volumen de efectos. */
+function uiTono(t,f,f2,dur,vol,tipo){const o=ac.createOscillator(),g=ac.createGain();o.type=tipo||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur*.8);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*2,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g);g.connect(dry);o.start(t);o.stop(t+dur+.02)}
+function uiRuido(t,dur,vol,f1,f2,q,tipo){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;f.type=tipo||'bandpass';f.Q.value=q||1.2;
+  f.frequency.setValueAtTime(f1,t);if(f2)f.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*2,t+dur*.35);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
+  s.connect(f);f.connect(g);g.connect(dry);s.start(t);s.stop(t+dur+.02)}
+function sUI(tipo){if(!ac||(window.__opt&&!window.__opt.sonido))return;const t=ac.currentTime+.003;
+  switch(tipo){
+    case 'tap':uiTono(t,1650,1250,.045,.07);uiRuido(t,.02,.05,4000,0,.8,'highpass');break;           // clic suave
+    case 'abrir':uiRuido(t,.2,.12,500,3200,1.4);uiTono(t+.02,520,780,.16,.035);break;                 // whoosh hacia arriba
+    case 'cerrar':uiRuido(t,.16,.1,2800,450,1.4);uiTono(t,700,430,.12,.03);break;                     // whoosh hacia abajo
+    case 'tab':uiTono(t,1250,0,.035,.06,'triangle');uiTono(t+.03,1870,0,.04,.035,'triangle');break;    // tic-tic de pestaña
+    case 'switch':uiTono(t,900,0,.02,.07,'square');uiRuido(t,.015,.05,3000);uiTono(t+.05,1350,0,.025,.05,'triangle');break; // interruptor
+    case 'item':uiTono(t,620,1150,.08,.08);uiTono(t+.01,1240,2300,.06,.025);break;                     // pop de objeto
+    case 'usar':[[1318.5,0],[1975.5,.07],[2637,.14]].forEach(([f,d])=>{uiTono(t+d,f,0,.32,.05,'triangle');uiTono(t+d,f*2,0,.15,.012)});break; // confirmar
+    case 'modo':uiTono(t,110,220,.35,.18);uiRuido(t,.3,.08,300,2400,1.1);[[392,0],[587.3,.06],[784,.12]].forEach(([f,d])=>uiTono(t+.08+d,f,0,.45,.045,'triangle'));break; // arranque
+    case 'pin':uiTono(t,1180,980,.12,.06);uiTono(t+.13,1180,980,.1,.025);break;                       // sonar del mapa
+    case 'chip':uiTono(t,2400,2600,.05,.05,'triangle');uiRuido(t,.025,.05,6000,0,.8,'highpass');break; // ficha
+    case 'go':uiRuido(t,.35,.12,300,4000,1.2);uiTono(t,220,880,.3,.06,'sawtooth');uiTono(t+.28,880,0,.25,.04,'triangle');break; // buscar/empezar
+    case 'error':uiTono(t,240,180,.12,.08,'square');uiTono(t+.13,200,150,.16,.07,'square');break;     // no se puede
+  }}
+// qué sonido le toca a cada botón (se escucha al tocar, en todo el juego)
+const UI_SON=[
+  ['.hcard,.pdb button','modo'],['#apgo,.apgo,#again,#lbusca button','go'],
+  ['#mx,.mx,.pdc,#papx,#pdx,#pfx,#fx,#cx,#fclose,#mclose,#pvback,#tohome,#soonok,#mdim','cerrar'],['#mback','cerrar'],
+  ['#hmenu,#htop button,#mlist .mi,#hsAmigos,#hsClan,#hpf,#vdiv,.frango,#tomap','abrir'],
+  ['#ttabs button,#ctabs button,#cltabs button,#ftabs button,[role=tab]','tab'],['[data-o]','switch'],
+  ['#pvuse','usar'],['#tgrid [data-k],#tgrid [data-c],#tgrid [data-pm],#cgrid [data-k],#cgrid [data-c],#cgrid [data-pm]','item'],
+  ['.pin','pin'],['.apchips button','chip'],['button,[role=button]','tap']];
+document.addEventListener('click',e=>{const el=e.target.closest('button,[role=button],.pin,[data-o]');if(!el)return;audio();
+  if(el.disabled){sUI('error');return}for(const[sel,son]of UI_SON)if(el.matches(sel)){sUI(son);return}},true);
 /* sonido de moneda como en los juegos: golpe metálico corto (ruido agudo) + resonancia de metal con tonos
    que no son de campanita (no armónicos, como una moneda de verdad) + un segundo "clinc" al caer en el montón.
    Cada moneda suena un poquito más aguda que la anterior; al final un "cha-ching" de premio. */
@@ -2176,7 +2238,7 @@ function drawHome(){window.__name=NAME;
     if(lk)lk.textContent=need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
   const r=myRank();$('hking').hidden=!r&&!soyRetador();if(r)$('hking').textContent='Rey #'+r+(MYPROV?' · '+MYPROV:'');else if(soyRetador())$('hking').textContent='Retador · '+LIGA.rp+' pts';
   $('hpf').innerHTML=pfHTML(r,'',110);updHA();requestAnimationFrame(applyPMarco);
-  {const hf=$('hfrom'),mp=typeof MYPROV==='string'?MYPROV:'';hf.hidden=!mp;if(mp)hf.textContent='De '+mp}
+  {const hf=$('hfrom'),mp=typeof MYPROV==='string'?MYPROV:'';hf.hidden=!mp;if(mp)hf.textContent='De '+mp;const tp=$('htprov');if(tp)tp.textContent=mp||'Escoge la tuya'}
   const d=+$('diff').value;document.querySelectorAll('#hdiff button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));
 }
 function setHomeMode(i){homeMode=i;hcards.forEach((c,k)=>c.classList.toggle('on',k===i));document.querySelectorAll('#hdots i').forEach((d,k)=>d.classList.toggle('on',k===i));
@@ -2228,10 +2290,10 @@ let MYPROV='';try{MYPROV=localStorage.getItem('billar_prov')||''}catch(_){}
 window.setMyProv=n=>{MYPROV=n;try{localStorage.setItem('billar_prov',n)}catch(_){}drawHome()};
 let OPT={sonido:true,vibrar:true,musica:true,volMusica:70,volEfectos:100};try{Object.assign(OPT,JSON.parse(localStorage.getItem('billar_opt')||'{}'))}catch(_){}
 window.__opt=OPT;const saveOpt=()=>{try{localStorage.setItem('billar_opt',JSON.stringify(OPT))}catch(_){}};
-function openMenu(){$('menu').hidden=false;$('mdraw').classList.remove('enp');$('mpanel').hidden=true;$('mlist').hidden=false;$('miprov').textContent=MYPROV?'Eres de '+MYPROV:'Escoge de dónde eres'}
+function openMenu(){$('menu').hidden=false;delete $('menu').dataset.directo;$('mdraw').classList.remove('enp');$('mpanel').hidden=true;$('mlist').hidden=false;$('miprov').textContent=MYPROV?'Eres de '+MYPROV:'Escoge de dónde eres'}
 function closeMenu(){$('menu').hidden=true}
 $('hmenu').onclick=openMenu;$('mx').onclick=closeMenu;$('mdim').onclick=closeMenu;
-$('mback').onclick=()=>{$('mpanel').hidden=true;$('mlist').hidden=false;openMenu()};
+$('mback').onclick=()=>{if($('menu').dataset.directo){closeMenu();return}$('mpanel').hidden=true;$('mlist').hidden=false;openMenu()};
 const PANELS={
   tienda:['Tienda',()=>`<div class="mcoin"><span>Tus monedas</span><b><span class="coin"></span> ${fmtM(STATS.monedas)}</b></div>
     <div class="mtabs" id="ttabs"><button class="on" data-t="m">Mesas</button><button data-t="t">Tacos</button><button data-t="f">Marcos</button></div>
@@ -2356,6 +2418,8 @@ function drawSide(){if(!$('hsav'))return;const ams=JUGADORES_PRUEBA.filter(j=>AM
   $('hsaN').textContent=ams.length?ams.length+(ams.length===1?' amigo':' amigos'):'Busca jugadores';
   $('hsclan').textContent=CLAN?CLAN.tag:'🛡️';$('hscN').textContent=CLAN?CLAN.n:'Crea o únete a un clan'}
 function abrirSeccion(p){openMenu();document.querySelector('#mlist [data-p="'+p+'"]').click()}
+// botones de arriba: abren la sección directo; «Volver» cierra y regresa al inicio
+document.querySelectorAll('#htop button').forEach(b=>b.onclick=()=>{abrirSeccion(b.dataset.p);$('menu').dataset.directo='1'});
 function amigoRow(j){const st=AMIGOS[j.id],nv=nivelDe(j.xp).n;
   return `<button class="frow" data-j="${j.id}">${pfHTML(j.r,'',44,null,j)}<span class="fi"><b>${esc(j.n)}</b><small>Nivel ${nv}${j.r?' · Rey #'+j.r:j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):''}${j.prov?' · '+esc(j.prov):''}</small></span><em class="${st||''}">${st==='amigo'?'Amigo':st==='enviada'?'Enviada':'Ver'}</em></button>`}
 function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
