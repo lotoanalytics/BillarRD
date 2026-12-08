@@ -1148,8 +1148,11 @@ function aiTargets(){
 }
 function aiTurn(){
   if(G.state!=='ai')return;
-  if(G.challenge||G.provGame||(G.liga&&(G.liga.guard||G.liga.exp)))return guardianTurn();G.aiSpin=0;
-  const lvl=G.liga?G.liga.lvl:+$('diff').value,noise=G.challenge?guardNoise(G.challenge.rank):G.liga&&G.liga.med?RUIDO_NIVEL[Math.min(9,G.liga.med)-1]:[.03,.012,.004][lvl];
+  // Guardianes de verdad = maestro. Jugar con la máquina: Fácil = el difícil viejo, Normal = Guardián de antes, Difícil = maestro.
+  if(G.challenge||G.provGame||(G.liga&&G.liga.guard))return guardianTurn(true);
+  if(G.liga&&G.liga.exp)return guardianTurn(false);
+  if(!G.liga&&+$('diff').value>=1)return guardianTurn(+$('diff').value===2);G.aiSpin=0;
+  const lvl=G.liga?G.liga.lvl:+$('diff').value,noise=G.challenge?guardNoise(G.challenge.rank):G.liga&&G.liga.med?RUIDO_NIVEL[Math.min(9,G.liga.med)-1]:G.liga?[.03,.012,.004][lvl]:.004;
   let angle,speed;
   $('turn').textContent='Pensando…';
   if(G.isBreak){cue.x=W/2+(Math.random()-.5)*120;cue.y=H*.82;angle=Math.atan2(apex.y-cue.y,apex.x-cue.x)+gauss()*.006;speed=powerToSpeed(100)*.93}
@@ -1226,13 +1229,42 @@ function candidates(L,cx,cy){
     const v1=Math.sqrt((d2+50)/(12/(49*MUS*GRAV)+25/(98*MUR*GRAV))),vc=v1/(cs*(1+EBALL)/2);
     let v0=vc*1.05;for(let k=0;k<3;k++){const sk=12*v0*v0/(49*MUS*GRAV);v0=d1>sk?Math.max(vc*1.05,1.4*Math.sqrt(vc*vc+2*MUR*GRAV*(d1-sk))):vc*1.05}
     out.push({aim:Math.atan2(vy,vx),v0:Math.max(v0,.35/UNIT),cs,d:d1+d2,geo:cs*cs/(d1+d2+100)})}
-  out.sort((a,b)=>b.geo-a.geo);return out.slice(0,16)}
+  out.sort((a,b)=>b.geo-a.geo);return out.slice(0,G.maestro?26:16)}
 function safeties(L,cx,cy){const g=G.groups[1],tgt=grpTargets(L,g),out=[];
   for(const t of tgt)for(const off of[-1.4,-.7,0,.7,1.4]){const a=Math.atan2(t.y-cy,t.x-cx)+off*Math.asin(Math.min(1,R/Math.max(R,Math.hypot(t.x-cx,t.y-cy))));
     for(const v of[1,1.8,3])out.push({aim:a,v0:v/UNIT,cs:.6,d:Math.hypot(t.x-cx,t.y-cy),safety:true})}
   return out}
+/* ---------- Guardián maestro (Guardianes de verdad y «Difícil» de Jugar con la máquina) ----------
+   Además de los tiros directos, calcula tiros por banda: refleja la tronera en cada banda
+   (como un espejo) para saber a qué punto de la banda mandar la bola para que rebote a la boca.
+   También usa la banda con la blanca para llegar a una bola tapada.
+   Después afina la puntería probando el tiro con la misma física en pasos de medio milésimo
+   y apunta al centro de la zona donde la bola entra: geometría casi perfecta. */
+const BANDAS=[{e:'x',v:R},{e:'x',v:W-R},{e:'y',v:R},{e:'y',v:H-R}];
+const espejo=(pt,bd)=>bd.e==='x'?{x:2*bd.v-pt.x,y:pt.y}:{x:pt.x,y:2*bd.v-pt.y};
+function cruceBanda(a,b,bd){const t=bd.e==='x'?(bd.v-a.x)/(b.x-a.x):(bd.v-a.y)/(b.y-a.y);return t>0&&t<1?{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}:null}
+function velPara(d1,d2,cs){const v1=Math.sqrt((d2+50)/(12/(49*MUS*GRAV)+25/(98*MUR*GRAV))),vc=v1/(Math.max(.25,cs)*(1+EBALL)/2);
+  let v0=vc*1.05;for(let k=0;k<3;k++){const sk=12*v0*v0/(49*MUS*GRAV);v0=d1>sk?Math.max(vc*1.05,1.4*Math.sqrt(vc*vc+2*MUR*GRAV*(d1-sk))):vc*1.05}return Math.max(v0,.35/UNIT)}
+function bandaCands(L,cx,cy){
+  const g=G.groups[1],on8=!!g&&remaining(g).length===0,tgt=grpTargets(L,g),pk=G.lastPocket[1],out=[];
+  for(const t of tgt)for(let pi=0;pi<6;pi++){if(on8&&pk!==null&&pi!==pk)continue;const p=POCK[pi];
+    for(const bd of BANDAS){const pr=bd.e==='x'?p.x:p.y;if(Math.abs(pr-bd.v)<6*R)continue; // la tronera está en esa misma banda
+      const pm=espejo(p,bd),hit=cruceBanda(t,pm,bd);if(!hit)continue;
+      let ux=pm.x-t.x,uy=pm.y-t.y;const d2=Math.hypot(ux,uy);ux/=d2;uy/=d2;
+      const gx=t.x-ux*2*R,gy=t.y-uy*2*R;if(gx<R||gx>W-R||gy<R||gy>H-R)continue;
+      const vx=gx-cx,vy=gy-cy,d1=Math.hypot(vx,vy);if(d1<1)continue;const cs=(vx*ux+vy*uy)/d1;if(cs<.3)continue;
+      if(!clearL(L,cx,cy,gx,gy,[0,t.n])||!clearL(L,t.x,t.y,hit.x,hit.y,[0,t.n])||!clearL(L,hit.x,hit.y,p.x,p.y,[0,t.n]))continue;
+      out.push({aim:Math.atan2(vy,vx),v0:velPara(d1,d2*1.35,cs),cs,d:d1+d2,geo:cs*cs/(d1+d2*1.4+160),banda:true})}}
+  out.sort((a,b)=>b.geo-a.geo);return out.slice(0,14)}
+function blancaBanda(L,cx,cy){const tgt=grpTargets(L,G.groups[1]),out=[];
+  for(const t of tgt)for(const bd of BANDAS){const tm=espejo(t,bd),hit=cruceBanda({x:cx,y:cy},tm,bd);if(!hit)continue;
+    if(!clearL(L,cx,cy,hit.x,hit.y,[0])||!clearL(L,hit.x,hit.y,t.x,t.y,[0,t.n]))continue;
+    const a=Math.atan2(tm.y-cy,tm.x-cx),d=Math.hypot(tm.x-cx,tm.y-cy);
+    for(const off of[-.006,0,.006])out.push({aim:a+off,v0:(1.2+d/400)/UNIT,cs:.5,d,kick:true})}
+  return out}
 // ejecuta la búsqueda por partes para que la pantalla no se congele
 function guardianPlan(cb){
+  if(G.maestro)return planMaestro(cb);
   const L=balls,c=cue,maxV=powerToSpeed(100);let jobs=[];
   let cands=candidates(L,c.x,c.y);
   for(const cd of cands)for(const m of[.85,1,1.25,1.6,2.1,2.8])for(const sp of[0,-.8,-.4,.4,.8]){const v=cd.v0*m;if(v<=maxV)jobs.push({aim:cd.aim,speed:v,spin:sp,cd})}
@@ -1248,22 +1280,49 @@ function guardianPlan(cb){
       for(const[e,v]of[[-sg,1],[sg,1],[-2*sg,.97],[2*sg,1.03],[0,.94],[0,1.06]]){const r=simShot(L,null,j.aim+e,j.speed*v,j.spin);sum+=scoreShot(r);n++}j.rs=sum/n;setTimeout(robust,0)})();
   })();
 }
+function planMaestro(cb){
+  const L=balls,c=cue,maxV=powerToSpeed(100),jobs=[];
+  for(const cd of candidates(L,c.x,c.y))for(const m of[.85,1,1.25,1.6,2.1,2.8])for(const sp of[0,-.8,-.4,.4,.8]){const v=cd.v0*m;if(v<=maxV)jobs.push({aim:cd.aim,speed:v,spin:sp,cd})}
+  for(const cd of bandaCands(L,c.x,c.y))for(const off of[-.02,0,.02])for(const m of[1,1.5,2.2])for(const sp of[0,-.5]){const v=cd.v0*m;if(v<=maxV)jobs.push({aim:cd.aim+off,speed:v,spin:sp,cd})}
+  for(const sf of safeties(L,c.x,c.y))for(const sp of[0,-.6])jobs.push({aim:sf.aim,speed:sf.v0,spin:sp,cd:sf});
+  for(const k of blancaBanda(L,c.x,c.y))for(const m of[1,1.5,2.2])jobs.push({aim:k.aim,speed:Math.min(maxV,k.v0*m),spin:0,cd:k});
+  let best=null,i=0;
+  (function chunk(){const t0=performance.now();
+    while(i<jobs.length&&performance.now()-t0<18){const j=jobs[i++];const r=simShot(L,null,j.aim,j.speed,j.spin);j.score=scoreShot(r);if(!best||j.score>best.score)best=j}
+    if(i<jobs.length)return setTimeout(chunk,0);
+    const top=jobs.filter(j=>j.score>-800).sort((a,b)=>b.score-a.score).slice(0,8);let k=0;
+    if(!top.length)return cb(best);
+    // afinar: barre la puntería y se queda con el centro de la zona buena
+    (function afinar(){if(k>=top.length){top.sort((a,b)=>b.rs-a.rs);cb(top[0]);return}
+      const j=top[k++],paso=.0005,N=14,sc=[];
+      for(let q=-N;q<=N;q++){const r=simShot(L,null,j.aim+q*paso,j.speed,j.spin);sc.push(scoreShot(r))}
+      const umbral=j.score>=1000?1000:j.score-40;let mejor=null;
+      for(let q=0;q<sc.length;){if(sc[q]<umbral){q++;continue}let e=q;while(e+1<sc.length&&sc[e+1]>=umbral)e++;
+        const anchoV=e-q+1;let m=0;for(let z=q;z<=e;z++)m+=sc[z];m/=anchoV;const val=m+25*anchoV;
+        if(!mejor||val>mejor.val)mejor={val,c:(q+e)/2-N,ancho:anchoV};q=e+1}
+      if(mejor){j.aim+=mejor.c*paso;j.ancho=mejor.ancho;j.rs=mejor.val-(j.cd.banda?140:j.cd.kick?60:0)}else j.rs=j.score-300; // la banda solo si vale la pena
+      setTimeout(afinar,0)})();
+  })();
+}
+// error de puntería del maestro: casi cero
+function maestroNoise(j){return guardianNoise(j)*.22}
 // error de puntería: casi nada, salvo en cortes finos y tiros largos
 function guardianNoise(j){const cut=j.cd&&j.cd.cs!==undefined?j.cd.cs:1,d=j.cd&&j.cd.d?j.cd.d:300;return .0002+.0022*Math.pow(1-cut*cut,1.5)+.0005*(d/1000)}
 function guardianHand(){ // bola en mano: busca el mejor sitio
   let best=null;for(let i=0;i<500;i++){const x=R+Math.random()*(W-2*R),y=R+Math.random()*(H-2*R);if(!free(x,y,cue))continue;
     const cs=candidates(balls,x,y);const s=cs.length?cs[0].geo+.4*(cs[1]?cs[1].geo:0):0;if(!best||s>best.s)best={x,y,s}}
   if(best){cue.x=best.x;cue.y=best.y;cue.px=best.x;cue.py=best.y}}
-function guardianTurn(){
-  $('turn').textContent=G.liga&&!G.liga.guard?'Pensando…':'Guardián pensando…';
+function guardianTurn(maestro){
+  G.maestro=!!maestro;
+  $('turn').textContent=isGuard()?'Guardián pensando…':'Pensando…';
   if(G.isBreak){cue.x=W/2+(Math.random()-.5)*80;cue.y=H*.82;return aimAndShoot(Math.atan2(apex.y-cue.y,apex.x-cue.x)+gauss()*.004,powerToSpeed(100)*.95)}
   if(G.ballInHand)guardianHand();
   guardianPlan(j=>{if(!j){const t=grpTargets(balls,G.groups[1])[0];return aimAndShoot(Math.atan2(t.y-cue.y,t.x-cue.x),2/UNIT,0)}
-    aimAndShoot(j.aim+gauss()*guardianNoise(j),j.speed*(1+gauss()*.006),j.spin)})}
+    aimAndShoot(j.aim+gauss()*(G.maestro?maestroNoise(j):guardianNoise(j)),j.speed*(1+gauss()*(G.maestro?.003:.006)),j.spin)})}
 function aimAndShoot(angle,speed,spin){
   if(G.state!=='ai')return;G.aiSpin=spin||0;
   const power=clamp(speedToPower(speed),2,100);let d=angle-G.aim;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
-  G.aiAnim={from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};hud();$('turn').textContent=G.liga&&!G.liga.guard?'Turno de '+G.liga.rival.n:'Turno del Guardián'}
+  G.aiAnim={from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};hud();$('turn').textContent=isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+G.liga.rival.n:'Turno de la máquina'}
 /* ---------- dibujo ---------- */
 function castRay(x,y,a){
   const dx=Math.cos(a),dy=Math.sin(a);let bt=Infinity,hit=null;
