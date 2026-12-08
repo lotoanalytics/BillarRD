@@ -457,12 +457,15 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
  #tgrid .slot,#cgrid .slot{min-height:0;aspect-ratio:1.15}
 }
 /* vista previa de mesa */
-#prev{position:fixed;inset:0;z-index:14;display:flex;flex-direction:column;justify-content:space-between;pointer-events:auto;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#prev{position:fixed;inset:0;z-index:14;display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;align-items:center;justify-content:space-between;gap:8px;pointer-events:auto;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #prev[hidden]{display:none}
-#prev .pvt{align-self:center;text-align:center;padding:6px 18px;border-radius:14px;background:#0a1428cc;border:1px solid #ffd23f77}
+#prev .pvt{text-align:center;padding:6px 18px;border-radius:14px;background:#0a1428cc;border:1px solid #ffd23f77}
 #prev .pvt small{display:block;font:800 11px system-ui;color:#9fb4d6;letter-spacing:1px}
 #prev .pvt b{font:italic 900 20px system-ui;color:#ffd23f}
-#prev .pvb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#prev .pvb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#prev .pvbr{flex-basis:100%;height:0}
+#pvcue{flex:0 0 auto;width:min(calc(100% - 130px),900px);max-width:none;height:auto;margin:2vh auto 0;filter:drop-shadow(0 6px 10px #000c);pointer-events:none}#pvcue[hidden]{display:none}
+body.prevon.prevtaco #pbar{visibility:visible}
 #prev .pvb button{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid #2d4a7a;background:#0e1a33e6;color:#fff;font:800 15px system-ui}
 #prev .pvb button.g{background:#ffd23f;color:#1a1400;border-color:#ffd23f}
 body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.prevon #hint,body.prevon #msg{visibility:hidden}
@@ -535,7 +538,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 </div>
 
 <div id="prev" hidden><div class="pvt"><small>VISTA PREVIA</small><b id="pvn">Mesa</b></div>
-  <div class="pvb"><button id="pvback">‹ Volver a la tienda</button><button id="pvview">Ver desde arriba</button><button class="g" id="pvuse">Usar esta mesa</button></div></div>
+  <div class="pvb"><button id="pvback">‹ Volver a la tienda</button><button id="pvview">Ver desde arriba</button><button class="g" id="pvuse">Usar esta mesa</button></div><i class="pvbr"></i><img id="pvcue" alt="" hidden></div>
 <div id="pdif" hidden><div class="card"><h2>Jugar con la máquina</h2><p>Escoge la dificultad</p>
   <div class="pdb"><button data-d="0"><b>Fácil</b><small>Para aprender</small></button><button data-d="1"><b>Normal</b><small>Un buen reto</small></button><button data-d="2"><b>Difícil</b><small>Casi no falla</small></button></div>
   <button class="pdx" id="pdx">Cancelar</button></div></div>
@@ -2095,13 +2098,14 @@ function verMesa(k,volver){prevTipo='m';prevK=k;prevVol=volver;prev3d=view3d;tab
   $('pvn').textContent=THEMES[k].n;$('pvuse').textContent=theme===k?'Ya la estás usando':'Usar esta mesa';$('pvuse').disabled=theme===k;
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
-function cerrarVista(){if(prevK===null)return;if(prevTipo==='t'){tacoSel=prevTaco;barCue()}$('prev').hidden=true;document.body.classList.remove('prevon');
+function cerrarVista(){if(prevK===null)return;$('pvcue').hidden=true;document.body.classList.remove('prevtaco');if(prevTipo==='t'){tacoSel=prevTaco;barCue()}$('prev').hidden=true;document.body.classList.remove('prevon');
   if(view3d!==prev3d)$('view').click();
   prevK=null;if(!G.challenge){tableTheme=theme;buildTable()}
   $('home').hidden=false;$('menu').hidden=false;if(prevVol)prevVol()}
 $('pvback').onclick=cerrarVista;
 $('pvview').onclick=()=>{$('view').click();$('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D'};
 function verTaco(k,volver){prevTipo='t';prevK=k;prevVol=volver;prev3d=view3d;prevTaco=tacoSel;tacoSel=k;barCue();
+  $('pvcue').src=CSRC[k];$('pvcue').hidden=false;document.body.classList.add('prevtaco');
   $('pvn').textContent='Taco '+THEMES[k].n;$('pvuse').textContent=prevTaco===k?'Ya lo estás usando':'Usar este taco';$('pvuse').disabled=prevTaco===k;
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
