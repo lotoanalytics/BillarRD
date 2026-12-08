@@ -210,7 +210,7 @@ Líneas de nivel:
 | 4 Oro Esmeralda | `ox [5,63,655,713] oy [5,67,1207,1267]` | alto 109, HW 10.6, BW 30 | Puesto (7 dic 2026) |
 | 5 Guardián (plata) | `ox [2,63,656,717] oy [2,65,1207,1267]` | alto 90, HW 12.8, BW 37 | Puesto (7 dic 2026) |
 
-Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Rojo (tema 7), Quisqueya (tema 8) — medidas en `billar-rd-tienda-mesas.md`.
+Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Rojo (tema 7), Quisqueya (tema 8), Carnaval (tema 9) — medidas en `billar-rd-tienda-mesas.md`.
 
 ---
 
@@ -235,6 +235,7 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - **Se quitó el Taco Futurista.** La mesa Futurista se queda en la Tienda, pero su taco (el dibujado) ya no sale en Tacos. En Tacos de la Tienda solo está el Taco Dragón Rojo, y de ahora en adelante solo se ponen los tacos que mande el dueño. Si alguien tenía puesto el Taco Futurista, al abrir el juego vuelve al Taco Clásico. *Por qué:* decisión del dueño. `CACHE` subido a `billar-rd-v9`.
 - **Menú más cómodo de lado.** Dentro de cada sección (Tienda, Colección, Ajustes…) «‹ Volver», el título y la ✕ van en una sola línea arriba y se quitó la palabra MENÚ (clase `enp` en `.mdraw`); las monedas y las pestañas son más bajitas. Así lo de abajo (mesas, tacos, marcos) ocupa casi toda la pantalla. En la lista principal las 6 opciones llenan la pantalla en 2 filas de 3, con letras e íconos más grandes. *Por qué:* con el celular de lado el encabezado se comía media pantalla y las mesas salían cortadas. `CACHE` subido a `billar-rd-v10`.
 - **Mesa y taco Quisqueya (tema 8)** con las imágenes del dueño: la mesa va en Tienda → Mesas y el taco en Tienda → Tacos, cada uno aparte. Mesa: `TSLICE[8]` `ox [6,68,650,714] oy [6,71,1201,1269]` (medido hasta la nariz de la banda roja), gomas 3D rojas, faldón azul con línea blanca arriba y roja abajo, aros de troneras plateados, fondo azul (`body.quis`). Se le borró a la imagen una crucecita blanca que traía en el centro del paño. Taco: alto 86 en la tira, `CUE_HW 13.4`, `CUE_BW 38`. Ahora los temas van de 0 a 8 (`%9`). `CACHE` subido a `billar-rd-v11`.
+- **Mesa y taco Carnaval (tema 9)**, cada uno aparte en la Tienda. La imagen de la mesa venía con las troneras mal puestas (una en el medio arriba y otra abajo, y ninguna en las esquinas, donde están las máscaras). Se borraron las dos de arriba y abajo (rellenas con la madera y la goma de al lado) y el juego dibuja las 4 de las esquinas encima de las máscaras; las máscaras se ven a medias. Mesa: `TSLICE[9]` `ox [6,79,641,714] oy [12,99,1165,1252]`, gomas moradas, faldón naranja con línea dorada y morada, aros dorados, fondo morado (`body.carn`). Taco: alto 97, `CUE_HW 11.9`, `CUE_BW 34` (recortado con umbral 6 porque el palo es negro). Temas 0 a 9 (`%10`). `CACHE` → `billar-rd-v12`. **Recordar a la otra IA:** troneras en las 4 esquinas y en el medio de los lados largos, nunca en los lados cortos.
 
 ### 7 de diciembre de 2026
 - **Guardián experto.** Antes la máquina de los retos solo tenía "ruido" de puntería. Ahora simula cada tiro con la física real y escoge bola, fuerza, efecto y posición, o tranca. *Por qué:* el dueño pidió que fuera casi imposible de ganar y que solo fallara en tiros difíciles.
