@@ -1071,13 +1071,14 @@ function assignLastPockets(){let out='';
     out+=(p===0?'Te toca la 8: va en la tronera '+POCK_NAME[idx]+' (la que parpadea).':OPP()+' tiene que meter la 8 en la tronera '+POCK_NAME[idx]+'.')+' '}
   return out.trim()}
 function next(){
-  if(G.turn===0){G.state='aim'}else{G.state='ai';setTimeout(aiTurn,850)}
+  if(G.turn===0){G.state='aim'}else{G.state='ai';setTimeout(aiTurn,G.liga&&!G.liga.guard?900+Math.random()*2400:850)}
   hud();
 }
 function over(w,why){
   G.state='over';G.score[w]++;if(typeof STATS!=='undefined'){if(w===0)STATS.w++;else STATS.l++;saveStats()}hud();
   $('ot').textContent=w===0?'¡Ganaste!':(isGuard()?'Ganó el Guardián':G.liga?'Ganó '+G.liga.rival.n:'Ganó la máquina');$('op').textContent=why;
   $('tomap').hidden=!G.challenge&&!G.provGame&&(!G.liga||G.liga.casual);
+  if(G.liga&&G.liga.rival&&G.liga.rival.id)anotarJugador(G.liga.rival.id,w!==0);
   if(G.liga&&G.liga.casual){$('ot').textContent=w===0?'¡Le ganaste a '+G.liga.rival.n+'!':'Ganó '+G.liga.rival.n;$('op').textContent=why+' '+casualOver(w)}
   else if(G.liga){const[t,m]=ligaOver(w);$('ot').textContent=t||(w===0?'¡Le ganaste a '+G.liga.rival.n+'!':'Ganó '+G.liga.rival.n);$('op').textContent=why+' '+m;window.updHA&&window.updHA()}
   if(G.provGame&&!G.challenge){const n=G.provGame.name;
@@ -1459,7 +1460,7 @@ const MARCO=['img/marco0.webp','img/marco1.webp','img/marco2.webp','img/marco3.w
 // qué marco lleva cada nivel: #1 laurel dorado, #2-3 azul, #4-8 morado, #9-16 dorado con piedras, #17-32 plata
 const FRAME_OF=[0,3,4,2,1];
 function pfHTML(r,cls,px,size,who){const k=r?tIdx(r):-1,nm=who?who.n:(typeof window.__name==='string'?window.__name:'T'),foto=who?(who.foto||null):FOTO,
-  st=`--s:${size||(px+'px')}`,ph=foto?`background-image:url(${foto})`:'',ini=foto?'':esc((nm[0]||'T').toUpperCase());
+  st=`--s:${size||(px+'px')}`,ph=foto?`background-image:url(${foto})`:(who&&who.col?`background-color:${who.col}`:''),ini=foto?'':esc((nm[0]||'T').toUpperCase());
   if(k<0)return `<span class="pf pf-n ${cls||''}" style="${st}"><span class="pf-ph" style="${ph}">${ini}</span></span>`;
   const f=FRAME_OF[k];
   return `<span class="pf t${f} ${cls||''}" style="${st}"><span class="pf-ph" style="${ph}">${ini}</span><span class="pf-rk"></span><img class="pf-fr" alt="" src="${MARCO[f]}"><span class="pf-rt">#${r}</span></span>`}
@@ -1600,11 +1601,11 @@ function ligaCard(){const c=$('lcard');if(!c)return;
 let CAS={racha:0,w:0,l:0};try{Object.assign(CAS,JSON.parse(localStorage.getItem('billar_casual')||'{}'))}catch(_){}
 const saveCas=()=>{try{localStorage.setItem('billar_casual',JSON.stringify(CAS))}catch(_){}};
 function buscarCasual(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
-  dif=nv<8?0:nv<18?1:nv<30?2:3,rival={n:NOMBRES_RIVAL[Math.random()*NOMBRES_RIVAL.length|0],prov:PROV[Math.random()*PROV.length|0][0],nv,tit:'Nivel '+nv,casual:true};
+  jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,nv:nvr,tit:'Nivel '+nvr,casual:true};
   const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent='Partida normal · Nivel '+mio+' · no cambia tu puesto en el mapa';o.hidden=false;
-  setTimeout(()=>{$('lspin').className='lspin ok';$('lbt').textContent='¡Rival encontrado!';$('lbp').textContent=rival.n+' · '+rival.prov+' · Nivel '+nv+(CAS.racha>=3?' · 🔔 Por tu racha te tocó alguien más fuerte':'');
+  setTimeout(()=>{$('lspin').className='lspin ok';$('lbt').textContent='¡Rival encontrado!';$('lbp').textContent=rival.n+' · '+rival.prov+' · Nivel '+nvr+(CAS.racha>=3?' · 🔔 Por tu racha te tocó alguien más fuerte':'');
     setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:Math.min(2,dif),exp:dif===3,rival,casual:true};breaker=0;G.score=[0,0];newGame();
-      setMsg('Partida normal contra '+rival.n+' (nivel '+nv+'). ¡Tú rompes!')},1100)},1400)}
+      setMsg('Partida normal contra '+rival.n+' (nivel '+nvr+'). ¡Tú rompes!')},1100)},1400)}
 function casualOver(w){const gano=w===0;CAS.racha=gano?Math.max(0,CAS.racha)+1:Math.min(0,CAS.racha)-1;CAS[gano?'w':'l']++;saveCas();
   return 'Partida normal: no cambia tu liga ni tu puesto en el mapa.'+(CAS.racha>=3?' 🔥 Racha de '+CAS.racha+': la próxima te toca alguien más fuerte.':'')}
 const NOMBRES_RIVAL=['El Tigre','La Bruja 8','Yeyo Billar','Chico Efecto','Mami Taco','Reina del Paño','Junior RD','Papi Banda','El Mago del Cibao','Tito Banda','La Jefa','Chencho 8','Moreno Taco','El Profe','Kiko Efecto','La Morena','Don Pepe','El Flaco','Rubí Billar','Manolo RD'];
@@ -1623,11 +1624,12 @@ function buscarLiga(){
   if(guard&&!MYPROV){toast('Primero escoge tu provincia en el menú (Mi provincia)');return}
   const real=LIGA.fase!=='liga';
   const mio=miEscalon(),rt=real?mio:escalonRival(mio,LIGA.racha||0,11),dif=real?3:dificultadDe(rt);
-  let lvl=Math.min(2,dif),exp=dif===3||guard,rival={n:NOMBRES_RIVAL[Math.random()*NOMBRES_RIVAL.length|0],prov:PROV[Math.random()*PROV.length|0][0],t:rt,tit:LIGA.l<0?escalonTxt(rt):escalonTxt(rt)};
+  const jr=real?escogerJugador('esc',11):escogerJugador('esc',rt);
+  let lvl=Math.min(2,dif),exp=dif===3||guard,rival={id:jr.id,n:jr.n,prov:jr.prov,col:jr.col,t:rt,tit:escalonTxt(rt)};
   if(guard)rival={n:'Guardián de '+MYPROV,prov:MYPROV,guard:true};
   else if(real){const L=listaReyes().filter(x=>!x.yo),yoP=LIGA.rp,arriba=L.filter(x=>x.pts>yoP),cerca=L.filter(x=>Math.abs(x.pts-yoP)<=120);
     const pool=(LIGA.racha||0)>=3&&arriba.length?arriba.slice(-3):cerca.length?cerca:L;const pick=pool.length&&Math.random()<.65?pool[Math.random()*pool.length|0]:null;
-    rival=pick?{n:pick.n,prov:pick.prov,tit:'Rey #'+rangoDe(pick.prov)+' de '+pick.prov,fuerte:pick.pts>yoP}:{n:rival.n,prov:rival.prov,tit:'Retador de '+rival.prov,fuerte:false}}
+    rival=pick?{n:pick.n,prov:pick.prov,rey:pick.prov,tit:'Rey #'+rangoDe(pick.prov)+' de '+pick.prov,fuerte:pick.pts>yoP}:{id:rival.id,n:rival.n,prov:rival.prov,col:rival.col,tit:'Retador de '+rival.prov,fuerte:false}}
   if(guard){$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:2,exp:true,rival,guard:true};breaker=0;G.score=[0,0];newGame();
     setMsg('Serie contra el Guardián de '+MYPROV+' ('+LIGA.serie.w+'-'+LIGA.serie.l+'). Gana 2 de 3. ¡Tú rompes!');return}
   const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent=real?(soyRey()?'Rey de '+MYPROV:'Retador')+' · solo contra Retadores y Reyes':LIGA.l<0?'Partida de clasificación '+(LIGA.cal+1)+' de '+LIGA_CAL:ligaNombre()+(LIGA.serie?' · Serie para subir':'');o.hidden=false;
@@ -1759,8 +1761,11 @@ $('pdx').onclick=()=>{$('pdif').hidden=true};
 $('soonok').onclick=()=>{$('soon').hidden=true};
 // foto del rival: la máquina y los Guardianes son el robot; el Guardián lleva el marco de la corona que defiende
 function updRival(){const av=document.querySelector('#p1 .av');if(!av)return;const r=G.challenge?G.challenge.rank:(G.provGame||(G.liga&&G.liga.guard))?32:0,key='r'+r+(G.liga?'|'+G.liga.rival.n:'');
-  if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon','rival');av.innerHTML=G.liga&&!G.liga.guard?pfHTML(!G.liga.casual&&G.liga.rival.tit&&G.liga.rival.tit.startsWith('Rey #')?rangoDe(G.liga.rival.prov):0,'',52,null,{n:G.liga.rival.n,foto:''}):pfHTML(r,'',52,null,{n:r?'Guardián':'Máquina',foto:'img/modo_maquina.webp'})}
+  if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon','rival');av.innerHTML=G.liga&&!G.liga.guard?pfHTML(G.liga.rival.rey?rangoDe(G.liga.rival.rey):0,'',52,null,{n:G.liga.rival.n,foto:'',col:G.liga.rival.col}):pfHTML(r,'',52,null,{n:r?'Guardián':'Máquina',foto:'img/modo_maquina.webp'})}
 window.updRival=updRival;
+// tocar al rival en la partida abre su perfil
+$('p1').addEventListener('click',()=>{if(!G.liga||G.liga.guard)return;const rv=G.liga.rival;
+  if(rv.rey){verPerfil(perfilRey(reyDe(rv.rey)));return}const j=jugador(rv.id);if(j)verPerfil(j)});
 function updHA(){updRival();const av=document.querySelector('#p0 .av');if(!av)return;window.__name=NAME;const r=myRank(),key=r+'|'+(FOTO?FOTO.length:0)+'|'+NAME;
   if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.style.backgroundImage='';av.innerHTML=pfHTML(r,'',52)}
 window.updHA=updHA;
@@ -1825,6 +1830,27 @@ const JUGADORES_PRUEBA=[
   {id:'p6',n:'Reina del Paño',prov:'Duarte',xp:1500,r:0,w:61,l:44,pm:''},
   {id:'p7',n:'Junior RD',prov:'San Cristóbal',xp:700,r:0,w:40,l:38,pm:''},
   {id:'p8',n:'Papi Banda',prov:'La Romana',xp:200,r:0,w:12,l:15,pm:''}];
+/* Jugadores de relleno: gente con nombre, provincia, nivel, récord, marco y clan, para que al empezar
+   siempre haya con quién jugar en Buscar partida y en el Mapa de Reyes. Cuando haya servidor y jugadores
+   de verdad, el emparejamiento buscará primero personas reales y estos solo rellenan cuando no haya nadie. */
+(function(){const NOM=['José','Luis','Juan','Carlos','Miguel','Rafael','Pedro','Ramón','Francisco','Manuel','Ángel','Wilson','Yunior','Franklin','Starlin','Robinson','Kelvin','Wander','Elvis','Henry','Ronny','Edwin','Joel','Danilo','Frank','Alexis','María','Yokasta','Yudelka','Carolina','Rosa','Ana','Yesenia','Massiel','Wendy','Paola','Yanelis','Mildred'];
+  const APE=['Pérez','Rodríguez','Martínez','Gómez','Peña','Reyes','Santos','Familia','Báez','Polanco','Almonte','Taveras','Rosario','De la Cruz','Mejía','Sánchez','Batista','Núñez','Cabrera','Guzmán','Féliz','Ventura','Paulino','Tejada'];
+  const APO=['','','','',' «El Mellizo»',' «Cuqui»',' «Taco Fino»',' «El Zurdo»',' «Banda 8»',' «La Rubia»',' «El Profe»',' «Efecto»'];
+  const COL=['#1c6fd1','#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60','#b7950b','#a93226','#2471a3'];
+  let sd=20261208;const rnd=()=>(sd=(sd*1103515245+12345)%2147483648)/2147483648;
+  const usados=new Set(JUGADORES_PRUEBA.map(j=>j.n));
+  for(let i=0;i<72;i++){let n;do{n=NOM[rnd()*NOM.length|0]+' '+APE[rnd()*APE.length|0]+APO[rnd()*APO.length|0]}while(usados.has(n));usados.add(n);
+    const nv=1+Math.floor(Math.pow(rnd(),1.35)*60);let xp=0;for(let k=1;k<nv;k++)xp+=60+20*(k-1);xp+=rnd()*(60+20*(nv-1))|0;
+    const jug=Math.round(nv*9+rnd()*40),pct=.35+Math.min(.4,nv/150)+rnd()*.12,w=Math.round(jug*pct);
+    JUGADORES_PRUEBA.push({id:'b'+i,n,prov:PROV[rnd()*PROV.length|0][0],xp,r:0,w,l:jug-w,pm:rnd()<.1?'dragon':'',col:COL[rnd()*COL.length|0],
+      esc:Math.max(0,Math.min(11,Math.round((nv-14)/4+(rnd()-.5)*3))),clan:rnd()<.45?['RDC','CAP8','BES','ORO','SUR'][rnd()*5|0]:''})}})();
+// récord de los jugadores de relleno (se va sumando con lo que juegan contigo)
+let RECJ={};try{RECJ=JSON.parse(localStorage.getItem('billar_recj')||'{}')}catch(_){}
+const jugador=id=>{const j=JUGADORES_PRUEBA.find(x=>x.id===id);if(!j)return null;const r=RECJ[id];return r?{...j,w:j.w+r[0],l:j.l+r[1]}:j};
+function anotarJugador(id,ganoEl){if(!id)return;const r=RECJ[id]||[0,0];r[ganoEl?0:1]++;RECJ[id]=r;try{localStorage.setItem('billar_recj',JSON.stringify(RECJ))}catch(_){}}
+// escoger rival: por escalón (Mapa de Reyes) o por nivel (partidas normales); si no hay justo, el más cercano
+function escogerJugador(campo,objetivo){const L=JUGADORES_PRUEBA.filter(j=>j.id[0]==='b'&&!(G.liga&&G.liga.rival&&G.liga.rival.id===j.id)),val=j=>campo==='nv'?nivelDe(j.xp).n:j.esc;
+  let best=1e9;for(const j of L)best=Math.min(best,Math.abs(val(j)-objetivo));const c=L.filter(j=>Math.abs(val(j)-objetivo)===best);return c[Math.random()*c.length|0]}
 let AMIGOS={};try{AMIGOS=JSON.parse(localStorage.getItem('billar_amigos')||'{}')}catch(_){}
 const saveAmigos=()=>{try{localStorage.setItem('billar_amigos',JSON.stringify(AMIGOS))}catch(_){}drawSide()};
 function yo(){let r=0;try{r=myRank()}catch(_){}return{id:'yo',n:NAME,prov:MYPROV,xp:STATS.xp,r,w:STATS.w,l:STATS.l,pm:PMARCO,yo:true,pts:LIGA.fase!=='liga'?LIGA.rp:null,ret:soyRetador()}}
@@ -1835,6 +1861,7 @@ function titulos(j){const t=[],nv=nivelDe(j.xp).n;
   if(j.r&&j.prov)t.push(['🛡️','Rey de '+j.prov]);
   if(j.r&&j.pts>=100)t.push(['⭐','Rey '+'★'.repeat(Math.min(5,Math.floor(j.pts/100)))]);
   if(j.ret)t.push(['⚔️','Retador'+(j.prov?' de '+j.prov:'')]);
+  if(j.clan)t.push(['🛡️','Clan '+j.clan]);
   if(nv>=20)t.push(['⭐','Élite']);else if(nv>=10)t.push(['🎱','Jugador en línea']);
   if(j.w>=100)t.push(['🔥','100 victorias']);else if(j.w>=10)t.push(['🔥','10 victorias']);
   if(!t.length)t.push(['🎱','Novato']);
@@ -1884,7 +1911,7 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
       ${j.r?`<div class="hking">Rey #${j.r}${j.prov?' · '+esc(j.prov):''}</div>`:''}${j.prov?`<div class="hfrom">De ${esc(j.prov)}</div>`:''}</div></div>
     <div class="ftit">${titulos(j).map(([i,n])=>`<span><i>${i}</i>${esc(n)}</span>`).join('')}</div>
     <div class="fstats"><div><b>${j.w}</b><small>Ganadas</small></div><div><b>${j.l}</b><small>Perdidas</small></div><div><b>${pct}%</b><small>Efectividad</small></div><div><b>${j.r?'#'+j.r:'—'}</b><small>Corona</small></div></div>
-    ${j.yo?'<p class="fnote">Así te ven los demás jugadores cuando te buscan.</p>':`<button class="fbtn" id="fsend" ${st?'disabled':''}>${st==='amigo'?'✓ Ya son amigos':st==='enviada'?'Solicitud enviada…':'Enviar solicitud de amistad'}</button>${st==='amigo'?'<button class="fbtn alt" id="fdel">Quitar de amigos</button>':''}<p class="fnote">Jugador de prueba: acepta solo. Con el online serán jugadores de verdad.</p>`}
+    ${j.yo?'<p class="fnote">Así te ven los demás jugadores cuando te buscan.</p>':`<button class="fbtn" id="fsend" ${st?'disabled':''}>${st==='amigo'?'✓ Ya son amigos':st==='enviada'?'Solicitud enviada…':'Enviar solicitud de amistad'}</button>${st==='amigo'?'<button class="fbtn alt" id="fdel">Quitar de amigos</button>':''}`}
     <button class="fbtn alt" id="fclose">Cerrar</button></div>`;
   o.hidden=false;paintPM(o.querySelector('.fcard'),j.pm);requestAnimationFrame(()=>paintPM(o.querySelector('.fcard'),j.pm));
   const cerrar=()=>{o.hidden=true;alCerrar&&alCerrar()};$('fclose').onclick=cerrar;o.onclick=e=>{if(e.target===o)cerrar()};
