@@ -269,6 +269,13 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - **Clasificación: los 10 mejores de tu liga y ventana de Divisiones.** Pedido del dueño. Donde estaba la lista de las 5 ligas ahora salen **los 10 mejores de tu liga** (por estrellas y puntos; los de ★★★ con 80 o más dicen «¡por subir!»), cada uno con su foto o ícono, estrellas, puntos y barrita; **tocarlo abre su perfil**. Si no estás entre los 10, sales abajo con tu puesto. Sin liga, o si eres Retador o Rey, se ve el top de Diamante («los que vienen subiendo»). Los jugadores de relleno tienen puntos fijos por jugador (`ptsBot`). Botón **«Ver divisiones»**: ventana con todo en orden de arriba hacia abajo: las 5 coronas de Reyes con su imagen (#1, #2–3, #4–8, #9–16, #17–32), las estrellas de Rey por puntos, Retador, la serie contra el Guardián, las 5 ligas con su escudo y la Clasificación; marca dónde estás tú. **Coordinación:** tocar el cuadro de RANGO del perfil también abre las Divisiones. En código: `topLiga`, `topLigaHTML`, `verDivisiones`. `CACHE` → `billar-rd-v46`.
 - **Estrellas y puntos más claros (en todo el juego).** Regla del dueño: en las ligas hay **solo 1, 2 o 3 estrellas** y ya; salían estrellas vacías (★★☆) que parecían más, y una «a» («★ a ★★★»). Ahora `estrellas()` pone solo las que tienes (★, ★★ o ★★★), y eso cambia a la vez en la Clasificación, la tarjeta de liga, el perfil, la búsqueda de rival y las Divisiones (en las Divisiones cada liga muestra tres pastillitas ★ · ★★ · ★★★). **Puntos solos:** «98 pts» en vez de «98 de 100 puntos» (top 10, tarjeta de liga y mensaje al terminar). En el **top 10**, donde estaba el número (#1, #2…) ahora va el **título**: el escudo de su liga con sus estrellas debajo. `CACHE` → `billar-rd-v47`.
 - **Mapa: ya no se juega con el Guardián tocando una provincia.** Decisión del dueño: **la única forma de jugar contra el Guardián es la serie de Diamante ★★★** (clasificando). Se quitó la ventana que salía al tocar una provincia, con «Jugar contra el Guardián» (práctica) y «Esta es mi provincia» (la provincia se escoge en Menú → Mi provincia). Esa ventana además tenía un error: el escudo de tu liga se veía encima del texto. Ahora: **tocar a un Rey abre su perfil**, tocar tu círculo abre tu perfil, y tocar una provincia sin Rey solo cambia el cuadrito de información de arriba del mapa. Se borró `provCard`. `CACHE` → `billar-rd-v48`.
+- **Revisión completa del juego (fallos que vio el dueño).**
+  - *El parpadeo del menú y la mesa que aparecía al tocar (por ejemplo al tocar La Altagracia en el mapa).* Causa: cada vez que se tocaba la pantalla y el juego no estaba en pantalla completa, volvía a pedir «pantalla completa». En la app de Android eso nunca se cumple, así que **cada toque** hacía que el celular rehiciera la vista: por un instante se veía la mesa de fondo (el lienzo del juego) y después entraba la pantalla. Arreglo: dentro de la app (`window.Capacitor`, variable `enApp`) **nunca** se pide pantalla completa, porque la app ya la pone sola (modo inmersivo en `MainActivity`). En el navegador del celular se pide **una sola vez** con el primer toque, y otra vez solo si la persona sale y vuelve a entrar al juego (`visibilitychange`).
+  - Se quitó un aviso de «cambio de tamaño» del mapa que estaba repetido (hacía el trabajo dos veces).
+  - Plurales: ya no dice «1 ganadas» ni «1 jugadas». Nueva función `plural(n,'ganada','ganadas')`, usada en Inicio, en la tarjeta de liga y en los mensajes de Clasificación.
+  - Mapa en celular chico (740×360): el cuadro de la derecha (Clasificación, Buscar partida…) ya no se corta arriba; si no cabe, se desliza. El escudo de liga ahí es más pequeño en pantallas bajitas.
+  - Pruebas hechas: recorrido de todas las pantallas a 915×412 y 740×360 (0 errores, todas las imágenes cargan), clanes (crear, salir, buscar, unirse), Tienda y Colección (usar mesa, taco y marco), partidas seguidas contra la máquina fácil, difícil, Buscar partida y Guardián sin trabarse. Las herramientas quedaron en `herramientas/` (ver sección 10).
+  - `CACHE` → `billar-rd-v49`.
 - **Regla del dueño: coordinación.** Cada cambio se revisa en **todos los lugares donde sale lo mismo** (por ejemplo, ligas y coronas salen en la Clasificación, el perfil, la tarjeta de liga, la búsqueda de rival y las Divisiones), para que se vea igual en todo el juego.
 
 ### 7 de diciembre de 2026
@@ -317,3 +324,29 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - Precios de la Tienda en monedas; pestaña Tacos.
 - Ícono definitivo de la app.
 - Play Store (PWABuilder).
+
+---
+
+## 10. Mantenimiento (guía rápida para arreglar o agregar cosas)
+
+### 10.1 Dónde está cada cosa
+- Todo el juego está en **un solo archivo**: `web/jugar/index.html` (estilos, pantallas y código). Imágenes en `web/jugar/img/`.
+- Pantallas (por su `id`): `#home` inicio · `#menu` menú (Tienda, Colección, Mi provincia, Amigos, Clanes, Ajustes, Cómo se juega) · `#mapa` Mapa de Reyes · `#pperf` perfil · `#pdiv` divisiones · `#papu` apuesta · ventana de dificultad · `#over` fin de partida · `#prev` vista previa de mesa/taco.
+- Funciones clave: `homePlay` (jugar con la máquina), `buscarCasual` (Buscar partida), `buscarLiga` (clasificación/liga), `verPerfil` / `yo()` (perfiles), `topLiga` (top 10), `verDivisiones`, `verMesa` (vista previa), `buildTable` (dibujar la mesa), `guardianTurn` / `planMaestro` / `planHumano` (la máquina).
+- Datos guardados en el celular (`localStorage`): `billar_liga`, `billar_mesa`, `billar_taco`, `billar_pmarco`, `billar_clan`, `billar_prov`, `billar_apuesta`, `billar_medidor`, estadísticas.
+
+### 10.2 Cómo probar antes de subir
+1. Recorrido de todas las pantallas: `python3 herramientas/revisar_juego.py 8900 915 412 lado` y otra vez con `740 360 chico`. Debe decir 0 errores. Mirar las capturas de `/tmp/qa/<nombre>/`.
+2. Aguante: copiar `web/` a `/tmp/pvweb`, agregarle los ganchos `__st` y `__yoTiro` justo antes de `function aimAndShoot(` y correr `python3 herramientas/partidas_seguidas.py 8950 facil 220` (también `dificil`, `casual`, `guardian`). No debe salir «TRABADO» ni errores.
+3. Con el celular **parado** el juego muestra «Gira tu celular»: eso es a propósito, no es error.
+
+### 10.3 Lista de coordinación (regla del dueño)
+Si se cambia cómo se ve una liga, corona, escudo, estrellas, nombre o nivel, revisar que se vea igual en: Inicio, perfil propio, perfil de otros, tarjeta de liga del mapa, top 10 de Clasificación, Divisiones, búsqueda de rival, Amigos, Clanes y fin de partida.
+
+### 10.4 Trampas conocidas
+- Las mesas nuevas se agregan **al final** de `THEMES` (el número de la mesa es su posición). Subir el `%N` de la mesa y el taco guardados.
+- Cada imagen nueva o cambiada: nombre nuevo o subir `CACHE` en `web/jugar/sw.js`, si no el celular sigue mostrando la vieja.
+- Tacos oscuros: recortar con umbral 6 (`cue6`). Mesas con huecos de tronera mal puestos: `herramientas/tapar_huecos.py`. Escudos: `herramientas/recortar_escudo.py`.
+- Paños claros (Hielo, Playa) necesitan `guia:[r,g,b]` para que la línea de apuntar se vea.
+- **Nunca** pedir pantalla completa dentro de la app de Android (causa parpadeo, ver historial del 8 de diciembre).
+- León (mesa 15): por ahora solo tiene taco; la mesa falta.

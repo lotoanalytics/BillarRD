@@ -124,7 +124,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
  #mapa{display:grid;grid-template-columns:1fr minmax(200px,24%);grid-template-rows:auto 1fr}
  #mapa .mh{grid-column:1/3}
  #mview,#tview{grid-column:1;grid-row:2;min-height:0}
- #mapa .mf{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:10px;border-top:0;border-left:1px solid #2a4a7a;padding:12px calc(12px + env(safe-area-inset-right)) 12px 12px;overflow:auto}
+ #mapa .mf{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:flex-start;gap:10px;border-top:0;border-left:1px solid #2a4a7a;padding:12px calc(12px + env(safe-area-inset-right)) 12px 12px;overflow:auto}
  .mb2{flex-direction:column}
 }
 
@@ -275,6 +275,8 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .drow>div{flex:1;min-width:0}.dyo{flex:none;padding:4px 10px;border-radius:999px;background:#ffd23f;color:#1a1400;font:900 12px system-ui}
 .dnote{font-size:12px;color:#ffe27a;text-align:center;margin:2px 0 4px}
 .tr.liga .n{font-size:13px}.tr img.escu{width:50px;height:50px;object-fit:contain;margin:-3px}
+#mapa .mf>:first-child{margin-top:auto}#mapa .mf>:last-child{margin-bottom:auto}
+@media (max-height:400px){.lescu{width:44px!important;height:44px!important}}
 .lescu{display:block;width:62px;height:62px;object-fit:contain;margin:0 auto 2px;filter:drop-shadow(0 2px 6px #0008)}
 .hliga{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;font-weight:900;color:#e8f0ff}.hliga img,.hliga .lgem{width:30px;height:30px;object-fit:contain;flex:none}.hliga .lgem{border-radius:8px;display:flex;align-items:center;justify-content:center;font:900 14px system-ui;color:#0b1428;background:var(--lc)}
 #lesc{display:block;width:84px;height:84px;object-fit:contain;margin:0 auto 6px}#lesc[hidden]{display:none}.tr.liga .lgem{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:900 20px system-ui;color:#0b1428;background:var(--lc)}
@@ -1851,7 +1853,7 @@ $('fin').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;con
   try{localStorage.setItem('billar_foto',FOTO)}catch(_){}URL.revokeObjectURL(img.src);drawMap();avatar();if(window.updHA){window.updHA();if(!$('home').hidden)drawHome()}};img.src=URL.createObjectURL(f);e.target.value=''};
 function avatar(){window.updHA&&window.updHA()}
 avatar();
-window.addEventListener('resize',()=>{if(!$('mapa').hidden)fitMap()});
+
 function startChallenge(r){
   G.provGame=null;G.liga=null;
   G.challenge={rank:r,name:'Corona #'+r};$('mapa').hidden=true;breaker=0;G.score=[0,0];newGame();
@@ -1876,6 +1878,8 @@ let LIGA={cal:0,calW:0,l:-1,e:1,pts:0,serie:null,fase:'liga',rp:0,racha:0};try{O
 if(!LIGA.v){if(LIGA.l>=2)LIGA.l++;LIGA.v=2;try{localStorage.setItem('billar_liga',JSON.stringify(LIGA))}catch(_){}}
 const saveLiga=()=>{try{localStorage.setItem('billar_liga',JSON.stringify(LIGA))}catch(_){}};
 const ligaDeCal=w=>w>=9?4:w>=7?3:w>=5?2:w>=3?1:0;  // de 10: 0-2 Bronce, 3-4 Plata, 5-6 Oro, 7-8 Platino, 9-10 Diamante
+// «1 ganada», «2 ganadas»: pone la palabra en singular o plural según el número
+const plural=(n,uno,varios)=>n+' '+(n===1?uno:varios);
 const estrellas=n=>'★'.repeat(Math.max(1,Math.min(3,n)));  // solo 1, 2 o 3 estrellas (regla del dueño)
 const ligaNombre=()=>soyRey()?'Rey de '+MYPROV:soyRetador()?'Retador':LIGA.l<0?'Sin clasificar':LIGAS[LIGA.l].n+' '+estrellas(LIGA.e);
 const ligaTope=()=>LIGA.l===LIGA_ULT&&LIGA.e===3;
@@ -1886,7 +1890,7 @@ function ligaCard(){const c=$('lcard');if(!c)return;
     else{c.style.setProperty('--lc','#ff7a59');c.innerHTML=`<img class="lescu" alt="" src="${ESCUDO_RET}"><b>Retador</b><small>Tienes ${LIGA.rp} puntos</small><small>Rey de ${esc(MYPROV)}: ${k?esc(k.n)+' con '+k.pts:'nadie'}</small><div class="lb"><i style="width:${k?Math.min(100,LIGA.rp/(k.pts+1)*100):100}%"></i></div><small>${k?'Te faltan '+Math.max(1,k.pts+1-LIGA.rp)+' para la corona':'¡Juega y la corona es tuya!'}</small>`}
     $('mchal').textContent='Buscar partida';return}
   $('mchal').textContent=ligaTope()&&LIGA.serie?'Jugar contra el Guardián':'Buscar partida';
-  if(LIGA.l<0){c.style.setProperty('--lc','#ffd23f');c.innerHTML=`<b>Clasificación</b><small>Juega ${LIGA_CAL} partidas para saber en qué liga empiezas</small><div class="lb"><i style="width:${LIGA.cal/LIGA_CAL*100}%"></i></div><small>${LIGA.cal} de ${LIGA_CAL} jugadas · ${LIGA.calW} ganadas</small>`+(!BLOQUEOS?`<button class="lprueba" id="lprueba">Prueba: saltar a Diamante ★★★ con 90 puntos</button>`:'');if($('lprueba'))$('lprueba').onclick=()=>{Object.assign(LIGA,{cal:LIGA_CAL,l:LIGA_ULT,e:3,pts:90,serie:null,fase:'liga'});saveLiga();ligaCard();drawTabla()};return}
+  if(LIGA.l<0){c.style.setProperty('--lc','#ffd23f');c.innerHTML=`<b>Clasificación</b><small>Juega ${LIGA_CAL} partidas para saber en qué liga empiezas</small><div class="lb"><i style="width:${LIGA.cal/LIGA_CAL*100}%"></i></div><small>${LIGA.cal} de ${LIGA_CAL} jugadas · ${plural(LIGA.calW,'ganada','ganadas')}</small>`+(!BLOQUEOS?`<button class="lprueba" id="lprueba">Prueba: saltar a Diamante ★★★ con 90 puntos</button>`:'');if($('lprueba'))$('lprueba').onclick=()=>{Object.assign(LIGA,{cal:LIGA_CAL,l:LIGA_ULT,e:3,pts:90,serie:null,fase:'liga'});saveLiga();ligaCard();drawTabla()};return}
   const L=LIGAS[LIGA.l];c.style.setProperty('--lc',L.c);
   let h=(ESCUDO[LIGA.l]?`<img class="lescu" alt="" src="${ESCUDO[LIGA.l]}">`:'')+`<b>${L.n}</b><span class="est">${estrellas(LIGA.e)}</span>`;
   if(LIGA.serie){const sd=[...Array(LIGA.serie.w).fill('w'),...Array(LIGA.serie.l).fill('l')];while(sd.length<3)sd.push('');
@@ -1991,7 +1995,7 @@ function ligaOver(w){const gano=w===0;let t='',m='';
     saveLiga();ligaCard();return[t,m]}
   if(LIGA.l<0){LIGA.cal++;if(gano)LIGA.calW++;
     if(LIGA.cal>=LIGA_CAL){LIGA.l=ligaDeCal(LIGA.calW);LIGA.e=1;LIGA.pts=0;t='¡Ya tienes liga!';m='Ganaste '+LIGA.calW+' de '+LIGA_CAL+'. Empiezas en '+ligaNombre()+'.'}
-    else m='Clasificación: '+LIGA.cal+' de '+LIGA_CAL+' jugadas, '+LIGA.calW+' ganadas.'}
+    else m='Clasificación: '+LIGA.cal+' de '+LIGA_CAL+' jugadas, '+plural(LIGA.calW,'ganada','ganadas')+'.'}
   else if(LIGA.serie){LIGA.serie[gano?'w':'l']++;
     if(LIGA.serie.w>=2){LIGA.serie=null;LIGA.pts=0;if(LIGA.e<3)LIGA.e++;else{LIGA.l++;LIGA.e=1}t='¡Subiste!';m='Ahora eres '+ligaNombre()+'.'}
     else if(LIGA.serie.l>=2){LIGA.serie=null;LIGA.pts=LIGA_VUELVE;t='Perdiste la serie';m='Vuelves a '+LIGA_VUELVE+' puntos. Gana 2 más y tienes otra oportunidad.'}
@@ -2070,7 +2074,7 @@ const hcards=[...document.querySelectorAll('.hcard')],hcar=$('hcar');
 function drawHome(){window.__name=NAME;
   $('hname').value=NAME;
 
-  const nv=nivelDe(STATS.xp);$('hlvl').textContent='Nivel '+nv.n;$('hxp').style.width=(nv.resto/nv.falta*100)+'%';$('hxp').parentNode.title=nv.resto+' / '+nv.falta+' XP';$('hw').textContent=STATS.w;$('hcoin').textContent=fmtM(STATS.monedas);
+  const nv=nivelDe(STATS.xp);$('hlvl').textContent='Nivel '+nv.n;$('hxp').style.width=(nv.resto/nv.falta*100)+'%';$('hxp').parentNode.title=nv.resto+' / '+nv.falta+' XP';$('hw').textContent=STATS.w;$('hw').nextElementSibling.textContent=STATS.w===1?'ganada':'ganadas';$('hcoin').textContent=fmtM(STATS.monedas);
   hcards.forEach(c=>{const m=c.dataset.m,need=nivelNec(m),lk=c.querySelector('.hlock');c.classList.toggle('lock',bloqueado(m));
     if(lk)lk.textContent=need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
   const r=myRank();$('hking').hidden=!r&&!soyRetador();if(r)$('hking').textContent='Rey #'+r+(MYPROV?' · '+MYPROV:'');else if(soyRetador())$('hking').textContent='Retador · '+LIGA.rp+' pts';
@@ -2362,8 +2366,17 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(lo
 
 // pedir pantalla horizontal donde se pueda (app instalada / pantalla completa)
 // en el celular: pantalla completa (sin barras del teléfono) y de lado
-if(matchMedia('(pointer:coarse)').matches){const fijar=async()=>{try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(_){}
-  try{await screen.orientation.lock('landscape')}catch(_){}};document.addEventListener('pointerdown',()=>{if(!document.fullscreenElement)fijar()},{passive:true})}
+// ARREGLO (8 dic 2026): antes se pedía pantalla completa en CADA toque si no estaba puesta. En la app de Android
+// (que ya se pone en pantalla completa sola desde Android) eso hacía que el teléfono cambiara de vista un instante
+// en cada toque: el menú parpadeaba y por detrás del mapa se veía la mesa. Ahora:
+//  - en la app (Capacitor) no se pide nunca;
+//  - en el navegador se pide una sola vez al primer toque, y otra vez solo si sales de la página y vuelves.
+const enApp=!!(window.Capacitor&&(typeof window.Capacitor.isNativePlatform!=='function'||window.Capacitor.isNativePlatform()));
+if(!enApp&&matchMedia('(pointer:coarse)').matches){let pedir=true;
+  const fijar=async()=>{pedir=false;try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(_){}
+    try{await screen.orientation.lock('landscape')}catch(_){}};
+  document.addEventListener('pointerdown',()=>{if(pedir&&!document.fullscreenElement)fijar()},{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pedir=true})}
 </script>
 </body>
 </html>
