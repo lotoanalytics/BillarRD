@@ -1,0 +1,17 @@
+{
+  "name": "Billar RD",
+  "short_name": "Billar RD",
+  "description": "Billar bola 8 dominicano: juega con la máquina, reta a los Guardianes y conquista el Mapa de Reyes.",
+  "lang": "es-DO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#050913",
+  "theme_color": "#0d1730",
+  "icons": [
+    {"src": "icono-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icono-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

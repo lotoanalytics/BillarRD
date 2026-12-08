@@ -1,0 +1,9 @@
+# Billar RD — instrucciones para Claude
+
+- Lee primero `docs/GUIA.md`: tiene las reglas, cómo está hecho el juego y el historial con el porqué de cada cambio.
+- **Todo en español** (mensajes al dueño, textos del juego, mensajes de commit). El dueño no entiende inglés.
+- **Solo se trabaja en este repositorio** (`lotoanalytics/BillarRD`). No tocar ningún otro repositorio de la cuenta.
+- Las imágenes van siempre como archivos aparte en `img/`, nunca dentro del código.
+- Si se cambia una imagen que ya existía: nombre de archivo nuevo o subir `CACHE` en `sw.js`.
+- Probar antes de subir (captura en tamaño de celular, sin errores) y anotar cada cambio en `docs/GUIA.md` (sección 8) y en la guía del proyecto de Claude.
+- El sitio se publica solo con Cloudflare Pages al subir a la rama principal. No hay paso de compilación: los archivos se sirven tal cual.

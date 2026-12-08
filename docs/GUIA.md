@@ -1,0 +1,261 @@
+# Billar RD — Guía del proyecto
+
+Guía viva del juego **Billar RD**: qué es, cómo está hecho, cada arreglo con su **por qué**, y las reglas de trabajo para seguir con la misma precisión. Se actualiza cada vez que se cambia algo.
+
+- **Código del juego:** repositorio de GitHub **`lotoanalytics/BillarRD`** (esta guía vive también aquí, en `docs/GUIA.md`, y en el proyecto de Claude como `billar-rd-guia.md`).
+- **Dónde se publica:** Cloudflare Pages, conectado a este repositorio. Cada cambio que se sube al repositorio se publica solo.
+- Copia de prueba en Claude (privada del dueño): https://claude.ai/artifact/ChyepqzvabjhQnPYYNgPRv
+- Guías complementarias (en el proyecto de Claude): `billar-rd-tienda-mesas.md`, `billar-rd-marcos-perfil.md`, `billar-rd-niveles.md`, `billar-rd-monedas.md`, `billar-rd-amigos.md`, `billar-rd-musica.md`.
+
+---
+
+## 00. Repositorio y permisos — REGLA DEL DUEÑO
+
+- Claude tiene **acceso total al repositorio `lotoanalytics/BillarRD`** para subir todo lo del juego.
+- **No se toca ningún otro repositorio** de la cuenta. Solo este.
+- Estructura:
+  - `index.html` — todo el código del juego.
+  - `img/` — cada imagen en su propio archivo.
+  - `manifest.webmanifest`, `sw.js`, `icono-*.png`, `apple-touch-icon.png` — para que se instale como app.
+  - `docs/GUIA.md` — esta guía.
+- Cada cambio se sube con un mensaje claro en español de qué se hizo.
+
+---
+
+## 0. Cómo está armado (para que cargue rápido) — MUY IMPORTANTE
+
+**Regla:** las imágenes **nunca** se meten dentro del código. Cada imagen va como archivo aparte en `img/`.
+
+- Antes todo iba en un solo archivo de **3 MB** (las imágenes convertidas a texto base64). El celular tenía que bajar y leer los 3 MB completos antes de mostrar nada; por eso el inicio se quedaba "frisado" sin marco ni nombre y al rato cargaba todo. Con cada mesa nueva de la tienda iba a ser peor.
+- Ahora el código pesa unos **130 KB** y abre al instante. Las imágenes se bajan aparte, al mismo tiempo, y el navegador las guarda para la próxima vez.
+- **Mesas y tacos se bajan solo cuando se usan** (función `needImgs`): al abrir solo se baja la mesa que tienes puesta. Las rutas están en `TSRC[k]` (mesa) y `CSRC[k]` (taco). Si la imagen todavía no ha llegado, se dibuja una mesa lisa con sus colores y se cambia sola cuando llega.
+- La Tienda usa **miniaturas** pequeñas (`img/mini_mesa_tN.jpg`, 120 px) en vez de la mesa completa.
+- Nombres de archivo: `mesa_tN.jpg`, `taco_tN.webp`, `mini_mesa_tN.jpg` (N = número de tema), `marco0-4.webp`, `corona0-4.webp`, `modo_*.webp`, `mapa.jpg`, `fondo_futurista.jpg`, `pmarco_<id>.jpg`, `mini_pmarco_<id>.jpg`, `fondo_pm_<id>.jpg`.
+- Para probar en la computadora se necesita un servidor local (con `file://` el WebGL no deja usar las imágenes).
+
+### App instalable (PWA)
+- `manifest.webmanifest`: nombre "Billar RD", pantalla completa, vertical, colores e íconos.
+- `sw.js`: guarda el juego en el celular para que abra rápido y **funcione sin internet** después de la primera vez.
+  - `index.html` se busca primero en internet (así llegan las actualizaciones); si no hay internet, usa la copia guardada.
+  - Las imágenes se toman del celular si ya están guardadas.
+  - **IMPORTANTE:** si se cambia una imagen que ya existía, hay que **ponerle un nombre nuevo** al archivo (por ejemplo `mesa_t2b.jpg`) **o** subir el número de `CACHE` en `sw.js` (`billar-rd-v1` → `billar-rd-v2`). Si no, los celulares siguen viendo la imagen vieja.
+  - El `sw.js` solo se activa cuando el juego está montado en su página (https), no en la copia de prueba de Claude.
+- Ícono provisional: bola 8 con la corona dorada (se puede cambiar por uno hecho por la otra IA).
+- Para instalar: abrir el link en Chrome → 3 puntitos → "Instalar app" / "Agregar a pantalla principal".
+- Para la Play Store después: herramienta PWABuilder con el link → paquete de Android (APK para probar y AAB para la tienda).
+
+---
+
+## 1. Reglas de trabajo (las más importantes)
+
+1. **Todo en español.** Mensajes, botones, avisos, errores. Cero inglés.
+2. **Primero entender, luego aplicar.** Cuando el dueño dice "déjame saber si me entendiste", se confirma con un resumen corto y después se aplica.
+3. **Las imágenes las crea otra IA**; aquí se recortan, se miden y se pegan. Nunca se publica una imagen sin revisarla ampliada (esquinas, bordes, troneras).
+4. **Probar antes de publicar:** revisar el código, abrir el juego en un navegador de prueba con tamaño de celular, sacar captura en vista 3D y desde arriba y mirarla, y que no salga ningún error de página.
+5. **Las imágenes de ejemplo** que manda el dueño "para explicar" no se usan en el juego, salvo que diga que son las definitivas.
+6. **Cada cambio se anota aquí** (sección 8) con fecha, qué se hizo y por qué.
+7. **Imágenes siempre como archivos aparte** (sección 0), nunca dentro del código.
+8. **Solo el repositorio `lotoanalytics/BillarRD`** (sección 00).
+
+---
+
+## 2. Qué es el juego
+
+Billar bola 8 para celular, pensado para jugadores de República Dominicana. Por ahora se juega contra la máquina; lo online (otros jugadores) queda para más adelante con un servidor.
+
+**Pantalla de inicio**
+- Tarjeta del perfil: foto dentro de la corona de su puesto, nombre editable, nivel con barra de experiencia, "Rey #N · provincia", partidas ganadas y **monedas**. La tarjeta puede llevar un **marco de la Tienda** con su **fondo de pantalla** (ver `billar-rd-marcos-perfil.md`).
+- Tarjetas que se deslizan, en este orden: **Jugar con la máquina** (Fácil / Normal / Difícil), **Buscar partida** (se abre en nivel 10, próximamente online) y **Mapa de Reyes** (élite, nivel 20). Por ahora todo abierto (ver `billar-rd-niveles.md`).
+- Botón JUGAR.
+- Menú de 3 rayitas: **Tienda** (Mesas y Marcos funcionando), **Mi provincia**, **Amigos** (buscar jugadores y ver perfiles; de prueba hasta que haya servidor), **Mis cosas** (tacos, mesas y marcos), **Cómo se juega**, **Ajustes** (sonido, volumen de efectos, música, volumen de música, vibración).
+- **Música de fondo** inventada estilo jazz de salón (ver `billar-rd-musica.md`).
+- **Monedas** del juego: se ganan contra la máquina y los Guardianes (ver `billar-rd-monedas.md`).
+
+**Mesa de juego**
+- Vista 3D detrás de la blanca (estilo 8 Ball Pool) y vista desde arriba.
+- Barra **JALA** a la izquierda: se jala el taco de la mesa actual para dar fuerza.
+- Rueda fina de puntería a la derecha.
+- Círculo **EFECTO** para escoger dónde pegarle a la blanca.
+- Bola 8: la tronera que te toca **parpadea**.
+- Señal roja de **prohibido** si la primera bola que vas a tocar no es tuya; no deja tirar.
+
+---
+
+## 3. Mapa de Reyes (cómo funciona)
+
+- **Guardianes = máquinas. Reyes = personas.**
+- El jugador escoge su provincia. Si le gana al **Guardián de su provincia**, se vuelve **Rey de esa provincia** con la Corona #32.
+- En **"Ver tabla"** se sube del #32 al #1 desafiando cada puesto.
+- En el mapa solo salen escudos simples, **menos tu provincia**, que muestra tu foto con tu marco.
+- Hay un botón de prueba "Ponerme en este puesto" para probar cualquier nivel.
+
+**Los 5 niveles (corona, marco, mesa y taco)**
+
+| Puestos | Nombre de mesa (tema interno) | Marco | Colores |
+|---|---|---|---|
+| #1 | Trono Dorado (tema 2) | Oro con laurel | Madera oscura, oro, rubíes, paño verde esmeralda |
+| #2–3 | Platino Real (tema 3) | Azul eléctrico | Plata pulida, azul eléctrico, zafiros, paño azul marino |
+| #4–8 | Amatista Real (tema 4) | Morado | Morado, plata, gemas verdes, paño morado |
+| #9–16 | Oro Esmeralda (tema 5) | Oro con gemas | Oro antiguo, gemas rojas y verdes, paño verde botella |
+| #17–32 | Guardián (tema 6) | Plata | Plata, zafiros pequeños, madera, paño gris azulado |
+
+- La mesa y el taco de cada nivel **son exclusivos** de quien tenga ese nivel. El botón de mesa solo deja escoger la Clásica, las de la Tienda y la de tu nivel. Si pierdes el nivel, al abrir de nuevo vuelve a la Clásica.
+- En un reto de la tabla se juega en la mesa de **la corona que se disputa**.
+
+---
+
+## 4. Los Guardianes (máquina experta)
+
+**Decisión del dueño:** Fácil/Normal/Difícil son solo para "Jugar con la máquina". **Todos los Guardianes** (provincia y tabla) tienen la **misma dificultad de experto**, tan difícil que a una persona le cueste ganar. Solo pueden fallar en tiros difíciles e incómodos.
+
+**Cómo piensa** (función `guardianTurn` / `guardianPlan`):
+1. Busca tiros posibles: cada bola suya × cada tronera, con camino libre (bola fantasma).
+2. Cada tiro lo **simula con la misma física del juego** (función `simShot` sobre `physTick`) con 6 fuerzas × 5 efectos (corrido y retroceso).
+3. También prueba **tiros de seguridad** (trancar) siempre.
+4. Puntaje: meter bola legal + dónde queda la blanca (mejor tiro siguiente + 35% del segundo, para correr la mesa). Penaliza fuerte meter la blanca, tocar primero bola ajena, meter la 8 antes o en tronera equivocada. La 8 legal en su tronera = gana.
+5. **Prueba de riesgo:** los 10 mejores se repiten con el error real de puntería que puede tener (±1 y ±2 veces) y con ±6% de fuerza. Gana el de mejor promedio; si un tiro es arriesgado, prefiere seguridad.
+6. Error de puntería al tirar: muy pequeño; solo crece en cortes finos y distancias largas.
+7. Bola en mano: prueba 500 sitios y se queda con el que deja dos tiros buenos.
+8. Mientras piensa dice "Guardián pensando…". Calcula por partes para no congelar la pantalla.
+
+**El modo Guardián no se pierde**: dura hasta salir al Inicio o al mapa (jugar otra vez y "Nueva" siguen contra el mismo Guardián). Arriba dice "Guardián de [provincia]" o "Guardián #N", y todos los mensajes dicen Guardián.
+
+**Prueba registrada:** en el reto de la Corona #5 limpió la mesa y metió la 8 en su tronera sin fallar.
+
+---
+
+## 5. Física (números reales)
+
+- 1 unidad del juego = 2.54 mm. Mesa: 500 × 1000 unidades de paño (mesa de 9 pies aprox.), bola R = 13.
+- Gravedad real, fricción de deslizamiento 0.2 (`MUS`), de rodamiento 0.01, choque entre bolas 0.94.
+- La bola desliza y luego rueda; el corrido y el retroceso salen de la física, no de trucos.
+- Banda: pierde más fuerza mientras más duro llega (0.9 a 0.6) y sale casi sin giro.
+- Fuerza: curva `(0.15 + 11.85 × p^2.2) m/s`. Verificado: al 20% la bola recorre 0.66 m (teoría 0.67 m).
+- 12 pasos de cálculo por cuadro (1/60 s) para que no se atraviesen.
+- **Importante:** la física está en una sola función `physTick` que usan **tanto el juego como el Guardián**. Así el Guardián calcula exactamente lo que va a pasar. Si se cambia la física, cambia para los dos.
+- Esta misma física servirá para el online: cada celular manda solo el tiro (ángulo, fuerza, efecto) y el otro lo repite igual.
+
+**Sonidos:** generados como golpes reales (pulso cortísimo + eco de salón), no grabaciones. Se quitó el sonido de "cristal" porque el choque real de bolas dura menos de 1 milésima de segundo.
+
+---
+
+## 6. Cómo se pegan las imágenes (procedimiento exacto)
+
+### 6.1 Lo que se le pide a la otra IA
+
+**Mesa:** vista totalmente desde arriba, plana, **vertical (el doble de alta que de ancha)**, la mesa llena toda la imagen sin margen, bandas iguales en los 4 lados, 6 troneras (4 esquinas + 2 en el centro de los lados largos), paño liso con solo un emblema pequeño y suave, sin bolas, sin taco, sin letras.
+
+**Taco:** **completo**, recto, vertical, punta arriba con casquillo blanco, mango abajo, fondo negro puro, sin brillos, destellos, rayos, sombras ni letras.
+
+Prompts completos para copiar:
+
+```
+Imagen de una mesa de billar vista totalmente desde arriba, plana, sin perspectiva ni inclinación. Formato VERTICAL: el doble de alta que de ancha (ejemplo 1080 x 2160). La mesa llena toda la imagen, sin fondo ni margen alrededor. Bandas de madera iguales en los 4 lados, de unos 80 px de grueso. 6 troneras negras redondas: 4 en las esquinas y 2 en el centro de los lados largos. El paño liso y parejo, sin escudo ni dibujo grande; solo líneas finas decorativas cerca de las bandas y un emblema pequeño y suave en el centro. Sin bolas, sin taco, sin sombras raras, sin letras.
+Colores y estilo: [LÍNEA DEL NIVEL]
+```
+
+```
+Imagen de un taco de billar COMPLETO, recto y vertical, con la punta arriba y el mango abajo, centrado. Formato vertical alto y estrecho (ejemplo 512 x 2048). El taco ocupa casi todo el alto. Es largo y delgado como un taco real: punta fina con casquillo blanco arriba, y se va engrosando poco a poco hasta el mango abajo. Fondo negro puro y liso. Sin brillos, sin destellos, sin rayos, sin sombra, sin reflejo en el piso, sin letras.
+Colores y estilo: [LÍNEA DEL NIVEL]
+```
+
+Líneas de nivel:
+- NIVEL 1: madera oscura con adornos de oro brillante, hojas de laurel doradas, rubíes rojos; paño verde esmeralda oscuro.
+- NIVEL 2: plata pulida con azul eléctrico brillante, zafiros azules; paño azul marino profundo.
+- NIVEL 3: morado intenso con plata, gemas verdes esmeralda; paño morado oscuro.
+- NIVEL 4: oro antiguo con gemas rojas y verdes alternadas; paño verde botella.
+- NIVEL 5: plata pulida con zafiros azules pequeños, estilo sobrio; paño gris azulado oscuro.
+
+(Los prompts de las mesas de diseño de la Tienda están en `billar-rd-tienda-mesas.md`; los de marcos y fondos en `billar-rd-marcos-perfil.md`.)
+
+### 6.2 Cómo se pega la mesa
+
+- Se amplía cada esquina ×3 con cuadrícula cada 20 px y se miden 4 líneas por eje:
+  `ox = [borde exterior izq, borde del paño izq, borde del paño der, borde exterior der]`, igual `oy` arriba/abajo.
+- **El "borde del paño" es donde rebota la bola** (la nariz de la banda). Si la imagen trae la goma de la banda dibujada, se mide hasta la nariz, no hasta el metal.
+- Esos números van en `TSLICE[n]`. El juego corta la imagen en 9 partes y estira solo el centro, así las esquinas y bandas no se deforman.
+- La imagen se guarda como `img/mesa_tN.jpg` y su miniatura `img/mini_mesa_tN.jpg`; la ruta va en `TSRC[N]`.
+- Se ajustan al color de la mesa nueva:
+  - las gomas 3D (`top`, `face`, `jaw` en `THEMES[n]`) al color del paño/goma de la imagen;
+  - el faldón (`sk0`, `sk1`) y las líneas decorativas del faldón al metal o madera de la mesa;
+  - los aros de las troneras (`ring`, `rim` en `TSLICE[n]`), y se quita el brillo `glow` si la mesa no es de neón;
+  - el fondo de la pantalla detrás de la mesa (CSS `body.<tema>`), para que no choque con los colores;
+  - el nombre de la mesa (`THEMES[n].n`) si ya no corresponde a los colores.
+
+### 6.3 Cómo se pega el taco
+
+- Recorte **por forma**, no por color: por cada fila se encuentra el borde izquierdo y derecho del taco, se suavizan esos bordes a lo largo (filtro mediana 25 + promedio 9) y se traza el borde recto con 1 px suave.
+  - **Por qué:** recortar por color se comía las partes oscuras del taco (se veía "desgastado"). Con el borde suavizado queda recto y limpio.
+  - Si el taco tiene adornos que sobresalen (como la garra del Dragón), esa parte se recorta pixel por pixel para que no quede fondo negro entre las puntas.
+- Se gira para que la **punta quede a la izquierda** y se pone en una tira de **2048 × 256** (medida de potencia de 2).
+  - **Por qué:** así el celular puede usar versiones reducidas del taco (mipmaps) más filtro anisotrópico y se ve nítido de cerca y de lejos.
+- Se guarda como `img/taco_tN.webp`; la ruta va en `CSRC[N]`.
+- El grosor se ajusta en `CUE_HW` (medio ancho en la mesa) y `CUE_BW` (ancho en la barra JALA) según cuánto ocupe el taco dentro de la tira. Regla: `HW ≈ 4.5 × 256 / alto_del_taco_en_la_tira` y `BW ≈ 13 × 256 / alto_del_taco_en_la_tira` (el nivel 1 es un poco más grueso a propósito).
+- El taco se dibuja **encima de todo** (sin prueba de profundidad) para que no se meta debajo de la banda, y **sin sombra**.
+- La herramienta de recorte guarda una vista previa sobre fondo fucsia para revisar los bordes antes de pegarlo.
+
+### 6.4 Estado de las imágenes (Reyes)
+
+| Nivel | Mesa (`TSLICE`) | Taco | Estado |
+|---|---|---|---|
+| 1 Trono Dorado | `ox [6,81,639,714] oy [10,83,1179,1262]` | alto 167 en la tira, HW 8, BW 24 | Puesto (7 dic 2026) |
+| 2 Platino Real | `ox [4,67,652,714] oy [5,65,1207,1270]` | alto 126, HW 9.2, BW 26 | Puesto (7 dic 2026) |
+| 3 Amatista Real (morado) | `ox [4,64,653,715] oy [5,65,1202,1262]` | alto 69, HW 16.7, BW 48 | Puesto (7 dic 2026) |
+| 4 Oro Esmeralda | `ox [5,63,655,713] oy [5,67,1207,1267]` | alto 109, HW 10.6, BW 30 | Puesto (7 dic 2026) |
+| 5 Guardián (plata) | `ox [2,63,656,717] oy [2,65,1207,1267]` | alto 90, HW 12.8, BW 37 | Puesto (7 dic 2026) |
+
+Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Rojo (tema 7) — medidas en `billar-rd-tienda-mesas.md`.
+
+---
+
+## 7. Marcos de perfil (corona del puesto)
+
+- 5 marcos/coronas alrededor de la foto, creados por la otra IA, normalizados para que el hueco de la foto quede en el mismo sitio (centro 160,195, radio 100, lienzo 320×375).
+  - **Por qué:** antes la corona tapaba la cara y se veía desalineado.
+- Orden por nivel (decidido por el dueño): #1 laurel dorado, #2–3 azul, #4–8 morado, #9–16 dorado con gemas, #17–32 plata.
+- El mismo marco sale en todas partes: inicio, marcador de la partida, mapa, tabla y perfil de amigos.
+- Aparte están los **marcos de la Tienda**, que cambian toda la tarjeta del perfil y el fondo (`billar-rd-marcos-perfil.md`).
+
+---
+
+## 8. Historial de cambios (con el porqué)
+
+### 7 de diciembre de 2026
+- **Guardián experto.** Antes la máquina de los retos solo tenía "ruido" de puntería. Ahora simula cada tiro con la física real y escoge bola, fuerza, efecto y posición, o tranca. *Por qué:* el dueño pidió que fuera casi imposible de ganar y que solo fallara en tiros difíciles.
+- **Física separada en `physTick`.** *Por qué:* para que el Guardián pueda probar tiros por dentro con exactamente la misma física, sin sonidos ni dibujos.
+- **Mesa y taco del Rey #1** con las imágenes nuevas. Bandas 3D en verde y faldón oscuro. *Por qué:* las gomas eran azules de la mesa vieja y no pegaban.
+- **Bloqueo de mesas por nivel.** *Por qué:* la mesa y taco de cada corona son exclusivos de quien la tenga.
+- **Taco encima de la banda** (se dibuja sin profundidad). *Por qué:* en la vista 3D el taco se metía debajo de la mesa.
+- **Línea azul del faldón** de la mesa del Rey cambiada a dorado. *Por qué:* sobraba de la mesa anterior.
+- **Guardián más fuerte** (16 tiros × 6 fuerzas × 5 efectos, seguridad siempre, prueba de riesgo con el error real, mira dos tiros adelante, puntería 3 veces más precisa). *Por qué:* el dueño todavía le ganaba.
+- **Nombre del Guardián y modo que no se pierde.** *Por qué:* el dueño jugaba creyendo que era el Guardián y era la máquina normal.
+- **Pantalla nítida:** el juego dibuja con la resolución completa del celular (hasta 3×). *Por qué:* el taco y la mesa se veían borrosos.
+- **Taco sin sombra y bien recortado.** *Por qué:* el taco se veía comido por la orilla y la sombra molestaba.
+- **Mesas y tacos de los niveles 2, 3, 4 y 5** con las imágenes nuevas, cada uno con sus gomas, faldón, aros y fondo de pantalla. Nombres nuevos: Amatista Real y Oro Esmeralda.
+- **Clásica nueva, Tienda de mesas, Futurista a la Tienda y Dragón Rojo** (ver `billar-rd-tienda-mesas.md`).
+- **Juego liviano (imágenes aparte).** El código bajó de 3 MB a unos 120 KB; mesas y tacos se bajan solo cuando se usan. *Por qué:* el inicio se quedaba "frisado" al abrir.
+- **Orden de modos y niveles por experiencia** (ver `billar-rd-niveles.md`).
+- **Marcos de la Tienda con fondo de pantalla**, primero el Dragón (ver `billar-rd-marcos-perfil.md`).
+- **Monedas del juego** (ver `billar-rd-monedas.md`).
+- **Amigos y perfiles públicos** (de prueba) (ver `billar-rd-amigos.md`).
+- **Música de fondo y volumen** (ver `billar-rd-musica.md`).
+- **App instalable y repositorio.** Se agregaron ícono, `manifest.webmanifest` y `sw.js` (funciona sin internet). El juego se subió al repositorio de GitHub `lotoanalytics/BillarRD`, que se conecta a Cloudflare Pages para publicarse solo. *Por qué:* el dueño quiere usarlo como app instalada y que cada cambio (mesas nuevas, arreglos) se publique sin tener que subir nada a mano. Regla del dueño: solo se toca ese repositorio.
+
+### Antes del 7 de diciembre (resumen)
+- Paso de Three.js (se veía feo y lento) a WebGL propio, rápido y fluido.
+- Física con números reales investigados; sonidos reales sin "cristal".
+- Círculo de efecto, regla de la tronera de la 8 con parpadeo, señal de prohibido.
+- Pantalla de inicio con tarjetas, perfil con marco, menú de 3 rayitas.
+- Mapa de Reyes con provincias, tabla #1–#32, Guardianes y Reyes.
+- Barra JALA mostrando solo el taco (sin el brillo que se veía "como foto").
+
+---
+
+## 9. Pendiente
+
+- Conectar Cloudflare Pages al repositorio (lo hace el dueño una vez: Workers y Pages → Crear → Pages → Conectar con Git → BillarRD, sin comando de compilación).
+- Servidor online (Cloudflare Workers + Durable Objects + base de datos, o Supabase): cuentas, monedas seguras, amigos reales, Mapa de Reyes real, Buscar partida con apuestas.
+- Definir cómo se gana de verdad el #1 cuando haya jugadores reales.
+- Precios de la Tienda en monedas; pestaña Tacos.
+- Ícono definitivo de la app.
+- Play Store (PWABuilder).
