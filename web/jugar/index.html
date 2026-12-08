@@ -194,7 +194,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 #spinw.off{opacity:.45}
 #home{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;color:#fff;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) 0 calc(14px + env(safe-area-inset-bottom));
   background:radial-gradient(ellipse at 50% 0%,#2a3f6e 0%,#0d1730 45%,#050913 100%)}
-#home[hidden],#soon[hidden]{display:none}
+#home[hidden],#soon[hidden],#pdif[hidden],.hdiff[hidden],.hplay[hidden],.hdots[hidden]{display:none}
 /* fondo que viene con el marco comprado */
 #home.pmbg{background:radial-gradient(ellipse 60% 55% at 50% 50%,#0008,#0000 70%),linear-gradient(#0000 60%,#0007),var(--hbg) center/cover no-repeat,#120303}
 #home.pmbg::before{display:none}
@@ -281,16 +281,23 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .hplay:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5a00,0 0 20px #ffc21f88}
 @keyframes hpulse{50%{box-shadow:0 5px 0 #8a5a00,0 0 40px #ffd23fcc}}
 @media (orientation:landscape) and (max-height:600px){
- #home{display:grid;grid-template-columns:minmax(260px,40%) 1fr;grid-template-rows:auto auto 1fr auto auto;column-gap:12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));align-items:center;justify-items:center}
- .hp{grid-column:1;grid-row:1;width:100%;padding:8px}.hav{width:48px;height:48px}
- .hlogo{grid-column:1;grid-row:2;margin:8px 0;font-size:32px}
- .hdots{grid-column:1;grid-row:3;align-self:end}
- .hdiff{grid-column:1;grid-row:4}
- .hplay{grid-column:1;grid-row:5;width:100%;min-height:52px;font-size:22px}
- .hcar{grid-column:2;grid-row:1/6;height:100%;width:100%;padding:6px calc(30vw - 105px)}
- .hcard{height:calc(100vh - 30px);max-width:none}
- .ht{padding:30px 10px 16px}.ht b{font-size:17px}.ht small{font-size:11px}
+ #home{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:12px;row-gap:6px;padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));align-items:center}
+ .hp{grid-column:1;grid-row:1;justify-self:start;align-self:start;width:400px;padding:8px;zoom:.68}
+ .hlogo{grid-column:2;grid-row:1;justify-self:end;align-self:start;margin:6px 6px 0;font-size:26px}
+ .hcar{grid-column:1/3;grid-row:2;height:100%;width:100%;padding:4px 0 6px;justify-content:center;gap:clamp(12px,3vw,34px);overflow:visible;scroll-snap-type:none}
+ .hcard{height:100%;max-width:none;transform:none;opacity:1;box-shadow:0 0 16px color-mix(in srgb,var(--g) 55%,transparent),0 8px 24px #000c;transition:transform .15s,box-shadow .2s}
+ .hcard:active{transform:scale(.96)}
+ .ht{padding:30px 10px 14px}.ht b{font-size:17px}.ht small{font-size:11px}
+ .hlock{font-size:10px;padding:3px 8px;top:8px;right:8px;left:auto;max-width:80%}
 }
+#pdif{position:fixed;inset:0;z-index:12;background:#000b;display:flex;align-items:center;justify-content:center}
+#pdif .card{width:min(560px,92vw);text-align:center}
+#pdif p{margin:4px 0 12px;color:#9fb4d6}
+.pdb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.pdb button{min-height:84px;border-radius:14px;border:1px solid #2d4a7a;background:#14284a;color:#fff;font:inherit;cursor:pointer}
+.pdb button b{display:block;font:900 20px system-ui}.pdb button small{display:block;margin-top:4px;font-size:12px;color:#9fb4d6}
+.pdb button.on{background:#ffd23f;border-color:#ffd23f;color:#1a1400}.pdb button.on small{color:#5a4300}
+#pdif .card .pdx{width:100%;min-height:44px;border-radius:12px;border:1px solid #2d4a7a;background:#0e1a33;color:#cfe0ff;font:800 15px system-ui;margin:0}
 #soon{position:fixed;inset:0;z-index:12;background:#000b;display:flex;align-items:center;justify-content:center}
 #soon .card button{font:inherit;border:0;border-radius:12px;min-height:48px;background:#ffd23f;color:#1a1400;font-weight:900;width:100%}
 
@@ -447,9 +454,9 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
     <button class="hcard" data-m="online" style="--g:#3fa8ff"><span class="hlock" data-need="online"></span><img alt="" src="img/modo_online.webp"><span class="ht"><b>BUSCAR PARTIDA</b><small>Juega online contra cualquier jugador</small></span></button>
     <button class="hcard" data-m="reyes" style="--g:#ffcf4a"><span class="hlock" data-need="reyes"></span><img alt="" src="img/modo_reyes.webp"><span class="ht"><b>MAPA DE REYES</b><small>Reta a los guardianes de las 32 provincias</small></span></button>
   </div>
-  <div class="hdots" id="hdots"><i></i><i></i><i></i></div>
-  <div class="hdiff" id="hdiff"><button data-d="0">Fácil</button><button data-d="1">Normal</button><button data-d="2">Difícil</button></div>
-  <button class="hplay" id="hplay">JUGAR</button>
+  <div class="hdots" id="hdots" hidden><i></i><i></i><i></i></div>
+  <div class="hdiff" id="hdiff" hidden><button data-d="0">Fácil</button><button data-d="1">Normal</button><button data-d="2">Difícil</button></div>
+  <button class="hplay" id="hplay" hidden>JUGAR</button>
 </div>
 <div id="menu" hidden>
   <div class="mdim" id="mdim"></div>
@@ -469,6 +476,9 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 
 <div id="prev" hidden><div class="pvt"><small>VISTA PREVIA</small><b id="pvn">Mesa</b></div>
   <div class="pvb"><button id="pvback">‹ Volver a la tienda</button><button id="pvview">Ver desde arriba</button><button class="g" id="pvuse">Usar esta mesa</button></div></div>
+<div id="pdif" hidden><div class="card"><h2>Jugar con la máquina</h2><p>Escoge la dificultad</p>
+  <div class="pdb"><button data-d="0"><b>Fácil</b><small>Para aprender</small></button><button data-d="1"><b>Normal</b><small>Un buen reto</small></button><button data-d="2"><b>Difícil</b><small>Casi no falla</small></button></div>
+  <button class="pdx" id="pdx">Cancelar</button></div></div>
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar online con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o retar a los reyes.</p><button id="soonok">Entendido</button></div></div>
 
 <div id="over" hidden><div class="card"><h2 id="ot">¡Ganaste!</h2><p id="op"></p><button id="again">Jugar otra vez</button><button id="tohome" style="margin-top:8px;background:#22385e;color:#fff">Inicio</button><button id="tomap" style="margin-top:8px;background:#22385e;color:#fff">Ver mapa de reyes</button></div></div>
@@ -1532,7 +1542,7 @@ function setHomeMode(i){homeMode=i;hcards.forEach((c,k)=>c.classList.toggle('on'
 function goCard(i,smooth){i=clamp(i,0,2);const c=hcards[i];hcar.scrollTo({left:c.offsetLeft-(hcar.clientWidth-c.offsetWidth)/2,behavior:smooth?'smooth':'auto'});setHomeMode(i)}
 let hcT=null;hcar.addEventListener('scroll',()=>{const mid=hcar.scrollLeft+hcar.clientWidth/2;let best=0,bd=1e9;
   hcards.forEach((c,k)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=k}});if(best!==homeMode)setHomeMode(best)},{passive:true});
-hcards.forEach((c,k)=>c.addEventListener('click',()=>{if(k!==homeMode)goCard(k,true);else homePlay()}));
+hcards.forEach((c,k)=>c.addEventListener('click',()=>{setHomeMode(k);homePlay()}));
 document.addEventListener('keydown',e=>{if($('home').hidden)return;if(e.key==='ArrowRight')goCard(homeMode+1,true);if(e.key==='ArrowLeft')goCard(homeMode-1,true)});
 document.querySelectorAll('#hdiff button').forEach(b=>b.onclick=()=>{$('diff').value=b.dataset.d;drawHome()});
 $('hname').addEventListener('change',()=>{NAME=$('hname').value.trim().slice(0,18)||'Jugador';try{localStorage.setItem('billar_nombre',NAME)}catch(_){}drawHome();hud()});
@@ -1541,8 +1551,12 @@ function homePlay(){audio();const m=hcards[homeMode].dataset.m;
   if(bloqueado(m)){$('soont').textContent='🔒 Nivel '+nivelNec(m);$('soonp').textContent=(m==='online'?'Buscar partida':'El Mapa de Reyes')+' se abre en el nivel '+nivelNec(m)+'. Juega con la máquina para ganar experiencia y subir de nivel.';$('soon').hidden=false;return}
   if(m==='reyes'){$('home').hidden=true;openMap()}
   else if(m==='online'){$('soont').textContent='Próximamente';$('soonp').textContent='Para jugar online con otros jugadores hace falta el servidor del juego. Cuando esté listo, te va a tocar gente de tu mismo nivel. Mientras tanto practica con la máquina.';$('soon').hidden=false}
-  else{$('home').hidden=true;G.challenge=null;G.provGame=null;breaker=0;G.score=[0,0];newGame();setMsg('Partida contra la máquina ('+['fácil','normal','difícil'][+$('diff').value]+'). ¡Tú rompes!')}}
+  else if(!homePlay.ok){const d=+$('diff').value;document.querySelectorAll('.pdb button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));$('pdif').hidden=false}
+  else{homePlay.ok=false;$('home').hidden=true;G.challenge=null;G.provGame=null;breaker=0;G.score=[0,0];newGame();setMsg('Partida contra la máquina ('+['fácil','normal','difícil'][+$('diff').value]+'). ¡Tú rompes!')}}
 $('hplay').onclick=homePlay;
+// la dificultad se escoge al tocar «Jugar con la máquina», antes de empezar
+document.querySelectorAll('.pdb button').forEach(b=>b.onclick=()=>{$('diff').value=b.dataset.d;$('diff').dispatchEvent(new Event('change'));$('pdif').hidden=true;homePlay.ok=true;homePlay()});
+$('pdx').onclick=()=>{$('pdif').hidden=true};
 $('soonok').onclick=()=>{$('soon').hidden=true};
 // foto del rival: la máquina y los Guardianes son el robot; el Guardián lleva el marco de la corona que defiende
 function updRival(){const av=document.querySelector('#p1 .av');if(!av)return;const r=G.challenge?G.challenge.rank:G.provGame?32:0,key='r'+r;
