@@ -274,14 +274,27 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
   background:radial-gradient(ellipse at 20% -20%,#24427a 0%,#101f3e 45%,#08112a 100%);box-shadow:0 24px 70px #000d,inset 0 1px 0 #ffffff1c;animation:pdin .22s ease-out}
 #fprof{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .fbox .fx{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff33;background:#0009;color:#cfe0ff;font:900 15px system-ui;cursor:pointer}
-.frango{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:10px;border-radius:18px;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);
-  background:linear-gradient(100deg,color-mix(in srgb,var(--rc) 22%,#0b1630) 0%,#0b1630 70%);box-shadow:inset 0 1px 0 #ffffff14,0 0 22px color-mix(in srgb,var(--rc) 18%,transparent)}
+/* cuadros futuristas: esquinas cortadas, borde de luz arriba, rejilla suave */
+.frango,.fclan,.fstats div{--cut:12px;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.fclan{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px;position:relative;--fc:#b26bff;
+  background:linear-gradient(#ffffff06 1px,transparent 1px) 0 0/100% 8px,linear-gradient(100deg,#2a1450 0%,#0b1630 70%);
+  border:1px solid #b26bff66;box-shadow:inset 0 0 24px #b26bff22}
+.fclan::before,.frango::before,.fstats div::before{content:'';position:absolute;left:var(--cut);right:30%;top:0;height:2px;background:linear-gradient(90deg,var(--fc,var(--rc,#4aa3ff)),transparent);box-shadow:0 0 10px var(--fc,var(--rc,#4aa3ff))}
+.fclan.vacio{--fc:#5a6a8a;background:linear-gradient(#ffffff05 1px,transparent 1px) 0 0/100% 8px,#0b1630;border-color:#2d4a7a}
+.fclan .ftag{flex:none;width:58px;height:58px;display:flex;align-items:center;justify-content:center;font:900 15px system-ui;letter-spacing:1px;color:#fff;
+  background:linear-gradient(145deg,#c58bff,#6a2cc4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);text-shadow:0 1px 3px #0009}
+.fclan.vacio .ftag{background:#ffffff14;color:#9fb4d6}
+.fclan small{display:block;font:900 10px system-ui;letter-spacing:2px;color:var(--fc)}
+.fclan b{display:block;font:900 17px system-ui;line-height:1.15}.fclan em{display:block;font-style:normal;font-size:12px;color:#c4b4e8;margin-top:2px}
+.fclan .fcd{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:5px}.fclan .fcd i{font-style:normal;font-size:11px;font-weight:800;color:#dbe6fa;padding:2px 8px;border-radius:6px;background:#ffffff10;border:1px solid #ffffff1a}
+.frango{position:relative;display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:10px;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);
+  background:linear-gradient(#ffffff06 1px,transparent 1px) 0 0/100% 8px,linear-gradient(100deg,color-mix(in srgb,var(--rc) 24%,#0b1630) 0%,#0b1630 70%);box-shadow:inset 0 0 26px color-mix(in srgb,var(--rc) 20%,transparent)}
 .frango img{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 4px 8px #000b)}
 .frango .fsin{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ffffff12;color:#9fb4d6;font:900 24px system-ui}
 .frango small{display:block;font:900 10px system-ui;letter-spacing:2px;color:var(--rc);opacity:.9}
 .frango b{display:block;font:900 20px system-ui;line-height:1.1}.frango em{display:block;font-style:normal;font-size:12px;color:#9fb4d6;margin-top:2px}
 .fbox .fcard{width:100%;margin:0 0 12px}.fbox .fn{font-size:20px;font-weight:900;margin-bottom:4px}
-@media (orientation:landscape) and (max-height:560px){.fbox{width:min(860px,96vw);display:grid;grid-template-columns:1.15fr 1fr;column-gap:14px;align-items:start}.fbox>*{grid-column:2}.fbox .fcard{grid-column:1;grid-row:1;margin:0 0 10px}.fbox .frango{grid-column:1;grid-row:2/span 6;align-self:start;margin:0}.fbox .ftit{padding-right:40px}}
+@media (orientation:landscape) and (max-height:560px){.fbox{width:min(860px,96vw);display:grid;grid-template-columns:1.15fr 1fr;column-gap:14px;align-items:start}.fbox>*{grid-column:2}.fbox .fcard{grid-column:1;grid-row:1;margin:0 0 10px}.fbox .frango{grid-column:1;grid-row:2;align-self:start;margin:0 0 10px}.fbox .fclan{grid-column:1;grid-row:3/span 6;align-self:start;margin:0}.fbox .ftit{padding-right:40px}}
 @media not ((orientation:landscape) and (max-height:560px)){.fbox .fcard{width:calc(100% - 40px)}}
 .ftit{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.ftit span{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#ffffff0f;border:1px solid #ffffff22;color:#dbe6fa;font-weight:800;font-size:12px}.ftit i{font-style:normal}
 /* Élite: se gana venciendo a un Guardián; brilla distinto */
@@ -289,8 +302,9 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
   background:linear-gradient(135deg,#fff1a6 0%,#ffcf3f 35%,#e39b12 65%,#ffe58a 100%);box-shadow:0 0 14px #ffcf3f88,inset 0 1px 0 #fffbe0}
 .ftit span.elite::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:brillo 2.6s ease-in-out infinite}
 @keyframes brillo{0%,55%{left:-60%}100%{left:130%}}
-.fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.fstats div{position:relative;text-align:center;padding:10px 4px 12px;border-radius:16px;background:#ffffff0b;border:1px solid #ffffff1a;box-shadow:inset 0 1px 0 #ffffff12}
-.fstats b{display:block;font:900 22px system-ui}.fstats small{color:#9fb4d6;font-size:11px;font-weight:700}
+.fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.fstats div{position:relative;text-align:center;padding:12px 4px 14px;background:linear-gradient(#ffffff06 1px,transparent 1px) 0 0/100% 8px,linear-gradient(180deg,#13254a,#0a1430);border:1px solid #ffffff1f;--cut:10px}
+.fstats .g{--fc:#3ddc84}.fstats .p{--fc:#ff6b7a}.fstats .e{--fc:#ffd23f}
+.fstats b{display:block;font:900 24px system-ui;font-variant-numeric:tabular-nums;letter-spacing:.5px;text-shadow:0 0 12px currentColor}.fstats small{color:#9fb4d6;font-size:11px;font-weight:700}
 .fstats .g b{color:#3ddc84}.fstats .p b{color:#ff6b7a}.fstats .e b{color:#ffd23f}
 .fbar{position:absolute;left:12px;right:12px;bottom:5px;height:4px;border-radius:2px;background:#ffffff18;overflow:hidden}.fbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb31a,#ffe066)}
 .fbtn{width:100%;padding:12px;border-radius:14px;box-shadow:0 6px 16px #0006;border:0;background:linear-gradient(#ffe27a,#f5b400);color:#1a1000;font:inherit;font-weight:900;font-size:16px;margin-top:8px;cursor:pointer}.fbtn[disabled]{opacity:.75}.fbtn.alt{background:#22385e;color:#fff;font-weight:700}
@@ -2127,12 +2141,12 @@ window.addEventListener('resize',()=>applyPMarco());
    Buscar jugadores, ver su perfil (con su marco, nivel y récord) y mandar solicitud.
    Sin servidor todavía: los jugadores son de PRUEBA y aceptan solos. */
 const JUGADORES_PRUEBA=[
-  {id:'p1',n:'El Tigre',prov:'Santo Domingo',xp:9800,r:0,w:312,l:140,pm:'dragon',esc:13},
-  {id:'p2',n:'La Bruja 8',prov:'Santiago',xp:7200,r:0,w:240,l:101,pm:'dragon',esc:12},
-  {id:'p3',n:'Yeyo Billar',prov:'La Vega',xp:4100,r:0,w:180,l:95,pm:'',esc:10},
+  {id:'p1',n:'El Tigre',prov:'Santo Domingo',xp:9800,r:0,w:312,l:140,pm:'dragon',esc:13,clan:'RDC'},
+  {id:'p2',n:'La Bruja 8',prov:'Santiago',xp:7200,r:0,w:240,l:101,pm:'dragon',esc:12,clan:'CAP8'},
+  {id:'p3',n:'Yeyo Billar',prov:'La Vega',xp:4100,r:0,w:180,l:95,pm:'',esc:10,clan:'ORO'},
   {id:'p4',n:'Chico Efecto',prov:'San Pedro de Macorís',xp:3300,r:0,w:150,l:88,pm:'',esc:8},
-  {id:'p5',n:'Mami Taco',prov:'Puerto Plata',xp:2100,r:0,w:96,l:70,pm:'',esc:6},
-  {id:'p6',n:'Reina del Paño',prov:'Duarte',xp:1500,r:0,w:61,l:44,pm:'',esc:5},
+  {id:'p5',n:'Mami Taco',prov:'Puerto Plata',xp:2100,r:0,w:96,l:70,pm:'',esc:6,clan:'SUR'},
+  {id:'p6',n:'Reina del Paño',prov:'Duarte',xp:1500,r:0,w:61,l:44,pm:'',esc:5,clan:'BES'},
   {id:'p7',n:'Junior RD',prov:'San Cristóbal',xp:700,r:0,w:40,l:38,pm:'',esc:3},
   {id:'p8',n:'Papi Banda',prov:'La Romana',xp:200,r:0,w:12,l:15,pm:'',esc:1}];
 /* Íconos de provincia (los hace la otra IA; se van agregando). Sirven en vez de foto. */
@@ -2172,11 +2186,9 @@ function titulos(j){const t=[],nv=nivelDe(j.xp).n;
   if(j.r&&j.prov)t.push(['🛡️','Rey de '+j.prov]);
   if(j.r&&j.pts>=100)t.push(['⭐','Rey '+'★'.repeat(Math.min(5,Math.floor(j.pts/100)))]);
   if(j.ret)t.push(['⚔️','Retador'+(j.prov?' de '+j.prov:'')]);
-  if(j.clan)t.push(['🛡️','Clan '+j.clan]);
   // Élite: solo quien le ha ganado a un Guardián (los de relleno de Diamante ★★ en adelante cuentan como que ya lo hicieron)
   if(j.elite||(!j.yo&&typeof j.esc==='number'&&j.esc>=13))t.unshift(['🏅','Élite','elite']);
   if(nv>=10)t.push(['🎱','Jugador en línea']);
-  if(j.w>=100)t.push(['🔥','100 victorias']);else if(j.w>=10)t.push(['🔥','10 victorias']);
   if(!t.length)t.push(['🎱','Novato']);
   return t}
 /* ---------- Clanes ----------
@@ -2218,6 +2230,10 @@ function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
   L.innerHTML=js.length?js.map(amigoRow).join(''):`<p class="fnone">${tab==='m'?'Todavía no tienes amigos. Búscalos en la pestaña Buscar.':'No sale nadie con ese nombre.'}</p>`;
   L.onclick=e=>{const x=e.target.closest('[data-j]');if(x)verPerfil(JUGADORES_PRUEBA.find(j=>j.id===x.dataset.j),()=>amigosList(tab,$('fq')?$('fq').value:''))}}
 // la liga que sale en el perfil, con su escudo
+function clanDePerfil(j){
+  const c=j.yo?CLAN:(j.clan?CLANES_PRUEBA.find(x=>x.tag===j.clan)||{tag:j.clan,n:'Clan '+j.clan}:null);
+  if(!c)return `<div class="fclan vacio"><span class="ftag">—</span><div><small>CLAN</small><b>Sin clan</b><em>${j.yo?'Crea o únete a uno en Clanes':'Todavía no está en ningún clan'}</em></div></div>`;
+  return `<div class="fclan"><span class="ftag">${esc(c.tag||'')}</span><div><small>CLAN</small><b>${esc(c.n||'')}</b>${c.lema?`<em>«${esc(c.lema)}»</em>`:''}<span class="fcd">${c.m?`<i>👥 ${c.m} miembros</i>`:''}${c.copas?`<i>🏆 ${fmtM(c.copas)} copas</i>`:''}${c.prov?`<i>📍 ${esc(c.prov)}</i>`:''}</span></div></div>`}
 function rangoDePerfil(j){
   if(j.r)return{img:CROWN[FRAME_OF[tIdx(j.r)]],n:'Rey #'+j.r,s:j.prov?'Rey de '+j.prov:'Corona',c:'#ffd23f'};
   if(j.ret)return{img:ESCUDO_RET,n:'Retador',s:j.prov?'de '+j.prov:'',c:'#ff7a59'};
@@ -2235,6 +2251,7 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
       <div class="hlv"><b>Nivel ${nv.n}</b><span class="hxp"><i style="width:${nv.resto/nv.falta*100}%"></i></span></div>
       ${j.prov?`<div class="hfrom">De ${esc(j.prov)}</div>`:''}</div></div>
     <div class="frango" style="--rc:${rg.c}">${rg.img?`<img alt="" src="${rg.img}">`:'<span class="fsin">?</span>'}<div><small>RANGO</small><b>${esc(rg.n)}</b>${rg.s?`<em>${esc(rg.s)}</em>`:''}</div></div>
+    ${clanDePerfil(j)}
     <div class="ftit">${titulos(j).map(([i,n,c])=>`<span class="${c||''}"><i>${i}</i>${esc(n)}</span>`).join('')}</div>
     <div class="fstats"><div class="g"><b>${j.w}</b><small>Ganadas</small></div><div class="p"><b>${j.l}</b><small>Perdidas</small></div><div class="e"><b>${pct}%</b><small>Efectividad</small><span class="fbar"><i style="width:${pct}%"></i></span></div></div>
     ${j.yo?'<p class="fnote">Así te ven los demás jugadores cuando te buscan.</p>':`<button class="fbtn" id="fsend" ${st?'disabled':''}>${st==='amigo'?'✓ Ya son amigos':st==='enviada'?'Solicitud enviada…':'Enviar solicitud de amistad'}</button>${st==='amigo'?'<button class="fbtn alt" id="fdel">Quitar de amigos</button>':''}`}
