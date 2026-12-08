@@ -243,7 +243,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .lspin.ok{animation:none;border-color:#2bd46a}.lspin.oculto{display:none}
 @keyframes lgira{to{transform:rotate(360deg)}}
 .tsep{margin:14px 4px 6px;font:900 13px system-ui;letter-spacing:1px;color:#9fb4d6}
-.tr.liga .n{font-size:13px}.tr.liga img.escu{width:50px;height:50px;object-fit:contain;margin:-3px}
+.tr.liga .n{font-size:13px}.tr img.escu{width:50px;height:50px;object-fit:contain;margin:-3px}
 .lescu{display:block;width:62px;height:62px;object-fit:contain;margin:0 auto 2px;filter:drop-shadow(0 2px 6px #0008)}
 .hliga{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;font-weight:900;color:#e8f0ff}.hliga img,.hliga .lgem{width:30px;height:30px;object-fit:contain;flex:none}.hliga .lgem{border-radius:8px;display:flex;align-items:center;justify-content:center;font:900 14px system-ui;color:#0b1428;background:var(--lc)}
 #lesc{display:block;width:84px;height:84px;object-fit:contain;margin:0 auto 6px}#lesc[hidden]{display:none}.tr.liga .lgem{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:900 20px system-ui;color:#0b1428;background:var(--lc)}
@@ -1609,7 +1609,7 @@ function drawTabla(){
   for(let r=L.length+1;r<=32;r++)h+=`<div class="tr off"><div class="n">#${r}</div><img alt="" src="${CROWN[FRAME_OF[tIdx(r)]]}" style="width:44px"><div class="p">Sin Rey todavía<small>Corona libre: la defienden los Guardianes</small></div></div>`;
   h+='<div class="tsep">RETADORES</div>';
   const rets=Object.entries(REINO.ret).map(([pv,x])=>({prov:pv,n:x.n,pts:x.pts}));if(soyRetador())rets.push({prov:mp,n:NAME,pts:LIGA.rp,yo:true});rets.sort((a,b)=>b.pts-a.pts);
-  h+=rets.length?rets.map(x=>`<div class="tr${x.yo?' trme':''}"><div class="n"></div><span class="lgem" style="--lc:#ff7a59">R</span><div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small>Retador de ${esc(x.prov)} · ${x.pts} puntos</small></div>${x.yo?'<div class="s y">Tú</div>':''}</div>`).join(''):'<p class="fnone">Nadie todavía. Se llega ganándole 2 de 3 al Guardián de tu provincia desde Diamante ★★★.</p>';
+  h+=rets.length?rets.map(x=>`<div class="tr${x.yo?' trme':''}"><div class="n"></div><img class="escu" alt="Retador" src="${ESCUDO_RET}"><div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small>Retador de ${esc(x.prov)} · ${x.pts} puntos</small></div>${x.yo?'<div class="s y">Tú</div>':''}</div>`).join(''):'<p class="fnone">Nadie todavía. Se llega ganándole 2 de 3 al Guardián de tu provincia desde Diamante ★★★.</p>';
   h+='<div class="tsep">DEBAJO DE LOS REYES · LIGAS</div>';
   for(let i=LIGA_ULT;i>=0;i--){const L=LIGAS[i],aqui=LIGA.fase==='liga'&&LIGA.l===i;
     h+=`<div class="tr liga${aqui?' trme':''}" style="--lc:${L.c}"><div class="n"></div>${escudoHTML(i)}<div class="p">${L.n} ★ a ★★★<small>${i===LIGA_ULT?'La última liga antes de los Reyes':i===0?'Donde empieza todo el mundo':'Sube ganando series de 2 de 3'}</small></div>${aqui?`<div class="s y">Tú: ${estrellas(LIGA.e)}</div>`:''}</div>`}
@@ -1653,7 +1653,7 @@ function startChallenge(r){
 const LIGAS=[{n:'Bronce',c:'#cd7f32'},{n:'Plata',c:'#c9d1dc'},{n:'Oro',c:'#ffcc33'},{n:'Platino',c:'#5fe0d0'},{n:'Diamante',c:'#7fb8ff'}];
 // escalones: Bronce ★ = 0 … Diamante ★★★ = ESC_TOPE, luego Retador y Rey
 // escudos de cada liga (hechos por la otra IA); los que faltan salen con la letra
-const ESCUDO={0:'img/liga_bronce.webp',1:'img/liga_plata.webp',3:'img/liga_platino.webp'};
+const ESCUDO={0:'img/liga_bronce.webp',1:'img/liga_plata.webp',2:'img/liga_oro.webp',3:'img/liga_platino.webp',4:'img/liga_diamante.webp'},ESCUDO_RET='img/liga_retador.webp';
 const escudoHTML=(i,cls)=>ESCUDO[i]?`<img class="${cls||'escu'}" alt="${LIGAS[i].n}" src="${ESCUDO[i]}">`:`<span class="lgem" style="--lc:${LIGAS[i].c}">${LIGAS[i].n[0]}</span>`;
 const ESC_TOPE=LIGAS.length*3-1,ESC_RET=ESC_TOPE+1,ESC_REY=ESC_TOPE+2,LIGA_ULT=LIGAS.length-1;
 const LIGA_CAL=10,LIGA_GANA=25,LIGA_PIERDE=10,LIGA_META=100,LIGA_VUELVE=70;
@@ -1669,7 +1669,7 @@ function ligaCard(){const c=$('lcard');if(!c)return;
   if(LIGA.fase!=='liga'){const k=reyDe(MYPROV);
     if(soyRey()){c.style.setProperty('--lc','#ffd23f');const n=estRey(LIGA.rp),sig=n<5?(n+1)*100:0;
       c.innerHTML=`<b>Rey #${myRank()}</b><span class="est">${n?'★'.repeat(n):'Rey'}</span><div class="lb"><i style="width:${sig?(LIGA.rp%100):100}%"></i></div><small>${LIGA.rp} puntos${sig?' · '+sig+' para '+'★'.repeat(n+1):' · ¡Rey de 5 estrellas!'}</small><small>Rey de ${esc(MYPROV)}</small>`}
-    else{c.style.setProperty('--lc','#ff7a59');c.innerHTML=`<b>Retador</b><small>Tienes ${LIGA.rp} puntos</small><small>Rey de ${esc(MYPROV)}: ${k?esc(k.n)+' con '+k.pts:'nadie'}</small><div class="lb"><i style="width:${k?Math.min(100,LIGA.rp/(k.pts+1)*100):100}%"></i></div><small>${k?'Te faltan '+Math.max(1,k.pts+1-LIGA.rp)+' para la corona':'¡Juega y la corona es tuya!'}</small>`}
+    else{c.style.setProperty('--lc','#ff7a59');c.innerHTML=`<img class="lescu" alt="" src="${ESCUDO_RET}"><b>Retador</b><small>Tienes ${LIGA.rp} puntos</small><small>Rey de ${esc(MYPROV)}: ${k?esc(k.n)+' con '+k.pts:'nadie'}</small><div class="lb"><i style="width:${k?Math.min(100,LIGA.rp/(k.pts+1)*100):100}%"></i></div><small>${k?'Te faltan '+Math.max(1,k.pts+1-LIGA.rp)+' para la corona':'¡Juega y la corona es tuya!'}</small>`}
     $('mchal').textContent='Buscar partida';return}
   $('mchal').textContent=ligaTope()&&LIGA.serie?'Jugar contra el Guardián':'Buscar partida';
   if(LIGA.l<0){c.style.setProperty('--lc','#ffd23f');c.innerHTML=`<b>Clasificación</b><small>Juega ${LIGA_CAL} partidas para saber en qué liga empiezas</small><div class="lb"><i style="width:${LIGA.cal/LIGA_CAL*100}%"></i></div><small>${LIGA.cal} de ${LIGA_CAL} jugadas · ${LIGA.calW} ganadas</small>`+(!BLOQUEOS?`<button class="lprueba" id="lprueba">Prueba: saltar a Diamante ★★★ con 90 puntos</button>`:'');if($('lprueba'))$('lprueba').onclick=()=>{Object.assign(LIGA,{cal:LIGA_CAL,l:LIGA_ULT,e:3,pts:90,serie:null,fase:'liga'});saveLiga();ligaCard();drawTabla()};return}
@@ -2034,6 +2034,7 @@ function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
 // la liga que sale en el perfil, con su escudo
 function ligaDePerfil(j){let t=null;
   if(j.yo){if(LIGA.fase==='liga'&&LIGA.l>=0)t=LIGA.l*3+LIGA.e-1}else if(typeof j.esc==='number'&&!j.r&&!j.ret)t=j.esc;
+  if(j.ret&&!j.r)return `<div class="hliga"><img alt="" src="${ESCUDO_RET}"><span>Retador</span></div>`;
   if(t===null)return '';const i=Math.floor(t/3);return `<div class="hliga">${escudoHTML(i)}<span>${LIGAS[i].n} ${estrellas(t%3+1)}</span></div>`}
 function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w/(j.w+j.l)*100):0,st=AMIGOS[j.id];
   let o=$('fprof');if(!o){o=document.createElement('div');o.id='fprof';document.body.appendChild(o)}
