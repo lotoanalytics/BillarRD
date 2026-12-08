@@ -593,8 +593,9 @@ const G={spin:{x:0,y:0},lastPocket:[null,null],challenge:null,turn:0,groups:[nul
 
 // grosor de cada taco nuevo (tira 2048x256): medio ancho en la mesa y ancho en la barra JALA
 const CUE_HW={9:11.9,8:13.4,7:12.1,0:13.9,2:8,3:9.2,4:16.7,5:10.6,6:12.8},CUE_BW={9:34,8:38,7:35,0:40,2:24,3:26,4:48,5:30,6:37};
-function isGuard(){return !!(G.challenge||G.provGame)}
-function OPP(){return isGuard()?'El Guardián':'La máquina'}
+function isGuard(){return !!(G.challenge||G.provGame||(G.liga&&G.liga.guard))}
+// nombre del rival en los mensajes: en Buscar partida es la persona, no «la máquina»
+function OPP(){return isGuard()?'El Guardián':G.liga&&G.liga.rival?G.liga.rival.n:'La máquina'}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random())}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1064,13 +1065,14 @@ function endShot(){
   const g2=G.groups[me];
   const lastMsg=assignLastPockets();
   const keep=!foul&&objs.length>0&&(!g2||objs.some(n=>isGroup(n,g2)));
+  if(me===0&&G.mst){G.mst.tiros++;if(foul)G.mst.faltas++;G.mst.bolas+=g2?objs.filter(n=>isGroup(n,g2)).length:objs.length}
   if(cueIn){cue.in=false;cue.sink=null;spotNear(cue,W/2,H*.82)}
   let m;
   if(foul){G.turn=ot;G.ballInHand=true;
     m='Falta: '+who.toLowerCase()+' '+why+'. '+(ot===0?'Tienes bola en mano.':OPP()+' tiene bola en mano.')}
   else if(keep){m=me===0?'¡Buena! Sigues tirando.':OPP()+' metió y sigue.';
     if(!g&&g2)m+=' '+(me===0?'Tú vas con las ':OPP()+' va con las ')+g2.toUpperCase()+'.'}
-  else{G.turn=ot;m=ot===0?'Te toca.':(isGuard()?'Turno del Guardián.':'Turno de la máquina.')}
+  else{G.turn=ot;m=ot===0?'Te toca.':(isGuard()?'Turno del Guardián.':'Turno de '+(G.liga&&G.liga.rival?G.liga.rival.n:'la máquina')+'.')}
   setMsg(m+(lastMsg?' '+lastMsg:''));next();
 }
 // regla de la última tronera: la 8 va donde cayó la última bola de tu grupo (la metas tú o el otro).
@@ -1090,6 +1092,7 @@ function over(w,why){
   $('ot').textContent=w===0?'¡Ganaste!':(isGuard()?'Ganó el Guardián':G.liga?'Ganó '+G.liga.rival.n:'Ganó la máquina');$('op').textContent=why;
   $('tomap').hidden=!G.challenge&&!G.provGame&&(!G.liga||G.liga.casual);
   if(G.liga&&G.liga.rival&&G.liga.rival.id)anotarJugador(G.liga.rival.id,w!==0);
+  if(G.liga&&!G.liga.guard)medirPartida(w===0);
   if(G.liga&&G.liga.casual){$('ot').textContent=w===0?'¡Le ganaste a '+G.liga.rival.n+'!':'Ganó '+G.liga.rival.n;$('op').textContent=why+' '+casualOver(w)}
   else if(G.liga){const[t,m]=ligaOver(w);$('ot').textContent=t||(w===0?'¡Le ganaste a '+G.liga.rival.n+'!':'Ganó '+G.liga.rival.n);$('op').textContent=why+' '+m;window.updHA&&window.updHA()}
   if(G.provGame&&!G.challenge){const n=G.provGame.name;
@@ -1103,6 +1106,7 @@ function over(w,why){
   setTimeout(()=>{$('over').hidden=false},700);
 }
 function newGame(){
+  G.mst={tiros:0,bolas:0,faltas:0};
   window.updHA&&window.updHA();
   {const want=G.challenge?(G.challenge.rank===1?2:G.challenge.rank<=3?3:G.challenge.rank<=8?4:G.challenge.rank<=16?5:6):theme;if(want!==tableTheme&&typeof buildTable==='function'){tableTheme=want;buildTable()}}
   rack();G.groups=[null,null];G.lastPocket=[null,null];pocketSeq=0;G.spin={x:0,y:0};G.isBreak=true;G.ballInHand=true;G.kitchen=true;G.aiAnim=null;shot=null;G.pull=0;
@@ -1144,8 +1148,8 @@ function aiTargets(){
 }
 function aiTurn(){
   if(G.state!=='ai')return;
-  if(G.challenge||G.provGame||(G.liga&&G.liga.exp))return guardianTurn();G.aiSpin=0;
-  const lvl=G.liga?G.liga.lvl:+$('diff').value,noise=G.challenge?guardNoise(G.challenge.rank):[.03,.012,.004][lvl];
+  if(G.challenge||G.provGame||(G.liga&&(G.liga.guard||G.liga.exp)))return guardianTurn();G.aiSpin=0;
+  const lvl=G.liga?G.liga.lvl:+$('diff').value,noise=G.challenge?guardNoise(G.challenge.rank):G.liga&&G.liga.med?RUIDO_NIVEL[Math.min(9,G.liga.med)-1]:[.03,.012,.004][lvl];
   let angle,speed;
   $('turn').textContent='Pensando…';
   if(G.isBreak){cue.x=W/2+(Math.random()-.5)*120;cue.y=H*.82;angle=Math.atan2(apex.y-cue.y,apex.x-cue.x)+gauss()*.006;speed=powerToSpeed(100)*.93}
@@ -1251,7 +1255,7 @@ function guardianHand(){ // bola en mano: busca el mejor sitio
     const cs=candidates(balls,x,y);const s=cs.length?cs[0].geo+.4*(cs[1]?cs[1].geo:0):0;if(!best||s>best.s)best={x,y,s}}
   if(best){cue.x=best.x;cue.y=best.y;cue.px=best.x;cue.py=best.y}}
 function guardianTurn(){
-  $('turn').textContent='Guardián pensando…';
+  $('turn').textContent=G.liga&&!G.liga.guard?'Pensando…':'Guardián pensando…';
   if(G.isBreak){cue.x=W/2+(Math.random()-.5)*80;cue.y=H*.82;return aimAndShoot(Math.atan2(apex.y-cue.y,apex.x-cue.x)+gauss()*.004,powerToSpeed(100)*.95)}
   if(G.ballInHand)guardianHand();
   guardianPlan(j=>{if(!j){const t=grpTargets(balls,G.groups[1])[0];return aimAndShoot(Math.atan2(t.y-cue.y,t.x-cue.x),2/UNIT,0)}
@@ -1259,7 +1263,7 @@ function guardianTurn(){
 function aimAndShoot(angle,speed,spin){
   if(G.state!=='ai')return;G.aiSpin=spin||0;
   const power=clamp(speedToPower(speed),2,100);let d=angle-G.aim;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
-  G.aiAnim={from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};hud();$('turn').textContent='Turno del Guardián'}
+  G.aiAnim={from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};hud();$('turn').textContent=G.liga&&!G.liga.guard?'Turno de '+G.liga.rival.n:'Turno del Guardián'}
 /* ---------- dibujo ---------- */
 function castRay(x,y,a){
   const dx=Math.cos(a),dy=Math.sin(a);let bt=Infinity,hit=null;
@@ -1369,7 +1373,7 @@ function hud(){window.updRival&&window.updRival();
     $('t'+i).innerHTML=h;
   }
   const mine=G.state==='aim'&&G.turn===0;
-  $('turn').textContent=G.state==='over'?'Fin':G.state==='moving'?'…':G.turn===0?'Tu turno':(isGuard()?'Turno del Guardián':'Turno de la máquina');
+  $('turn').textContent=G.state==='over'?'Fin':G.state==='moving'?'…':G.turn===0?'Tu turno':(isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+G.liga.rival.n:'Turno de la máquina');
   $('diff').disabled=!!G.challenge;
   {const sw=$('spinw');if(sw)sw.classList.toggle('off',!(G.state==='aim'&&G.turn===0))}
   $('pbar').classList.toggle('off',!mine);$('wheel').classList.toggle('off',!mine);
@@ -1607,6 +1611,26 @@ function ligaCard(){const c=$('lcard');if(!c)return;
   if((LIGA.racha||0)>=3)h+=`<small style="color:#ffb347">🔥 Racha de ${LIGA.racha} ganadas</small>`;
   if(typeof BLOQUEOS!=='undefined'&&!BLOQUEOS&&!ligaTope())h+=`<button class="lprueba" id="lprueba">Prueba: saltar a Diamante ★★★ con 90 puntos</button>`;
   c.innerHTML=h;if($('lprueba'))$('lprueba').onclick=()=>{Object.assign(LIGA,{cal:LIGA_CAL,l:3,e:3,pts:90,serie:null,fase:'liga'});saveLiga();ligaCard();drawTabla()}}
+/* ---------- Medidor escondido (coeficiente) ----------
+   Cada jugador tiene un medidor de 0 a 100 que NADIE ve. Mide qué tan bueno es de verdad:
+   gana o pierde, cuántas bolas mete, cuántas mete por tiro y cuántas faltas hace, contra qué nivel de máquina.
+   Las máquinas de Buscar partida (inicio y Mapa de Reyes) tienen 10 niveles escondidos:
+   1 falla mucho … 9 casi no falla; 10 juega igual que los Guardianes (pero no es un Guardián).
+   Regla del dueño: te pone tu nivel; si pierdes 2 seguidas te baja uno; si ganas 2 seguidas te sube uno.
+   Si el medidor dice que estás 3 niveles o más lejos, también te acerca uno. */
+let MED={cap:30,nivel:3,g:0,p:0,jugadas:0};try{Object.assign(MED,JSON.parse(localStorage.getItem('billar_medidor')||'{}'))}catch(_){}
+const saveMed=()=>{try{localStorage.setItem('billar_medidor',JSON.stringify(MED))}catch(_){}};
+const RUIDO_NIVEL=[.07,.05,.036,.026,.018,.012,.008,.005,.003];
+const nivelDeCap=c=>Math.max(1,Math.min(10,1+Math.floor(c/100*10)));
+function medirPartida(gano){const m=G.mst||{tiros:0,bolas:0,faltas:0},bolas=Math.min(7,m.bolas);
+  const rend=.5*(gano?1:0)+.25*(bolas/7)+.15*Math.min(1,bolas/Math.max(1,m.tiros))+.1*(1-Math.min(1,m.faltas/3));
+  const obs=Math.max(0,Math.min(100,(MED.nivel-1)/9*100+(rend-.5)*60));
+  MED.cap=Math.round((MED.cap*.8+obs*.2)*10)/10;MED.jugadas++;
+  if(gano){MED.g++;MED.p=0;if(MED.g>=2){MED.nivel=Math.min(10,MED.nivel+1);MED.g=0}}
+  else{MED.p++;MED.g=0;if(MED.p>=2){MED.nivel=Math.max(1,MED.nivel-1);MED.p=0}}
+  const ideal=nivelDeCap(MED.cap);if(Math.abs(ideal-MED.nivel)>=3)MED.nivel+=ideal>MED.nivel?1:-1;
+  saveMed()}
+const lvlDeNivel=n=>n<=3?0:n<=6?1:2;
 /* Partidas normales (Buscar partida del inicio): no cambian tu liga ni tu puesto en el mapa.
    Te toca gente de tu nivel de experiencia (±1); con racha de 3+ ganadas, alguien 2 a 4 niveles más arriba. */
 let CAS={racha:0,w:0,l:0};try{Object.assign(CAS,JSON.parse(localStorage.getItem('billar_casual')||'{}'))}catch(_){}
@@ -1615,7 +1639,7 @@ function buscarCasual(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.ra
   jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,foto:jc.foto,nv:nvr,tit:'Nivel '+nvr,casual:true};
   const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent='Partida normal · Nivel '+mio+' · no cambia tu puesto en el mapa';o.hidden=false;
   setTimeout(()=>{$('lspin').className='lspin ok';$('lbt').textContent='¡Rival encontrado!';$('lbp').textContent=rival.n+' · '+rival.prov+' · Nivel '+nvr+(CAS.racha>=3?' · 🔔 Por tu racha te tocó alguien más fuerte':'');
-    setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:Math.min(2,dif),exp:dif===3,rival,casual:true};breaker=0;G.score=[0,0];newGame();
+    setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:MED.nivel>=10,rival,casual:true};breaker=0;G.score=[0,0];newGame();
       setMsg('Partida normal contra '+rival.n+' (nivel '+nvr+'). ¡Tú rompes!')},1100)},1400)}
 function casualOver(w){const gano=w===0;CAS.racha=gano?Math.max(0,CAS.racha)+1:Math.min(0,CAS.racha)-1;CAS[gano?'w':'l']++;saveCas();
   return 'Partida normal: no cambia tu liga ni tu puesto en el mapa.'+(CAS.racha>=3?' 🔥 Racha de '+CAS.racha+': la próxima te toca alguien más fuerte.':'')}
@@ -1645,7 +1669,7 @@ function buscarLiga(){
     setMsg('Serie contra el Guardián de '+MYPROV+' ('+LIGA.serie.w+'-'+LIGA.serie.l+'). Gana 2 de 3. ¡Tú rompes!');return}
   const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent=real?(soyRey()?'Rey de '+MYPROV:'Retador')+' · solo contra Retadores y Reyes':LIGA.l<0?'Partida de clasificación '+(LIGA.cal+1)+' de '+LIGA_CAL:ligaNombre()+(LIGA.serie?' · Serie para subir':'');o.hidden=false;
   setTimeout(()=>{$('lspin').className='lspin ok';$('lbt').textContent='¡Rival encontrado!';$('lbp').textContent=rival.n+' · '+rival.tit+((LIGA.racha||0)>=3?' · 🔔 Por tu racha te tocó alguien más fuerte':'');
-    setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl,exp,rival};breaker=0;G.score=[0,0];newGame();
+    setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:MED.nivel>=10,rival};breaker=0;G.score=[0,0];newGame();
       setMsg((real?(soyRey()?'Rey':'Retador')+' · '+LIGA.rp+' puntos':LIGA.l<0?'Clasificación '+(LIGA.cal+1)+'/'+LIGA_CAL:ligaNombre())+' contra '+rival.n+'. ¡Tú rompes!')},1100)},1400)}
 function ligaOver(w){const gano=w===0;let t='',m='';
   LIGA.racha=gano?Math.max(0,LIGA.racha||0)+1:Math.min(0,LIGA.racha||0)-1;
