@@ -647,7 +647,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div class="apres" id="apres"></div>
   <button class="apgo" id="apgo">Buscar partida</button></div></div>
 <div id="lbusca" hidden><div class="card"><div class="lspin" id="lspin"></div><img id="lesc" alt="" hidden><h2 id="lbt">Buscando rival…</h2><p id="lbp"></p></div></div>
-<div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o retar a los reyes.</p><button id="soonok">Entendido</button></div></div>
+<div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o subir en el Mapa de Reyes.</p><button id="soonok">Entendido</button></div></div>
 
 <div id="over" hidden><div class="card"><h2 id="ot">¡Ganaste!</h2><p id="op"></p><button id="again">Jugar otra vez</button><button id="tohome" style="margin-top:8px;background:#22385e;color:#fff">Inicio</button><button id="tomap" style="margin-top:8px;background:#22385e;color:#fff">Ver mapa de reyes</button></div></div>
 <div id="mapa">
@@ -1776,19 +1776,7 @@ function callout(name){selP=name;const mp=getProv(),r=myRank(),mine=name===mp&&r
   $('callout').innerHTML=mine?`<b>${esc(name.toUpperCase())} - Corona #${r}</b><span>▪ Rey: TÚ · ${LIGA.rp} puntos</span><span>▪ Si un Retador te pasa en puntos</span><span>▪ se queda con tu corona</span>`
     :k?`<b>${esc(name.toUpperCase())} - Corona #${rangoDe(name)}</b><span>▪ Rey: ${esc(k.n)}</span><span>▪ ${k.pts} puntos · ${estReyTxt(k.pts)}</span><span>▪ Toca su círculo para ver su perfil</span>`
     :`<b>${esc(name.toUpperCase())}</b><span>▪ ${name===mp?'Tu provincia, sin Rey':'Sin Rey todavía'}</span><span>▪ La defiende el Guardián</span><span>▪ Se gana llegando a Diamante ★★★</span>`}
-function provCard(name){
-  callout(name);const mp=getProv(),r=myRank(),mine=name===mp&&r>0,c=$('mcard');c.hidden=false;
-  if(mine)c.innerHTML=`<h3>${esc(name.toUpperCase())} · Tu provincia</h3><ul><li>Rey: <b style="color:#ffd23f">TÚ</b>, Corona #${r}</li>
-      <li>Aquí sales con tu foto y tu marco.</li><li>El que quiera tu corona te tiene que desafiar a ti (cuando el juego sea en línea).</li></ul>
-      <div class="row"><button class="bno" id="cx">Cerrar</button></div>`;
-  else c.innerHTML=`<h3>${esc(name.toUpperCase())}</h3><ul><li>${name===mp?'Es tu provincia'+(soyRetador()?': eres su Retador ('+LIGA.rp+' puntos).':', pero todavía no eres Rey.'):'Esta provincia no tiene Rey todavía.'}</li>
-      <li>La defiende el <b>Guardián</b>, una máquina. Para ser Rey hay que llegar a <b>Diamante ★★★</b> con «Buscar partida» y ganarle 2 de 3. Aquí puedes practicar contra él.</li></ul>
-      <div class="row"><button class="bno" id="cx">Cerrar</button><button class="bgo" id="cg">Jugar contra el Guardián</button></div>
-      ${name!==mp?'<div class="row" style="margin-top:8px"><button class="bpr" id="cm">Esta es mi provincia</button></div>':''}`;
-  $('cx').onclick=()=>{c.hidden=true};
-  if($('cg'))$('cg').onclick=()=>startGuardian(name);
-  if($('cm'))$('cm').onclick=()=>{window.setMyProv&&window.setMyProv(name);drawMap();provCard(name)};
-}
+// (el dueño quitó la ventana de provincia con «Jugar contra el Guardián» y «Esta es mi provincia»: tocar una provincia solo muestra el cuadrito; al Guardián se le juega solo en la serie de Diamante ★★★)
 function rankCard(r){
   const mp=getProv(),me=owned(r),ok=canPlay(r),rec=REY.rec[r]||[0,0],stars=Math.max(1,Math.round((33-r)/32*5)),c=$('mcard');setTab('map');c.hidden=false;
   c.innerHTML=`<h3>CORONA #${r}</h3><ul>
@@ -1846,7 +1834,7 @@ function openMap(){ligaCard();$('mapa').hidden=false;$('home').hidden=true;$('mc
 function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('mview').hidden=t!=='map';$('tview').hidden=t!=='tab';$('mrank').textContent=t==='tab'?'Ver el mapa':'Clasificación';if(t==='map')fitMap()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 // tocar el círculo de un Rey abre su perfil; tocar el escudo de una provincia sin rey abre su tarjeta
-$('mimg').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(!g)return;if(g.classList.contains('me')){callout(g.dataset.p);verPerfil(yo())}else if(g.classList.contains('rey')){callout(g.dataset.p);verPerfil(perfilRey(reyDe(g.dataset.p)))}else provCard(g.dataset.p)});
+$('mimg').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(!g)return;if(g.classList.contains('me')){callout(g.dataset.p);verPerfil(yo())}else if(g.classList.contains('rey')){callout(g.dataset.p);verPerfil(perfilRey(reyDe(g.dataset.p)))}else{$('mcard').hidden=true;callout(g.dataset.p)}});  // regla del dueño: tocar un Rey abre su perfil; una provincia sin Rey solo muestra el cuadrito de arriba. Al Guardián solo se le juega en la serie de Diamante ★★★
 $('tview').addEventListener('click',e=>{if(e.target.closest('#vdiv')){verDivisiones();return}const g=e.target.closest('[data-rp]');if(g){verPerfil(perfilRey(reyDe(g.dataset.rp)));return}const t=e.target.closest('[data-tj]');if(t)verPerfil(t.dataset.tj==='yo'?yo():jugador(t.dataset.tj))});
 $('mrank').onclick=()=>setTab($('tview').hidden?'tab':'map');
 // la tarjeta de la provincia va en el panel de los botones
