@@ -1953,14 +1953,14 @@ window.addEventListener('resize',()=>applyPMarco());
    Buscar jugadores, ver su perfil (con su marco, nivel y récord) y mandar solicitud.
    Sin servidor todavía: los jugadores son de PRUEBA y aceptan solos. */
 const JUGADORES_PRUEBA=[
-  {id:'p1',n:'El Tigre',prov:'Santo Domingo',xp:9800,r:2,w:312,l:140,pm:'dragon'},
-  {id:'p2',n:'La Bruja 8',prov:'Santiago',xp:7200,r:5,w:240,l:101,pm:'dragon'},
-  {id:'p3',n:'Yeyo Billar',prov:'La Vega',xp:4100,r:9,w:180,l:95,pm:''},
-  {id:'p4',n:'Chico Efecto',prov:'San Pedro de Macorís',xp:3300,r:20,w:150,l:88,pm:''},
-  {id:'p5',n:'Mami Taco',prov:'Puerto Plata',xp:2100,r:0,w:96,l:70,pm:''},
-  {id:'p6',n:'Reina del Paño',prov:'Duarte',xp:1500,r:0,w:61,l:44,pm:''},
-  {id:'p7',n:'Junior RD',prov:'San Cristóbal',xp:700,r:0,w:40,l:38,pm:''},
-  {id:'p8',n:'Papi Banda',prov:'La Romana',xp:200,r:0,w:12,l:15,pm:''}];
+  {id:'p1',n:'El Tigre',prov:'Santo Domingo',xp:9800,r:0,w:312,l:140,pm:'dragon',esc:13},
+  {id:'p2',n:'La Bruja 8',prov:'Santiago',xp:7200,r:0,w:240,l:101,pm:'dragon',esc:12},
+  {id:'p3',n:'Yeyo Billar',prov:'La Vega',xp:4100,r:0,w:180,l:95,pm:'',esc:10},
+  {id:'p4',n:'Chico Efecto',prov:'San Pedro de Macorís',xp:3300,r:0,w:150,l:88,pm:'',esc:8},
+  {id:'p5',n:'Mami Taco',prov:'Puerto Plata',xp:2100,r:0,w:96,l:70,pm:'',esc:6},
+  {id:'p6',n:'Reina del Paño',prov:'Duarte',xp:1500,r:0,w:61,l:44,pm:'',esc:5},
+  {id:'p7',n:'Junior RD',prov:'San Cristóbal',xp:700,r:0,w:40,l:38,pm:'',esc:3},
+  {id:'p8',n:'Papi Banda',prov:'La Romana',xp:200,r:0,w:12,l:15,pm:'',esc:1}];
 /* Íconos de provincia (los hace la otra IA; se van agregando). Sirven en vez de foto. */
 const ICONOS={'Azua':'img/prov_azua.webp','Bahoruco':'img/prov_bahoruco.webp','Barahona':'img/prov_barahona.webp','Dajabón':'img/prov_dajabon.webp','Distrito Nacional':'img/prov_dn.webp','Duarte':'img/prov_duarte.webp','Elías Piña':'img/prov_eliaspina.webp','El Seibo':'img/prov_elseibo.webp','Espaillat':'img/prov_espaillat.webp','Hato Mayor':'img/prov_hatomayor.webp','Hermanas Mirabal':'img/prov_hmirabal.webp','Independencia':'img/prov_independencia.webp','La Altagracia':'img/prov_altagracia.webp','La Romana':'img/prov_laromana.webp','La Vega':'img/prov_lavega.webp','María Trinidad Sánchez':'img/prov_mtsanchez.webp','Monseñor Nouel':'img/prov_mnouel.webp','Monte Cristi':'img/prov_montecristi.webp','Monte Plata':'img/prov_monteplata.webp','Pedernales':'img/prov_pedernales.webp'};
 const ICONO_LISTA=Object.entries(ICONOS);
@@ -2035,7 +2035,7 @@ function drawSide(){if(!$('hsav'))return;const ams=JUGADORES_PRUEBA.filter(j=>AM
   $('hsclan').textContent=CLAN?CLAN.tag:'🛡️';$('hscN').textContent=CLAN?CLAN.n:'Crea o únete a un clan'}
 function abrirSeccion(p){openMenu();document.querySelector('#mlist [data-p="'+p+'"]').click()}
 function amigoRow(j){const st=AMIGOS[j.id],nv=nivelDe(j.xp).n;
-  return `<button class="frow" data-j="${j.id}">${pfHTML(j.r,'',44,null,j)}<span class="fi"><b>${esc(j.n)}</b><small>Nivel ${nv}${j.r?' · Rey #'+j.r:''}${j.prov?' · '+esc(j.prov):''}</small></span><em class="${st||''}">${st==='amigo'?'Amigo':st==='enviada'?'Enviada':'Ver'}</em></button>`}
+  return `<button class="frow" data-j="${j.id}">${pfHTML(j.r,'',44,null,j)}<span class="fi"><b>${esc(j.n)}</b><small>Nivel ${nv}${j.r?' · Rey #'+j.r:j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):''}${j.prov?' · '+esc(j.prov):''}</small></span><em class="${st||''}">${st==='amigo'?'Amigo':st==='enviada'?'Enviada':'Ver'}</em></button>`}
 function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
   let js=JUGADORES_PRUEBA.filter(j=>!q||j.n.toLowerCase().includes(q)||j.prov.toLowerCase().includes(q));
   if(tab==='m')js=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]);
