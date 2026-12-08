@@ -1714,7 +1714,7 @@ const NOMBRES_RIVAL=['El Tigre','La Bruja 8','Yeyo Billar','Chico Efecto','Mami 
    te pone con alguien un poco más fuerte (+1; con 5 o más, +2), y si le ganas te da más puntos.
    Con 3 o más perdidas seguidas te pone con alguien un poquito más suave (-1). */
 const escalonTxt=t=>t>=ESC_REY?'Rey':t>=ESC_RET?'Retador':LIGAS[Math.floor(t/3)].n+' '+estrellas(t%3+1);
-function miEscalon(){return LIGA.fase==='rey'?ESC_REY:LIGA.fase==='retador'?ESC_RET:LIGA.l<0?Math.max(0,Math.min(ESC_TOPE,5+LIGA.calW-(LIGA.cal-LIGA.calW))):LIGA.l*3+LIGA.e-1}
+function miEscalon(){return LIGA.fase==='rey'?ESC_REY:LIGA.fase==='retador'?ESC_RET:LIGA.l<0?Math.max(0,Math.min(ESC_TOPE,7+LIGA.calW-(LIGA.cal-LIGA.calW))):LIGA.l*3+LIGA.e-1}
 function ajusteRacha(r){return r>=5?2:r>=3?1:r<=-3?-1:0}
 function escalonRival(mio,racha,tope){const j=Math.random();let t=mio+ajusteRacha(racha)+(j<.15?-1:j>.85?1:0);return Math.max(0,Math.min(tope,t))}
 const dificultadDe=t=>t<=3?0:t<=7?1:t<=11?2:3;  // 3 = experto (Guardián)
