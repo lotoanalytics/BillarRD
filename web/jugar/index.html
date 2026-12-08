@@ -207,6 +207,29 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .frow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;margin-bottom:8px;border-radius:14px;border:1px solid #2d4a7a;background:#10203f;color:#fff;text-align:left;cursor:pointer;font:inherit}
 .frow .fi{flex:1;min-width:0}.frow .fi b{display:block;font-size:15px}.frow .fi small{color:#9fb4d6;font-size:12px}
 .frow em{font-style:normal;font-size:12px;font-weight:700;padding:5px 9px;border-radius:10px;background:#22385e;color:#cfe0ff}.frow em.amigo{background:#1d6b3a;color:#fff}.frow em.enviada{background:#6b5a1d;color:#ffe9a8}
+.hside{display:none}
+@media (orientation:landscape) and (max-height:600px){
+ #home{grid-template-columns:auto 1fr clamp(130px,17vw,190px)!important}
+ .hlogo{grid-column:3!important}
+ .hcar{grid-column:1/3!important}
+ .hside{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:10px;height:100%;padding:4px 0 6px}
+}
+.hsb{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:18px;border:1.5px solid var(--g);
+ background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--g) 30%,transparent),#0b1428 70%);color:#fff;font:inherit;cursor:pointer;box-shadow:0 0 14px color-mix(in srgb,var(--g) 45%,transparent)}
+.hsb:active{transform:scale(.96)}
+.hsb b{font:italic 900 17px system-ui;letter-spacing:.5px;color:var(--g)}
+.hsb small{font-size:11px;color:#b9c8e2;text-align:center;line-height:1.2}
+.hsav{display:flex;justify-content:center;min-height:40px}.hsav img,.hsav i{width:40px;height:40px;border-radius:50%;border:2px solid #0b1428;margin-left:-12px;object-fit:cover;background:#22385e;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:16px;color:#cfe0ff}
+.hsav :first-child{margin-left:0}
+.hsclan{display:flex;align-items:center;justify-content:center;min-width:52px;height:44px;padding:0 10px;border-radius:12px;background:#2a1450;border:1px solid #c06bff88;font:900 18px system-ui;color:#f0d9ff}
+.cform{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;margin-bottom:10px}
+.cform input{padding:11px 12px;border-radius:12px;border:1px solid #2d4a7a;background:#0b1730;color:#fff;font:inherit;font-size:15px}
+.cform button{padding:0 16px;border-radius:12px;border:0;background:#ffd23f;color:#1a1400;font:900 15px system-ui}
+.ctag{display:flex;align-items:center;justify-content:center;width:52px;height:44px;border-radius:12px;background:#2a1450;border:1px solid #c06bff88;font:900 15px system-ui;color:#f0d9ff;flex:none}
+.cmine{padding:14px;border-radius:16px;border:1px solid #c06bff88;background:radial-gradient(ellipse at 50% 0%,#3a1a66,#10203f 75%);margin-bottom:10px;text-align:center}
+.cmine .ctag{display:inline-flex;margin-bottom:6px;width:auto;padding:0 14px}
+.cmine h4{margin:0;font-size:20px}.cmine p{margin:4px 0 0;color:#b9c8e2;font-size:13px}
+.cleave{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid #7a2d3a;background:#2a0f16;color:#ffb3c0;font:inherit;font-weight:700}
 .fnone{color:#9fb4d6;text-align:center;margin:20px 0}
 #fprof{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}#fprof[hidden]{display:none}
 .fbox{width:min(560px,100%);max-height:100%;overflow:auto;background:#0b1428;border:1px solid #2d4a7a;border-radius:20px;padding:12px;color:#fff}
@@ -454,6 +477,10 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
     <button class="hcard" data-m="online" style="--g:#3fa8ff"><span class="hlock" data-need="online"></span><img alt="" src="img/modo_online.webp"><span class="ht"><b>BUSCAR PARTIDA</b><small>Juega online contra cualquier jugador</small></span></button>
     <button class="hcard" data-m="reyes" style="--g:#ffcf4a"><span class="hlock" data-need="reyes"></span><img alt="" src="img/modo_reyes.webp"><span class="ht"><b>MAPA DE REYES</b><small>Reta a los guardianes de las 32 provincias</small></span></button>
   </div>
+  <div class="hside" id="hside">
+    <button class="hsb" id="hsAmigos" style="--g:#3fa8ff"><b>AMIGOS</b><span class="hsav" id="hsav"></span><small id="hsaN">Busca jugadores</small></button>
+    <button class="hsb" id="hsClan" style="--g:#c06bff"><b>CLANES</b><span class="hsclan" id="hsclan">🛡️</span><small id="hscN">Crea o únete a un clan</small></button>
+  </div>
   <div class="hdots" id="hdots" hidden><i></i><i></i><i></i></div>
   <div class="hdiff" id="hdiff" hidden><button data-d="0">Fácil</button><button data-d="1">Normal</button><button data-d="2">Difícil</button></div>
   <button class="hplay" id="hplay" hidden>JUGAR</button>
@@ -468,6 +495,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
       <button class="mi" data-p="amigos"><i class="ic ic-friends"></i><span><b>Amigos</b><small>Busca jugadores y mira sus perfiles</small></span></button>
       <button class="mi" data-p="cosas"><i class="ic ic-bag"></i><span><b>Colección</b><small>Tus mesas, tus tacos y tus marcos</small></span></button>
       <button class="mi" data-p="reglas"><i class="ic ic-book"></i><span><b>Cómo se juega</b><small>Reglas y controles</small></span></button>
+      <button class="mi" data-p="clanes" hidden><i class="ic ic-friends"></i><span><b>Clanes</b><small>Tu clan</small></span></button>
       <button class="mi" data-p="ajustes"><i class="ic ic-gear"></i><span><b>Ajustes</b><small>Volumen, música y vibración</small></span></button>
     </div>
     <div id="mpanel" hidden><button class="mback" id="mback">‹ Volver</button><h3 id="mptitle"></h3><div id="mpbody"></div></div>
@@ -1602,6 +1630,10 @@ const PANELS={
     <div class="mtabs" id="ftabs"><button class="on" data-f="b">Buscar</button><button data-f="m">Mis amigos</button></div>
     <button class="fme" id="fme">Ver cómo me ven los demás</button>
     <div id="flist"></div>`],
+  clanes:['Clanes',()=>`<div class="cform"><input id="cnom" maxlength="22" placeholder="Nombre de tu clan" autocomplete="off"><input id="ctag" maxlength="4" placeholder="Siglas" autocomplete="off"><button id="cnew">Crear</button></div>
+    <div class="mtabs" id="cltabs"><button class="on" data-f="b">Buscar clanes</button><button data-f="m">Mi clan</button></div>
+    <input id="cq" class="fq" placeholder="Busca por nombre, siglas o provincia" autocomplete="off">
+    <div id="clist"></div><p style="margin-top:8px;color:#9fb4d6;font-size:12px">Por ahora los clanes son de prueba: te aceptan solos y tu clan se guarda en este celular. Con el servidor serán de verdad.</p>`],
   cosas:['Colección',()=>`<div class="mtabs" id="ctabs"><button class="on" data-c="m">Mesas</button><button data-c="t">Tacos</button><button data-c="f">Marcos</button></div><div class="mgrid" id="cgrid"></div>`],
   reglas:['Cómo se juega',()=>`<h4>Objetivo</h4><p>Es billar bola 8. Uno va con las lisas (1 al 7) y el otro con las rayadas (9 al 15). Gana quien meta todas las suyas y después la 8.</p>
     <h4>Turnos</h4><p>Sigues tirando mientras metas bolas tuyas sin hacer falta. La primera bola que metas decide si eres lisas o rayadas.</p>
@@ -1640,7 +1672,7 @@ const JUGADORES_PRUEBA=[
   {id:'p7',n:'Junior RD',prov:'San Cristóbal',xp:700,r:0,w:40,l:38,pm:''},
   {id:'p8',n:'Papi Banda',prov:'La Romana',xp:200,r:0,w:12,l:15,pm:''}];
 let AMIGOS={};try{AMIGOS=JSON.parse(localStorage.getItem('billar_amigos')||'{}')}catch(_){}
-const saveAmigos=()=>{try{localStorage.setItem('billar_amigos',JSON.stringify(AMIGOS))}catch(_){}};
+const saveAmigos=()=>{try{localStorage.setItem('billar_amigos',JSON.stringify(AMIGOS))}catch(_){}drawSide()};
 function yo(){let r=0;try{r=myRank()}catch(_){}return{id:'yo',n:NAME,prov:MYPROV,xp:STATS.xp,r,w:STATS.w,l:STATS.l,pm:PMARCO,yo:true}}
 // títulos que se ganan en el juego (se irán agregando más)
 function titulos(j){const t=[],nv=nivelDe(j.xp).n;
@@ -1651,6 +1683,37 @@ function titulos(j){const t=[],nv=nivelDe(j.xp).n;
   if(j.w>=100)t.push(['🔥','100 victorias']);else if(j.w>=10)t.push(['🔥','10 victorias']);
   if(!t.length)t.push(['🎱','Novato']);
   return t}
+/* ---------- Clanes ----------
+   Grupos de jugadores con nombre y siglas. Sin servidor todavía: los clanes son de PRUEBA
+   y te aceptan solos; el clan que crees se guarda solo en tu celular. */
+const CLANES_PRUEBA=[
+  {id:'c1',n:'Los Reyes del Cibao',tag:'RDC',prov:'Santiago',m:24,copas:8120,lema:'El Cibao no se rinde'},
+  {id:'c2',n:'Capitaleños 8',tag:'CAP8',prov:'Distrito Nacional',m:31,copas:9650,lema:'Bola 8, bola nuestra'},
+  {id:'c3',n:'Banda Este',tag:'BES',prov:'La Romana',m:12,copas:4310,lema:'Del Este pa\' to\' el país'},
+  {id:'c4',n:'Tacos de Oro',tag:'ORO',prov:'Puerto Plata',m:18,copas:6020,lema:'Puro efecto'},
+  {id:'c5',n:'Sur Bravo',tag:'SUR',prov:'Barahona',m:9,copas:2875,lema:'Del Sur con fuerza'}];
+let CLAN=null;try{CLAN=JSON.parse(localStorage.getItem('billar_clan')||'null')}catch(_){}
+const saveClan=()=>{try{localStorage.setItem('billar_clan',JSON.stringify(CLAN))}catch(_){}drawSide()};
+function clanRow(c){const mio=CLAN&&CLAN.id===c.id;return `<button class="frow crow" data-cl="${c.id}"><span class="ctag">${esc(c.tag)}</span><span class="fi"><b>${esc(c.n)}</b><small>${c.m} miembros · ${fmtM(c.copas)} copas · ${esc(c.prov)}</small></span><em class="${mio?'amigo':''}">${mio?'Tu clan':'Unirme'}</em></button>`}
+function clanesView(tab,q){const L=$('clist');q=(q||'').trim().toLowerCase();
+  if(tab==='m'){
+    if(!CLAN){L.innerHTML=`<p class="fnone">Todavía no tienes clan. Crea el tuyo arriba o únete a uno en «Buscar clanes».</p>`;return}
+    const ams=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]==='amigo').slice(0,4);
+    L.innerHTML=`<div class="cmine"><span class="ctag">${esc(CLAN.tag)}</span><h4>${esc(CLAN.n)}</h4><p>${CLAN.m} ${CLAN.m===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p></div>
+      ${amigoRow(yo())}${ams.map(amigoRow).join('')}
+      <button class="cleave" id="cleave">Salir del clan</button>`;
+    L.onclick=e=>{if(e.target.closest('#cleave')){toast('Saliste de '+CLAN.n);CLAN=null;saveClan();clanesView('m');return}
+      const x=e.target.closest('[data-j]');if(x)verPerfil(x.dataset.j==='yo'?yo():JUGADORES_PRUEBA.find(j=>j.id===x.dataset.j),()=>clanesView('m'))};return}
+  const cs=CLANES_PRUEBA.filter(c=>!q||c.n.toLowerCase().includes(q)||c.tag.toLowerCase().includes(q)||c.prov.toLowerCase().includes(q));
+  L.innerHTML=cs.length?cs.map(clanRow).join(''):`<p class="fnone">No sale ningún clan con ese nombre.</p>`;
+  L.onclick=e=>{const x=e.target.closest('[data-cl]');if(!x)return;const c=CLANES_PRUEBA.find(y=>y.id===x.dataset.cl);if(CLAN&&CLAN.id===c.id)return;
+    CLAN={...c,m:c.m+1};saveClan();toast('Ahora eres del clan '+c.n);clanesView(tab,q)}}
+// columna de la derecha del inicio: Amigos y Clanes
+function drawSide(){if(!$('hsav'))return;const ams=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]==='amigo');
+  $('hsav').innerHTML=ams.length?ams.slice(0,3).map(j=>`<i>${esc(j.n[0])}</i>`).join('')+(ams.length>3?`<i>+${ams.length-3}</i>`:''):'<i>👥</i>';
+  $('hsaN').textContent=ams.length?ams.length+(ams.length===1?' amigo':' amigos'):'Busca jugadores';
+  $('hsclan').textContent=CLAN?CLAN.tag:'🛡️';$('hscN').textContent=CLAN?CLAN.n:'Crea o únete a un clan'}
+function abrirSeccion(p){openMenu();document.querySelector('#mlist [data-p="'+p+'"]').click()}
 function amigoRow(j){const st=AMIGOS[j.id],nv=nivelDe(j.xp).n;
   return `<button class="frow" data-j="${j.id}">${pfHTML(j.r,'',44,null,j)}<span class="fi"><b>${esc(j.n)}</b><small>Nivel ${nv}${j.r?' · Rey #'+j.r:''}${j.prov?' · '+esc(j.prov):''}</small></span><em class="${st||''}">${st==='amigo'?'Amigo':st==='enviada'?'Enviada':'Ver'}</em></button>`}
 function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
@@ -1719,6 +1782,10 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
   if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
     $('ftabs').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;tab=x.dataset.f;$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));amigosList(tab,$('fq').value)};
     $('fme').onclick=()=>verPerfil(yo())}
+  if(b.dataset.p==='clanes'){let tab=CLAN?'m':'b';const setT=t=>{tab=t;$('cltabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f===t));$('cq').hidden=t==='m';clanesView(t,$('cq').value)};setT(tab);
+    $('cltabs').onclick=e=>{const x=e.target.closest('[data-f]');if(x)setT(x.dataset.f)};$('cq').oninput=()=>clanesView('b',$('cq').value);
+    $('cnew').onclick=()=>{const n=$('cnom').value.trim(),t=$('ctag').value.trim().toUpperCase();if(n.length<3){toast('Ponle un nombre de 3 letras o más');return}if(t.length<2){toast('Ponle siglas de 2 a 4 letras');return}
+      CLAN={id:'mio',n,tag:t,prov:MYPROV,m:1,copas:0,lema:''};saveClan();toast('Creaste el clan '+n);$('cnom').value='';$('ctag').value='';setT('m')}}
   if(b.dataset.p==='cosas'){cosasGrid('m');$('ctabs').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;$('ctabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));cosasGrid(x.dataset.c)}}
   if(b.dataset.p==='tienda'){tiendaGrid('m');$('ttabs').onclick=e=>{const x=e.target.closest('[data-t]');if(!x)return;$('ttabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));tiendaGrid(x.dataset.t)}}
   if(b.dataset.p==='prov')$('mpbody').querySelector('.pgrid').onclick=e=>{const x=e.target.closest('[data-n]');if(!x)return;MYPROV=x.dataset.n;try{localStorage.setItem('billar_prov',MYPROV)}catch(_){}
@@ -1726,6 +1793,7 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
   if(b.dataset.p==='ajustes')$('mpbody').oninput=e=>{const x=e.target.closest('[data-v]');if(!x)return;OPT[x.dataset.v]=+x.value;x.nextElementSibling.textContent=x.value+'%';saveOpt();volAplicar()};
   if(b.dataset.p==='ajustes')$('mpbody').onclick=e=>{const x=e.target.closest('[data-o]');if(!x)return;OPT[x.dataset.o]=!OPT[x.dataset.o];x.classList.toggle('on',OPT[x.dataset.o]);saveOpt();if(x.dataset.o==='musica'){OPT.musica?musicaOn():musicaOff()}};
 });
+$('hsAmigos').onclick=()=>abrirSeccion('amigos');$('hsClan').onclick=()=>abrirSeccion('clanes');drawSide();
 openHome();
 }
 
