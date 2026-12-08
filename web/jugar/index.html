@@ -637,7 +637,7 @@ const hexC=(h,a)=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,p
 
 // texturas
 const TX=1024,TY=2048;
-let tableTex=null;const cueTex={};
+let tableTex=null,railTex=null;const cueTex={};
 const shadowTex=texFrom(cvs(64,64,(c)=>{const g=c.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}),false);
 const forbidTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='#ff3b3b';c.lineWidth=12;c.beginPath();c.arc(64,64,52,0,7);c.stroke();c.beginPath();c.moveTo(28,100);c.lineTo(100,28);c.stroke()}),false);
 const ringTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.arc(64,64,58,0,7);c.stroke()}),false);
@@ -665,9 +665,20 @@ function buildTable(){needImgs(tableTheme);
   const T=THEMES[tableTheme],RT=20,BOT=-55;
   const felt=[];addQuad(felt,tv5(-M,-M,0),tv5(W+M,-M,0),tv5(W+M,H+M,0),tv5(-M,H+M,0));staticItem(felt,[1,1,1,1],tableTex,0);
   const rail=[];const band=(x0,y0,x1,y1)=>addQuad(rail,tv5(x0,y0,RT),tv5(x1,y0,RT),tv5(x1,y1,RT),tv5(x0,y1,RT));
-  band(-M,-M,W+M,-14);band(-M,H+14,W+M,H+M);band(-M,-14,-14,H+14);band(W+14,-14,W+M,H+14);staticItem(rail,[1,1,1,1],tableTex,.5);
+  band(-M,-M,W+M,-14);band(-M,H+14,W+M,H+M);band(-M,-14,-14,H+14);band(W+14,-14,W+M,H+14);
+  // la madera levantada lleva las troneras abiertas (si no, su hueco pintado no coincide con el de abajo al verlo en perspectiva)
+  if(railTex)gl.deleteTexture(railTex);
+  railTex=texFrom(cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c);c.globalCompositeOperation='destination-out';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}),true);
+  staticItem(rail,[1,1,1,1],railTex,.5);
+  // tubo oscuro de cada tronera, solo donde pasa por debajo de la madera
+  const tubo=[];for(const[x,y,r]of PV){const N=40;for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,am=(a0+a1)/2,mx=x+Math.cos(am)*r,my=y+Math.sin(am)*r;
+    if(!(mx<-14||mx>W+14||my<-14||my>H+14))continue;
+    const p0=[x+Math.cos(a0)*r,y+Math.sin(a0)*r],p1=[x+Math.cos(a1)*r,y+Math.sin(a1)*r];
+    addQuad(tubo,[...wp(p0[0],p0[1],RT),0,0],[...wp(p1[0],p1[1],RT),0,0],[...wp(p1[0],p1[1],0),0,0],[...wp(p0[0],p0[1],0),0,0])}}
+  staticItem(tubo,hexC('#050608'),null,0);
   const wall=[];const vq=(x0,y0,x1,y1,h0,h1)=>addQuad(wall,[...wp(x0,y0,h0),0,0],[...wp(x1,y1,h0),0,0],[...wp(x1,y1,h1),0,0],[...wp(x0,y0,h1),0,0]);
-  vq(-14,-14,W+14,-14,0,RT);vq(-14,H+14,W+14,H+14,0,RT);vq(-14,-14,-14,H+14,0,RT);vq(W+14,-14,W+14,H+14,0,RT);staticItem(wall,hexC(T.wall),null,0);
+  vq(21,-14,W-21,-14,0,RT);vq(21,H+14,W-21,H+14,0,RT);
+  for(const xx of[-14,W+14]){vq(xx,21,xx,H/2-20,0,RT);vq(xx,H/2+20,xx,H-21,0,RT)}staticItem(wall,hexC(T.wall),null,0);
   const skirt=(o,h0,h1,k)=>{const a=[],b=[],q=(L,x0,y0,x1,y1)=>addQuad(L,[...wp(x0,y0,h0),0,0],[...wp(x1,y1,h0),0,0],[...wp(x1,y1,h1),0,0],[...wp(x0,y0,h1),0,0]);
     q(a,-M+8,H+M+o,W+M-8,H+M+o);q(a,-M+8,-M-o,W+M-8,-M-o);q(b,-M-o,-M+8,-M-o,H+M-8);q(b,W+M+o,-M+8,W+M+o,H+M-8);return[a,b]};
   const[s0,s1]=skirt(0,RT,BOT);staticItem(s0,hexC(T.sk0),null,0);staticItem(s1,hexC(T.sk1),null,0);
@@ -797,11 +808,17 @@ function drawTableImg(c,k){
   c.save();rr(c,-M,-M,W+2*M,H+2*M,30);c.clip();
   if(I.complete&&I.naturalWidth)for(let a=0;a<3;a++)for(let b=0;b<3;b++)
     c.drawImage(I,ox[a],oy[b],ox[a+1]-ox[a],oy[b+1]-oy[b],tx[a],ty[b],tx[a+1]-tx[a]+.4,ty[b+1]-ty[b]+.4);
+  if(I.complete&&I.naturalWidth){const hh=40,sh=2*hh+8,ky=(oy[2]-oy[1])/H,y0=H/2-hh;
+    for(const a of[0,2])c.drawImage(I,ox[a],oy[1]+(y0-sh)*ky,ox[a+1]-ox[a],2*hh*ky,tx[a],y0,tx[a+1]-tx[a],2*hh)}
   else{c.fillStyle=T.ring[1];c.fillRect(-M,-M,W+2*M,H+2*M);c.fillStyle='#1d3a6b';c.fillRect(0,0,W,H)}
   c.restore();
+  // el aro va solo en la madera (fuera de la línea de las gomas), así no sale un segundo aro corrido en el paño
+  c.save();c.beginPath();c.rect(-M-5,-M-5,W+2*M+10,H+2*M+10);c.rect(W+14,-14,-W-28,H+28);c.clip('evenodd');
   for(const[x,y,r]of PV){let g=c.createRadialGradient(x-4,y-4,2,x,y,r+6);g.addColorStop(0,T.ring[0]);g.addColorStop(.5,T.ring[1]);g.addColorStop(1,T.ring[2]);
     c.fillStyle=g;c.beginPath();c.arc(x,y,r+5,0,7);c.fill();
-    if(T.glow){c.save();c.shadowColor=T.glow;c.shadowBlur=8;c.strokeStyle=T.glow;c.lineWidth=1.6;c.beginPath();c.arc(x,y,r+1,0,7);c.stroke();c.restore()}
+    if(T.glow){c.save();c.shadowColor=T.glow;c.shadowBlur=8;c.strokeStyle=T.glow;c.lineWidth=1.6;c.beginPath();c.arc(x,y,r+1,0,7);c.stroke();c.restore()}}
+  c.restore();
+  for(const[x,y,r]of PV){let g;
     g=c.createRadialGradient(x+3,y+3,r*.2,x,y,r);g.addColorStop(0,'#000');g.addColorStop(.75,'#06070a');g.addColorStop(1,T.rim);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
 }
 /* ---------- bolas en la mesa ---------- */
@@ -1263,7 +1280,7 @@ function render(now){
   const mine=G.state==='aim'&&G.turn===0,aiming=(mine||(G.state==='ai'&&G.aiAnim))&&!cue.in;
   gl.depthMask(false);
   if(mine&&G.ballInHand){
-    if(G.kitchen){const k=[];addQuad(k,[...wp(0,KITCHEN,.4),0,0],[...wp(W,KITCHEN,.4),0,0],[...wp(W,H,.4),0,0],[...wp(0,H,.4),0,0]);tris(k,[1,1,1,.08],null)}
+    if(G.kitchen){const k=[],q=(x,y)=>[...wp(x,y,.4),0,0];/* sin tapar las troneras de las esquinas */addQuad(k,q(0,KITCHEN),q(W,KITCHEN),q(W,H-30),q(0,H-30));addQuad(k,q(30,H-30),q(W-30,H-30),q(W-30,H),q(30,H));k.push(q(0,H-30),q(30,H-30),q(30,H),q(W,H-30),q(W-30,H),q(W-30,H-30));tris(k,[1,1,1,.08],null)}
     const f=[],o=[];for(let i=0;i<40;i++){const a1=i/40*6.2832,a2=(i+1)/40*6.2832,c=wp(cue.x,cue.y,.5);
       f.push([...c,0,0],[...wp(cue.x+Math.cos(a1)*R*3,cue.y+Math.sin(a1)*R*3,.5),0,0],[...wp(cue.x+Math.cos(a2)*R*3,cue.y+Math.sin(a2)*R*3,.5),0,0]);
       flatLine(o,cue.x+Math.cos(a1)*R*3,cue.y+Math.sin(a1)*R*3,cue.x+Math.cos(a2)*R*3,cue.y+Math.sin(a2)*R*3,1.3,.6)}
