@@ -3,7 +3,8 @@
 Guía viva del juego **Billar RD**: qué es, cómo está hecho, cada arreglo con su **por qué**, y las reglas de trabajo para seguir con la misma precisión. Se actualiza cada vez que se cambia algo.
 
 - **Código del juego:** repositorio de GitHub **`lotoanalytics/BillarRD`** (esta guía vive también aquí, en `docs/GUIA.md`, y en el proyecto de Claude como `billar-rd-guia.md`).
-- **Dónde se publica:** Cloudflare Pages, conectado a este repositorio. Cada cambio que se sube al repositorio se publica solo.
+- **Dónde se publica:** Cloudflare (proyecto `billarrd`), conectado a este repositorio. Cada cambio que se sube al repositorio se publica solo.
+- **Link del juego:** https://billarrd.baseballanalytics.workers.dev (página del juego) · `/jugar/` (el juego) · `/descargas/BillarRD.apk` (app de Android).
 - Copia de prueba en Claude (privada del dueño): https://claude.ai/artifact/ChyepqzvabjhQnPYYNgPRv
 - Guías complementarias (en el proyecto de Claude): `billar-rd-tienda-mesas.md`, `billar-rd-marcos-perfil.md`, `billar-rd-niveles.md`, `billar-rd-monedas.md`, `billar-rd-amigos.md`, `billar-rd-musica.md`.
 
@@ -244,6 +245,7 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - **Monedas del juego** (ver `billar-rd-monedas.md`).
 - **Amigos y perfiles públicos** (de prueba) (ver `billar-rd-amigos.md`).
 - **Música de fondo y volumen** (ver `billar-rd-musica.md`).
+- **Primera app de Android armada (7 dic 2026, 8.8 MB)** y link `workers.dev` prendido (`workers_dev: true` en `wrangler.jsonc`; estaba apagado en Cloudflare). Arreglo del armado: limpiar los archivos que cambia el armado antes de guardar el APK.
 - **Página del juego y app de Android.** El juego pasó a `/jugar/`; en `/` hay una página del juego con diseños, cómo se juega, novedades y botón de descargar. Se agregó la app de Android con Capacitor y su armado automático en GitHub. *Por qué:* el dueño quiere una página del juego con su descarga, como su app de lotería.
 - **App instalable y repositorio.** Se agregaron ícono, `manifest.webmanifest` y `sw.js` (funciona sin internet). El juego se subió al repositorio de GitHub `lotoanalytics/BillarRD`, que se conecta a Cloudflare Pages para publicarse solo. *Por qué:* el dueño quiere usarlo como app instalada y que cada cambio (mesas nuevas, arreglos) se publique sin tener que subir nada a mano. Regla del dueño: solo se toca ese repositorio.
 
@@ -259,7 +261,7 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 9. Pendiente
 
-- Conectar Cloudflare Pages al repositorio (lo hace el dueño una vez: Workers y Pages → Crear → Pages → Conectar con Git → BillarRD, sin comando de compilación).
+- Ícono y nombre propio (dominio) si el dueño compra uno, por ejemplo billarrd.com.
 - Servidor online (Cloudflare Workers + Durable Objects + base de datos, o Supabase): cuentas, monedas seguras, amigos reales, Mapa de Reyes real, Buscar partida con apuestas.
 - Definir cómo se gana de verdad el #1 cuando haya jugadores reales.
 - Precios de la Tienda en monedas; pestaña Tacos.
