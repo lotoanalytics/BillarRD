@@ -1856,7 +1856,7 @@ const JUGADORES_PRUEBA=[
   {id:'p7',n:'Junior RD',prov:'San Cristóbal',xp:700,r:0,w:40,l:38,pm:''},
   {id:'p8',n:'Papi Banda',prov:'La Romana',xp:200,r:0,w:12,l:15,pm:''}];
 /* Íconos de provincia (los hace la otra IA; se van agregando). Sirven en vez de foto. */
-const ICONOS={'Azua':'img/prov_azua.webp','Bahoruco':'img/prov_bahoruco.webp','Barahona':'img/prov_barahona.webp','Dajabón':'img/prov_dajabon.webp','Distrito Nacional':'img/prov_dn.webp'};
+const ICONOS={'Azua':'img/prov_azua.webp','Bahoruco':'img/prov_bahoruco.webp','Barahona':'img/prov_barahona.webp','Dajabón':'img/prov_dajabon.webp','Distrito Nacional':'img/prov_dn.webp','Duarte':'img/prov_duarte.webp','Elías Piña':'img/prov_eliaspina.webp','El Seibo':'img/prov_elseibo.webp','Espaillat':'img/prov_espaillat.webp','Hato Mayor':'img/prov_hatomayor.webp','Hermanas Mirabal':'img/prov_hmirabal.webp','Independencia':'img/prov_independencia.webp','La Altagracia':'img/prov_altagracia.webp'};
 const ICONO_LISTA=Object.entries(ICONOS);
 // ícono de un jugador: el de su provincia si ya existe; si no, uno de los que hay (siempre el mismo para ese jugador)
 function iconoDe(prov,semilla){if(ICONOS[prov])return ICONOS[prov];if(!ICONO_LISTA.length)return '';let h=0;for(const ch of String(semilla))h=(h*31+ch.charCodeAt(0))>>>0;return ICONO_LISTA[h%ICONO_LISTA.length][1]}
