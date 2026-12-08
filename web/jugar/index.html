@@ -256,7 +256,8 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .tsep{margin:14px 4px 6px;font:900 13px system-ui;letter-spacing:1px;color:#9fb4d6}
 .tsepb{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .vdiv{padding:7px 14px;border-radius:999px;border:1px solid #ffd23f88;background:linear-gradient(#2a2208,#171204);color:#ffe27a;font:900 12px system-ui;letter-spacing:.5px;cursor:pointer;box-shadow:0 0 12px #ffd23f22}
-.tr.tj{cursor:pointer;border-color:color-mix(in srgb,var(--lc) 35%,#213c66)}.tr.tj .n{font-size:14px}.tr.tj .pf{justify-self:center}
+.tr.tj{grid-template-columns:62px 46px 1fr auto;cursor:pointer;border-color:color-mix(in srgb,var(--lc) 35%,#213c66)}.tr.tj .tjt{display:flex;flex-direction:column;align-items:center;gap:1px}.tjt img{width:40px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 4px #000a)}.tjt span{font-size:11px;color:#ffd23f;letter-spacing:1px;line-height:1}
+.tjp{color:#fff;font-size:14px}.tr.tj .pf{justify-self:center}
 .tjb{display:block;height:4px;margin-top:5px;border-radius:2px;background:#ffffff14;overflow:hidden;max-width:220px}.tjb i{display:block;height:100%;background:var(--lc)}
 .tdots{text-align:center;color:#5f7aa5;font-weight:900;margin:-2px 0 4px}
 #pdiv{position:fixed;inset:0;z-index:41;background:#000b;display:flex;align-items:center;justify-content:center;padding:10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#pdiv[hidden]{display:none}
@@ -270,7 +271,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .drow.me{border-color:#ffd23f;box-shadow:inset 0 0 22px #ffd23f33}
 .drow img{width:54px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px #000a)}
 .drow .dsh{width:54px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;font:900 20px system-ui;color:var(--dc)}
-.drow b{display:block;font:900 16px system-ui}.drow em{display:block;font-style:normal;font-size:12px;color:#9fb4d6;margin-top:2px}.drow .dst{font-size:12px;color:#ffd23f;letter-spacing:1px;margin-left:4px}
+.drow b{display:block;font:900 16px system-ui}.drow em{display:block;font-style:normal;font-size:12px;color:#9fb4d6;margin-top:2px}.drow .dst{margin-left:6px}.drow .dst i{font-style:normal;font-size:11px;color:#ffd23f;margin-right:5px;padding:1px 6px;border-radius:6px;background:#ffd23f1a;border:1px solid #ffd23f44}
 .drow>div{flex:1;min-width:0}.dyo{flex:none;padding:4px 10px;border-radius:999px;background:#ffd23f;color:#1a1400;font:900 12px system-ui}
 .dnote{font-size:12px;color:#ffe27a;text-align:center;margin:2px 0 4px}
 .tr.liga .n{font-size:13px}.tr img.escu{width:50px;height:50px;object-fit:contain;margin:-3px}
@@ -1808,7 +1809,7 @@ function topLiga(l){const L=JUGADORES_PRUEBA.filter(j=>typeof j.esc==='number'&&
   if(LIGA.fase==='liga'&&LIGA.l===l)L.push({id:'yo',j:yo(),e:LIGA.e,pts:LIGA.pts,yo:true});
   return L.sort((a,b)=>b.e-a.e||b.pts-a.pts)}
 function topLigaHTML(l){const L=topLiga(l),top=L.slice(0,10),mio=L.findIndex(x=>x.yo);
-  const fila=(x,k)=>`<div class="tr tj${x.yo?' trme':''}" data-tj="${x.id}" style="--lc:${LIGAS[l].c}"><div class="n">#${k+1}</div>${pfHTML(0,'',40,null,x.yo?null:x.j)}<div class="p">${esc(x.yo?NAME+' (tú)':x.j.n)}<small>${estrellas(x.e)} · ${x.pts} de ${LIGA_META} puntos${x.e===3&&x.pts>=80?' · ¡por subir!':''}</small><span class="tjb"><i style="width:${x.pts}%"></i></span></div><div class="s${x.yo?' y':''}">${x.yo?'Tú':'Ver'}</div></div>`;
+  const fila=(x,k)=>`<div class="tr tj${x.yo?' trme':''}" data-tj="${x.id}" style="--lc:${LIGAS[l].c}"><div class="n tjt">${ESCUDO[l]?`<img alt="" src="${ESCUDO[l]}">`:''}<span>${estrellas(x.e)}</span></div>${pfHTML(0,'',40,null,x.yo?null:x.j)}<div class="p">${esc(x.yo?NAME+' (tú)':x.j.n)}<small><b class="tjp">${x.pts} pts</b>${x.e===3&&x.pts>=80?' · ¡por subir!':''}</small><span class="tjb"><i style="width:${x.pts}%"></i></span></div><div class="s${x.yo?' y':''}">${x.yo?'Tú':'Ver'}</div></div>`;
   let h=top.length?top.map(fila).join(''):'<p class="fnone">Todavía no hay jugadores en esta liga.</p>';
   if(mio>=10)h+=`<div class="tdots">⋯</div>`+fila(L[mio],mio);
   return h}
@@ -1821,8 +1822,8 @@ function verDivisiones(){let o=$('pdiv');if(!o){o=document.createElement('div');
   h+=`<div class="dnote">Estrellas de Rey: ★ 100 · ★★ 200 · ★★★ 300 · ★★★★ 400 · ★★★★★ 500 puntos</div>`;
   h+=`<div class="dsec">RETADOR</div><div class="drow${soyRetador()?' me':''}" style="--dc:#ff7a59"><img alt="" src="${ESCUDO_RET}"><div><b>Retador</b><em>+10 si gana, −15 si pierde. Si pasa en puntos al Rey de su provincia, se queda con la corona.</em></div>${aqui(soyRetador())}</div>`;
   h+=`<div class="dsec">GUARDIÁN DE TU PROVINCIA</div><div class="drow" style="--dc:#7fc8ff"><span class="dsh">🛡️</span><div><b>Serie contra el Guardián</b><em>Desde Diamante ★★★ con 100 puntos: gánale 2 de 3 para ser Rey o Retador.</em></div></div>`;
-  h+=`<div class="dsec">LIGAS · cada una de ★ a ★★★</div>`;
-  for(let i=LIGA_ULT;i>=0;i--){const yo2=LIGA.fase==='liga'&&LIGA.l===i;h+=`<div class="drow${yo2?' me':''}" style="--dc:${LIGAS[i].c}">${ESCUDO[i]?`<img alt="" src="${ESCUDO[i]}">`:'<span class="dsh">'+LIGAS[i].n[0]+'</span>'}<div><b>${LIGAS[i].n} <span class="dst">★ a ★★★</span></b><em>${i===0?'Donde empieza todo el mundo. ':''}100 puntos y gana la serie de 2 de 3 para subir.</em></div>${yo2?`<span class="dyo">Tú: ${estrellas(LIGA.e)}</span>`:''}</div>`}
+  h+=`<div class="dsec">LIGAS · cada una tiene 3 estrellas</div>`;
+  for(let i=LIGA_ULT;i>=0;i--){const yo2=LIGA.fase==='liga'&&LIGA.l===i;h+=`<div class="drow${yo2?' me':''}" style="--dc:${LIGAS[i].c}">${ESCUDO[i]?`<img alt="" src="${ESCUDO[i]}">`:'<span class="dsh">'+LIGAS[i].n[0]+'</span>'}<div><b>${LIGAS[i].n} <span class="dst"><i>★</i><i>★★</i><i>★★★</i></span></b><em>${i===0?'Donde empieza todo el mundo. ':''}100 puntos y gana la serie de 2 de 3 para subir.</em></div>${yo2?`<span class="dyo">Tú: ${estrellas(LIGA.e)}</span>`:''}</div>`}
   h+=`<div class="dsec">CLASIFICACIÓN</div><div class="drow${LIGA.l<0&&LIGA.fase==='liga'?' me':''}" style="--dc:#9fb4d6"><span class="dsh">10</span><div><b>10 partidas para empezar</b><em>Según cuántas ganes empiezas en Bronce, Plata, Oro, Platino o Diamante.</em></div>${aqui(LIGA.l<0&&LIGA.fase==='liga')}</div></div>`;
   o.innerHTML=h;o.hidden=false}
 function drawTabla(){
@@ -1887,7 +1888,7 @@ let LIGA={cal:0,calW:0,l:-1,e:1,pts:0,serie:null,fase:'liga',rp:0,racha:0};try{O
 if(!LIGA.v){if(LIGA.l>=2)LIGA.l++;LIGA.v=2;try{localStorage.setItem('billar_liga',JSON.stringify(LIGA))}catch(_){}}
 const saveLiga=()=>{try{localStorage.setItem('billar_liga',JSON.stringify(LIGA))}catch(_){}};
 const ligaDeCal=w=>w>=9?4:w>=7?3:w>=5?2:w>=3?1:0;  // de 10: 0-2 Bronce, 3-4 Plata, 5-6 Oro, 7-8 Platino, 9-10 Diamante
-const estrellas=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const estrellas=n=>'★'.repeat(Math.max(1,Math.min(3,n)));  // solo 1, 2 o 3 estrellas (regla del dueño)
 const ligaNombre=()=>soyRey()?'Rey de '+MYPROV:soyRetador()?'Retador':LIGA.l<0?'Sin clasificar':LIGAS[LIGA.l].n+' '+estrellas(LIGA.e);
 const ligaTope=()=>LIGA.l===LIGA_ULT&&LIGA.e===3;
 function ligaCard(){const c=$('lcard');if(!c)return;
@@ -1902,7 +1903,7 @@ function ligaCard(){const c=$('lcard');if(!c)return;
   let h=(ESCUDO[LIGA.l]?`<img class="lescu" alt="" src="${ESCUDO[LIGA.l]}">`:'')+`<b>${L.n}</b><span class="est">${estrellas(LIGA.e)}</span>`;
   if(LIGA.serie){const sd=[...Array(LIGA.serie.w).fill('w'),...Array(LIGA.serie.l).fill('l')];while(sd.length<3)sd.push('');
     h+=`<small>${ligaTope()?'Serie contra el Guardián de '+esc(MYPROV||'tu provincia')+': gana 2 de 3':'Serie para subir: gana 2 de 3'}</small><div class="sd">${sd.map(x=>`<i class="${x}"></i>`).join('')}</div>`}
-  else h+=`<div class="lb"><i style="width:${LIGA.pts/LIGA_META*100}%"></i></div><small>${LIGA.pts} de ${LIGA_META} puntos${ligaTope()?' · Al llegar a 100: el Guardián de tu provincia':''}</small>`;
+  else h+=`<div class="lb"><i style="width:${LIGA.pts/LIGA_META*100}%"></i></div><small>${LIGA.pts} pts${ligaTope()?' · Al llegar a 100: el Guardián de tu provincia':' · a los 100, serie para subir'}</small>`;
   if((LIGA.racha||0)>=3)h+=`<small style="color:#ffb347">🔥 Racha de ${LIGA.racha} ganadas</small>`;
   if(typeof BLOQUEOS!=='undefined'&&!BLOQUEOS&&!ligaTope())h+=`<button class="lprueba" id="lprueba">Prueba: saltar a Diamante ★★★ con 90 puntos</button>`;
   c.innerHTML=h;if($('lprueba'))$('lprueba').onclick=()=>{Object.assign(LIGA,{cal:LIGA_CAL,l:LIGA_ULT,e:3,pts:90,serie:null,fase:'liga'});saveLiga();ligaCard();drawTabla()}}
@@ -2008,7 +2009,7 @@ function ligaOver(w){const gano=w===0;let t='',m='';
     else if(LIGA.serie.l>=2){LIGA.serie=null;LIGA.pts=LIGA_VUELVE;t='Perdiste la serie';m='Vuelves a '+LIGA_VUELVE+' puntos. Gana 2 más y tienes otra oportunidad.'}
     else m='Serie para subir: '+LIGA.serie.w+' ganada'+(LIGA.serie.w===1?'':'s')+', '+LIGA.serie.l+' perdida'+(LIGA.serie.l===1?'':'s')+'.'}
   else{const gana=LIGA_GANA+5*Math.max(0,dif),pierde=LIGA_PIERDE+3*Math.max(0,-dif);LIGA.pts=Math.max(0,Math.min(LIGA_META,LIGA.pts+(gano?gana:-pierde)));
-    m=(gano?'+'+gana+' puntos'+(dif>0?' (rival más fuerte)':''):'-'+pierde+' puntos'+(dif<0?' (rival más bajo)':''))+' · '+LIGA.pts+' de '+LIGA_META+'.'+(LIGA.racha>=3?' 🔥 Racha de '+LIGA.racha+': la próxima te toca alguien más fuerte.':'');
+    m=(gano?'+'+gana+' puntos'+(dif>0?' (rival más fuerte)':''):'-'+pierde+' puntos'+(dif<0?' (rival más bajo)':''))+' · tienes '+LIGA.pts+' pts.'+(LIGA.racha>=3?' 🔥 Racha de '+LIGA.racha+': la próxima te toca alguien más fuerte.':'');
     if(LIGA.pts>=LIGA_META){LIGA.serie={w:0,l:0};m+=ligaTope()?' ¡Llegaste a '+LIGA_META+' en Diamante ★★★! Ahora te toca el Guardián de tu provincia: gánale 2 de 3.':' ¡Llegaste a '+LIGA_META+'! La próxima es la serie para subir: gana 2 de 3.'}}
   saveLiga();ligaCard();return[t,m]}
 /* ---------- Reyes y Retadores (por puntos) ----------
