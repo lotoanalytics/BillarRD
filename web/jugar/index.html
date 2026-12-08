@@ -168,6 +168,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .pin .ph{position:absolute;inset:0;border-radius:50%;background:radial-gradient(#13284a,#081426);border:.16em solid var(--c);box-shadow:0 0 .5em var(--c);display:grid;place-items:center;overflow:hidden}
 .pin .ph svg{width:62%;height:62%}
 .pin .ph img{width:100%;height:100%;object-fit:cover}
+.pin .ph img[src*="prov_"]{transform:scale(1.12)}
 .pin .ph b{color:#ffd23f;font-size:.8em;line-height:1}
 .pin.n1 .ph{border-width:.25em;box-shadow:0 0 1.2em #ffd34d,0 0 .4em #fff8}
 .pin.cr{transform:translate(-50%,-100%);pointer-events:none;aspect-ratio:auto;filter:drop-shadow(0 .15em .25em #000a)}
@@ -1491,10 +1492,10 @@ const getProv=()=>{try{return MYPROV}catch(_){return ''}};
 const pc=v=>(v/IMW*100).toFixed(2)+'%',py=v=>((v-IMY0)/IMH*100).toFixed(2)+'%';
 function drawMap(){
   const box=$('mimg'),mp=getProv(),r=myRank();let h='';
-  PROV.forEach(([name])=>{const p=POS[name],mine=name===mp&&r>0,k=reyDe(name),rad=mine?24:16,cx=p[0],cy=p[1]-rad-9;
+  PROV.forEach(([name])=>{const p=POS[name],mine=name===mp&&r>0,k=reyDe(name),rad=mine?24:ICONOS[name]?21:16,cx=p[0],cy=p[1]-rad-9;
     if(!mine&&k&&!k.yo){const kr=rangoDe(name),rr=12,ky=p[1]-rr-8;h+=`<button class="pin rey hasf" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(ky-4)};width:${pc(rr*2.2)};--c:#7fc8ff" aria-label="Rey de ${esc(name)}"><span class="ph"></span><span class="pinpf">${pfHTML(kr,'',null,(rr*2.2*1.56/16).toFixed(3)+'em',{n:k.n,foto:iconoDe(name,k.n)})}</span></button>`;return}
     if(mine)h+=`<button class="pin me hasf" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(cy-6)};width:${pc(rad*2)};--c:#ffd23f" aria-label="Tu provincia: ${esc(name)}"><span class="ph"></span><span class="pinpf">${pfHTML(r,'',null,(rad*2*1.56/16).toFixed(3)+'em')}</span></button>`;
-    else h+=`<button class="pin${name===mp?' mine0':''}" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(cy)};width:${pc(rad*2)};--c:${name===mp?'#ffd23f':'#7fc8ff'}" aria-label="${esc(name)}: sin rey"><span class="ph">${SHIELD(name===mp?'#ffd23f':'#7fc8ff')}</span></button>`});
+    else h+=`<button class="pin${name===mp?' mine0':''}" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(cy)};width:${pc(rad*2)};--c:${name===mp?'#ffd23f':'#7fc8ff'}" aria-label="${esc(name)}: Guardián"><span class="ph">${ICONOS[name]?`<img alt="" src="${ICONOS[name]}">`:SHIELD(name===mp?'#ffd23f':'#7fc8ff')}</span></button>`});
   for(const[n,[x,y]]of Object.entries(XLBL))h+=`<span class="pin xl" style="left:${pc(x)};top:${py(y)}">${esc(n.toUpperCase())}</span>`;
   box.querySelectorAll('.pin').forEach(n=>n.remove());box.insertAdjacentHTML('beforeend',h);
   $('mprog').textContent=r?'Corona #'+r:'Sin corona';$('mbar').style.width=(r?(33-r)/32*100:0)+'%';$('mprog').title=listaReyes().length+' Reyes';
@@ -1538,7 +1539,7 @@ function drawTabla(){
   L.forEach((x,i)=>{const r=i+1;h+=`<div class="tr${x.yo?' trme':''}" data-rp="${esc(x.prov)}"><div class="n">#${r}</div>${pfHTML(r,'',50,null,x.yo?null:{n:x.n,foto:iconoDe(x.prov,x.n)})}
       <div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small style="color:#ffd23f">Rey de ${esc(x.prov)}</small><small>${x.pts} puntos · ${estReyTxt(x.pts)}</small></div>
       <div class="s ${x.yo?'y':'a'}">${x.yo?'Tú':'Rey'}</div></div>`});
-  for(let r=L.length+1;r<=32;r++)h+=`<div class="tr off"><div class="n">#${r}</div><img alt="" src="${CROWN[tIdx(r)]}" style="width:44px"><div class="p">Sin Rey<small>Lo defiende un Guardián</small></div></div>`;
+  for(let r=L.length+1;r<=32;r++)h+=`<div class="tr off"><div class="n">#${r}</div><img alt="" src="${CROWN[tIdx(r)]}" style="width:44px"><div class="p">Sin Rey todavía<small>Corona libre: la defienden los Guardianes</small></div></div>`;
   h+='<div class="tsep">RETADORES</div>';
   const rets=Object.entries(REINO.ret).map(([pv,x])=>({prov:pv,n:x.n,pts:x.pts}));if(soyRetador())rets.push({prov:mp,n:NAME,pts:LIGA.rp,yo:true});rets.sort((a,b)=>b.pts-a.pts);
   h+=rets.length?rets.map(x=>`<div class="tr${x.yo?' trme':''}"><div class="n"></div><span class="lgem" style="--lc:#ff7a59">R</span><div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small>Retador de ${esc(x.prov)} · ${x.pts} puntos</small></div>${x.yo?'<div class="s y">Tú</div>':''}</div>`).join(''):'<p class="fnone">Nadie todavía. Se llega ganándole 2 de 3 al Guardián de tu provincia desde Diamante ★★★.</p>';
@@ -1683,9 +1684,11 @@ function ligaOver(w){const gano=w===0;let t='',m='';
    El Ranking 1-32 va por puntos: el Rey con más puntos es el #1.
    Sin servidor: los demás Reyes son de PRUEBA y se guardan en el celular (billar_reino). */
 const REY_INICIO=20,REY_GANA=10,REY_PIERDE=15;
-const REYES_INI={'Santo Domingo':['El Tigre',540],'Santiago':['La Bruja 8',470],'Distrito Nacional':['El Profe',430],'La Vega':['Yeyo Billar',380],'San Pedro de Macorís':['Chico Efecto',320],'Puerto Plata':['Mami Taco',290],'Duarte':['Reina del Paño',240],'San Cristóbal':['Junior RD',210],'Espaillat':['Tito Banda',180],'La Altagracia':['La Jefa',160],'Azua':['Chencho 8',130],'La Romana':['Papi Banda',105],'Barahona':['El Flaco',90],'Monte Plata':['Don Pepe',60],'Peravia':['Rubí Billar',45],'Samaná':['Kiko Efecto',30]};
+// Por decisión del dueño NO hay Reyes inventados: cada provincia la defiende su Guardián
+// hasta que una persona de verdad llegue a Rey. (Antes había 16 Reyes de prueba.)
+const REYES_INI={};
 let REINO=null;try{REINO=JSON.parse(localStorage.getItem('billar_reino')||'null')}catch(_){}
-if(!REINO||!REINO.reyes){REINO={reyes:{},ret:{}};for(const[pv,[n,pts]]of Object.entries(REYES_INI))REINO.reyes[pv]={n,pts}}
+if(!REINO||!REINO.reyes||REINO.v!==2){const mio=REINO&&REINO.reyes?Object.entries(REINO.reyes).find(([,k])=>k&&k.yo):null;REINO={v:2,reyes:{},ret:{}};if(mio)REINO.reyes[mio[0]]={yo:true};try{localStorage.setItem('billar_reino',JSON.stringify(REINO))}catch(_){}}
 const saveReino=()=>{try{localStorage.setItem('billar_reino',JSON.stringify(REINO))}catch(_){}};
 const soyRey=()=>LIGA.fase==='rey';
 const miNombre=()=>{try{return NAME}catch(_){return 'Tú'}};
