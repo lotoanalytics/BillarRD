@@ -11,9 +11,9 @@ npm install --no-audit --no-fund
 npx cap add android
 npx @capacitor/assets generate --android --iconBackgroundColor '#050913' --splashBackgroundColor '#050913' || echo "AVISO: no se pudo generar el ícono"
 npx cap sync android
-# Pantalla siempre vertical, como el juego
+# Pantalla siempre horizontal (de lado), como se juega
 M=android/app/src/main/AndroidManifest.xml
-sed -i 's#<activity#<activity android:screenOrientation="portrait"#' $M
+sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' $M
 grep -n "screenOrientation" $M || true
 mkdir -p android/app/src/main/res/values && printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="splash_fondo">#050913</color>\n</resources>\n' > android/app/src/main/res/values/splash_fondo.xml
 sed -i 's#<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">#&\n        <item name="windowSplashScreenBackground">@color/splash_fondo</item>#' android/app/src/main/res/values/styles.xml || true
