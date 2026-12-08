@@ -243,6 +243,16 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 @keyframes lgira{to{transform:rotate(360deg)}}
 .tsep{margin:14px 4px 6px;font:900 13px system-ui;letter-spacing:1px;color:#9fb4d6}
 .tr.liga .n{font-size:13px}.tr.liga .lgem{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:900 20px system-ui;color:#0b1428;background:var(--lc)}
+#picon{position:fixed;inset:0;z-index:13;background:#000c;display:flex;align-items:center;justify-content:center}#picon[hidden]{display:none}
+#picon .card{width:min(640px,94vw);max-height:92vh;overflow:auto;text-align:center}
+#picon p{color:#9fb4d6;margin:4px 0 10px}
+#picon .pfoto{width:100%;min-height:46px;border-radius:12px;border:1px solid #3a5f99;background:#14284a;color:#fff;font:800 15px system-ui;margin-bottom:10px}
+.pigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.pigrid button{border:2px solid transparent;border-radius:14px;background:#0e1a33;padding:6px 4px;color:#cfe0ff;cursor:pointer}
+.pigrid button.on{border-color:#ffd23f;background:#2a2208}
+.pigrid img{width:100%;aspect-ratio:1;display:block}.pigrid small{display:block;font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#picon .pinote{font-size:12px;margin-top:8px}
+#picon .pirow{display:flex;gap:8px;margin-top:8px}#picon .pirow button{flex:1;min-height:44px;border-radius:12px;border:1px solid #2d4a7a;background:#0e1a33;color:#cfe0ff;font:800 14px system-ui;margin:0}
 .fnone{color:#9fb4d6;text-align:center;margin:20px 0}
 #fprof{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}#fprof[hidden]{display:none}
 .fbox{width:min(560px,100%);max-height:100%;overflow:auto;background:#0b1428;border:1px solid #2d4a7a;border-radius:20px;padding:12px;color:#fff}
@@ -1482,7 +1492,7 @@ const pc=v=>(v/IMW*100).toFixed(2)+'%',py=v=>((v-IMY0)/IMH*100).toFixed(2)+'%';
 function drawMap(){
   const box=$('mimg'),mp=getProv(),r=myRank();let h='';
   PROV.forEach(([name])=>{const p=POS[name],mine=name===mp&&r>0,k=reyDe(name),rad=mine?24:16,cx=p[0],cy=p[1]-rad-9;
-    if(!mine&&k&&!k.yo){const kr=rangoDe(name),rr=12,ky=p[1]-rr-8;h+=`<button class="pin rey hasf" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(ky-4)};width:${pc(rr*2.2)};--c:#7fc8ff" aria-label="Rey de ${esc(name)}"><span class="ph"></span><span class="pinpf">${pfHTML(kr,'',null,(rr*2.2*1.56/16).toFixed(3)+'em',{n:k.n,foto:''})}</span></button>`;return}
+    if(!mine&&k&&!k.yo){const kr=rangoDe(name),rr=12,ky=p[1]-rr-8;h+=`<button class="pin rey hasf" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(ky-4)};width:${pc(rr*2.2)};--c:#7fc8ff" aria-label="Rey de ${esc(name)}"><span class="ph"></span><span class="pinpf">${pfHTML(kr,'',null,(rr*2.2*1.56/16).toFixed(3)+'em',{n:k.n,foto:iconoDe(name,k.n)})}</span></button>`;return}
     if(mine)h+=`<button class="pin me hasf" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(cy-6)};width:${pc(rad*2)};--c:#ffd23f" aria-label="Tu provincia: ${esc(name)}"><span class="ph"></span><span class="pinpf">${pfHTML(r,'',null,(rad*2*1.56/16).toFixed(3)+'em')}</span></button>`;
     else h+=`<button class="pin${name===mp?' mine0':''}" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(cy)};width:${pc(rad*2)};--c:${name===mp?'#ffd23f':'#7fc8ff'}" aria-label="${esc(name)}: sin rey"><span class="ph">${SHIELD(name===mp?'#ffd23f':'#7fc8ff')}</span></button>`});
   for(const[n,[x,y]]of Object.entries(XLBL))h+=`<span class="pin xl" style="left:${pc(x)};top:${py(y)}">${esc(n.toUpperCase())}</span>`;
@@ -1525,7 +1535,7 @@ function rankCard(r){
 }
 function drawTabla(){
   const mp=getProv();let h='';const L=listaReyes();
-  L.forEach((x,i)=>{const r=i+1;h+=`<div class="tr${x.yo?' trme':''}" data-rp="${esc(x.prov)}"><div class="n">#${r}</div>${pfHTML(r,'',50,null,x.yo?null:{n:x.n,foto:''})}
+  L.forEach((x,i)=>{const r=i+1;h+=`<div class="tr${x.yo?' trme':''}" data-rp="${esc(x.prov)}"><div class="n">#${r}</div>${pfHTML(r,'',50,null,x.yo?null:{n:x.n,foto:iconoDe(x.prov,x.n)})}
       <div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small style="color:#ffd23f">Rey de ${esc(x.prov)}</small><small>${x.pts} puntos · ${estReyTxt(x.pts)}</small></div>
       <div class="s ${x.yo?'y':'a'}">${x.yo?'Tú':'Rey'}</div></div>`});
   for(let r=L.length+1;r<=32;r++)h+=`<div class="tr off"><div class="n">#${r}</div><img alt="" src="${CROWN[tIdx(r)]}" style="width:44px"><div class="p">Sin Rey<small>Lo defiende un Guardián</small></div></div>`;
@@ -1601,7 +1611,7 @@ function ligaCard(){const c=$('lcard');if(!c)return;
 let CAS={racha:0,w:0,l:0};try{Object.assign(CAS,JSON.parse(localStorage.getItem('billar_casual')||'{}'))}catch(_){}
 const saveCas=()=>{try{localStorage.setItem('billar_casual',JSON.stringify(CAS))}catch(_){}};
 function buscarCasual(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
-  jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,nv:nvr,tit:'Nivel '+nvr,casual:true};
+  jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,foto:jc.foto,nv:nvr,tit:'Nivel '+nvr,casual:true};
   const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent='Partida normal · Nivel '+mio+' · no cambia tu puesto en el mapa';o.hidden=false;
   setTimeout(()=>{$('lspin').className='lspin ok';$('lbt').textContent='¡Rival encontrado!';$('lbp').textContent=rival.n+' · '+rival.prov+' · Nivel '+nvr+(CAS.racha>=3?' · 🔔 Por tu racha te tocó alguien más fuerte':'');
     setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:Math.min(2,dif),exp:dif===3,rival,casual:true};breaker=0;G.score=[0,0];newGame();
@@ -1625,11 +1635,11 @@ function buscarLiga(){
   const real=LIGA.fase!=='liga';
   const mio=miEscalon(),rt=real?mio:escalonRival(mio,LIGA.racha||0,11),dif=real?3:dificultadDe(rt);
   const jr=real?escogerJugador('esc',11):escogerJugador('esc',rt);
-  let lvl=Math.min(2,dif),exp=dif===3||guard,rival={id:jr.id,n:jr.n,prov:jr.prov,col:jr.col,t:rt,tit:escalonTxt(rt)};
+  let lvl=Math.min(2,dif),exp=dif===3||guard,rival={id:jr.id,n:jr.n,prov:jr.prov,col:jr.col,foto:jr.foto,t:rt,tit:escalonTxt(rt)};
   if(guard)rival={n:'Guardián de '+MYPROV,prov:MYPROV,guard:true};
   else if(real){const L=listaReyes().filter(x=>!x.yo),yoP=LIGA.rp,arriba=L.filter(x=>x.pts>yoP),cerca=L.filter(x=>Math.abs(x.pts-yoP)<=120);
     const pool=(LIGA.racha||0)>=3&&arriba.length?arriba.slice(-3):cerca.length?cerca:L;const pick=pool.length&&Math.random()<.65?pool[Math.random()*pool.length|0]:null;
-    rival=pick?{n:pick.n,prov:pick.prov,rey:pick.prov,tit:'Rey #'+rangoDe(pick.prov)+' de '+pick.prov,fuerte:pick.pts>yoP}:{id:rival.id,n:rival.n,prov:rival.prov,col:rival.col,tit:'Retador de '+rival.prov,fuerte:false}}
+    rival=pick?{n:pick.n,prov:pick.prov,rey:pick.prov,foto:iconoDe(pick.prov,pick.n),tit:'Rey #'+rangoDe(pick.prov)+' de '+pick.prov,fuerte:pick.pts>yoP}:{id:rival.id,n:rival.n,prov:rival.prov,col:rival.col,foto:rival.foto,tit:'Retador de '+rival.prov,fuerte:false}}
   if(guard){$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:2,exp:true,rival,guard:true};breaker=0;G.score=[0,0];newGame();
     setMsg('Serie contra el Guardián de '+MYPROV+' ('+LIGA.serie.w+'-'+LIGA.serie.l+'). Gana 2 de 3. ¡Tú rompes!');return}
   const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent=real?(soyRey()?'Rey de '+MYPROV:'Retador')+' · solo contra Retadores y Reyes':LIGA.l<0?'Partida de clasificación '+(LIGA.cal+1)+' de '+LIGA_CAL:ligaNombre()+(LIGA.serie?' · Serie para subir':'');o.hidden=false;
@@ -1687,7 +1697,7 @@ function listaReyes(){const L=[];for(const[pv,k]of Object.entries(REINO.reyes)){
   L.sort((a,b)=>b.pts-a.pts||(a.yo?-1:1));return L.slice(0,32)}
 function rangoDe(pv){const L=listaReyes();const i=L.findIndex(x=>x.prov===pv);return i<0?0:i+1}
 function reyDe(pv){const k=REINO.reyes[pv];if(!k)return null;return k.yo?{prov:pv,n:miNombre(),pts:LIGA.rp,yo:true}:{prov:pv,n:k.n,pts:k.pts}}
-function perfilRey(x){if(x.yo)return yo();const r=rangoDe(x.prov);return{id:'rey:'+x.prov,n:x.n,prov:x.prov,xp:16000+x.pts*40,r,w:120+x.pts,l:60+Math.round(x.pts/4),pm:r&&r<=3?'dragon':'',pts:x.pts}}
+function perfilRey(x){if(x.yo)return yo();const r=rangoDe(x.prov);return{id:'rey:'+x.prov,foto:iconoDe(x.prov,x.n),n:x.n,prov:x.prov,xp:16000+x.pts*40,r,w:120+x.pts,l:60+Math.round(x.pts/4),pm:r&&r<=3?'dragon':'',pts:x.pts}}
 // después de cada partida de Retador o Rey: ¿cambia la corona de mi provincia?
 function revisarCorona(){const pv=MYPROV,k=REINO.reyes[pv];let msg='';
   if(soyRetador()&&k&&!k.yo&&LIGA.rp>k.pts){REINO.ret[pv]={n:k.n,pts:k.pts};REINO.reyes[pv]={yo:true};LIGA.fase='rey';msg='¡Le pasaste a '+k.n+'! Ahora eres el Rey de '+pv+'.'}
@@ -1747,7 +1757,19 @@ hcards.forEach((c,k)=>c.addEventListener('click',()=>{setHomeMode(k);homePlay()}
 document.addEventListener('keydown',e=>{if($('home').hidden)return;if(e.key==='ArrowRight')goCard(homeMode+1,true);if(e.key==='ArrowLeft')goCard(homeMode-1,true)});
 document.querySelectorAll('#hdiff button').forEach(b=>b.onclick=()=>{$('diff').value=b.dataset.d;drawHome()});
 $('hname').addEventListener('change',()=>{NAME=$('hname').value.trim().slice(0,18)||'Jugador';try{localStorage.setItem('billar_nombre',NAME)}catch(_){}drawHome();hud()});
-$('hpf').onclick=()=>$('fin').click();
+$('hpf').onclick=()=>elegirFoto();
+// tocar tu foto: poner una foto del celular o escoger un ícono de provincia
+function elegirFoto(){let o=$('picon');if(!o){o=document.createElement('div');o.id='picon';document.body.appendChild(o)}
+  o.innerHTML=`<div class="card"><h2>Tu foto</h2><p>Pon una foto tuya o escoge un ícono.</p>
+    <button class="pfoto" id="pfsub">📷 Poner una foto del celular</button>
+    <div class="pigrid">${ICONO_LISTA.map(([n,src])=>`<button data-ic="${src}" class="${FOTO===src?'on':''}" title="${esc(n)}"><img alt="" src="${src}"><small>${esc(n)}</small></button>`).join('')}</div>
+    <p class="pinote">Van a ir saliendo los íconos de las 32 provincias.</p>
+    <div class="pirow">${FOTO?'<button id="pfdel">Quitar foto</button>':''}<button id="pfx">Cerrar</button></div></div>`;
+  o.hidden=false;
+  $('pfsub').onclick=()=>{o.hidden=true;$('fin').click()};$('pfx').onclick=()=>{o.hidden=true};o.onclick=e=>{if(e.target===o)o.hidden=true};
+  if($('pfdel'))$('pfdel').onclick=()=>{FOTO=null;try{localStorage.removeItem('billar_foto')}catch(_){}o.hidden=true;fotoCambio()};
+  o.querySelector('.pigrid').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;FOTO=b.dataset.ic;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}o.hidden=true;fotoCambio()}}
+function fotoCambio(){try{drawMap()}catch(_){}const av=document.querySelector('#p0 .av');if(av)av.dataset.k='';window.updHA&&window.updHA();if(!$('home').hidden)drawHome()}
 function homePlay(){audio();const m=hcards[homeMode].dataset.m;
   if(bloqueado(m)){$('soont').textContent='🔒 Nivel '+nivelNec(m);$('soonp').textContent=(m==='online'?'Buscar partida':'El Mapa de Reyes')+' se abre en el nivel '+nivelNec(m)+'. Juega con la máquina para ganar experiencia y subir de nivel.';$('soon').hidden=false;return}
   if(m==='reyes'){$('home').hidden=true;openMap()}
@@ -1761,7 +1783,7 @@ $('pdx').onclick=()=>{$('pdif').hidden=true};
 $('soonok').onclick=()=>{$('soon').hidden=true};
 // foto del rival: la máquina y los Guardianes son el robot; el Guardián lleva el marco de la corona que defiende
 function updRival(){const av=document.querySelector('#p1 .av');if(!av)return;const r=G.challenge?G.challenge.rank:(G.provGame||(G.liga&&G.liga.guard))?32:0,key='r'+r+(G.liga?'|'+G.liga.rival.n:'');
-  if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon','rival');av.innerHTML=G.liga&&!G.liga.guard?pfHTML(G.liga.rival.rey?rangoDe(G.liga.rival.rey):0,'',52,null,{n:G.liga.rival.n,foto:'',col:G.liga.rival.col}):pfHTML(r,'',52,null,{n:r?'Guardián':'Máquina',foto:'img/modo_maquina.webp'})}
+  if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.classList.toggle('rival',!(G.liga&&!G.liga.guard));av.innerHTML=G.liga&&!G.liga.guard?pfHTML(G.liga.rival.rey?rangoDe(G.liga.rival.rey):0,'',52,null,{n:G.liga.rival.n,foto:G.liga.rival.foto||'',col:G.liga.rival.col}):pfHTML(r,'',52,null,{n:r?'Guardián':'Máquina',foto:'img/modo_maquina.webp'})}
 window.updRival=updRival;
 // tocar al rival en la partida abre su perfil
 $('p1').addEventListener('click',()=>{if(!G.liga||G.liga.guard)return;const rv=G.liga.rival;
@@ -1830,6 +1852,11 @@ const JUGADORES_PRUEBA=[
   {id:'p6',n:'Reina del Paño',prov:'Duarte',xp:1500,r:0,w:61,l:44,pm:''},
   {id:'p7',n:'Junior RD',prov:'San Cristóbal',xp:700,r:0,w:40,l:38,pm:''},
   {id:'p8',n:'Papi Banda',prov:'La Romana',xp:200,r:0,w:12,l:15,pm:''}];
+/* Íconos de provincia (los hace la otra IA; se van agregando). Sirven en vez de foto. */
+const ICONOS={'Azua':'img/prov_azua.webp','Bahoruco':'img/prov_bahoruco.webp','Barahona':'img/prov_barahona.webp','Dajabón':'img/prov_dajabon.webp','Distrito Nacional':'img/prov_dn.webp'};
+const ICONO_LISTA=Object.entries(ICONOS);
+// ícono de un jugador: el de su provincia si ya existe; si no, uno de los que hay (siempre el mismo para ese jugador)
+function iconoDe(prov,semilla){if(ICONOS[prov])return ICONOS[prov];if(!ICONO_LISTA.length)return '';let h=0;for(const ch of String(semilla))h=(h*31+ch.charCodeAt(0))>>>0;return ICONO_LISTA[h%ICONO_LISTA.length][1]}
 /* Jugadores de relleno: gente con nombre, provincia, nivel, récord, marco y clan, para que al empezar
    siempre haya con quién jugar en Buscar partida y en el Mapa de Reyes. Cuando haya servidor y jugadores
    de verdad, el emparejamiento buscará primero personas reales y estos solo rellenan cuando no haya nadie. */
@@ -1845,6 +1872,7 @@ const JUGADORES_PRUEBA=[
     JUGADORES_PRUEBA.push({id:'b'+i,n,prov:PROV[rnd()*PROV.length|0][0],xp,r:0,w,l:jug-w,pm:rnd()<.1?'dragon':'',col:COL[rnd()*COL.length|0],
       esc:Math.max(0,Math.min(11,Math.round((nv-14)/4+(rnd()-.5)*3))),clan:rnd()<.45?['RDC','CAP8','BES','ORO','SUR'][rnd()*5|0]:''})}})();
 // récord de los jugadores de relleno (se va sumando con lo que juegan contigo)
+JUGADORES_PRUEBA.forEach(j=>{if(!j.foto)j.foto=iconoDe(j.prov,j.id)});
 let RECJ={};try{RECJ=JSON.parse(localStorage.getItem('billar_recj')||'{}')}catch(_){}
 const jugador=id=>{const j=JUGADORES_PRUEBA.find(x=>x.id===id);if(!j)return null;const r=RECJ[id];return r?{...j,w:j.w+r[0],l:j.l+r[1]}:j};
 function anotarJugador(id,ganoEl){if(!id)return;const r=RECJ[id]||[0,0];r[ganoEl?0:1]++;RECJ[id]=r;try{localStorage.setItem('billar_recj',JSON.stringify(RECJ))}catch(_){}}
