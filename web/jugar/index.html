@@ -102,13 +102,13 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .mh .mt svg{width:26px;height:20px}
 #mclose{min-height:38px}
 #mscroll{align-items:center;overflow:hidden;perspective:1300px}
-#mimg{transform:rotateX(14deg);transform-origin:50% 55%;transform-style:preserve-3d;filter:drop-shadow(0 16px 26px #000b) drop-shadow(0 0 18px #4aa3ff33);transition:transform .4s}
-#mimg .pin:not(.xl){transform:translate(-50%,-50%) rotateX(-14deg)}
+#mimg{transform:rotateX(10deg);transform-origin:50% 55%;transform-style:preserve-3d;filter:drop-shadow(0 16px 26px #000b) drop-shadow(0 0 18px #4aa3ff33);transition:transform .4s}
+#mimg .pin:not(.xl){transform:translate(-50%,-50%) rotateX(-10deg)}
 #mcard{position:static;max-width:none;margin:0 0 10px}
 #mcard:not([hidden])~.mb2{display:none}
 .mb2 button{min-height:48px;font-size:15px}
 @media (orientation:landscape){
- #mapa{display:grid;grid-template-columns:1fr minmax(220px,28%);grid-template-rows:auto 1fr}
+ #mapa{display:grid;grid-template-columns:1fr minmax(200px,24%);grid-template-rows:auto 1fr}
  #mapa .mh{grid-column:1/3}
  #mview,#tview{grid-column:1;grid-row:2;min-height:0}
  #mapa .mf{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:10px;border-top:0;border-left:1px solid #2a4a7a;padding:12px calc(12px + env(safe-area-inset-right)) 12px 12px;overflow:auto}
@@ -171,13 +171,13 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .pin.cr{transform:translate(-50%,-100%);pointer-events:none;aspect-ratio:auto;filter:drop-shadow(0 .15em .25em #000a)}
 .pin.c1{filter:drop-shadow(0 0 .6em #ffd34d) drop-shadow(0 .15em .25em #000a)}
 .pin.xl{transform:translate(-50%,0);aspect-ratio:auto;pointer-events:none;font:800 .55em/1 system-ui,sans-serif;color:#fff;text-shadow:0 0 .3em #000,0 0 .2em #000;white-space:nowrap}
-#ocoa{position:absolute;left:31.2%;top:53.8%;width:7.8%;background:#7a5a3c;color:#fff;font:800 .5em/1.1 system-ui,sans-serif;text-align:center;border-radius:.3em;padding:.3em 0;pointer-events:none}
+#ocoa{display:none;position:absolute;left:31.2%;top:53.8%;width:7.8%;background:#7a5a3c;color:#fff;font:800 .5em/1.1 system-ui,sans-serif;text-align:center;border-radius:.3em;padding:.3em 0;pointer-events:none}
 .pin::after{content:"";position:absolute;inset:-70%}
 .pin .rk{position:absolute;left:88%;top:50%;transform:translateY(-50%);font:900 .6em/1 system-ui,sans-serif;color:#fff;background:#081426;border-radius:.5em;padding:.15em .3em;white-space:nowrap;text-shadow:0 0 .3em #000}
 .pin.n1 .rk{font-size:.9em;left:92%}
 .pin.lk .ph{filter:saturate(.4) brightness(.8)}
 .pin.me .ph{border-color:#ffd23f}
-#callout{position:absolute;left:56%;top:4%;width:41%;height:11.5%;background:#0c1a33;border:.12em solid #57b8ff;border-radius:.8em;box-shadow:0 0 .8em #57b8ff88;
+#callout{position:absolute;left:68%;top:1.5%;width:30%;height:12.5%;background:#0c1a33;border:.12em solid #57b8ff;border-radius:.8em;box-shadow:0 0 .8em #57b8ff88;
   padding:.5em .7em;display:flex;flex-direction:column;gap:.15em;line-height:1.15;font-size:.82em;color:#dce8ff;pointer-events:none}
 #callout b{color:#ffd23f;font-size:1.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #callout::after{display:none;content:"";position:absolute;left:12%;bottom:-.75em;width:1.2em;height:1.2em;background:#0c1a33;border-right:.12em solid #57b8ff;border-bottom:.12em solid #57b8ff;transform:rotate(45deg)}
@@ -428,7 +428,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 <div id="mapa">
   <div class="mh"><div class="logo">BILLAR <b>RD</b></div><div class="mt"><svg viewBox="-22 -16 44 32"><use href="#crown" fill="#ffd23f"/></svg>MAPA DE REYES</div><button id="mclose">Inicio</button></div>
   <div class="tabs"><button data-t="map" class="on">Ver reyes</button><button data-t="tab">Ver tabla</button></div>
-  <div id="mview"><div id="mscroll"><div id="mimg"><img class="bg" alt="Mapa de las provincias" src="img/mapa.jpg"><div id="callout"></div><div id="ocoa">SAN JOSÉ<br>DE OCOA</div></div></div><div id="mcard" hidden></div></div>
+  <div id="mview"><div id="mscroll"><div id="mimg"><img class="bg" alt="Mapa de las provincias" src="img/mapa_h.jpg"><div id="callout"></div><div id="ocoa">SAN JOSÉ<br>DE OCOA</div></div></div><div id="mcard" hidden></div></div>
   <div id="tview" hidden></div>
   <div class="mf"><div class="ml"><span>RECLAMA TU PROVINCIA</span><span id="mprog">0/32</span></div><div class="bar"><i id="mbar"></i></div>
     <div class="mb2"><button class="g" id="mchal">Desafiar al rey</button><button id="mrank">Ranking 1-32</button><button id="mfoto">Tu foto</button><input type="file" id="fin" accept="image/*" hidden></div></div>
@@ -1312,14 +1312,16 @@ const PROV=[['Santiago'],['Santo Domingo'],['La Altagracia'],['La Vega'],['Puert
  ['La Romana'],['Monseñor Nouel'],['Espaillat'],['Azua'],['Barahona'],['Valverde'],['Monte Plata'],['Peravia'],['Hermanas Mirabal'],['Samaná'],['María Trinidad Sánchez'],
  ['Monte Cristi'],['Sánchez Ramírez'],['Hato Mayor'],['El Seibo'],['San José de Ocoa'],['Dajabón'],['Santiago Rodríguez'],['Bahoruco'],['Independencia'],['Pedernales'],['Elías Piña']];
 // punto encima del nombre de cada provincia en tu mapa (x, arriba del nombre) en pixeles de la imagen original 756x1344
-const POS={'Monte Cristi':[205,344],'Dajabón':[135,403],'Santiago Rodríguez':[195,428],'Valverde':[285,418],'Puerto Plata':[390,421],'Elías Piña':[81,483],
- 'Santiago':[287,497],'Hermanas Mirabal':[420,523],'San Juan':[120,570],'María Trinidad Sánchez':[533,547],'La Vega':[286,597],'Duarte':[467,609],
- 'Independencia':[65,650],'Monseñor Nouel':[331,649],'Sánchez Ramírez':[420,658],'Samaná':[631,674],'Azua':[181,680],'Pedernales':[35,750],
- 'San José de Ocoa':[263,729],'Monte Plata':[472,738],'San Cristóbal':[319,783],'Peravia':[244,820],'Santo Domingo':[434,817],'Distrito Nacional':[370,818],
- 'Hato Mayor':[569,823],'El Seibo':[661,843],'San Pedro de Macorís':[508,881],'La Romana':[613,943],'La Altagracia':[695,966],
- 'Espaillat':[470,474],'Bahoruco':[34,606],'Barahona':[26,700]};
-const XLBL={'Espaillat':[470,481],'Bahoruco':[34,613],'Barahona':[26,707]};
-const IMW=756,IMY0=230,IMH=930;
+const POS={'Monte Cristi':[309,111],'Dajabón':[244,167],'Santiago Rodríguez':[323,178],'Valverde':[412,147],'Puerto Plata':[515,126],'Elías Piña':[222,243],
+ 'Santiago':[445,205],'Hermanas Mirabal':[596,177],'San Juan':[304,301],'María Trinidad Sánchez':[712,183],'La Vega':[497,276],'Duarte':[682,235],
+ 'Independencia':[273,394],'Monseñor Nouel':[556,312],'Sánchez Ramírez':[665,289],'Samaná':[876,236],'Azua':[419,381],'Pedernales':[225,516],
+ 'San José de Ocoa':[535,397],'Monte Plata':[761,332],'San Cristóbal':[624,427],'Peravia':[560,476],'Santo Domingo':[768,416],'Distrito Nacional':[713,483],
+ 'Hato Mayor':[913,369],'El Seibo':[1012,350],'San Pedro de Macorís':[890,436],'La Romana':[1032,447],'La Altagracia':[1157,431],
+ 'Espaillat':[632,152],'Bahoruco':[200,452],'Barahona':[330,456]};
+// estas tres no traen su nombre en la imagen del mapa
+const XLBL={'Espaillat':[632,159],'Bahoruco':[200,459],'Barahona':[330,463]};
+// mapa horizontal 1280x720 (las posiciones de POS son píxeles de esa imagen)
+const IMW=1280,IMY0=0,IMH=720;
 const CROWN=['img/corona0.webp','img/corona1.webp','img/corona2.webp','img/corona3.webp','img/corona4.webp'];
 const MARCO=['img/marco0.webp','img/marco1.webp','img/marco2.webp','img/marco3.webp','img/marco4.webp'];
 // tu foto con el marco de tu corona: igual en el inicio, en el marcador y en el mapa
@@ -1347,7 +1349,7 @@ const getProv=()=>{try{return MYPROV}catch(_){return ''}};
 const pc=v=>(v/IMW*100).toFixed(2)+'%',py=v=>((v-IMY0)/IMH*100).toFixed(2)+'%';
 function drawMap(){
   const box=$('mimg'),mp=getProv(),r=myRank();let h='';
-  PROV.forEach(([name])=>{const p=POS[name],mine=name===mp&&r>0,rad=mine?21:11,cx=p[0],cy=p[1]-rad-3;
+  PROV.forEach(([name])=>{const p=POS[name],mine=name===mp&&r>0,rad=mine?34:17,cx=p[0],cy=p[1]-rad-3;
     if(mine)h+=`<button class="pin me hasf" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(cy-6)};width:${pc(rad*2)};--c:#ffd23f" aria-label="Tu provincia: ${esc(name)}"><span class="ph"></span><span class="pinpf">${pfHTML(r,'',null,(rad*2*1.56/16).toFixed(3)+'em')}</span></button>`;
     else h+=`<button class="pin${name===mp?' mine0':''}" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(cy)};width:${pc(rad*2)};--c:${name===mp?'#ffd23f':'#7fc8ff'}" aria-label="${esc(name)}: sin rey"><span class="ph">${SHIELD(name===mp?'#ffd23f':'#7fc8ff')}</span></button>`});
   for(const[n,[x,y]]of Object.entries(XLBL))h+=`<span class="pin xl" style="left:${pc(x)};top:${py(y)}">${esc(n.toUpperCase())}</span>`;
