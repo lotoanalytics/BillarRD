@@ -226,6 +226,11 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 8 de diciembre de 2026
+- **Menú a pantalla completa.** Antes se abría como una franja estrecha a la derecha y con el celular de lado se veía pequeño. Ahora ocupa toda la pantalla: las opciones salen en cuadrícula (3 por fila de lado) y la Tienda y Mis cosas muestran 5 mesas por fila, más grandes. *Por qué:* el dueño quiere ver todas las opciones de una vez y las mesas grandes.
+- **Vista previa de las mesas.** En la Tienda (y en Mis cosas → Mesas) tocar una mesa ya no la pone de una vez: abre la mesa de verdad en el juego (`verMesa(k)`), con las bolas, el taco y su tema, sin el marcador ni la barra. Botones: «Volver a la tienda», «Ver desde arriba / Ver en 3D» y «Usar esta mesa». Al volver se restaura la mesa que usabas y la vista que tenías. *Por qué:* el dueño quiere ver cómo se ve la mesa en el juego antes de escogerla; cuando haya precios, esto será «probar antes de comprar».
+- `sw.js`: `CACHE` subido a `billar-rd-v7`.
+
 ### 7 de diciembre de 2026
 - **Guardián experto.** Antes la máquina de los retos solo tenía "ruido" de puntería. Ahora simula cada tiro con la física real y escoge bola, fuerza, efecto y posición, o tranca. *Por qué:* el dueño pidió que fuera casi imposible de ganar y que solo fallara en tiros difíciles.
 - **Física separada en `physTick`.** *Por qué:* para que el Guardián pueda probar tiros por dentro con exactamente la misma física, sin sonidos ni dibujos.

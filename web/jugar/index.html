@@ -361,6 +361,28 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .tg{width:54px;height:30px;border-radius:15px;background:#2d4a7a;border:0;position:relative}
 .tg::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
 .tg.on{background:#1fae5a}.tg.on::after{left:28px}
+/* menú a pantalla completa */
+.mdraw{left:0;width:auto;border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));animation:mup .22s ease-out}
+@keyframes mup{from{opacity:0;transform:translateY(16px)}}
+.mdraw>*{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
+#mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-content:start}
+#mlist .mi{min-height:88px}
+#mpanel{width:100%}
+#tgrid,#cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:10px!important}
+#tgrid .slot,#cgrid .slot{font-size:13px}#tgrid .slot em,#cgrid .slot em{font-size:12px}
+.slot .ver{margin-top:2px;font-size:11px;color:#7fd0ff;font-weight:800}
+@media (orientation:landscape) and (max-height:600px){.mhead{margin-bottom:6px}#mptitle{margin:0 0 6px}
+ #tgrid .slot,#cgrid .slot{aspect-ratio:auto;min-height:150px}}
+/* vista previa de mesa */
+#prev{position:fixed;inset:0;z-index:14;display:flex;flex-direction:column;justify-content:space-between;pointer-events:auto;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#prev[hidden]{display:none}
+#prev .pvt{align-self:center;text-align:center;padding:6px 18px;border-radius:14px;background:#0a1428cc;border:1px solid #ffd23f77}
+#prev .pvt small{display:block;font:800 11px system-ui;color:#9fb4d6;letter-spacing:1px}
+#prev .pvt b{font:italic 900 20px system-ui;color:#ffd23f}
+#prev .pvb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#prev .pvb button{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid #2d4a7a;background:#0e1a33e6;color:#fff;font:800 15px system-ui}
+#prev .pvb button.g{background:#ffd23f;color:#1a1400;border-color:#ffd23f}
+body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.prevon #hint,body.prevon #msg{visibility:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -424,6 +446,8 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
   </aside>
 </div>
 
+<div id="prev" hidden><div class="pvt"><small>VISTA PREVIA</small><b id="pvn">Mesa</b></div>
+  <div class="pvb"><button id="pvback">‹ Volver a la tienda</button><button id="pvview">Ver desde arriba</button><button class="g" id="pvuse">Usar esta mesa</button></div></div>
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar online con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o retar a los reyes.</p><button id="soonok">Entendido</button></div></div>
 
 <div id="over" hidden><div class="card"><h2 id="ot">¡Ganaste!</h2><p id="op"></p><button id="again">Jugar otra vez</button><button id="tohome" style="margin-top:8px;background:#22385e;color:#fff">Inicio</button><button id="tomap" style="margin-top:8px;background:#22385e;color:#fff">Ver mapa de reyes</button></div></div>
@@ -1588,21 +1612,34 @@ function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='
 const STORE=[{t:7,n:'Dragón Rojo'},{t:1,n:'Futurista',sw:'linear-gradient(160deg,#2a3d58,#0e1622);box-shadow:inset 0 0 0 2px #7fe9ff'}];
 function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return TSRC[k]?"background-image:url('img/mini_mesa_t"+k+".jpg')":'background:#2d4a7a'}
 function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
-function tableSlot(k,label){const on=theme===k;return `<button class="slot own tb${on?' on':''}" data-k="${k}"><div class="sv" style="${thumbOf(k)}"></div>${esc(THEMES[k].n)}<em>${on?'En uso':label}</em></button>`}
+function tableSlot(k,label){const on=theme===k;return `<button class="slot own tb${on?' on':''}" data-k="${k}"><div class="sv" style="${thumbOf(k)}"></div>${esc(THEMES[k].n)}<em>${on?'En uso':label}</em><span class="ver">Toca para verla</span></button>`}
+// Vista previa: muestra la mesa de verdad, como se ve en el juego, sin cambiar la que usas
+let prevK=null,prevVol=null,prev3d=null;
+function verMesa(k,volver){prevK=k;prevVol=volver;prev3d=view3d;tableTheme=k;buildTable();
+  $('pvn').textContent=THEMES[k].n;$('pvuse').textContent=theme===k?'Ya la estás usando':'Usar esta mesa';$('pvuse').disabled=theme===k;
+  $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
+  document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
+function cerrarVista(){if(prevK===null)return;$('prev').hidden=true;document.body.classList.remove('prevon');
+  if(view3d!==prev3d)$('view').click();
+  prevK=null;if(!G.challenge){tableTheme=theme;buildTable()}
+  $('home').hidden=false;$('menu').hidden=false;if(prevVol)prevVol()}
+$('pvback').onclick=cerrarVista;
+$('pvview').onclick=()=>{$('view').click();$('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D'};
+$('pvuse').onclick=()=>{const k=prevK;theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;toast('Ahora juegas con la mesa '+THEMES[k].n);cerrarVista()};
 function tiendaGrid(t){const g=$('tgrid'),n=$('tnote');
   if(t==='m'){g.innerHTML=STORE.map(x=>tableSlot(x.t,'Gratis · Usar')).join('')+Array(Math.max(0,6-STORE.length)).fill('<div class="slot"><div class="sv"></div>Próximamente</div>').join('');
-    n.textContent='Por ahora todas las mesas están gratis y abiertas. Cada mesa trae su propio taco. Toca una para usarla.'}
+    n.textContent='Por ahora todas las mesas están gratis y abiertas. Cada mesa trae su propio taco. Toca una para verla en el juego y, si te gusta, úsala.'}
   else if(t==='f'){g.innerHTML=PMARCOS.map(x=>pmSlot(x,x.bg?'Marco + fondo · Usar':'Gratis · Usar')).join('')+Array(Math.max(0,6-PMARCOS.length)).fill('<div class="slot"><div class="sv"></div>Próximamente</div>').join('');
     n.textContent='Cada marco trae el diseño completo: la tarjeta de tu perfil y el fondo de la pantalla de inicio. Por ahora están gratis y abiertos. La corona alrededor de tu foto la da tu puesto en el Mapa de Reyes.'}
   else{g.innerHTML=Array(6).fill('<div class="slot"><div class="sv"></div>Próximamente</div>').join('');
     n.textContent='Por ahora cada mesa trae su taco. Más adelante habrá tacos sueltos.'}
-  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){usePMarco(y.dataset.pm);tiendaGrid(t);return}const x=e.target.closest('[data-k]');if(!x)return;useTheme(+x.dataset.k);tiendaGrid(t)}}
+  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){usePMarco(y.dataset.pm);tiendaGrid(t);return}const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>tiendaGrid(t))}}
 function cosasGrid(c){
   if(c==='f'){$('cgrid').innerHTML=[{id:'',n:'Sencillo'},...PMARCOS].map(x=>pmSlot(x,x.id?'Tienda · Usar':'De todos · Usar')).join('');$('cgrid').onclick=e=>{const y=e.target.closest('[data-pm]');if(!y)return;usePMarco(y.dataset.pm);cosasGrid('f')};return}
   const ks=allowedThemes();
   if(c==='t'){$('cgrid').innerHTML=ks.map(k=>`<div class="slot own"><div class="sv cue" style="${CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 4%,#f4efe2 4% 8%,#e6c38a 8% 60%,#24160d 60%)'}"></div>Taco ${esc(THEMES[k].n)}<em>${theme===k?'En uso':'Con su mesa'}</em></div>`).join('');return}
   $('cgrid').innerHTML=ks.map(k=>tableSlot(k,k===0?'De todos · Usar':STORE.some(x=>x.t===k)?'Tienda · Usar':'Tu corona · Usar')).join('');
-  $('cgrid').onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;useTheme(+x.dataset.k);cosasGrid('m')}}
+  $('cgrid').onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>cosasGrid('m'))}}
 document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PANELS[b.dataset.p];$('mlist').hidden=true;$('mpanel').hidden=false;$('mptitle').textContent=t;$('mpbody').innerHTML=f();
   if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
     $('ftabs').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;tab=x.dataset.f;$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));amigosList(tab,$('fq').value)};
