@@ -209,6 +209,8 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 #fprof{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}#fprof[hidden]{display:none}
 .fbox{width:min(560px,100%);max-height:100%;overflow:auto;background:#0b1428;border:1px solid #2d4a7a;border-radius:20px;padding:12px;color:#fff}
 .fbox .fcard{width:100%;margin:0 0 12px}.fbox .fn{font-size:20px;font-weight:900;margin-bottom:4px}
+@media (orientation:landscape) and (max-height:560px){.fbox{width:min(860px,96vw);display:grid;grid-template-columns:1.15fr 1fr;column-gap:14px;align-items:start}.fbox>*{grid-column:2}.fbox .fcard{grid-column:1;grid-row:1/span 8;margin:0}}
+.ftit{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.ftit span{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:20px;background:linear-gradient(#2a2208,#171204);border:1px solid #ffd23f88;color:#ffe9a8;font-weight:800;font-size:13px}.ftit i{font-style:normal}
 .fstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.fstats div{text-align:center;padding:10px 4px;border-radius:12px;background:#10203f;border:1px solid #2d4a7a}.fstats b{display:block;font-size:18px;color:#ffd23f}.fstats small{color:#9fb4d6;font-size:11px}
 .fbtn{width:100%;padding:13px;border-radius:14px;border:0;background:linear-gradient(#ffe27a,#f5b400);color:#1a1000;font:inherit;font-weight:900;font-size:16px;margin-top:8px;cursor:pointer}.fbtn[disabled]{opacity:.75}.fbtn.alt{background:#22385e;color:#fff;font-weight:700}
 .fnote{color:#9fb4d6;font-size:12px;text-align:center;margin:8px 0 0}
@@ -1349,7 +1351,7 @@ const getProv=()=>{try{return MYPROV}catch(_){return ''}};
 const pc=v=>(v/IMW*100).toFixed(2)+'%',py=v=>((v-IMY0)/IMH*100).toFixed(2)+'%';
 function drawMap(){
   const box=$('mimg'),mp=getProv(),r=myRank();let h='';
-  PROV.forEach(([name])=>{const p=POS[name],mine=name===mp&&r>0,rad=mine?34:17,cx=p[0],cy=p[1]-rad-3;
+  PROV.forEach(([name])=>{const p=POS[name],mine=name===mp&&r>0,rad=mine?24:16,cx=p[0],cy=p[1]-rad-9;
     if(mine)h+=`<button class="pin me hasf" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(cy-6)};width:${pc(rad*2)};--c:#ffd23f" aria-label="Tu provincia: ${esc(name)}"><span class="ph"></span><span class="pinpf">${pfHTML(r,'',null,(rad*2*1.56/16).toFixed(3)+'em')}</span></button>`;
     else h+=`<button class="pin${name===mp?' mine0':''}" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(cy)};width:${pc(rad*2)};--c:${name===mp?'#ffd23f':'#7fc8ff'}" aria-label="${esc(name)}: sin rey"><span class="ph">${SHIELD(name===mp?'#ffd23f':'#7fc8ff')}</span></button>`});
   for(const[n,[x,y]]of Object.entries(XLBL))h+=`<span class="pin xl" style="left:${pc(x)};top:${py(y)}">${esc(n.toUpperCase())}</span>`;
@@ -1399,7 +1401,8 @@ function drawTabla(){
 function openMap(){$('mapa').hidden=false;$('home').hidden=true;$('mcard').hidden=true;{const mp=getProv();if(mp)selP=mp}setTab('map');drawMap();drawTabla();requestAnimationFrame(fitMap)}
 function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('mview').hidden=t!=='map';$('tview').hidden=t!=='tab';$('mrank').textContent=t==='tab'?'Ver el mapa':'Ranking 1-32';if(t==='map')fitMap()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
-$('mimg').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(g)provCard(g.dataset.p)});
+// tocar el círculo de un Rey abre su perfil; tocar el escudo de una provincia sin rey abre su tarjeta
+$('mimg').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(!g)return;if(g.classList.contains('me')){callout(g.dataset.p);verPerfil(yo())}else provCard(g.dataset.p)});
 $('tview').addEventListener('click',e=>{const g=e.target.closest('[data-r]');if(g)rankCard(+g.dataset.r)});
 $('mrank').onclick=()=>setTab($('tview').hidden?'tab':'map');
 // la tarjeta de la provincia va en el panel de los botones
@@ -1550,6 +1553,15 @@ const JUGADORES_PRUEBA=[
 let AMIGOS={};try{AMIGOS=JSON.parse(localStorage.getItem('billar_amigos')||'{}')}catch(_){}
 const saveAmigos=()=>{try{localStorage.setItem('billar_amigos',JSON.stringify(AMIGOS))}catch(_){}};
 function yo(){let r=0;try{r=myRank()}catch(_){}return{id:'yo',n:NAME,prov:MYPROV,xp:STATS.xp,r,w:STATS.w,l:STATS.l,pm:PMARCO,yo:true}}
+// títulos que se ganan en el juego (se irán agregando más)
+function titulos(j){const t=[],nv=nivelDe(j.xp).n;
+  if(j.r===1)t.push(['👑','Rey de Reyes']);
+  if(j.r)t.push(['🏆','Corona #'+j.r]);
+  if(j.r&&j.prov)t.push(['🛡️','Rey de '+j.prov]);
+  if(nv>=20)t.push(['⭐','Élite']);else if(nv>=10)t.push(['🎱','Jugador en línea']);
+  if(j.w>=100)t.push(['🔥','100 victorias']);else if(j.w>=10)t.push(['🔥','10 victorias']);
+  if(!t.length)t.push(['🎱','Novato']);
+  return t}
 function amigoRow(j){const st=AMIGOS[j.id],nv=nivelDe(j.xp).n;
   return `<button class="frow" data-j="${j.id}">${pfHTML(j.r,'',44,null,j)}<span class="fi"><b>${esc(j.n)}</b><small>Nivel ${nv}${j.r?' · Rey #'+j.r:''}${j.prov?' · '+esc(j.prov):''}</small></span><em class="${st||''}">${st==='amigo'?'Amigo':st==='enviada'?'Enviada':'Ver'}</em></button>`}
 function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
@@ -1562,6 +1574,7 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
   o.innerHTML=`<div class="fbox"><div class="hp fcard">${pfHTML(j.r,'',96,null,j.yo?null:j)}<div class="hinfo"><div class="fn">${esc(j.n)}</div>
       <div class="hlv"><b>Nivel ${nv.n}</b><span class="hxp"><i style="width:${nv.resto/nv.falta*100}%"></i></span></div>
       ${j.r?`<div class="hking">Rey #${j.r}${j.prov?' · '+esc(j.prov):''}</div>`:''}${j.prov?`<div class="hfrom">De ${esc(j.prov)}</div>`:''}</div></div>
+    <div class="ftit">${titulos(j).map(([i,n])=>`<span><i>${i}</i>${esc(n)}</span>`).join('')}</div>
     <div class="fstats"><div><b>${j.w}</b><small>Ganadas</small></div><div><b>${j.l}</b><small>Perdidas</small></div><div><b>${pct}%</b><small>Efectividad</small></div><div><b>${j.r?'#'+j.r:'—'}</b><small>Corona</small></div></div>
     ${j.yo?'<p class="fnote">Así te ven los demás jugadores cuando te buscan.</p>':`<button class="fbtn" id="fsend" ${st?'disabled':''}>${st==='amigo'?'✓ Ya son amigos':st==='enviada'?'Solicitud enviada…':'Enviar solicitud de amistad'}</button>${st==='amigo'?'<button class="fbtn alt" id="fdel">Quitar de amigos</button>':''}<p class="fnote">Jugador de prueba: acepta solo. Con el online serán jugadores de verdad.</p>`}
     <button class="fbtn alt" id="fclose">Cerrar</button></div>`;
