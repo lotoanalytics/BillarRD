@@ -1616,7 +1616,7 @@ function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='
 // Tienda: mesas de diseño (cada una trae su taco). Por ahora gratis y abiertas.
 const STORE=[{t:7,n:'Dragón Rojo'},{t:1,n:'Futurista',sw:'linear-gradient(160deg,#2a3d58,#0e1622);box-shadow:inset 0 0 0 2px #7fe9ff'}];
 // Tienda de tacos: cada taco se vende aparte de su mesa
-const STORE_T=[{t:7},{t:1}];
+const STORE_T=[{t:7}];
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
 function tacoSlot(k,label){const on=tacoSel===k;return `<button class="slot own tb tc${on?' on':''}" data-c="${k}"><div class="sv cue" style="${tacoThumb(k)}"></div>Taco ${esc(THEMES[k].n)}<em>${on?'En uso':label}</em><span class="ver">Toca para verlo</span></button>`}
 function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue()}
