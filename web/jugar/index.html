@@ -498,8 +498,8 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div class="hlogo">BILLAR <span>RD</span></div>
   <div class="hcar" id="hcar">
     <button class="hcard" data-m="maquina" style="--g:#cfd8e6"><img alt="" src="img/modo_maquina.webp"><span class="ht"><b>JUGAR CON LA MÁQUINA</b><small>Práctica libre, escoge la dificultad</small></span></button>
-    <button class="hcard" data-m="online" style="--g:#3fa8ff"><span class="hlock" data-need="online"></span><img alt="" src="img/modo_online.webp"><span class="ht"><b>BUSCAR PARTIDA</b><small>Juega online contra cualquier jugador</small></span></button>
-    <button class="hcard" data-m="reyes" style="--g:#ffcf4a"><span class="hlock" data-need="reyes"></span><img alt="" src="img/modo_reyes.webp"><span class="ht"><b>MAPA DE REYES</b><small>Reta a los guardianes de las 32 provincias</small></span></button>
+    <button class="hcard" data-m="online" style="--g:#3fa8ff"><span class="hlock" data-need="online"></span><img alt="" src="img/modo_online.webp"><span class="ht"><b>BUSCAR PARTIDA</b><small>Juega en línea contra gente de tu nivel</small></span></button>
+    <button class="hcard" data-m="reyes" style="--g:#ffcf4a"><span class="hlock" data-need="reyes"></span><img alt="" src="img/modo_reyes.webp"><span class="ht"><b>MAPA DE REYES</b><small>Reta a los Guardianes de las 32 provincias</small></span></button>
   </div>
   <div class="hside" id="hside">
     <button class="hsb" id="hsAmigos" style="--g:#3fa8ff"><b>AMIGOS</b><span class="hsav" id="hsav"></span><small id="hsaN">Busca jugadores</small></button>
@@ -532,7 +532,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div class="pdb"><button data-d="0"><b>Fácil</b><small>Para aprender</small></button><button data-d="1"><b>Normal</b><small>Un buen reto</small></button><button data-d="2"><b>Difícil</b><small>Casi no falla</small></button></div>
   <button class="pdx" id="pdx">Cancelar</button></div></div>
 <div id="lbusca" hidden><div class="card"><div class="lspin" id="lspin"></div><h2 id="lbt">Buscando rival…</h2><p id="lbp"></p></div></div>
-<div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar online con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o retar a los reyes.</p><button id="soonok">Entendido</button></div></div>
+<div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o retar a los reyes.</p><button id="soonok">Entendido</button></div></div>
 
 <div id="over" hidden><div class="card"><h2 id="ot">¡Ganaste!</h2><p id="op"></p><button id="again">Jugar otra vez</button><button id="tohome" style="margin-top:8px;background:#22385e;color:#fff">Inicio</button><button id="tomap" style="margin-top:8px;background:#22385e;color:#fff">Ver mapa de reyes</button></div></div>
 <div id="mapa">
@@ -542,7 +542,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div id="tview" hidden></div>
   <div class="mf"><div class="ml"><span>RECLAMA TU PROVINCIA</span><span id="mprog">0/32</span></div><div class="bar"><i id="mbar"></i></div>
     <div class="lcard" id="lcard"></div>
-    <div class="mb2"><button class="g" id="mchal">Buscar partida</button><button id="mrank">Ranking 1-32</button><button id="mfoto">Tu foto</button><input type="file" id="fin" accept="image/*" hidden></div></div>
+    <div class="mb2"><button class="g" id="mchal">Buscar partida</button><button id="mrank">Clasificación</button><button id="mfoto">Tu foto</button><input type="file" id="fin" accept="image/*" hidden></div></div>
 </div>
 <svg width="0" height="0" style="position:absolute"><defs>
   <g id="crown"><path d="M-18,8 L-20,-9 L-9,1 L0,-13 L9,1 L20,-9 L18,8 Z"/><rect x="-18" y="8" width="36" height="5" rx="1.5"/></g>
@@ -1570,13 +1570,13 @@ window.addEventListener('resize',()=>{if(!$('mapa').hidden)fitMap()});
 function callout(name){selP=name;const mp=getProv(),r=myRank(),mine=name===mp&&r>0,k=reyDe(name);
   $('callout').innerHTML=mine?`<b>${esc(name.toUpperCase())} - Corona #${r}</b><span>▪ Rey: TÚ · ${LIGA.rp} puntos</span><span>▪ Si un Retador te pasa en puntos</span><span>▪ se queda con tu corona</span>`
     :k?`<b>${esc(name.toUpperCase())} - Corona #${rangoDe(name)}</b><span>▪ Rey: ${esc(k.n)}</span><span>▪ ${k.pts} puntos · ${estReyTxt(k.pts)}</span><span>▪ Toca su círculo para ver su perfil</span>`
-    :`<b>${esc(name.toUpperCase())}</b><span>▪ ${name===mp?'Tu provincia, sin Rey':'Sin rey todavía'}</span><span>▪ La defiende el Guardián</span><span>▪ Se gana llegando a Diamante ★★★</span>`}
+    :`<b>${esc(name.toUpperCase())}</b><span>▪ ${name===mp?'Tu provincia, sin Rey':'Sin Rey todavía'}</span><span>▪ La defiende el Guardián</span><span>▪ Se gana llegando a Diamante ★★★</span>`}
 function provCard(name){
   callout(name);const mp=getProv(),r=myRank(),mine=name===mp&&r>0,c=$('mcard');c.hidden=false;
   if(mine)c.innerHTML=`<h3>${esc(name.toUpperCase())} · Tu provincia</h3><ul><li>Rey: <b style="color:#ffd23f">TÚ</b>, Corona #${r}</li>
-      <li>Aquí sales con tu foto y tu marco.</li><li>El que quiera tu corona te tiene que desafiar a ti (cuando el juego sea online).</li></ul>
+      <li>Aquí sales con tu foto y tu marco.</li><li>El que quiera tu corona te tiene que desafiar a ti (cuando el juego sea en línea).</li></ul>
       <div class="row"><button class="bno" id="cx">Cerrar</button></div>`;
-  else c.innerHTML=`<h3>${esc(name.toUpperCase())}</h3><ul><li>${name===mp?'Es tu provincia'+(soyRetador()?': eres su Retador ('+LIGA.rp+' puntos).':', pero todavía no eres Rey.'):'Esta provincia no tiene rey todavía.'}</li>
+  else c.innerHTML=`<h3>${esc(name.toUpperCase())}</h3><ul><li>${name===mp?'Es tu provincia'+(soyRetador()?': eres su Retador ('+LIGA.rp+' puntos).':', pero todavía no eres Rey.'):'Esta provincia no tiene Rey todavía.'}</li>
       <li>La defiende el <b>Guardián</b>, una máquina. Para ser Rey hay que llegar a <b>Diamante ★★★</b> con «Buscar partida» y ganarle 2 de 3. Aquí puedes practicar contra él.</li></ul>
       <div class="row"><button class="bno" id="cx">Cerrar</button><button class="bgo" id="cg">Jugar contra el Guardián</button></div>
       ${name!==mp?'<div class="row" style="margin-top:8px"><button class="bpr" id="cm">Esta es mi provincia</button></div>':''}`;
@@ -1613,7 +1613,7 @@ function drawTabla(){
   $('tview').innerHTML=h;
 }
 function openMap(){ligaCard();$('mapa').hidden=false;$('home').hidden=true;$('mcard').hidden=true;{const mp=getProv();if(mp)selP=mp}setTab('map');drawMap();drawTabla();requestAnimationFrame(fitMap)}
-function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('mview').hidden=t!=='map';$('tview').hidden=t!=='tab';$('mrank').textContent=t==='tab'?'Ver el mapa':'Ranking 1-32';if(t==='map')fitMap()}
+function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('mview').hidden=t!=='map';$('tview').hidden=t!=='tab';$('mrank').textContent=t==='tab'?'Ver el mapa':'Clasificación';if(t==='map')fitMap()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 // tocar el círculo de un Rey abre su perfil; tocar el escudo de una provincia sin rey abre su tarjeta
 $('mimg').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(!g)return;if(g.classList.contains('me')){callout(g.dataset.p);verPerfil(yo())}else if(g.classList.contains('rey')){callout(g.dataset.p);verPerfil(perfilRey(reyDe(g.dataset.p)))}else provCard(g.dataset.p)});
@@ -1892,7 +1892,7 @@ const PANELS={
     <div class="mtabs" id="ttabs"><button class="on" data-t="m">Mesas</button><button data-t="t">Tacos</button><button data-t="f">Marcos</button></div>
     <div class="mgrid" id="tgrid"></div>
     <p style="margin-top:12px;color:#9fb4d6" id="tnote"></p>`],
-  prov:['Mi provincia',()=>`<p>Escoge la provincia que vas a representar en el ranking.</p><div class="pgrid">${PROV.map(p=>p[0]).sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<button data-n="${esc(n)}" class="${n===MYPROV?'on':''}">${esc(n)}</button>`).join('')}</div>`],
+  prov:['Mi provincia',()=>`<p>Escoge la provincia que vas a representar en el Mapa de Reyes.</p><div class="pgrid">${PROV.map(p=>p[0]).sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<button data-n="${esc(n)}" class="${n===MYPROV?'on':''}">${esc(n)}</button>`).join('')}</div>`],
   amigos:['Amigos',()=>`<input id="fq" class="fq" placeholder="Busca por nombre o provincia" autocomplete="off">
     <div class="mtabs" id="ftabs"><button class="on" data-f="b">Buscar</button><button data-f="m">Mis amigos</button></div>
     <button class="fme" id="fme">Ver cómo me ven los demás</button>
@@ -1907,7 +1907,7 @@ const PANELS={
     <h4>Faltas</h4><p>Es falta meter la blanca, no tocar ninguna bola o tocar primero una bola que no es tuya. El otro jugador recibe bola en mano: pone la blanca donde quiera.</p>
     <h4>La bola 8</h4><p>Cuando metes tu última bola, esa tronera queda parpadeando: ahí tienes que meter la 8. Pierdes si la metes en otra tronera, si haces falta al meterla, o si la metes antes de tiempo.</p>
     <h4>Controles</h4><p>Toca o arrastra en la mesa para apuntar. La rueda de la derecha afina la puntería. Jala la barra de la izquierda y suelta para tirar. El círculo de efecto escoge dónde le pega el taco a la blanca: arriba para seguir, abajo para que se devuelva, a los lados para que gire.</p>
-    <h4>Mapa de Reyes</h4><p>Cada provincia tiene un rey del 1 al 32. Empiezas retando al 32. Cada vez que ganas, la corona es tuya y se te abre la siguiente. Cada nivel de corona tiene su propia mesa y su propio taco.</p>`],
+    <h4>Mapa de Reyes</h4><p>Se abre en el nivel 20. Juegas 10 partidas de clasificación y el juego te pone en Bronce, Plata, Platino o Diamante. Cada liga tiene de una a tres estrellas: al llegar a 100 puntos juegas una serie de 3 y, si ganas 2, subes.</p><p>En Diamante ★★★ con 100 puntos te toca la serie contra el Guardián de tu provincia. Si le ganas 2 de 3 y la provincia no tiene Rey, te haces Rey; si ya tiene, quedas de Retador. El Retador que pase en puntos al Rey se queda con la corona.</p>`],
   ajustes:['Ajustes',()=>`<div class="trow">Sonido<button class="tg ${OPT.sonido?'on':''}" data-o="sonido" aria-label="Sonido"></button></div>
     <div class="vrow"><span>Volumen de efectos</span><input type="range" min="0" max="100" step="5" value="${OPT.volEfectos}" data-v="volEfectos" aria-label="Volumen de efectos"><b>${OPT.volEfectos}%</b></div>
     <div class="trow">Música<button class="tg ${OPT.musica?'on':''}" data-o="musica" aria-label="Música"></button></div>
