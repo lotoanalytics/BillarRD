@@ -254,6 +254,25 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .lspin.ok{animation:none;border-color:#2bd46a}.lspin.oculto{display:none}
 @keyframes lgira{to{transform:rotate(360deg)}}
 .tsep{margin:14px 4px 6px;font:900 13px system-ui;letter-spacing:1px;color:#9fb4d6}
+.tsepb{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vdiv{padding:7px 14px;border-radius:999px;border:1px solid #ffd23f88;background:linear-gradient(#2a2208,#171204);color:#ffe27a;font:900 12px system-ui;letter-spacing:.5px;cursor:pointer;box-shadow:0 0 12px #ffd23f22}
+.tr.tj{cursor:pointer;border-color:color-mix(in srgb,var(--lc) 35%,#213c66)}.tr.tj .n{font-size:14px}.tr.tj .pf{justify-self:center}
+.tjb{display:block;height:4px;margin-top:5px;border-radius:2px;background:#ffffff14;overflow:hidden;max-width:220px}.tjb i{display:block;height:100%;background:var(--lc)}
+.tdots{text-align:center;color:#5f7aa5;font-weight:900;margin:-2px 0 4px}
+#pdiv{position:fixed;inset:0;z-index:41;background:#000b;display:flex;align-items:center;justify-content:center;padding:10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#pdiv[hidden]{display:none}
+.dbox{position:relative;width:min(620px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:24px;border:1px solid #ffffff1f;color:#fff;
+  background:radial-gradient(ellipse at 50% -15%,#3a3420 0%,#13213f 40%,#08112a 100%);box-shadow:0 24px 70px #000d;animation:pdin .22s ease-out}
+.dbox .pdk{display:block;text-align:center;font:900 11px system-ui;letter-spacing:2px;color:#ffd23f}.dbox h2{text-align:center;margin:2px 0 6px;font:900 26px system-ui}
+.dbox .pdvx{position:sticky;float:right;top:0;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff33;background:#0009;color:#cfe0ff;font:900 15px system-ui;cursor:pointer;z-index:2}
+.dsec{margin:14px 2px 6px;font:900 11px system-ui;letter-spacing:2px;color:#9fb4d6}
+.drow{--cut:10px;position:relative;display:flex;align-items:center;gap:12px;padding:8px 12px;margin-bottom:6px;border:1px solid color-mix(in srgb,var(--dc) 40%,transparent);
+  background:linear-gradient(100deg,color-mix(in srgb,var(--dc) 16%,#0b1630) 0%,#0b1630 70%);clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.drow.me{border-color:#ffd23f;box-shadow:inset 0 0 22px #ffd23f33}
+.drow img{width:54px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px #000a)}
+.drow .dsh{width:54px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;font:900 20px system-ui;color:var(--dc)}
+.drow b{display:block;font:900 16px system-ui}.drow em{display:block;font-style:normal;font-size:12px;color:#9fb4d6;margin-top:2px}.drow .dst{font-size:12px;color:#ffd23f;letter-spacing:1px;margin-left:4px}
+.drow>div{flex:1;min-width:0}.dyo{flex:none;padding:4px 10px;border-radius:999px;background:#ffd23f;color:#1a1400;font:900 12px system-ui}
+.dnote{font-size:12px;color:#ffe27a;text-align:center;margin:2px 0 4px}
 .tr.liga .n{font-size:13px}.tr img.escu{width:50px;height:50px;object-fit:contain;margin:-3px}
 .lescu{display:block;width:62px;height:62px;object-fit:contain;margin:0 auto 2px;filter:drop-shadow(0 2px 6px #0008)}
 .hliga{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;font-weight:900;color:#e8f0ff}.hliga img,.hliga .lgem{width:30px;height:30px;object-fit:contain;flex:none}.hliga .lgem{border-radius:8px;display:flex;align-items:center;justify-content:center;font:900 14px system-ui;color:#0b1428;background:var(--lc)}
@@ -1782,6 +1801,30 @@ function rankCard(r){
   $('cx').onclick=()=>{c.hidden=true};if(ok)$('cg').onclick=()=>startChallenge(r);
   $('cp').onclick=()=>{if(me)REY.beaten=REY.beaten.filter(x=>x!==r);else{REY.beaten=[r];setMyTable(r)}saveRey();drawMap();drawTabla();rankCard(r);hud();window.updHA&&window.updHA()};
 }
+/* ---------- Top 10 de una liga y ventana de divisiones ---------- */
+// puntos de liga de los jugadores de relleno (fijos por jugador, sin servidor)
+const ptsBot=j=>{let h=7;for(const c of j.id)h=(h*31+c.charCodeAt(0))%9973;return h%100};
+function topLiga(l){const L=JUGADORES_PRUEBA.filter(j=>typeof j.esc==='number'&&Math.floor(j.esc/3)===l).map(j=>({id:j.id,j,e:j.esc%3+1,pts:ptsBot(j)}));
+  if(LIGA.fase==='liga'&&LIGA.l===l)L.push({id:'yo',j:yo(),e:LIGA.e,pts:LIGA.pts,yo:true});
+  return L.sort((a,b)=>b.e-a.e||b.pts-a.pts)}
+function topLigaHTML(l){const L=topLiga(l),top=L.slice(0,10),mio=L.findIndex(x=>x.yo);
+  const fila=(x,k)=>`<div class="tr tj${x.yo?' trme':''}" data-tj="${x.id}" style="--lc:${LIGAS[l].c}"><div class="n">#${k+1}</div>${pfHTML(0,'',40,null,x.yo?null:x.j)}<div class="p">${esc(x.yo?NAME+' (tú)':x.j.n)}<small>${estrellas(x.e)} · ${x.pts} de ${LIGA_META} puntos${x.e===3&&x.pts>=80?' · ¡por subir!':''}</small><span class="tjb"><i style="width:${x.pts}%"></i></span></div><div class="s${x.yo?' y':''}">${x.yo?'Tú':'Ver'}</div></div>`;
+  let h=top.length?top.map(fila).join(''):'<p class="fnone">Todavía no hay jugadores en esta liga.</p>';
+  if(mio>=10)h+=`<div class="tdots">⋯</div>`+fila(L[mio],mio);
+  return h}
+function verDivisiones(){let o=$('pdiv');if(!o){o=document.createElement('div');o.id='pdiv';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.pdvx'))o.hidden=true})}
+  const r=(()=>{try{return myRank()}catch(_){return 0}})(),aqui=(c)=>c?'<span class="dyo">Tú</span>':'';
+  const reyes=[[1,'Corona #1','Rey de Reyes'],[2,'Coronas #2 y #3',''],[4,'Coronas #4 al #8',''],[9,'Coronas #9 al #16',''],[17,'Coronas #17 al #32','']];
+  let h=`<div class="dbox"><button class="pdvx" aria-label="Cerrar">✕</button><small class="pdk">DE ABAJO HACIA ARRIBA SE SUBE</small><h2>Divisiones</h2>
+  <div class="dsec">REYES · por puntos, el que más tiene es el #1</div>`;
+  h+=reyes.map(([k,n,s2],i)=>{const hasta=[1,3,8,16,32][i],yo2=soyRey()&&r>=k&&r<=hasta;return `<div class="drow${yo2?' me':''}" style="--dc:#ffd23f"><img alt="" src="${CROWN[FRAME_OF[tIdx(k)]]}"><div><b>${n}</b><em>${s2||'Corona, marco, mesa y taco de su nivel'}</em></div>${aqui(yo2)}</div>`}).join('');
+  h+=`<div class="dnote">Estrellas de Rey: ★ 100 · ★★ 200 · ★★★ 300 · ★★★★ 400 · ★★★★★ 500 puntos</div>`;
+  h+=`<div class="dsec">RETADOR</div><div class="drow${soyRetador()?' me':''}" style="--dc:#ff7a59"><img alt="" src="${ESCUDO_RET}"><div><b>Retador</b><em>+10 si gana, −15 si pierde. Si pasa en puntos al Rey de su provincia, se queda con la corona.</em></div>${aqui(soyRetador())}</div>`;
+  h+=`<div class="dsec">GUARDIÁN DE TU PROVINCIA</div><div class="drow" style="--dc:#7fc8ff"><span class="dsh">🛡️</span><div><b>Serie contra el Guardián</b><em>Desde Diamante ★★★ con 100 puntos: gánale 2 de 3 para ser Rey o Retador.</em></div></div>`;
+  h+=`<div class="dsec">LIGAS · cada una de ★ a ★★★</div>`;
+  for(let i=LIGA_ULT;i>=0;i--){const yo2=LIGA.fase==='liga'&&LIGA.l===i;h+=`<div class="drow${yo2?' me':''}" style="--dc:${LIGAS[i].c}">${ESCUDO[i]?`<img alt="" src="${ESCUDO[i]}">`:'<span class="dsh">'+LIGAS[i].n[0]+'</span>'}<div><b>${LIGAS[i].n} <span class="dst">★ a ★★★</span></b><em>${i===0?'Donde empieza todo el mundo. ':''}100 puntos y gana la serie de 2 de 3 para subir.</em></div>${yo2?`<span class="dyo">Tú: ${estrellas(LIGA.e)}</span>`:''}</div>`}
+  h+=`<div class="dsec">CLASIFICACIÓN</div><div class="drow${LIGA.l<0&&LIGA.fase==='liga'?' me':''}" style="--dc:#9fb4d6"><span class="dsh">10</span><div><b>10 partidas para empezar</b><em>Según cuántas ganes empiezas en Bronce, Plata, Oro, Platino o Diamante.</em></div>${aqui(LIGA.l<0&&LIGA.fase==='liga')}</div></div>`;
+  o.innerHTML=h;o.hidden=false}
 function drawTabla(){
   const mp=getProv();let h='';const L=listaReyes();
   L.forEach((x,i)=>{const r=i+1;h+=`<div class="tr${x.yo?' trme':''}" data-rp="${esc(x.prov)}"><div class="n">#${r}</div>${pfHTML(r,'',50,null,x.yo?null:{n:x.n,foto:iconoDe(x.prov,x.n)})}
@@ -1791,9 +1834,10 @@ function drawTabla(){
   h+='<div class="tsep">RETADORES</div>';
   const rets=Object.entries(REINO.ret).map(([pv,x])=>({prov:pv,n:x.n,pts:x.pts}));if(soyRetador())rets.push({prov:mp,n:NAME,pts:LIGA.rp,yo:true});rets.sort((a,b)=>b.pts-a.pts);
   h+=rets.length?rets.map(x=>`<div class="tr${x.yo?' trme':''}"><div class="n"></div><img class="escu" alt="Retador" src="${ESCUDO_RET}"><div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small>Retador de ${esc(x.prov)} · ${x.pts} puntos</small></div>${x.yo?'<div class="s y">Tú</div>':''}</div>`).join(''):'<p class="fnone">Nadie todavía. Se llega ganándole 2 de 3 al Guardián de tu provincia desde Diamante ★★★.</p>';
-  h+='<div class="tsep">DEBAJO DE LOS REYES · LIGAS</div>';
-  for(let i=LIGA_ULT;i>=0;i--){const L=LIGAS[i],aqui=LIGA.fase==='liga'&&LIGA.l===i;
-    h+=`<div class="tr liga${aqui?' trme':''}" style="--lc:${L.c}"><div class="n"></div>${escudoHTML(i)}<div class="p">${L.n} ★ a ★★★<small>${i===LIGA_ULT?'La última liga antes de los Reyes':i===0?'Donde empieza todo el mundo':'Sube ganando series de 2 de 3'}</small></div>${aqui?`<div class="s y">Tú: ${estrellas(LIGA.e)}</div>`:''}</div>`}
+  // los 10 mejores de tu liga (por estrellas y puntos): los que están por subir. Tocar abre su perfil.
+  const li=LIGA.fase==='liga'&&LIGA.l>=0?LIGA.l:LIGA_ULT,LL=LIGAS[li];
+  h+=`<div class="tsep tsepb"><span>${LIGA.fase==='liga'&&LIGA.l>=0?'TU LIGA':'LOS QUE VIENEN SUBIENDO'} · ${LL.n.toUpperCase()} · LOS 10 MEJORES</span><button class="vdiv" id="vdiv">Ver divisiones</button></div>`;
+  h+=topLigaHTML(li);
   if(LIGA.l<0)h+=`<p class="fnone">Todavía no tienes liga: juega tus ${LIGA_CAL} partidas de clasificación con «Buscar partida».</p>`;
   $('tview').innerHTML=h;
 }
@@ -1802,7 +1846,7 @@ function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classL
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 // tocar el círculo de un Rey abre su perfil; tocar el escudo de una provincia sin rey abre su tarjeta
 $('mimg').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(!g)return;if(g.classList.contains('me')){callout(g.dataset.p);verPerfil(yo())}else if(g.classList.contains('rey')){callout(g.dataset.p);verPerfil(perfilRey(reyDe(g.dataset.p)))}else provCard(g.dataset.p)});
-$('tview').addEventListener('click',e=>{const g=e.target.closest('[data-rp]');if(g)verPerfil(perfilRey(reyDe(g.dataset.rp)))});
+$('tview').addEventListener('click',e=>{if(e.target.closest('#vdiv')){verDivisiones();return}const g=e.target.closest('[data-rp]');if(g){verPerfil(perfilRey(reyDe(g.dataset.rp)));return}const t=e.target.closest('[data-tj]');if(t)verPerfil(t.dataset.tj==='yo'?yo():jugador(t.dataset.tj))});
 $('mrank').onclick=()=>setTab($('tview').hidden?'tab':'map');
 // la tarjeta de la provincia va en el panel de los botones
 $('mapa').querySelector('.mf').prepend($('mcard'));
@@ -2250,7 +2294,7 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
   o.innerHTML=`<div class="fbox"><button class="fx" id="fx" aria-label="Cerrar">✕</button><div class="hp fcard">${pfHTML(j.r,'',96,null,j.yo?null:j)}<div class="hinfo"><div class="fn">${esc(j.n)}</div>
       <div class="hlv"><b>Nivel ${nv.n}</b><span class="hxp"><i style="width:${nv.resto/nv.falta*100}%"></i></span></div>
       ${j.prov?`<div class="hfrom">De ${esc(j.prov)}</div>`:''}</div></div>
-    <div class="frango" style="--rc:${rg.c}">${rg.img?`<img alt="" src="${rg.img}">`:'<span class="fsin">?</span>'}<div><small>RANGO</small><b>${esc(rg.n)}</b>${rg.s?`<em>${esc(rg.s)}</em>`:''}</div></div>
+    <div class="frango" style="--rc:${rg.c}" role="button" title="Ver divisiones" onclick="verDivisiones()">${rg.img?`<img alt="" src="${rg.img}">`:'<span class="fsin">?</span>'}<div><small>RANGO</small><b>${esc(rg.n)}</b>${rg.s?`<em>${esc(rg.s)}</em>`:''}</div></div>
     ${clanDePerfil(j)}
     <div class="ftit">${titulos(j).map(([i,n,c])=>`<span class="${c||''}"><i>${i}</i>${esc(n)}</span>`).join('')}</div>
     <div class="fstats"><div class="g"><b>${j.w}</b><small>Ganadas</small></div><div class="p"><b>${j.l}</b><small>Perdidas</small></div><div class="e"><b>${pct}%</b><small>Efectividad</small><span class="fbar"><i style="width:${pct}%"></i></span></div></div>

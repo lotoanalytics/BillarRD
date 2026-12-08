@@ -7,3 +7,4 @@
 - Si se cambia una imagen que ya existía: nombre de archivo nuevo o subir `CACHE` en `sw.js`.
 - Probar antes de subir (captura en tamaño de celular, sin errores) y anotar cada cambio en `docs/GUIA.md` (sección 8) y en la guía del proyecto de Claude.
 - El sitio se publica solo con Cloudflare (proyecto `billarrd`, carpeta `web/` según `wrangler.jsonc`) al subir a `main`. El juego está en `web/jugar/`, la página del juego en `web/index.html`, la app de Android en `android/`.
+- **Coordinación (regla del dueño):** cuando se cambia algo, revisar todos los lugares del juego donde sale lo mismo (Clasificación, perfil, tarjeta de liga, búsqueda de rival, Divisiones, mapa, inicio…) para que se vea igual en todas partes.
