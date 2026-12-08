@@ -352,6 +352,26 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
  .hlock{font-size:10px;padding:3px 8px;top:8px;right:8px;left:auto;max-width:80%}
 }
 #pdif{position:fixed;inset:0;z-index:12;background:#000b;display:flex;align-items:center;justify-content:center}
+/* ventana de apuesta (Buscar partida del inicio): mismo estilo que la de dificultad */
+#papu{position:fixed;inset:0;z-index:12;background:#000b;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#papu[hidden]{display:none}
+#papu .card{position:relative;width:min(520px,94vw);max-height:96vh;overflow:auto;text-align:center;padding:16px 18px;border-radius:24px;border:1px solid #ffffff22;
+  background:radial-gradient(ellipse at 50% -10%,#1d5a86 0%,#12304e 45%,#0a1430 100%);box-shadow:0 20px 60px #000c,inset 0 1px 0 #ffffff22;animation:pdin .22s ease-out}
+#papu .pdk{display:block;font:900 11px system-ui;letter-spacing:2px;color:#7fd0ff}
+#papu h2{margin:2px 0 0;font:900 clamp(20px,5vw,28px) system-ui;color:#fff}
+#papu p{margin:4px 0 10px;color:#9fb4d6;font-size:13px}
+@media (max-height:460px){#papu .card{padding:10px 16px}#papu p{margin:2px 0 6px;font-size:12px}.apsal{margin-bottom:6px}.apin{padding:4px 12px;margin-bottom:8px}.apin input{font-size:24px}.apchips,.apres{margin-bottom:6px}#papu .apgo{min-height:42px}}
+#papu .pdc{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff33;background:#0008;color:#cfe0ff;font:900 16px system-ui;cursor:pointer}
+.apsal{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;background:#0008;border:1px solid #ffd23f55;color:#cfe0ff;font-size:13px;margin-bottom:10px}.apsal b{color:#ffd23f;font-weight:900}
+.apin{display:flex;align-items:center;gap:10px;margin:0 auto 10px;max-width:320px;padding:8px 14px;border-radius:16px;background:#060d20;border:2px solid #ffd23f88;box-shadow:0 0 18px #ffd23f22 inset}
+.apin .coin{width:26px;height:26px;flex:none}
+.apin input::-webkit-outer-spin-button,.apin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.apin input{-moz-appearance:textfield;appearance:textfield;flex:1;min-width:0;background:none;border:0;outline:0;color:#ffd23f;font:900 28px system-ui;text-align:center}
+.apchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+#papu .apchips button{width:auto;flex:0 0 auto;margin:0;min-height:0;min-width:58px;padding:8px 12px;border-radius:999px;border:1px solid #2d4a7a;background:#10203f;color:#fff;font:800 14px system-ui;cursor:pointer}
+#papu .apchips button.on{background:#ffd23f;color:#1a1400;border-color:#ffd23f}
+.apres{min-height:20px;font-size:13px;font-weight:800;color:#cfe0ff;margin-bottom:10px}.apres .g{color:#3ddc84}.apres .r{color:#ff6b7a}
+#papu .apgo{margin:0;min-height:50px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 18px system-ui;box-shadow:0 6px 18px #ffc21a44;cursor:pointer}
+#papu .apgo:disabled{filter:grayscale(1);opacity:.5}
 /* ventana de dificultad (Jugar con la máquina): tarjetas con color, nivel en barritas y el premio en monedas */
 #pdif{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #pdif .card{position:relative;width:min(640px,94vw);text-align:center;padding:18px 18px 16px;border-radius:24px;border:1px solid #ffffff22;
@@ -567,6 +587,13 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
     <button data-d="1" style="--c:#4aa3ff;--c2:#173e8c"><span class="pdn">Normal</span><span class="pdv"><i class="on"></i><i class="on"></i><i></i></span><small>Un buen reto</small><span class="pdp"><i class="coin"></i><b>200</b></span></button>
     <button data-d="2" style="--c:#ff4d5e;--c2:#7a0f1c"><span class="pdn">Difícil</span><span class="pdv"><i class="on"></i><i class="on"></i><i class="on"></i></span><small>Casi no falla</small><span class="pdp"><i class="coin"></i><b>1000</b></span></button>
   </div></div></div>
+<div id="papu" hidden><div class="card"><button class="pdc" id="papx" aria-label="Cancelar">✕</button>
+  <small class="pdk">PARTIDA NORMAL</small><h2>Buscar partida</h2><p>Escribe cuánto quieres apostar. El rival pone lo mismo y el que gana se lo lleva todo.</p>
+  <div class="apsal">Tienes <i class="coin"></i><b id="apsal">0</b></div>
+  <div class="apin"><i class="coin"></i><input id="apmonto" type="number" inputmode="numeric" min="0" step="10" placeholder="0" aria-label="Monedas que vas a apostar"></div>
+  <div class="apchips"><button data-a="50">50</button><button data-a="100">100</button><button data-a="500">500</button><button data-a="1000">1000</button><button data-a="todo">Todo</button></div>
+  <div class="apres" id="apres"></div>
+  <button class="apgo" id="apgo">Buscar partida</button></div></div>
 <div id="lbusca" hidden><div class="card"><div class="lspin" id="lspin"></div><img id="lesc" alt="" hidden><h2 id="lbt">Buscando rival…</h2><p id="lbp"></p></div></div>
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o retar a los reyes.</p><button id="soonok">Entendido</button></div></div>
 
@@ -1181,9 +1208,9 @@ function over(w,why){
   if(G.challenge){const n=G.challenge.name,was=owned(G.challenge.rank);challengeOver(w);
     $('ot').textContent=w===0?(was?'¡Defendiste tu corona!':'¡Ganaste la '+n+'!'):'El Guardián ganó';
     $('op').textContent=why+' '+(w===0?(was?'':'Ahora eres Rey'+(getProv()?' de '+getProv():'')+' con la Corona #'+G.challenge.rank+'. '+(getProv()?'':'Escoge tu provincia en el menú para salir en el mapa. ')+'Ya puedes desafiar la #'+Math.max(1,G.challenge.rank-1)+'.'):'El Guardián defendió la '+n+'. Inténtalo otra vez.')}
-  if(typeof STATS!=='undefined'){const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas),pago=pagoPartida(w===0);STATS.monedas+=pago;saveStats();
+  if(typeof STATS!=='undefined'){const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas),ap=G.liga&&G.liga.casual?G.liga.apuesta||0:0,pago=ap?(w===0?2*ap:0):pagoPartida(w===0);STATS.monedas+=pago;saveStats();if(G.liga)G.liga.apuesta=0;
     let ox=$('oxp');if(!ox){ox=document.createElement('p');ox.id='oxp';$('op').after(ox)}
-    ox.textContent=(pago?'+'+fmtM(pago)+' monedas · ':'')+'+'+r.x+' XP'+(r.sube?' · ¡Subiste a nivel '+r.sube+'!'+(r.sube===NIVEL_ONLINE?' Se abrió Buscar partida.':r.sube===NIVEL_REYES?' Se abrió el Mapa de Reyes.':''):'')}
+    ox.textContent=(ap?(w===0?'Ganaste la apuesta: +'+fmtM(ap)+' monedas · ':'Perdiste la apuesta: −'+fmtM(ap)+' monedas · '):pago?'+'+fmtM(pago)+' monedas · ':'')+'+'+r.x+' XP'+(r.sube?' · ¡Subiste a nivel '+r.sube+'!'+(r.sube===NIVEL_ONLINE?' Se abrió Buscar partida.':r.sube===NIVEL_REYES?' Se abrió el Mapa de Reyes.':''):'')}
   setTimeout(()=>{$('over').hidden=false},700);
 }
 function newGame(){
@@ -1827,12 +1854,28 @@ const lvlDeNivel=n=>n<=3?0:n<=6?1:2;
    Te toca gente de tu nivel de experiencia (±1); con racha de 3+ ganadas, alguien 2 a 4 niveles más arriba. */
 let CAS={racha:0,w:0,l:0};try{Object.assign(CAS,JSON.parse(localStorage.getItem('billar_casual')||'{}'))}catch(_){}
 const saveCas=()=>{try{localStorage.setItem('billar_casual',JSON.stringify(CAS))}catch(_){}};
+/* ---------- Apuesta en Buscar partida (pedido del dueño) ----------
+   Escribes cuánto apuestas (o tocas 50/100/500/1000/Todo). El rival pone lo mismo.
+   Se te descuenta al empezar; si ganas te llevas las dos (ganas lo que apostaste), si pierdes lo pierdes.
+   Con 0 juegas sin apostar y cobras lo normal. No se puede apostar más de lo que tienes. */
+let APUESTA=0;try{APUESTA=+localStorage.getItem('billar_apuesta')||0}catch(_){}
+function apuestaRes(){const v=Math.floor(+$('apmonto').value||0),tiene=STATS.monedas,ok=v>=0&&v<=tiene;
+  document.querySelectorAll('.apchips button').forEach(b=>b.classList.toggle('on',b.dataset.a==='todo'?v===tiene&&v>0:+b.dataset.a===v));
+  $('apres').innerHTML=!ok?'<span class="r">No tienes tantas monedas</span>':v===0?'Sin apuesta: si ganas cobras lo normal':'Si ganas: <span class="g">+'+fmtM(v)+'</span> · Si pierdes: <span class="r">−'+fmtM(v)+'</span>';
+  $('apgo').disabled=!ok;return ok?v:null}
+function abrirApuesta(){$('apsal').textContent=fmtM(STATS.monedas);$('apmonto').value=Math.min(APUESTA,STATS.monedas)||'';apuestaRes();$('papu').hidden=false}
+$('apmonto').addEventListener('input',apuestaRes);
+document.querySelectorAll('.apchips button').forEach(b=>b.onclick=()=>{$('apmonto').value=b.dataset.a==='todo'?STATS.monedas:Math.min(+b.dataset.a,STATS.monedas);apuestaRes()});
+$('papx').onclick=()=>{$('papu').hidden=true};$('papu').addEventListener('click',e=>{if(e.target.id==='papu')$('papu').hidden=true});
+$('apgo').onclick=()=>{const v=apuestaRes();if(v===null)return;APUESTA=v;try{localStorage.setItem('billar_apuesta',v)}catch(_){}
+  if(v>0){STATS.monedas-=v;saveStats();if(typeof drawHome==='function')drawHome()}
+  $('papu').hidden=true;$('home').hidden=true;buscarCasual()};
 function buscarCasual(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
   jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,foto:jc.foto,nv:nvr,tit:'Nivel '+nvr,casual:true};
   const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent='Partida normal · Nivel '+mio+' · no cambia tu puesto en el mapa';o.hidden=false;
   $('lesc').hidden=true;
   setTimeout(()=>{$('lspin').className='lspin ok';const ei=typeof jc.esc==='number'?Math.floor(jc.esc/3):-1;if(ESCUDO[ei]){$('lesc').src=ESCUDO[ei];$('lesc').hidden=false;$('lspin').className='lspin ok oculto'}$('lbt').textContent='¡Rival encontrado!';$('lbp').textContent=rival.n+' · '+rival.prov+' · Nivel '+nvr+(ei>=0?' · '+escalonTxt(jc.esc):'')+(CAS.racha>=3?' · 🔔 Por tu racha te tocó alguien más fuerte':'');
-    setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:MED.nivel>=10,rival,casual:true};breaker=0;G.score=[0,0];newGame();
+    setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:MED.nivel>=10,rival,casual:true,apuesta:APUESTA};breaker=0;G.score=[0,0];newGame();
       setMsg('Partida normal contra '+rival.n+' (nivel '+nvr+'). ¡Tú rompes!')},1100)},1400)}
 function casualOver(w){const gano=w===0;CAS.racha=gano?Math.max(0,CAS.racha)+1:Math.min(0,CAS.racha)-1;CAS[gano?'w':'l']++;saveCas();
   return 'Partida normal: no cambia tu liga ni tu puesto en el mapa.'+(CAS.racha>=3?' 🔥 Racha de '+CAS.racha+': la próxima te toca alguien más fuerte.':'')}
@@ -1995,7 +2038,7 @@ function fotoCambio(){try{drawMap()}catch(_){}const av=document.querySelector('#
 function homePlay(){audio();const m=hcards[homeMode].dataset.m;
   if(bloqueado(m)){$('soont').textContent='🔒 Nivel '+nivelNec(m);$('soonp').textContent=(m==='online'?'Buscar partida':'El Mapa de Reyes')+' se abre en el nivel '+nivelNec(m)+'. Juega con la máquina para ganar experiencia y subir de nivel.';$('soon').hidden=false;return}
   if(m==='reyes'){$('home').hidden=true;openMap()}
-  else if(m==='online'){$('home').hidden=true;buscarCasual()}
+  else if(m==='online')abrirApuesta()
   else if(!homePlay.ok){const d=+$('diff').value;document.querySelectorAll('.pdb button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));$('pdif').hidden=false}
   else{homePlay.ok=false;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga=null;breaker=0;G.score=[0,0];newGame();setMsg('Partida contra la máquina ('+['fácil','normal','difícil'][+$('diff').value]+'). ¡Tú rompes!')}}
 $('hplay').onclick=homePlay;
