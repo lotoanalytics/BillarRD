@@ -400,7 +400,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
     <div id="wrap"><canvas id="c"></canvas><div id="msg"></div><div id="hint"></div><div id="spinw"><div id="spin"><i id="spdot"></i></div><span>EFECTO</span></div></div>
     <div class="side" id="wheel" aria-label="Rueda de precisión"></div>
   </div>
-  <!-- la dificultad se escoge en el inicio y la mesa en Mis cosas; aquí quedan escondidos -->
+  <!-- la dificultad se escoge en el inicio y la mesa y el taco en Colección; aquí quedan escondidos -->
   <div id="opts" hidden>
     <select id="diff"><option value="0">IA: Fácil</option><option value="1" selected>IA: Normal</option><option value="2">IA: Difícil</option></select>
     <button id="mesa">Clásica</button>
@@ -438,7 +438,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
       <button class="mi" data-p="tienda"><i class="ic ic-shop"></i><span><b>Tienda</b><small>Tacos, mesas y marcos</small></span></button>
       <button class="mi" data-p="prov"><i class="ic ic-pin"></i><span><b>Mi provincia</b><small id="miprov">Escoge de dónde eres</small></span></button>
       <button class="mi" data-p="amigos"><i class="ic ic-friends"></i><span><b>Amigos</b><small>Busca jugadores y mira sus perfiles</small></span></button>
-      <button class="mi" data-p="cosas"><i class="ic ic-bag"></i><span><b>Mis cosas</b><small>Tus tacos y tus mesas</small></span></button>
+      <button class="mi" data-p="cosas"><i class="ic ic-bag"></i><span><b>Colección</b><small>Tus mesas, tus tacos y tus marcos</small></span></button>
       <button class="mi" data-p="reglas"><i class="ic ic-book"></i><span><b>Cómo se juega</b><small>Reglas y controles</small></span></button>
       <button class="mi" data-p="ajustes"><i class="ic ic-gear"></i><span><b>Ajustes</b><small>Volumen, música y vibración</small></span></button>
     </div>
@@ -478,6 +478,8 @@ const KITCHEN=H*.75;
 const cv=$('c');
 let theme=0;try{theme=(+localStorage.getItem('billar_mesa')||0)%8}catch(_){}
 let tableTheme=theme;
+// el taco se escoge aparte de la mesa (cualquier taco con cualquier mesa)
+let tacoSel=theme;try{const v=localStorage.getItem('billar_taco');if(v!==null)tacoSel=(+v||0)%8}catch(_){}
 const TIMG={7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},CIMG={7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},VCUE={};
 const TSRC={},CSRC={};
 TSRC[0]='img/mesa_t0.jpg';
@@ -1187,9 +1189,9 @@ function drawStick0(p){
   const ca=Math.cos(G.aim),sa=Math.sin(G.aim),s0=R+3+p*.9,L=380,tg=Math.tan(.1);
   const pt=t=>wp(cue.x-ca*(s0+t),cue.y-sa*(s0+t),R+1+t*tg),w=t=>2+3.2*t/L;
   
-  if(cueTex[tableTheme]){const A=pt(0),B=pt(L),side=V.norm(V.cross(V.sub(B,A),V.sub(C.eye,A))),hw=CUE_HW[tableTheme]||4.8,v=[];
+  if(cueTex[tacoSel]){const A=pt(0),B=pt(L),side=V.norm(V.cross(V.sub(B,A),V.sub(C.eye,A))),hw=CUE_HW[tacoSel]||4.8,v=[];
     addQuad(v,[...V.add(A,V.mul(side,hw)),0,0],[...V.add(B,V.mul(side,hw)),1,0],[...V.sub(B,V.mul(side,hw)),1,1],[...V.sub(A,V.mul(side,hw)),0,1]);
-    gl.depthMask(false);useBasic([1,1,1,1],cueTex[tableTheme],.03);bindVerts(pack(v));gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true);return}
+    gl.depthMask(false);useBasic([1,1,1,1],cueTex[tacoSel],.03);bindVerts(pack(v));gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true);return}
   const segs=[[0,4,'#3a6fd8'],[4,14,'#f6f1e4'],[14,120,'#f0cf98'],[120,230,'#d9a866'],[230,236,'#e8c547'],[236,290,'#3a2618'],[290,294,'#e8c547'],[294,L-14,'#24160d'],[L-14,L,'#0a0a0a']];
   for(const[a,b,col]of segs){const A=pt(a),B=pt(b),ax=V.sub(B,A),side=V.norm(V.cross(ax,V.sub(C.eye,A))),v=[];
     addQuad(v,[...V.add(A,V.mul(side,w(a))),0,0],[...V.add(B,V.mul(side,w(b))),0,0],[...V.sub(B,V.mul(side,w(b))),0,0],[...V.sub(A,V.mul(side,w(a))),0,0]);
@@ -1282,10 +1284,10 @@ function aimAt(p){if(Math.hypot(p.x-cue.x,p.y-cue.y)>4)G.aim=Math.atan2(p.y-cue.
 const pb=$('pbar');let pd=null;
 function setPull(v){G.pull=v;const h=pb.clientHeight;$('pfill').style.transform='scaleY('+(v*.72)+')';$('pstick').style.transform='translate3d(0,'+(v*h*.72).toFixed(1)+'px,0)';$('plab').textContent=v>0?Math.round(v*100)+'%':'JALA'}
 
-function barCue(){const ps=$('pstick');if(!ps)return;const I=CIMG[tableTheme];
-  if(I&&I.complete&&I.naturalWidth){if(!VCUE[tableTheme]){const c=document.createElement('canvas');c.width=I.height;c.height=I.width;const x=c.getContext('2d');
-      x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(I,0,0);VCUE[tableTheme]=c.toDataURL('image/png')}
-    const bw=CUE_BW[tableTheme]||14;ps.classList.add('img');ps.style.backgroundImage='url('+VCUE[tableTheme]+')';ps.style.width=bw+'px';ps.style.marginLeft=(-bw/2)+'px'}
+function barCue(){const ps=$('pstick');if(!ps)return;needTaco(tacoSel);const I=CIMG[tacoSel];
+  if(I&&I.complete&&I.naturalWidth){if(!VCUE[tacoSel]){const c=document.createElement('canvas');c.width=I.height;c.height=I.width;const x=c.getContext('2d');
+      x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(I,0,0);VCUE[tacoSel]=c.toDataURL('image/png')}
+    const bw=CUE_BW[tacoSel]||14;ps.classList.add('img');ps.style.backgroundImage='url('+VCUE[tacoSel]+')';ps.style.width=bw+'px';ps.style.marginLeft=(-bw/2)+'px'}
   else{ps.classList.remove('img');ps.style.backgroundImage='';ps.style.width='';ps.style.marginLeft=''}}
 pb.addEventListener('pointerdown',e=>{audio();if(!(G.state==='aim'&&G.turn===0)||cue.in)return;pd={y:e.clientY};try{pb.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 pb.addEventListener('pointermove',e=>{if(!pd)return;setPull(clamp((e.clientY-pd.y)/(pb.clientHeight*.72),0,1))});
@@ -1301,12 +1303,15 @@ wh.addEventListener('pointermove',e=>{if(!wd)return;const dy=e.clientY-wd.y;wd.y
 const wu=()=>{wd=null};wh.addEventListener('pointerup',wu);wh.addEventListener('pointercancel',wu);
 
 $('view').addEventListener('click',()=>{view3d=!view3d;$('view').textContent='Vista: '+(view3d?'3D':'Arriba');hud()});
+window.allowedTacos=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE_T.map(x=>x.t);return r>0?[0,...st,tableForRank(r)]:[0,...st]};
 window.allowedThemes=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE.map(x=>x.t);return r>0?[0,...st,tableForRank(r)]:[0,...st]};
+setTimeout(()=>{if(!allowedTacos().includes(tacoSel)){tacoSel=0;try{localStorage.setItem('billar_taco',0)}catch(_){}barCue()}},0);
 setTimeout(()=>{const ok=allowedThemes();if(!ok.includes(theme)){theme=0;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}},0);
 $('mesa').textContent=THEMES[theme].n;
 $('mesa').addEventListener('click',()=>{const ok=allowedThemes();theme=ok[(ok.indexOf(theme)+1)%ok.length];try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}});
 // las imágenes de cada mesa y taco se bajan solo cuando hacen falta
-function needImgs(k){if(TSRC[k]&&!TIMG[k].getAttribute('src'))TIMG[k].src=TSRC[k];if(CSRC[k]&&!CIMG[k].getAttribute('src'))CIMG[k].src=CSRC[k]}
+function needImgs(k){if(TSRC[k]&&!TIMG[k].getAttribute('src'))TIMG[k].src=TSRC[k];needTaco(tacoSel)}
+function needTaco(k){if(CSRC[k]&&!CIMG[k].getAttribute('src'))CIMG[k].src=CSRC[k]}
 for(const k of[0,2,3,4,5,6,7]){TIMG[k].onload=()=>{if(tableTheme===k)buildTable()};CIMG[k].onload=()=>{const I=CIMG[k],pot=v=>(v&(v-1))===0;cueTex[k]=texFrom(I,pot(I.width)&&pot(I.height));barCue()}}
 $('reset').addEventListener('click',()=>{breaker=0;G.score=[0,0];newGame()});
 $('again').addEventListener('click',()=>{breaker=G.challenge?0:1-breaker;newGame()});
@@ -1537,7 +1542,7 @@ const PANELS={
     <div class="mtabs" id="ftabs"><button class="on" data-f="b">Buscar</button><button data-f="m">Mis amigos</button></div>
     <button class="fme" id="fme">Ver cómo me ven los demás</button>
     <div id="flist"></div>`],
-  cosas:['Mis cosas',()=>`<div class="mtabs" id="ctabs"><button class="on" data-c="t">Tacos</button><button data-c="m">Mesas</button><button data-c="f">Marcos</button></div><div class="mgrid" id="cgrid"></div>`],
+  cosas:['Colección',()=>`<div class="mtabs" id="ctabs"><button class="on" data-c="m">Mesas</button><button data-c="t">Tacos</button><button data-c="f">Marcos</button></div><div class="mgrid" id="cgrid"></div>`],
   reglas:['Cómo se juega',()=>`<h4>Objetivo</h4><p>Es billar bola 8. Uno va con las lisas (1 al 7) y el otro con las rayadas (9 al 15). Gana quien meta todas las suyas y después la 8.</p>
     <h4>Turnos</h4><p>Sigues tirando mientras metas bolas tuyas sin hacer falta. La primera bola que metas decide si eres lisas o rayadas.</p>
     <h4>Faltas</h4><p>Es falta meter la blanca, no tocar ninguna bola o tocar primero una bola que no es tuya. El otro jugador recibe bola en mano: pone la blanca donde quiera.</p>
@@ -1610,41 +1615,51 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
 function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),2600)}
 // Tienda: mesas de diseño (cada una trae su taco). Por ahora gratis y abiertas.
 const STORE=[{t:7,n:'Dragón Rojo'},{t:1,n:'Futurista',sw:'linear-gradient(160deg,#2a3d58,#0e1622);box-shadow:inset 0 0 0 2px #7fe9ff'}];
+// Tienda de tacos: cada taco se vende aparte de su mesa
+const STORE_T=[{t:7},{t:1}];
+function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 4%,#f4efe2 4% 8%,#e6c38a 8% 60%,#24160d 60%)'}
+function tacoSlot(k,label){const on=tacoSel===k;return `<button class="slot own tb tc${on?' on':''}" data-c="${k}"><div class="sv cue" style="${tacoThumb(k)}"></div>Taco ${esc(THEMES[k].n)}<em>${on?'En uso':label}</em><span class="ver">Toca para verlo</span></button>`}
+function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue()}
 function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return TSRC[k]?"background-image:url('img/mini_mesa_t"+k+".jpg')":'background:#2d4a7a'}
 function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
 function tableSlot(k,label){const on=theme===k;return `<button class="slot own tb${on?' on':''}" data-k="${k}"><div class="sv" style="${thumbOf(k)}"></div>${esc(THEMES[k].n)}<em>${on?'En uso':label}</em><span class="ver">Toca para verla</span></button>`}
 // Vista previa: muestra la mesa de verdad, como se ve en el juego, sin cambiar la que usas
-let prevK=null,prevVol=null,prev3d=null;
-function verMesa(k,volver){prevK=k;prevVol=volver;prev3d=view3d;tableTheme=k;buildTable();
+let prevK=null,prevVol=null,prev3d=null,prevTaco=null,prevTipo='m';
+function verMesa(k,volver){prevTipo='m';prevK=k;prevVol=volver;prev3d=view3d;tableTheme=k;buildTable();
   $('pvn').textContent=THEMES[k].n;$('pvuse').textContent=theme===k?'Ya la estás usando':'Usar esta mesa';$('pvuse').disabled=theme===k;
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
-function cerrarVista(){if(prevK===null)return;$('prev').hidden=true;document.body.classList.remove('prevon');
+function cerrarVista(){if(prevK===null)return;if(prevTipo==='t'){tacoSel=prevTaco;barCue()}$('prev').hidden=true;document.body.classList.remove('prevon');
   if(view3d!==prev3d)$('view').click();
   prevK=null;if(!G.challenge){tableTheme=theme;buildTable()}
   $('home').hidden=false;$('menu').hidden=false;if(prevVol)prevVol()}
 $('pvback').onclick=cerrarVista;
 $('pvview').onclick=()=>{$('view').click();$('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D'};
-$('pvuse').onclick=()=>{const k=prevK;theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;toast('Ahora juegas con la mesa '+THEMES[k].n);cerrarVista()};
+function verTaco(k,volver){prevTipo='t';prevK=k;prevVol=volver;prev3d=view3d;prevTaco=tacoSel;tacoSel=k;barCue();
+  $('pvn').textContent='Taco '+THEMES[k].n;$('pvuse').textContent=prevTaco===k?'Ya lo estás usando':'Usar este taco';$('pvuse').disabled=prevTaco===k;
+  $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
+  document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
+$('pvuse').onclick=()=>{const k=prevK;if(prevTipo==='t'){prevTaco=k;useTaco(k);toast('Ahora juegas con el taco '+THEMES[k].n);cerrarVista();return}theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;toast('Ahora juegas con la mesa '+THEMES[k].n);cerrarVista()};
 function tiendaGrid(t){const g=$('tgrid'),n=$('tnote');
   if(t==='m'){g.innerHTML=STORE.map(x=>tableSlot(x.t,'Gratis · Usar')).join('')+Array(Math.max(0,6-STORE.length)).fill('<div class="slot"><div class="sv"></div>Próximamente</div>').join('');
-    n.textContent='Por ahora todas las mesas están gratis y abiertas. Cada mesa trae su propio taco. Toca una para verla en el juego y, si te gusta, úsala.'}
+    n.textContent='Las mesas se venden sin taco; el taco se escoge aparte en la pestaña Tacos. Por ahora todas están gratis y abiertas. Toca una para verla en el juego y, si te gusta, úsala.'}
   else if(t==='f'){g.innerHTML=PMARCOS.map(x=>pmSlot(x,x.bg?'Marco + fondo · Usar':'Gratis · Usar')).join('')+Array(Math.max(0,6-PMARCOS.length)).fill('<div class="slot"><div class="sv"></div>Próximamente</div>').join('');
     n.textContent='Cada marco trae el diseño completo: la tarjeta de tu perfil y el fondo de la pantalla de inicio. Por ahora están gratis y abiertos. La corona alrededor de tu foto la da tu puesto en el Mapa de Reyes.'}
-  else{g.innerHTML=Array(6).fill('<div class="slot"><div class="sv"></div>Próximamente</div>').join('');
-    n.textContent='Por ahora cada mesa trae su taco. Más adelante habrá tacos sueltos.'}
-  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){usePMarco(y.dataset.pm);tiendaGrid(t);return}const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>tiendaGrid(t))}}
+  else{g.innerHTML=STORE_T.map(x=>tacoSlot(x.t,'Gratis · Usar')).join('')+Array(Math.max(0,6-STORE_T.length)).fill('<div class="slot"><div class="sv"></div>Próximamente</div>').join('');
+    n.textContent='Los tacos se venden aparte de las mesas: comprar una mesa no trae su taco. Puedes usar cualquier taco tuyo con cualquier mesa tuya. Por ahora están gratis y abiertos. Toca uno para verlo en la mesa.'}
+  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){usePMarco(y.dataset.pm);tiendaGrid(t);return}const c=e.target.closest('[data-c]');if(c){verTaco(+c.dataset.c,()=>tiendaGrid(t));return}const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>tiendaGrid(t))}}
 function cosasGrid(c){
   if(c==='f'){$('cgrid').innerHTML=[{id:'',n:'Sencillo'},...PMARCOS].map(x=>pmSlot(x,x.id?'Tienda · Usar':'De todos · Usar')).join('');$('cgrid').onclick=e=>{const y=e.target.closest('[data-pm]');if(!y)return;usePMarco(y.dataset.pm);cosasGrid('f')};return}
   const ks=allowedThemes();
-  if(c==='t'){$('cgrid').innerHTML=ks.map(k=>`<div class="slot own"><div class="sv cue" style="${CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 4%,#f4efe2 4% 8%,#e6c38a 8% 60%,#24160d 60%)'}"></div>Taco ${esc(THEMES[k].n)}<em>${theme===k?'En uso':'Con su mesa'}</em></div>`).join('');return}
+  if(c==='t'){$('cgrid').innerHTML=allowedTacos().map(k=>tacoSlot(k,k===0?'De todos · Usar':STORE_T.some(x=>x.t===k)?'Tienda · Usar':'Tu corona · Usar')).join('');
+    $('cgrid').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;verTaco(+x.dataset.c,()=>cosasGrid('t'))};return}
   $('cgrid').innerHTML=ks.map(k=>tableSlot(k,k===0?'De todos · Usar':STORE.some(x=>x.t===k)?'Tienda · Usar':'Tu corona · Usar')).join('');
   $('cgrid').onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>cosasGrid('m'))}}
 document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PANELS[b.dataset.p];$('mlist').hidden=true;$('mpanel').hidden=false;$('mptitle').textContent=t;$('mpbody').innerHTML=f();
   if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
     $('ftabs').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;tab=x.dataset.f;$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));amigosList(tab,$('fq').value)};
     $('fme').onclick=()=>verPerfil(yo())}
-  if(b.dataset.p==='cosas'){cosasGrid('t');$('ctabs').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;$('ctabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));cosasGrid(x.dataset.c)}}
+  if(b.dataset.p==='cosas'){cosasGrid('m');$('ctabs').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;$('ctabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));cosasGrid(x.dataset.c)}}
   if(b.dataset.p==='tienda'){tiendaGrid('m');$('ttabs').onclick=e=>{const x=e.target.closest('[data-t]');if(!x)return;$('ttabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));tiendaGrid(x.dataset.t)}}
   if(b.dataset.p==='prov')$('mpbody').querySelector('.pgrid').onclick=e=>{const x=e.target.closest('[data-n]');if(!x)return;MYPROV=x.dataset.n;try{localStorage.setItem('billar_prov',MYPROV)}catch(_){}
     $('mpbody').querySelectorAll('.pgrid button').forEach(y=>y.classList.toggle('on',y===x));drawHome()};
