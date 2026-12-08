@@ -1,0 +1,31 @@
+# Arma la app de Android cada vez que cambia algo en la carpeta "android" (o a mano).
+# El APK queda en web/descargas/BillarRD.apk, y Cloudflare lo publica solo para el botón "Descargar".
+name: Armar app de Android
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/armar-app.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: armar-app, cancel-in-progress: true }
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Armar
+        run: bash android/armar.sh 2>&1 | tee registro.txt
+      - name: Publicar el APK
+        run: |
+          APK=$(ls android/android/app/build/outputs/apk/debug/*.apk | head -1)
+          git config user.name "lotoanalytics"; git config user.email "thepopyrx7@gmail.com"
+          git pull --rebase -q origin main
+          mkdir -p web/descargas && cp "$APK" web/descargas/BillarRD.apk
+          git add web/descargas/BillarRD.apk
+          git commit -q -m "App de Android armada (${GITHUB_SHA::7})" || echo "sin cambios"
+          git push -q origin HEAD:main

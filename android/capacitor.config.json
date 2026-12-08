@@ -1,0 +1,26 @@
+{
+  "appId": "com.billarrd.app",
+  "appName": "Billar RD",
+  "webDir": "www",
+  "server": {
+    "url": "PENDIENTE",
+    "androidScheme": "https",
+    "cleartext": false,
+    "errorPath": "index.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#050913"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "backgroundColor": "#050913",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "launchFadeOutDuration": 200
+    },
+    "SystemBars": { "insetsHandling": "native", "style": "DARK" }
+  }
+}

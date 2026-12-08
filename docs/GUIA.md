@@ -13,11 +13,16 @@ Guía viva del juego **Billar RD**: qué es, cómo está hecho, cada arreglo con
 
 - Claude tiene **acceso total al repositorio `lotoanalytics/BillarRD`** para subir todo lo del juego.
 - **No se toca ningún otro repositorio** de la cuenta. Solo este.
-- Estructura:
-  - `index.html` — todo el código del juego.
-  - `img/` — cada imagen en su propio archivo.
-  - `manifest.webmanifest`, `sw.js`, `icono-*.png`, `apple-touch-icon.png` — para que se instale como app.
+- Estructura (desde el 7 dic 2026):
+  - `web/index.html` — **la página del juego** (portada, modos, cómo se juega, Mapa de Reyes, mesas, novedades y botón de descargar).
+  - `web/jugar/` — **el juego**: `index.html` (todo el código), `img/` (cada imagen en su archivo), `manifest.webmanifest`, `sw.js`, íconos.
+  - `web/descargas/BillarRD.apk` — la app de Android; la pone GitHub sola cuando la arma.
+  - `android/` — la app de Android hecha con **Capacitor** (igual que la app de LotoAnalytics): una cáscara que por dentro abre el juego publicado (`sitio.txt` + `/jugar/`), así cada cambio del juego llega solo sin sacar otra versión. `armar.sh` la arma; `assets/` tiene el ícono y la pantalla de arranque.
+  - `.github/workflows/armar-app.yml` — cuando cambia algo en `android/`, GitHub arma el APK y lo pone en `web/descargas/`.
+  - `wrangler.jsonc` — le dice a Cloudflare que publique la carpeta `web`.
   - `docs/GUIA.md` — esta guía.
+- **Cloudflare:** proyecto `billarrd` (Workers y Pages), conectado a este repositorio, comando de publicación `npx wrangler deploy`. Cada cambio en `main` se publica solo.
+- **Para observar** (solo leer, sin cambiar nada) el dueño permitió mirar los repositorios `lotoanalytics` y `lotoanalytics-android`, de donde se copió la forma de armar la app.
 - Cada cambio se sube con un mensaje claro en español de qué se hizo.
 
 ---
@@ -239,6 +244,7 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - **Monedas del juego** (ver `billar-rd-monedas.md`).
 - **Amigos y perfiles públicos** (de prueba) (ver `billar-rd-amigos.md`).
 - **Música de fondo y volumen** (ver `billar-rd-musica.md`).
+- **Página del juego y app de Android.** El juego pasó a `/jugar/`; en `/` hay una página del juego con diseños, cómo se juega, novedades y botón de descargar. Se agregó la app de Android con Capacitor y su armado automático en GitHub. *Por qué:* el dueño quiere una página del juego con su descarga, como su app de lotería.
 - **App instalable y repositorio.** Se agregaron ícono, `manifest.webmanifest` y `sw.js` (funciona sin internet). El juego se subió al repositorio de GitHub `lotoanalytics/BillarRD`, que se conecta a Cloudflare Pages para publicarse solo. *Por qué:* el dueño quiere usarlo como app instalada y que cada cambio (mesas nuevas, arreglos) se publique sin tener que subir nada a mano. Regla del dueño: solo se toca ese repositorio.
 
 ### Antes del 7 de diciembre (resumen)

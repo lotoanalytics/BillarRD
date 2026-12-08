@@ -1,0 +1,6 @@
+// Cloudflare: publica la carpeta "web" tal cual (página del juego en /, el juego en /jugar/).
+{
+  "name": "billarrd",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./web" }
+}

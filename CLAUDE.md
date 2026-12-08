@@ -6,4 +6,4 @@
 - Las imágenes van siempre como archivos aparte en `img/`, nunca dentro del código.
 - Si se cambia una imagen que ya existía: nombre de archivo nuevo o subir `CACHE` en `sw.js`.
 - Probar antes de subir (captura en tamaño de celular, sin errores) y anotar cada cambio en `docs/GUIA.md` (sección 8) y en la guía del proyecto de Claude.
-- El sitio se publica solo con Cloudflare Pages al subir a la rama principal. No hay paso de compilación: los archivos se sirven tal cual.
+- El sitio se publica solo con Cloudflare (proyecto `billarrd`, carpeta `web/` según `wrangler.jsonc`) al subir a `main`. El juego está en `web/jugar/`, la página del juego en `web/index.html`, la app de Android en `android/`.

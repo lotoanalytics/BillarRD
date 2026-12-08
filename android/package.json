@@ -1,0 +1,16 @@
+{
+  "name": "billarrd-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App de Android de Billar RD (Capacitor). Por dentro abre el juego publicado en Cloudflare, así cada cambio del juego llega solo.",
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.0",
+    "@capacitor/cli": "^8.0.0"
+  }
+}
