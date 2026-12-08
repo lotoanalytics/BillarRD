@@ -1146,7 +1146,7 @@ function assignLastPockets(){let out='';
     out+=(p===0?'Te toca la 8: va en la tronera '+POCK_NAME[idx]+' (la que parpadea).':OPP()+' tiene que meter la 8 en la tronera '+POCK_NAME[idx]+'.')+' '}
   return out.trim()}
 function next(){
-  if(G.turn===0){G.state='aim'}else{G.state='ai';setTimeout(aiTurn,G.liga&&!G.liga.guard?900+Math.random()*2400:850)}
+  if(G.turn===0){G.state='aim'}else{G.state='ai';setTimeout(aiTurn,G.liga&&!G.liga.guard?600+Math.random()*1400:850)}
   hud();
 }
 function over(w,why){
@@ -1234,9 +1234,51 @@ function aiTurn(){
   cue.px=cue.x;cue.py=cue.y;
   const power=clamp(speedToPower(speed),3,100);
   let d=angle-G.aim;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
-  G.aiAnim={from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};
+  G.aiAnim=esHumano()?planHumano(angle,power):{from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};
+}
+/* ---------- Rivales con nombre de persona: que apunten como gente ----------
+   Pedido del dueño: en Buscar partida la máquina no debe tirar apenas le toca. Piensa, mira otras bolas,
+   gira la flecha y se pasa un poquito, afina con toquecitos, jala el taco despacio (a veces lo suelta a medias
+   y vuelve a jalar) y tira. La puntería no cambia: el tiro final es el mismo que ya decidió. */
+const esHumano=()=>!!(G.liga&&!G.liga.guard&&!G.challenge&&!G.provGame);
+const rndH=(a,b)=>a+Math.random()*(b-a);
+function angTo(b){return Math.atan2(b.y-cue.y,b.x-cue.x)}
+function planHumano(angle,power){
+  const seq=[];let cur=G.aim;
+  const ir=(to,dur,pausa)=>{let d=to-cur;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;seq.push({from:cur,d,dur,pausa});cur=cur+d};
+  if(!G.isBreak){
+    // mirar una o dos bolas antes de decidirse
+    const otras=balls.filter(b=>!b.in&&b.n!==0);const n=Math.random()<.35?0:Math.random()<.6?1:2;
+    for(let i=0;i<n&&otras.length;i++){const b=otras[Math.random()*otras.length|0];ir(angTo(b)+rndH(-.04,.04),rndH(450,800),rndH(250,700))}
+  }
+  // ir al tiro pasándose un poquito y volver
+  const pasa=(Math.random()<.5?-1:1)*rndH(.03,.12);
+  ir(angle+pasa,rndH(450,750),rndH(120,350));
+  ir(angle+pasa*rndH(-.25,.25),rndH(250,420),rndH(150,350));
+  // afinar con toquecitos (como con la rueda)
+  const toques=2+(Math.random()*3|0);
+  for(let i=0;i<toques;i++){const err=(i===toques-1?0:(Math.random()<.5?-1:1)*rndH(.002,.012)/(i+1));ir(angle+err,rndH(180,340),rndH(120,380))}
+  // jalar el taco: a veces lo suelta a medias y vuelve a jalar
+  const pw=[];if(Math.random()<.3){pw.push({to:power*rndH(.4,.7),dur:rndH(500,800)},{to:power*rndH(.05,.2),dur:rndH(250,400)})}
+  pw.push({to:power,dur:rndH(700,1200)});
+  return{humano:true,seq,pw,to:angle,power,start:performance.now(),i:0,fase:'gira',t0:performance.now(),p0:0,fired:false};
+}
+function animHumano(a,now){
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  if(a.fase==='gira'){
+    const sg=a.seq[a.i];if(!sg){a.fase='jala';a.i=0;a.t0=now;a.p0=0;return}
+    const t=Math.min(1,(now-a.t0)/sg.dur);G.aim=sg.from+sg.d*ease(t);G.aiPower=0;
+    if(now-a.t0>=sg.dur+sg.pausa){a.i++;a.t0=now}
+    return}
+  if(a.fase==='jala'){
+    const sg=a.pw[a.i];G.aim=a.to;
+    if(!sg){if(!a.fired){a.fired=true;setTimeout(()=>{if(G.state==='ai'&&G.aiAnim===a){G.aim=a.to;shoot(a.to,a.power)}},rndH(150,450))}return}
+    const t=Math.min(1,(now-a.t0)/sg.dur);G.aiPower=a.p0+(sg.to-a.p0)*ease(t);
+    if(t>=1){a.p0=sg.to;a.i++;a.t0=now+rndH(80,250)}
+  }
 }
 function aiAnimate(now){
+  if(G.aiAnim&&G.aiAnim.humano)return animHumano(G.aiAnim,now);
   const a=G.aiAnim,t=Math.min(1,(now-a.start)/a.dur),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   G.aim=a.from+a.d*e;G.aiPower=a.power*Math.max(0,(t-.4)/.6);
   if(t>=1&&!a.fired){a.fired=true;setTimeout(()=>{if(G.state==='ai'&&G.aiAnim===a){G.aim=a.to;shoot(a.to,a.power)}},300)}
@@ -1384,7 +1426,7 @@ function guardianTurn(maestro){
 function aimAndShoot(angle,speed,spin){
   if(G.state!=='ai')return;G.aiSpin=spin||0;
   const power=clamp(speedToPower(speed),2,100);let d=angle-G.aim;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
-  G.aiAnim={from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};hud();$('turn').textContent=isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+G.liga.rival.n:'Turno de la máquina'}
+  G.aiAnim=esHumano()?planHumano(angle,power):{from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};hud();$('turn').textContent=isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+G.liga.rival.n:'Turno de la máquina'}
 /* ---------- dibujo ---------- */
 function castRay(x,y,a){
   const dx=Math.cos(a),dy=Math.sin(a);let bt=Infinity,hit=null;
