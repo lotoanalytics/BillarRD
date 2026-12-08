@@ -1184,11 +1184,11 @@ const stopped=()=>balls.every(b=>b.in||(b.vx===0&&b.vy===0));
 // y el aire responde con un solo ciclo. Bola-bola ~0.25-0.5 ms, punta de cuero ~1 ms, banda de goma ~6 ms.
 let ac=null,dry=null,wet=null,noise=null,master=null,sWin=0,sCnt=0;
 function audio(){try{
-  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const sr=ac.sampleRate;
+  if(!ac){{const AC=window.AudioContext||window.webkitAudioContext;try{ac=new AC({latencyHint:'playback'})}catch(_){ac=new AC()}}const sr=ac.sampleRate;
     // salida general: todo (efectos y música) pasa por aquí. Quita los graves que la bocina del celular no puede
     // dar (eso hacía que sonara «pocho», como bocina dañada) y un limitador que nunca deja pasar de 0 dB.
     master=ac.createGain();master.gain.value=.8;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=110;hp.Q.value=.5;
-    const lim=ac.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;
+    const lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=.008;lim.release.value=.3;
     master.connect(hp);hp.connect(lim);lim.connect(ac.destination);
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.connect(master);
     dry=ac.createGain();dry.gain.value=((window.__opt&&window.__opt.volEfectos)??100)/100;dry.connect(comp);
@@ -1215,24 +1215,20 @@ function rhodes(t,m,dur,vol){const f=hz(m),c=ac.createOscillator(),md=ac.createO
   c.frequency.value=f;md.frequency.value=f;mg.gain.setValueAtTime(f*1.6,t);mg.gain.exponentialRampToValueAtTime(f*.25,t+.25);
   md.connect(mg);mg.connect(c.frequency);c.connect(g);
   const tn=ac.createOscillator(),tg=ac.createGain();tn.frequency.value=f*7.1;tg.gain.setValueAtTime(vol*.12,t);tg.gain.exponentialRampToValueAtTime(.0001,t+.08);tn.connect(tg);tg.connect(MUSICA.in);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.setTargetAtTime(vol*.55,t+.006,.35);g.gain.setTargetAtTime(0,t+dur,.25);
-  g.connect(MUSICA.in);[c,md,tn].forEach(o=>{o.start(t);o.stop(t+dur+1.2)})}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.setTargetAtTime(vol*.55,t+.006,.35);g.gain.setTargetAtTime(0,t+dur,.2);
+  g.connect(MUSICA.in);[c,md,tn].forEach(o=>{o.start(t);o.stop(t+dur+2)})}
 function bajo(t,m,dur,vol){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
   o.type='sine';o2.type='triangle';o.frequency.value=o2.frequency.value=hz(m);f.type='lowpass';f.frequency.value=900;
   const g2=ac.createGain();g2.gain.value=.7;o2.connect(g2);g2.connect(f);o.connect(f);f.connect(g);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.setTargetAtTime(vol*.7,t+.02,.2);g.gain.setTargetAtTime(0,t+dur,.08);
   g.connect(MUSICA.in);o.start(t);o2.start(t);o.stop(t+dur+.5);o2.stop(t+dur+.5)}
 function bombo(t,vol){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(70,t+.1);
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(MUSICA.in);o.start(t);o.stop(t+.35)}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(MUSICA.in);o.start(t);o.stop(t+.35)}
 function caja(t,vol){const s=ac.createBufferSource();s.buffer=noise;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1700;f.Q.value=.7;
-  const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);s.connect(f);f.connect(g);g.connect(MUSICA.in);s.start(t,Math.random()*.02,.22);
-  const o=ac.createOscillator(),og=ac.createGain();o.frequency.value=185;og.gain.setValueAtTime(vol*.5,t);og.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(og);og.connect(MUSICA.in);o.start(t);o.stop(t+.1)}
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.2);s.connect(f);f.connect(g);g.connect(MUSICA.in);s.start(t,Math.random()*.02,.22);
+  const o=ac.createOscillator(),og=ac.createGain();o.frequency.value=185;og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(vol*.5,t+.002);og.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(og);og.connect(MUSICA.in);o.start(t);o.stop(t+.1)}
 function plato(t,vol){const s=ac.createBufferSource();s.buffer=noise;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=6500;
-  const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.045);s.connect(f);f.connect(g);g.connect(MUSICA.in);s.start(t,Math.random()*.15,.06)}
-function discoRuido(){const sr=ac.sampleRate,b=ac.createBuffer(1,sr*3,sr),d=b.getChannelData(0);let lp=0;
-  for(let i=0;i<d.length;i++){lp+=(Math.random()*2-1-lp)*.08;d[i]=lp*.25+(Math.random()<.0004?(Math.random()*2-1)*.9:0)}
-  const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2500;f.Q.value=.5;
-  const g=ac.createGain();g.gain.value=.05;s.connect(f);f.connect(g);g.connect(MUSICA.in);s.start();return s}
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.045);s.connect(f);f.connect(g);g.connect(MUSICA.in);s.start(t,Math.random()*.15,.06)}
 function musModo(){const h=$('home'),m=$('mapa');return (h&&!h.hidden)||(m&&!m.hidden)?'inicio':'juego'}
 function musPaso(t,md,beat){const st=MUSICA.step%16,bar=MUSICA.bar%8,ch=CHORDS[bar],ini=md==='inicio';
   // acordes: largo en el 1, un toque anticipado en el "y" del 3 en algunos compases
@@ -1244,28 +1240,42 @@ function musPaso(t,md,beat){const st=MUSICA.step%16,bar=MUSICA.bar%8,ch=CHORDS[b
   if(ini&&st===14)bajo(t,BASS[(bar+1)%8]+(bar%2?1:-1),beat*.45,.12);
   if(ini){// batería lo-fi: bombo en 1 y "y" del 3, caja suave en 2 y 4, platillo cerrado en corcheas
     if(st===0||(st===10&&bar%4!==3)||(st===7&&bar%4===3))bombo(t,.17);
-    if(st===4||st===12)caja(t,.16);
-    if(st%2===0)plato(t,st%4===0?.05:.03);
+    if(st===4||st===12)caja(t,.1);
+    if(st%2===0)plato(t,st%4===0?.022:.012);
     // frase de piano de vez en cuando (registro medio, nada agudo)
     if(st===0&&bar%4===2){const fr=FRASES[(MUSICA.bar/4|0)%FRASES.length];fr.forEach((m,k)=>rhodes(t+beat*(.5+k*.5),m,beat*.6,.09))}}}
 function musSched(hasta){const md=MUSICA.mode||musModo(),bpm=md==='inicio'?82:72,beat=60/bpm,dieci=beat/4;
   while(MUSICA.next<hasta){const st=MUSICA.step%16,t=MUSICA.next+(st%2?dieci*.22:0); // swing: el segundo dieciseisavo llega tarde
     musPaso(t,md,beat);MUSICA.next+=dieci;MUSICA.step++;if(MUSICA.step%16===0)MUSICA.bar++}}
-function musTick(){if(!ac||!MUSICA.on)return;const md=musModo();
-  if(md!==MUSICA.mode){MUSICA.mode=md;volAplicar(.6);if(MUSICA.lp)MUSICA.lp.frequency.setTargetAtTime(md==='inicio'?4200:2600,ac.currentTime,.5)}
-  musSched(ac.currentTime+.2)}
-// cadena de la música: voces → filtro tibio → sala (reverberación corta) → volumen → compresor
-function musCadena(){MUSICA.g=ac.createGain();MUSICA.g.gain.value=0;const c=ac.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=3;c.knee.value=10;MUSICA.g.connect(c);c.connect(master||ac.destination);
-  MUSICA.lp=ac.createBiquadFilter();MUSICA.lp.type='lowpass';MUSICA.lp.frequency.value=4200;MUSICA.lp.Q.value=.3;MUSICA.in=ac.createGain();MUSICA.in.connect(MUSICA.lp);MUSICA.lp.connect(MUSICA.g);
-  const sr=ac.sampleRate,len=Math.floor(sr*1.6),ir=ac.createBuffer(2,len,sr);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
-  const rv=ac.createConvolver();rv.buffer=ir;const wg=ac.createGain();wg.gain.value=.18;MUSICA.lp.connect(rv);rv.connect(wg);wg.connect(MUSICA.g)}
-function musicaOn(){if(!window.__opt||!window.__opt.musica)return;audio();if(!ac||MUSICA.on)return;
-  if(!MUSICA.g)musCadena();
-  MUSICA.on=true;MUSICA.mode='';MUSICA.next=ac.currentTime+.1;MUSICA.mode=musModo();volAplicar(.4);MUSICA.timer=setInterval(musTick,40)}
+/* La música ya NO se toca nota por nota en vivo: eso, en el celular y con la mesa 3D andando, hacía que el
+   audio se atrasara y saliera con «crachi» (cortecitos). Ahora, al primer toque, el juego GRABA por dentro
+   (OfflineAudioContext) 16 compases de cada música —inicio y jugando— y después solo los repite en bucle,
+   sin costuras. Eso no gasta casi nada y suena limpio. Se graba en mono a 22 050 Hz (la música va filtrada
+   por debajo de 4 200 Hz, así que no pierde nada) para que ocupe poca memoria (unos 4 MB cada una). */
+const MUS_SR=22050,MUS_BARS=16;
+function musGrabar(md){const bpm=md==='inicio'?82:72,len=MUS_BARS*4*60/bpm,tail=2.5,N=Math.ceil(len*MUS_SR),off=new OfflineAudioContext(1,Math.ceil((len+tail)*MUS_SR),MUS_SR);
+  const real=ac,old={in:MUSICA.in,mode:MUSICA.mode,next:MUSICA.next,step:MUSICA.step,bar:MUSICA.bar};ac=off;
+  try{const lp=off.createBiquadFilter();lp.type='lowpass';lp.frequency.value=md==='inicio'?4200:2600;lp.Q.value=.3;const ent=off.createGain();ent.connect(lp);
+    const c=off.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=3;c.knee.value=10;lp.connect(c);
+    const il=Math.floor(MUS_SR*1.4),ir=off.createBuffer(1,il,MUS_SR),d=ir.getChannelData(0);for(let i=0;i<il;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/il,3);
+    const rv=off.createConvolver();rv.buffer=ir;const wg=off.createGain();wg.gain.value=.16;lp.connect(rv);rv.connect(wg);wg.connect(c);c.connect(off.destination);
+    MUSICA.in=ent;MUSICA.mode=md;MUSICA.next=0;MUSICA.step=0;MUSICA.bar=0;musSched(len-.001)}
+  finally{ac=real;Object.assign(MUSICA,old)}
+  return off.startRendering().then(b=>{const s=b.getChannelData(0);for(let i=0;i<s.length-N;i++)s[i]+=s[N+i]; // la cola del eco vuelve al principio: bucle sin costura
+    let pk=0;for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(s[i]));const k=pk>0?.8/pk:1;
+    const out=new AudioBuffer({length:N,numberOfChannels:1,sampleRate:MUS_SR}),o=out.getChannelData(0);for(let i=0;i<N;i++)o[i]=s[i]*k;return out})}
+function musTick(){if(!ac||!MUSICA.on||!MUSICA.gm)return;const md=musModo();if(md===MUSICA.mode)return;MUSICA.mode=md;
+  const t=ac.currentTime;for(const k in MUSICA.gm)MUSICA.gm[k].gain.setTargetAtTime(k===md?1:0,t,.6);volAplicar(.6)}
+function musPoner(md,buf){const s=ac.createBufferSource();s.buffer=buf;s.loop=true;const g=ac.createGain();g.gain.value=0;s.connect(g);g.connect(MUSICA.g);s.start();MUSICA.gm[md]=g;
+  if(MUSICA.on&&MUSICA.mode===md)g.gain.setTargetAtTime(1,ac.currentTime,.6)}
+function musicaOn(){if(!window.__opt||!window.__opt.musica)return;audio();if(!ac||MUSICA.on||MUSICA.grabando)return;
+  if(!MUSICA.g){MUSICA.grabando=true;MUSICA.g=ac.createGain();MUSICA.g.gain.value=0;MUSICA.g.connect(master||ac.destination);MUSICA.gm={};
+    musGrabar('inicio').then(a=>{MUSICA.grabando=false;musPoner('inicio',a);musicaOn();return musGrabar('juego')}).then(b=>musPoner('juego',b)).catch(()=>{MUSICA.grabando=false});return}
+  MUSICA.on=true;MUSICA.mode='';musTick();clearInterval(MUSICA.timer);MUSICA.timer=setInterval(musTick,250)}
 // volumen: la música en el inicio suena más fuerte que mientras se juega
 function volAplicar(lento){if(!ac)return;const o=window.__opt||{},v=(o.volMusica??70)/100,e=(o.volEfectos??100)/100;
   if(dry)dry.gain.setTargetAtTime(e,ac.currentTime,.05);
-  if(MUSICA.g&&MUSICA.on)MUSICA.g.gain.setTargetAtTime((MUSICA.mode==='inicio'?1.1:.6)*v*v*1.4,ac.currentTime,lento||.1)}
+  if(MUSICA.g&&MUSICA.on)MUSICA.g.gain.setTargetAtTime((MUSICA.mode==='inicio'?.75:.45)*v*v*1.4,ac.currentTime,lento||.1)}
 window.volAplicar=volAplicar;
 function musicaOff(){MUSICA.on=false;clearInterval(MUSICA.timer);if(MUSICA.g&&ac)MUSICA.g.gain.setTargetAtTime(0,ac.currentTime,.2)}
 window.musicaOn=musicaOn;window.musicaOff=musicaOff;
