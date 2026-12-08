@@ -230,6 +230,18 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .cmine .ctag{display:inline-flex;margin-bottom:6px;width:auto;padding:0 14px}
 .cmine h4{margin:0;font-size:20px}.cmine p{margin:4px 0 0;color:#b9c8e2;font-size:13px}
 .cleave{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid #7a2d3a;background:#2a0f16;color:#ffb3c0;font:inherit;font-weight:700}
+.lcard{padding:10px 12px;margin-bottom:10px;border-radius:14px;border:1px solid var(--lc,#2d4a7a);background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--lc,#2d4a7a) 28%,transparent),#0b1428 75%);text-align:center}
+.lcard b{display:block;font:italic 900 18px system-ui;color:var(--lc)}.lcard .est{font-size:16px;letter-spacing:2px;color:#ffd23f}
+.lcard small{display:block;color:#b9c8e2;font-size:12px;margin-top:2px}
+.lcard .lb{height:8px;border-radius:6px;background:#0a1324;border:1px solid #2d4a7a;margin-top:6px;overflow:hidden}.lcard .lb i{display:block;height:100%;background:linear-gradient(90deg,var(--lc),#ffd23f)}
+.lcard .sd{display:flex;justify-content:center;gap:6px;margin-top:6px}.lcard .sd i{width:14px;height:14px;border-radius:50%;border:2px solid #9fb4d6}.lcard .sd i.w{background:#2bd46a;border-color:#2bd46a}.lcard .sd i.l{background:#e0344a;border-color:#e0344a}
+#lbusca{position:fixed;inset:0;z-index:12;background:#000c;display:flex;align-items:center;justify-content:center}#lbusca[hidden]{display:none}
+#lbusca .card{width:min(420px,90vw);text-align:center}
+.lspin{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;border:5px solid #2d4a7a;border-top-color:#ffd23f;animation:lgira 1s linear infinite}
+.lspin.ok{animation:none;border-color:#2bd46a}
+@keyframes lgira{to{transform:rotate(360deg)}}
+.tsep{margin:14px 4px 6px;font:900 13px system-ui;letter-spacing:1px;color:#9fb4d6}
+.tr.liga .n{font-size:13px}.tr.liga .lgem{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:900 20px system-ui;color:#0b1428;background:var(--lc)}
 .fnone{color:#9fb4d6;text-align:center;margin:20px 0}
 #fprof{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}#fprof[hidden]{display:none}
 .fbox{width:min(560px,100%);max-height:100%;overflow:auto;background:#0b1428;border:1px solid #2d4a7a;border-radius:20px;padding:12px;color:#fff}
@@ -507,6 +519,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 <div id="pdif" hidden><div class="card"><h2>Jugar con la máquina</h2><p>Escoge la dificultad</p>
   <div class="pdb"><button data-d="0"><b>Fácil</b><small>Para aprender</small></button><button data-d="1"><b>Normal</b><small>Un buen reto</small></button><button data-d="2"><b>Difícil</b><small>Casi no falla</small></button></div>
   <button class="pdx" id="pdx">Cancelar</button></div></div>
+<div id="lbusca" hidden><div class="card"><div class="lspin" id="lspin"></div><h2 id="lbt">Buscando rival…</h2><p id="lbp"></p></div></div>
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar online con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o retar a los reyes.</p><button id="soonok">Entendido</button></div></div>
 
 <div id="over" hidden><div class="card"><h2 id="ot">¡Ganaste!</h2><p id="op"></p><button id="again">Jugar otra vez</button><button id="tohome" style="margin-top:8px;background:#22385e;color:#fff">Inicio</button><button id="tomap" style="margin-top:8px;background:#22385e;color:#fff">Ver mapa de reyes</button></div></div>
@@ -516,7 +529,8 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div id="mview"><div id="mscroll"><div id="mimg"><img class="bg" alt="Mapa de las provincias" src="img/mapa_h.jpg"><div id="callout"></div><div id="ocoa">SAN JOSÉ<br>DE OCOA</div></div></div><div id="mcard" hidden></div></div>
   <div id="tview" hidden></div>
   <div class="mf"><div class="ml"><span>RECLAMA TU PROVINCIA</span><span id="mprog">0/32</span></div><div class="bar"><i id="mbar"></i></div>
-    <div class="mb2"><button class="g" id="mchal">Desafiar al rey</button><button id="mrank">Ranking 1-32</button><button id="mfoto">Tu foto</button><input type="file" id="fin" accept="image/*" hidden></div></div>
+    <div class="lcard" id="lcard"></div>
+    <div class="mb2"><button class="g" id="mchal">Buscar partida</button><button id="mrank">Ranking 1-32</button><button id="mfoto">Tu foto</button><input type="file" id="fin" accept="image/*" hidden></div></div>
 </div>
 <svg width="0" height="0" style="position:absolute"><defs>
   <g id="crown"><path d="M-18,8 L-20,-9 L-9,1 L0,-13 L9,1 L20,-9 L18,8 Z"/><rect x="-18" y="8" width="36" height="5" rx="1.5"/></g>
@@ -1061,8 +1075,9 @@ function next(){
 }
 function over(w,why){
   G.state='over';G.score[w]++;if(typeof STATS!=='undefined'){if(w===0)STATS.w++;else STATS.l++;saveStats()}hud();
-  $('ot').textContent=w===0?'¡Ganaste!':(isGuard()?'Ganó el Guardián':'Ganó la máquina');$('op').textContent=why;
-  $('tomap').hidden=!G.challenge&&!G.provGame;
+  $('ot').textContent=w===0?'¡Ganaste!':(isGuard()?'Ganó el Guardián':G.liga?'Ganó '+G.liga.rival.n:'Ganó la máquina');$('op').textContent=why;
+  $('tomap').hidden=!G.challenge&&!G.provGame&&!G.liga;
+  if(G.liga){const[t,m]=ligaOver(w);$('ot').textContent=t||(w===0?'¡Le ganaste a '+G.liga.rival.n+'!':'Ganó '+G.liga.rival.n);$('op').textContent=why+' '+m}
   if(G.provGame&&!G.challenge){const n=G.provGame.name;
     if(w===0&&n===getProv()&&!myRank()){const r=unlockedRank();REY.beaten=[r];saveRey();setMyTable(r);window.updHA&&window.updHA();
       $('ot').textContent='¡Eres Rey de '+n+'!';$('op').textContent=why+' Le ganaste al Guardián y te quedaste con la Corona #'+r+'. Ahora sales en el mapa con tu marco. Para subir, reta a las coronas de arriba en la tabla.'}}
@@ -1116,8 +1131,8 @@ function aiTargets(){
 }
 function aiTurn(){
   if(G.state!=='ai')return;
-  if(G.challenge||G.provGame)return guardianTurn();G.aiSpin=0;
-  const lvl=+$('diff').value,noise=G.challenge?guardNoise(G.challenge.rank):[.03,.012,.004][lvl];
+  if(G.challenge||G.provGame||(G.liga&&G.liga.exp))return guardianTurn();G.aiSpin=0;
+  const lvl=G.liga?G.liga.lvl:+$('diff').value,noise=G.challenge?guardNoise(G.challenge.rank):[.03,.012,.004][lvl];
   let angle,speed;
   $('turn').textContent='Pensando…';
   if(G.isBreak){cue.x=W/2+(Math.random()-.5)*120;cue.y=H*.82;angle=Math.atan2(apex.y-cue.y,apex.x-cue.x)+gauss()*.006;speed=powerToSpeed(100)*.93}
@@ -1330,7 +1345,7 @@ function render(now){
 function hud(){window.updRival&&window.updRival();
   for(const i of[0,1]){
     $('p'+i).classList.toggle('on',G.turn===i&&G.state!=='over');
-    const g=G.groups[i],name=i===0?(typeof myRank==='function'&&myRank()?'Tú · Rey #'+myRank():'Tú'):(G.challenge?'Guardián #'+G.challenge.rank:G.provGame?'Guardián de '+G.provGame.name:'Máquina');
+    const g=G.groups[i],name=i===0?(typeof myRank==='function'&&myRank()?'Tú · Rey #'+myRank():'Tú'):(G.challenge?'Guardián #'+G.challenge.rank:G.provGame?'Guardián de '+G.provGame.name:G.liga?G.liga.rival.n:'Máquina');
     $('g'+i).textContent=g?name+' · '+(g==='lisas'?'Lisas':'Rayadas'):name;
     $('s'+i).textContent=G.score[i];
     let h='';
@@ -1398,9 +1413,9 @@ function needImgs(k){if(TSRC[k]&&!TIMG[k].getAttribute('src'))TIMG[k].src=TSRC[k
 function needTaco(k){if(CSRC[k]&&!CIMG[k].getAttribute('src'))CIMG[k].src=CSRC[k]}
 for(const k of[0,2,3,4,5,6,7,8,9]){TIMG[k].onload=()=>{if(tableTheme===k)buildTable()};CIMG[k].onload=()=>{const I=CIMG[k],pot=v=>(v&(v-1))===0;cueTex[k]=texFrom(I,pot(I.width)&&pot(I.height));barCue()}}
 $('reset').addEventListener('click',()=>{breaker=0;G.score=[0,0];newGame()});
-$('again').addEventListener('click',()=>{breaker=G.challenge?0:1-breaker;newGame()});
-$('tomap').addEventListener('click',()=>{$('over').hidden=true;openMap()});
-$('tohome').addEventListener('click',()=>{G.challenge=null;G.provGame=null;openHome()});
+$('again').addEventListener('click',()=>{if(G.liga){$('over').hidden=true;buscarLiga();return}breaker=G.challenge?0:1-breaker;newGame()});
+$('tomap').addEventListener('click',()=>{$('over').hidden=true;G.liga=null;openMap()});
+$('tohome').addEventListener('click',()=>{G.challenge=null;G.provGame=null;G.liga=null;openHome()});
 
 /* efecto: dónde le pega el taco a la blanca */
 const spEl=$('spin');let spDrag=false;
@@ -1509,9 +1524,13 @@ function drawTabla(){
     h+=`<div class="tr${ok?'':' off'}${me?' trme':''}" data-r="${r}"><div class="n">#${r}</div>${me?pfHTML(r,'',50):`<img alt="" src="${CROWN[tIdx(r)]}" style="width:44px">`}
       <div class="p">${me?esc(window.__name||'Tú')+'<small style="color:#ffd23f">Rey de '+esc(mp||'— escoge tu provincia')+'</small>':'Guardián (máquina)'}<small>Récord: ${rec[0]}-${rec[1]}</small></div>
       <div class="s ${me?'y':ok?'a':''}">${me?'Tuya':ok?'Disponible':'Bloqueado'}</div></div>`}
+  h+='<div class="tsep">DEBAJO DE LOS REYES · LIGAS</div>';
+  for(let i=3;i>=0;i--){const L=LIGAS[i],aqui=LIGA.l===i;
+    h+=`<div class="tr liga${aqui?' trme':''}" style="--lc:${L.c}"><div class="n"></div><span class="lgem">${L.n[0]}</span><div class="p">${L.n} ★ a ★★★<small>${i===3?'La última liga antes de los Reyes':i===0?'Donde empieza todo el mundo':'Sube ganando series de 2 de 3'}</small></div>${aqui?`<div class="s y">Tú: ${estrellas(LIGA.e)}</div>`:''}</div>`}
+  if(LIGA.l<0)h+=`<p class="fnone">Todavía no tienes liga: juega tus ${LIGA_CAL} partidas de clasificación con «Buscar partida».</p>`;
   $('tview').innerHTML=h;
 }
-function openMap(){$('mapa').hidden=false;$('home').hidden=true;$('mcard').hidden=true;{const mp=getProv();if(mp)selP=mp}setTab('map');drawMap();drawTabla();requestAnimationFrame(fitMap)}
+function openMap(){ligaCard();$('mapa').hidden=false;$('home').hidden=true;$('mcard').hidden=true;{const mp=getProv();if(mp)selP=mp}setTab('map');drawMap();drawTabla();requestAnimationFrame(fitMap)}
 function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('mview').hidden=t!=='map';$('tview').hidden=t!=='tab';$('mrank').textContent=t==='tab'?'Ver el mapa':'Ranking 1-32';if(t==='map')fitMap()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 // tocar el círculo de un Rey abre su perfil; tocar el escudo de una provincia sin rey abre su tarjeta
@@ -1520,10 +1539,10 @@ $('tview').addEventListener('click',e=>{const g=e.target.closest('[data-r]');if(
 $('mrank').onclick=()=>setTab($('tview').hidden?'tab':'map');
 // la tarjeta de la provincia va en el panel de los botones
 $('mapa').querySelector('.mf').prepend($('mcard'));
-$('mchal').onclick=()=>{let r=unlockedRank();while(r<=32&&owned(r))r++;if(r>32)r=unlockedRank();rankCard(r)};
-function startGuardian(name){$('mapa').hidden=true;G.challenge=null;G.provGame={name};breaker=0;G.score=[0,0];newGame();
+$('mchal').onclick=buscarLiga;
+function startGuardian(name){$('mapa').hidden=true;G.liga=null;G.challenge=null;G.provGame={name};breaker=0;G.score=[0,0];newGame();
   const mine=name===getProv()&&!myRank();setMsg('Partida contra el Guardián de '+name+(mine?'. ¡Gánale y te vuelves Rey de '+name+'!':'. ¡Tú rompes!'))}
-$('mclose').onclick=()=>{if(G.challenge||G.provGame){G.challenge=null;G.provGame=null;breaker=0;G.score=[0,0];newGame()}openHome()};
+$('mclose').onclick=()=>{if(G.challenge||G.provGame||G.liga){G.challenge=null;G.provGame=null;G.liga=null;breaker=0;G.score=[0,0];newGame()}openHome()};
 $('reyes').onclick=()=>openHome();
 $('mfoto').onclick=()=>$('fin').click();
 $('fin').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{
@@ -1534,10 +1553,51 @@ function avatar(){window.updHA&&window.updHA()}
 avatar();
 window.addEventListener('resize',()=>{if(!$('mapa').hidden)fitMap()});
 function startChallenge(r){
-  G.provGame=null;
+  G.provGame=null;G.liga=null;
   G.challenge={rank:r,name:'Corona #'+r};$('mapa').hidden=true;breaker=0;G.score=[0,0];newGame();
   setMsg('Desafío por la Corona #'+r+' contra el Guardián. ¡Tú rompes!');
 }
+/* ---------- Ligas del Mapa de Reyes ----------
+   Debajo de los 32 Reyes están las ligas: Bronce, Plata, Platino y Diamante, cada una con 1, 2 y 3 estrellas.
+   1) Primeras 10 partidas de clasificación: según cuántas ganes empiezas en una liga.
+   2) Cada partida: +25 puntos si ganas, -10 si pierdes (no baja de 0).
+   3) Al llegar a 100 puntos juegas una serie de 3: ganas 2 y subes una estrella (de 3 estrellas pasas a la liga de arriba).
+      Si pierdes la serie vuelves a 70 puntos. Por ahora no se baja de estrella ni de liga.
+   Sin servidor todavía: el rival es la máquina con nombre de jugador; mientras más alta la liga, más difícil. */
+const LIGAS=[{n:'Bronce',c:'#cd7f32'},{n:'Plata',c:'#c9d1dc'},{n:'Platino',c:'#5fe0d0'},{n:'Diamante',c:'#7fb8ff'}];
+const LIGA_CAL=10,LIGA_GANA=25,LIGA_PIERDE=10,LIGA_META=100,LIGA_VUELVE=70;
+let LIGA={cal:0,calW:0,l:-1,e:1,pts:0,serie:null};try{Object.assign(LIGA,JSON.parse(localStorage.getItem('billar_liga')||'{}'))}catch(_){}
+const saveLiga=()=>{try{localStorage.setItem('billar_liga',JSON.stringify(LIGA))}catch(_){}};
+const ligaDeCal=w=>w>=8?3:w>=6?2:w>=4?1:0;
+const estrellas=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const ligaNombre=()=>LIGA.l<0?'Sin clasificar':LIGAS[LIGA.l].n+' '+estrellas(LIGA.e);
+const ligaTope=()=>LIGA.l===3&&LIGA.e===3;
+function ligaCard(){const c=$('lcard');if(!c)return;
+  if(LIGA.l<0){c.style.setProperty('--lc','#ffd23f');c.innerHTML=`<b>Clasificación</b><small>Juega ${LIGA_CAL} partidas para saber en qué liga empiezas</small><div class="lb"><i style="width:${LIGA.cal/LIGA_CAL*100}%"></i></div><small>${LIGA.cal} de ${LIGA_CAL} jugadas · ${LIGA.calW} ganadas</small>`;return}
+  const L=LIGAS[LIGA.l];c.style.setProperty('--lc',L.c);
+  let h=`<b>${L.n}</b><span class="est">${estrellas(LIGA.e)}</span>`;
+  if(LIGA.serie){const sd=[...Array(LIGA.serie.w).fill('w'),...Array(LIGA.serie.l).fill('l')];while(sd.length<3)sd.push('');
+    h+=`<small>Serie para subir: gana 2 de 3</small><div class="sd">${sd.map(x=>`<i class="${x}"></i>`).join('')}</div>`}
+  else h+=`<div class="lb"><i style="width:${LIGA.pts/LIGA_META*100}%"></i></div><small>${LIGA.pts} de ${LIGA_META} puntos${ligaTope()&&LIGA.pts>=LIGA_META?' · ¡Lo más alto de las ligas!':''}</small>`;
+  c.innerHTML=h}
+const NOMBRES_RIVAL=['El Tigre','La Bruja 8','Yeyo Billar','Chico Efecto','Mami Taco','Reina del Paño','Junior RD','Papi Banda','El Mago del Cibao','Tito Banda','La Jefa','Chencho 8','Moreno Taco','El Profe','Kiko Efecto','La Morena','Don Pepe','El Flaco','Rubí Billar','Manolo RD'];
+function buscarLiga(){const lvl=LIGA.l<0?1:[0,1,2,2][LIGA.l],exp=LIGA.l===3,rival={n:NOMBRES_RIVAL[Math.random()*NOMBRES_RIVAL.length|0],prov:PROV[Math.random()*PROV.length|0][0]};
+  const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent=LIGA.l<0?'Partida de clasificación '+(LIGA.cal+1)+' de '+LIGA_CAL:ligaNombre()+(LIGA.serie?' · Serie para subir':'');o.hidden=false;
+  setTimeout(()=>{$('lspin').className='lspin ok';$('lbt').textContent='¡Rival encontrado!';$('lbp').textContent=rival.n+' · '+rival.prov+' · '+ligaNombre();
+    setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl,exp,rival};breaker=0;G.score=[0,0];newGame();
+      setMsg((LIGA.l<0?'Clasificación '+(LIGA.cal+1)+'/'+LIGA_CAL:ligaNombre())+' contra '+rival.n+'. ¡Tú rompes!')},1100)},1400)}
+function ligaOver(w){const gano=w===0;let t='',m='';
+  if(LIGA.l<0){LIGA.cal++;if(gano)LIGA.calW++;
+    if(LIGA.cal>=LIGA_CAL){LIGA.l=ligaDeCal(LIGA.calW);LIGA.e=1;LIGA.pts=0;t='¡Ya tienes liga!';m='Ganaste '+LIGA.calW+' de '+LIGA_CAL+'. Empiezas en '+ligaNombre()+'.'}
+    else m='Clasificación: '+LIGA.cal+' de '+LIGA_CAL+' jugadas, '+LIGA.calW+' ganadas.'}
+  else if(LIGA.serie){LIGA.serie[gano?'w':'l']++;
+    if(LIGA.serie.w>=2){LIGA.serie=null;LIGA.pts=0;if(LIGA.e<3)LIGA.e++;else{LIGA.l++;LIGA.e=1}t='¡Subiste!';m='Ahora eres '+ligaNombre()+'.'}
+    else if(LIGA.serie.l>=2){LIGA.serie=null;LIGA.pts=LIGA_VUELVE;t='Perdiste la serie';m='Vuelves a '+LIGA_VUELVE+' puntos. Gana 2 más y tienes otra oportunidad.'}
+    else m='Serie para subir: '+LIGA.serie.w+' ganada'+(LIGA.serie.w===1?'':'s')+', '+LIGA.serie.l+' perdida'+(LIGA.serie.l===1?'':'s')+'.'}
+  else{LIGA.pts=Math.max(0,Math.min(LIGA_META,LIGA.pts+(gano?LIGA_GANA:-LIGA_PIERDE)));
+    m=(gano?'+'+LIGA_GANA:'-'+LIGA_PIERDE)+' puntos · '+LIGA.pts+' de '+LIGA_META+'.';
+    if(LIGA.pts>=LIGA_META&&!ligaTope()){LIGA.serie={w:0,l:0};m+=' ¡Llegaste a '+LIGA_META+'! La próxima es la serie para subir: gana 2 de 3.'}}
+  saveLiga();ligaCard();return[t,m]}
 const tableForRank=r=>r===1?2:r<=3?3:r<=8?4:r<=16?5:6;
 const myRank=()=>REY.beaten.length?Math.min(...REY.beaten):0;
 function setMyTable(r){theme=tableForRank(r);try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
@@ -1558,7 +1618,7 @@ let STATS={w:0,l:0};try{Object.assign(STATS,JSON.parse(localStorage.getItem('bil
 const PAGO_MAQUINA=[50,100,200],PAGO_GUARDIAN=300,MONEDAS_INICIO=500;
 if(STATS.monedas==null)STATS.monedas=MONEDAS_INICIO;
 const fmtM=n=>Math.round(n).toLocaleString('es-DO');
-function pagoPartida(gano){return gano?(isGuard()?PAGO_GUARDIAN:PAGO_MAQUINA[+$('diff').value]||100):0}
+function pagoPartida(gano){return gano?(isGuard()?PAGO_GUARDIAN:PAGO_MAQUINA[G.liga?G.liga.lvl:+$('diff').value]||100):0}
 const BLOQUEOS=false,NIVEL_ONLINE=10,NIVEL_REYES=20;
 if(STATS.xp==null)STATS.xp=(STATS.w||0)*150+(STATS.l||0)*45;
 const xpPara=n=>60+20*(n-1); // XP para pasar del nivel n al n+1
@@ -1597,15 +1657,15 @@ function homePlay(){audio();const m=hcards[homeMode].dataset.m;
   if(m==='reyes'){$('home').hidden=true;openMap()}
   else if(m==='online'){$('soont').textContent='Próximamente';$('soonp').textContent='Para jugar online con otros jugadores hace falta el servidor del juego. Cuando esté listo, te va a tocar gente de tu mismo nivel. Mientras tanto practica con la máquina.';$('soon').hidden=false}
   else if(!homePlay.ok){const d=+$('diff').value;document.querySelectorAll('.pdb button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));$('pdif').hidden=false}
-  else{homePlay.ok=false;$('home').hidden=true;G.challenge=null;G.provGame=null;breaker=0;G.score=[0,0];newGame();setMsg('Partida contra la máquina ('+['fácil','normal','difícil'][+$('diff').value]+'). ¡Tú rompes!')}}
+  else{homePlay.ok=false;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga=null;breaker=0;G.score=[0,0];newGame();setMsg('Partida contra la máquina ('+['fácil','normal','difícil'][+$('diff').value]+'). ¡Tú rompes!')}}
 $('hplay').onclick=homePlay;
 // la dificultad se escoge al tocar «Jugar con la máquina», antes de empezar
 document.querySelectorAll('.pdb button').forEach(b=>b.onclick=()=>{$('diff').value=b.dataset.d;$('diff').dispatchEvent(new Event('change'));$('pdif').hidden=true;homePlay.ok=true;homePlay()});
 $('pdx').onclick=()=>{$('pdif').hidden=true};
 $('soonok').onclick=()=>{$('soon').hidden=true};
 // foto del rival: la máquina y los Guardianes son el robot; el Guardián lleva el marco de la corona que defiende
-function updRival(){const av=document.querySelector('#p1 .av');if(!av)return;const r=G.challenge?G.challenge.rank:G.provGame?32:0,key='r'+r;
-  if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon','rival');av.innerHTML=pfHTML(r,'',52,null,{n:r?'Guardián':'Máquina',foto:'img/modo_maquina.webp'})}
+function updRival(){const av=document.querySelector('#p1 .av');if(!av)return;const r=G.challenge?G.challenge.rank:G.provGame?32:0,key='r'+r+(G.liga?'|'+G.liga.rival.n:'');
+  if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon','rival');av.innerHTML=G.liga?pfHTML(0,'',52,null,{n:G.liga.rival.n,foto:''}):pfHTML(r,'',52,null,{n:r?'Guardián':'Máquina',foto:'img/modo_maquina.webp'})}
 window.updRival=updRival;
 function updHA(){updRival();const av=document.querySelector('#p0 .av');if(!av)return;window.__name=NAME;const r=myRank(),key=r+'|'+(FOTO?FOTO.length:0)+'|'+NAME;
   if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.style.backgroundImage='';av.innerHTML=pfHTML(r,'',52)}
