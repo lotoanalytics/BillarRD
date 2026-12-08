@@ -373,6 +373,25 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .slot .ver{margin-top:2px;font-size:11px;color:#7fd0ff;font-weight:800}
 @media (orientation:landscape) and (max-height:600px){.mhead{margin-bottom:6px}#mptitle{margin:0 0 6px}
  #tgrid .slot,#cgrid .slot{aspect-ratio:auto;min-height:150px}}
+/* encabezado compacto: dentro de una sección, «Volver», el título y la ✕ van en una sola línea arriba */
+.mdraw.enp .mhead{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:auto;margin:0;z-index:2}
+.mdraw.enp .mhead b{display:none}
+#mpanel{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:14px;align-items:center}
+#mpanel .mback{align-self:center;min-height:40px;font-size:16px}
+#mpanel #mptitle{margin:0;padding-right:56px;font-size:20px}
+#mpbody{grid-column:1/3;padding-top:8px;min-height:0;align-self:stretch}
+.mdraw.enp{padding-top:max(8px,env(safe-area-inset-top))}
+@media (orientation:landscape) and (max-height:600px){
+ .mdraw{padding-top:max(8px,env(safe-area-inset-top))}
+ .mhead{margin-bottom:8px}.mhead b{font-size:20px}.mx{width:38px;height:38px}
+ #mlist{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;grid-auto-rows:1fr;padding-bottom:4px}
+ #mlist .mi{min-height:0;height:100%;padding:12px 16px}
+ #mlist .mi span b{font-size:19px}#mlist .mi span small{font-size:13px}
+ #mlist .ic{width:48px;height:48px}
+ .mcoin{padding:6px 14px;margin-bottom:8px}.mcoin b{font-size:18px}
+ .mtabs{margin-bottom:8px}.mtabs button{min-height:36px}
+ #tgrid .slot,#cgrid .slot{min-height:0;aspect-ratio:1.15}
+}
 /* vista previa de mesa */
 #prev{position:fixed;inset:0;z-index:14;display:flex;flex-direction:column;justify-content:space-between;pointer-events:auto;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #prev[hidden]{display:none}
@@ -1528,7 +1547,7 @@ let MYPROV='';try{MYPROV=localStorage.getItem('billar_prov')||''}catch(_){}
 window.setMyProv=n=>{MYPROV=n;try{localStorage.setItem('billar_prov',n)}catch(_){}drawHome()};
 let OPT={sonido:true,vibrar:true,musica:true,volMusica:70,volEfectos:100};try{Object.assign(OPT,JSON.parse(localStorage.getItem('billar_opt')||'{}'))}catch(_){}
 window.__opt=OPT;const saveOpt=()=>{try{localStorage.setItem('billar_opt',JSON.stringify(OPT))}catch(_){}};
-function openMenu(){$('menu').hidden=false;$('mpanel').hidden=true;$('mlist').hidden=false;$('miprov').textContent=MYPROV?'Eres de '+MYPROV:'Escoge de dónde eres'}
+function openMenu(){$('menu').hidden=false;$('mdraw').classList.remove('enp');$('mpanel').hidden=true;$('mlist').hidden=false;$('miprov').textContent=MYPROV?'Eres de '+MYPROV:'Escoge de dónde eres'}
 function closeMenu(){$('menu').hidden=true}
 $('hmenu').onclick=openMenu;$('mx').onclick=closeMenu;$('mdim').onclick=closeMenu;
 $('mback').onclick=()=>{$('mpanel').hidden=true;$('mlist').hidden=false;openMenu()};
@@ -1655,7 +1674,7 @@ function cosasGrid(c){
     $('cgrid').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;verTaco(+x.dataset.c,()=>cosasGrid('t'))};return}
   $('cgrid').innerHTML=ks.map(k=>tableSlot(k,k===0?'De todos · Usar':STORE.some(x=>x.t===k)?'Tienda · Usar':'Tu corona · Usar')).join('');
   $('cgrid').onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>cosasGrid('m'))}}
-document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PANELS[b.dataset.p];$('mlist').hidden=true;$('mpanel').hidden=false;$('mptitle').textContent=t;$('mpbody').innerHTML=f();
+document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PANELS[b.dataset.p];$('mlist').hidden=true;$('mpanel').hidden=false;$('mdraw').classList.add('enp');$('mptitle').textContent=t;$('mpbody').innerHTML=f();
   if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
     $('ftabs').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;tab=x.dataset.f;$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));amigosList(tab,$('fq').value)};
     $('fme').onclick=()=>verPerfil(yo())}
