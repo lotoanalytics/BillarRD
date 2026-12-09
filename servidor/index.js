@@ -294,13 +294,13 @@ const RUTAS = {
     const r = (await db.query('select id, nombre, foto, codigo from jugadores where codigo=$1', [cod])).rows[0];
     if (!r) throw Object.assign(new Error('No hay nadie con ese código'), { codigo: 404 });
     const ya = (await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [j.id, r.id])).rowCount;
-    return { jugador: { ...r, soyYo: r.id === j.id, yaEsAmigo: !!ya, enLinea: enLinea(r.id) } };
+    return { jugador: { ...r, soyYo: String(r.id) === String(j.id), yaEsAmigo: !!ya, enLinea: enLinea(r.id) } };
   },
   'POST /api/amigos/agregar': async (req, c, j) => {
     const cod = parseInt(c.codigo, 10);
     const r = (await db.query('select id, nombre from jugadores where codigo=$1', [cod])).rows[0];
     if (!r) throw Object.assign(new Error('No hay nadie con ese código'), { codigo: 404 });
-    if (r.id === j.id) throw Object.assign(new Error('Ese es tu propio código'), { codigo: 400 });
+    if (String(r.id) === String(j.id)) throw Object.assign(new Error('Ese es tu propio código'), { codigo: 400 });
     // la amistad queda de los dos lados
     await db.query('insert into amigos(jugador,amigo) values($1,$2),($2,$1) on conflict do nothing', [j.id, r.id]);
     avisar(r.id, { t: 'amigo-nuevo', de: { id: j.id, nombre: j.nombre } });
@@ -356,14 +356,15 @@ const SOCK = new Map();          // jugador → conexión
 const RETOS = new Map();         // reto → { de, a, hasta }
 const PARTIDAS = new Map();      // partida → { j: [id1, id2] }
 let numReto = 0, numPartida = 0;
-const enLinea = id => SOCK.has(id);
-const jugando = id => !!(SOCK.get(id) && SOCK.get(id).partida);
-function avisar(id, msg) { const w = SOCK.get(id); if (w && w.readyState === 1) w.send(JSON.stringify(msg)); }
+// ojo: la base de datos devuelve los números de cuenta (bigint) como texto ("3"); aquí todo se pasa a número
+const enLinea = id => SOCK.has(Number(id));
+const jugando = id => { const w = SOCK.get(Number(id)); return !!(w && w.partida); };
+function avisar(id, msg) { const w = SOCK.get(Number(id)); if (w && w.readyState === 1) w.send(JSON.stringify(msg)); }
 async function sonAmigos(a, b) { return (await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [a, b])).rowCount > 0; }
 function terminarPartida(ws, aviso) {
   const p = PARTIDAS.get(ws.partida); if (!p) { ws.partida = null; return; }
   PARTIDAS.delete(ws.partida);
-  const otro = p.j.find(x => x !== ws.jug.id), wo = SOCK.get(otro);
+  const otro = p.j.find(x => x !== ws.jug.id), wo = SOCK.get(Number(otro));
   if (wo) { wo.partida = null; if (aviso) avisar(otro, { t: aviso }); }
   ws.partida = null;
 }
@@ -399,7 +400,7 @@ wss.on('connection', ws => {
         const r = RETOS.get(d.reto); if (!r || r.a !== yo) return ws.send(JSON.stringify({ t: 'reto-error', error: 'Ese reto ya no existe' }));
         RETOS.delete(d.reto);
         if (!d.acepta) return avisar(r.de, { t: 'reto-rechazado', reto: d.reto, nombre: ws.jug.nombre });
-        const wd = SOCK.get(r.de); if (!wd || wd.partida) return ws.send(JSON.stringify({ t: 'reto-error', error: 'Tu amigo ya no está disponible' }));
+        const wd = SOCK.get(Number(r.de)); if (!wd || wd.partida) return ws.send(JSON.stringify({ t: 'reto-error', error: 'Tu amigo ya no está disponible' }));
         const pid = ++numPartida, semilla = crypto.randomInt(1, 2 ** 31);
         PARTIDAS.set(pid, { j: [r.de, yo] }); wd.partida = pid; ws.partida = pid;
         const pub = w => ({ id: w.jug.id, nombre: w.jug.nombre, foto: w.jug.foto });

@@ -2845,7 +2845,9 @@ function codigoHTML(){if(!CUENTA.yo)return `<div class="fcod sin"><p>Entra con G
     <div class="fcbus"><input id="fcq" inputmode="numeric" maxlength="4" placeholder="Código de tu amigo" autocomplete="off"><button id="fcgo">Buscar</button></div><div id="fcres"></div></div>`}
 function amigoRealRow(a){return `<div class="frow freal" data-a="${a.id}">${pfHTML(0,'',44,null,{n:a.nombre,foto:a.foto||''})}<span class="fi"><b>${esc(a.nombre)}</b><small><i class="fdot ${a.jugando?'jg':a.enLinea?'on':''}"></i>${a.jugando?'Jugando':a.enLinea?'En línea':'Fuera de línea'} · #${a.codigo}</small></span>
   <button class="fret" data-r="${a.id}" data-n="${esc(a.nombre)}" ${a.enLinea&&!a.jugando?'':'disabled'}>⚔ Retar</button></div>`}
-async function refrescarAmigos(){const L=$('freales');if(!L||!CUENTA.yo)return;
+let tmAmigos=0;
+async function refrescarAmigos(){const L=$('freales');clearTimeout(tmAmigos);if(!L||!CUENTA.yo)return;
+  tmAmigos=setTimeout(()=>{if($('freales')&&!$('mpanel').hidden)refrescarAmigos()},10000);   // el punto de «en línea» se pone al día solo
   try{const r=await api('GET','/api/amigos');L.innerHTML=r.amigos.length?'<p class="fsub">TUS AMIGOS</p>'+r.amigos.map(amigoRealRow).join(''):'<p class="fnone">Todavía no tienes amigos con cuenta. Pídeles su código y búscalos arriba.</p>'}
   catch(_){L.innerHTML='<p class="fnone">No se pudo cargar tu lista ahora.</p>'}}
 function montarCodigo(){const q=$('fcq');if(!q)return;
