@@ -1,0 +1,5 @@
+# Puerta de entrada: pone el candado (https) solo y manda todo al servidor del juego.
+{$DOMINIO} {
+	encode gzip
+	reverse_proxy servidor:3000
+}

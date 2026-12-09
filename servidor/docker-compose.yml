@@ -1,0 +1,47 @@
+# Billar RD en el servidor: base de datos + servidor del juego + puerta de entrada con candado (https).
+# Todo queda dentro de /opt/billar y no toca nada de LotoAnalytics.
+x-registro: &registro
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }   # que los registros no llenen el disco
+
+services:
+  basedatos:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: billar
+      POSTGRES_USER: billar
+      POSTGRES_PASSWORD: ${CLAVE_DB}
+    command: postgres -c shared_buffers=128MB -c max_connections=50
+    volumes: [ "datos:/var/lib/postgresql/data" ]
+    mem_limit: 512m
+    <<: *registro
+
+  servidor:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://billar:${CLAVE_DB}@basedatos:5432/billar
+    depends_on: [ basedatos ]
+    mem_limit: 512m
+    <<: *registro
+
+  puerta:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: [ "80:80", "443:443" ]
+    environment:
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+      - caddy_config:/config
+    depends_on: [ servidor ]
+    mem_limit: 128m
+    <<: *registro
+
+volumes:
+  datos: {}
+  caddy_datos: {}
+  caddy_config: {}

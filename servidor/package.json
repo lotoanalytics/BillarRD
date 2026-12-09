@@ -1,0 +1,9 @@
+{
+  "name": "billar-rd-servidor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Servidor de Billar RD: cuentas, partidas en vivo y base de datos",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "dependencies": { "pg": "^8.13.0", "ws": "^8.18.0" }
+}
