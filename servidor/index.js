@@ -261,6 +261,14 @@ const RUTAS = {
     });
   },
 
+  // borrar la cuenta y todo lo suyo (lo pide Google/Facebook y la política de privacidad); no se puede deshacer
+  'POST /api/borrar-cuenta': async (req, c, j) => {
+    if (c.confirmo !== 'BORRAR') throw Object.assign(new Error('Falta confirmar'), { codigo: 400 });
+    await db.query('delete from jugadores where id=$1', [j.id]);   // sesiones, cosas, movimientos y apuestas se borran solas
+    console.log('Cuenta borrada', j.id);
+    return { ok: true };
+  },
+
   // guardar el progreso (nivel, liga, coronas…); por ahora lo manda el celular
   'POST /api/progreso': async (req, c, j) => {
     const datos = c.datos && typeof c.datos === 'object' ? c.datos : {};

@@ -620,7 +620,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .pcp{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:#0008;border:1px solid #ffd23f88;margin:4px 0 6px}.pcp .coin{width:24px;height:24px}.pcp b{font:900 24px system-ui;color:#ffd23f}
 .pcta .apgo{width:100%;margin:4px 0 0;min-height:48px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 18px system-ui;box-shadow:0 6px 18px #ffc21a44;cursor:pointer}
 .pcta .apgo:disabled{filter:grayscale(1);opacity:.5}
-.cta-row span b{color:#ffd23f}.cta-b{padding:8px 14px;border-radius:10px;border:1px solid #ffd23f88;background:#1a1400;color:#ffd23f;font:800 13px system-ui;cursor:pointer}
+.cta-row span b{color:#ffd23f}.cta-rojo{border-color:#ff6b7a88!important;color:#ff8a96!important;background:#2a0d14!important}.cta-b{padding:8px 14px;border-radius:10px;border:1px solid #ffd23f88;background:#1a1400;color:#ffd23f;font:800 13px system-ui;cursor:pointer}
 .iti em .coin{width:14px;height:14px;vertical-align:-2px}
 /* ===== Tienda y Colección futuristas ===== */
 #tgrid,#cgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:12px!important}
@@ -2426,7 +2426,9 @@ const PANELS={
     <div class="trow">Música<button class="tg ${OPT.musica?'on':''}" data-o="musica" aria-label="Música"></button></div>
     <div class="vrow"><span>Volumen de la música</span><input type="range" min="0" max="100" step="5" value="${OPT.volMusica}" data-v="volMusica" aria-label="Volumen de la música"><b>${OPT.volMusica}%</b></div>
     <div class="trow">Vibración<button class="tg ${OPT.vibrar?'on':''}" data-o="vibrar" aria-label="Vibración"></button></div>
-    <div class="trow cta-row"><span>${CUENTA.yo?'Cuenta de Google: <b>'+esc(CUENTA.yo.nombre)+'</b>':'Sin cuenta (modo prueba)'}</span><button class="cta-b" id="btnCuenta">${CUENTA.yo?'Salir':'Entrar con Google'}</button></div>`]
+    <div class="trow cta-row"><span>${CUENTA.yo?'Cuenta de Google: <b>'+esc(CUENTA.yo.nombre)+'</b>':'Sin cuenta (modo prueba)'}</span><button class="cta-b" id="btnCuenta">${CUENTA.yo?'Salir':'Entrar con Google'}</button></div>
+    ${CUENTA.yo?'<div class="trow cta-row"><span>Borrar mi cuenta y todo lo mío del servidor</span><button class="cta-b cta-rojo" id="btnBorrar">Borrar mi cuenta</button></div>':''}
+    <p style="font-size:12px;color:#9fb4d6;margin-top:10px"><a href="../privacidad.html" target="_blank" rel="noopener" style="color:#7fd0ff">Política de privacidad</a></p>`]
 };
 // Marcos de perfil (la tarjeta del inicio). sl = corte [arriba, derecha, abajo, izquierda] en px de la imagen
 const PMARCOS=[{id:'dragon',n:'Dragón',img:'img/pmarco_dragon.jpg',mini:'img/mini_pmarco_dragon.jpg',sl:[235,320,325,290],bg:'img/fondo_pm_dragon.jpg'}];
@@ -2724,6 +2726,10 @@ document.body.insertAdjacentHTML('beforeend',`<div id="pentrar" class="pcta" hid
   <button id="pcok" class="apgo">Comprar</button></div></div>`);
 $('pentsin').onclick=()=>{sessionStorage.setItem('billar_sincuenta','1');$('pentrar').hidden=true};
 $('pcx').onclick=()=>{$('pcompra').hidden=true};
+document.addEventListener('click',async e=>{if(!e.target.closest('#btnBorrar'))return;
+  if(!confirm('¿Seguro que quieres BORRAR tu cuenta? Se pierden tus monedas, tus mesas, tus tacos, tus marcos y tu progreso. No se puede deshacer.'))return;
+  try{await api('POST','/api/borrar-cuenta',{confirmo:'BORRAR'});cerrarCuentaLocal();for(const k of SYNC.concat(['billar_cuenta_id','billar_mesa','billar_taco','billar_pmarco']))localStorage.removeItem(k);
+    sessionStorage.removeItem('billar_sincuenta');alert('Tu cuenta se borró.');location.reload()}catch(err){toast(err.message)}});
 document.addEventListener('click',e=>{if(!e.target.closest('#btnCuenta'))return;
   if(CUENTA.yo){subirProgreso(true);api('POST','/api/salir',{}).catch(()=>{}).finally(()=>{cerrarCuentaLocal();sessionStorage.removeItem('billar_sincuenta');location.reload()})}
   else{closeMenu();abrirEntrar()}});$('pcompra').addEventListener('click',e=>{if(e.target.id==='pcompra')$('pcompra').hidden=true});
