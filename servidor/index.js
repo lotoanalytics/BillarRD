@@ -57,6 +57,14 @@ async function prepararDB() {
         monto bigint not null,
         estado text not null default 'abierta',   -- abierta, ganada, perdida
         creado timestamptz not null default now())`);
+      // código de 4 dígitos de cada jugador (para buscarlo y agregarlo de amigo) y la lista de amigos
+      await db.query('alter table jugadores add column if not exists codigo int unique');
+      await db.query(`create table if not exists amigos(
+        jugador bigint not null references jugadores(id) on delete cascade,
+        amigo bigint not null references jugadores(id) on delete cascade,
+        creado timestamptz not null default now(),
+        primary key (jugador, amigo))`);
+      for (const r of (await db.query('select id from jugadores where codigo is null')).rows) await darCodigo(db, r.id);
       dbOk = true;
       console.log('Base de datos lista');
       return;
@@ -94,6 +102,16 @@ async function verificarGoogle(cred) {
   return dat;   // sub, name, picture, email
 }
 
+/* ---------- código de 4 dígitos (1000 a 9999), distinto para cada jugador ---------- */
+async function darCodigo(cx, id) {
+  for (let i = 0; i < 200; i++) {
+    const c = 1000 + crypto.randomInt(9000);
+    try { const r = await cx.query('update jugadores set codigo=$2 where id=$1 and codigo is null and not exists (select 1 from jugadores where codigo=$2) returning codigo', [id, c]); if (r.rowCount) return c; }
+    catch (_) { /* choque con otro al mismo tiempo: se prueba otro número */ }
+  }
+  throw new Error('Se acabaron los códigos de 4 dígitos');
+}
+
 /* ---------- ayudas ---------- */
 const huella = t => crypto.createHash('sha256').update(t).digest('hex');
 const limpioNombre = n => String(n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 18);
@@ -122,7 +140,7 @@ async function quienEs(req) {
 async function yoDe(j) {
   const c = await db.query('select objeto from cosas where jugador=$1', [j.id]);
   return {
-    id: j.id, nombre: j.nombre, foto: j.foto, monedas: Number(j.monedas),
+    id: j.id, nombre: j.nombre, foto: j.foto, codigo: j.codigo, monedas: Number(j.monedas),
     cosas: c.rows.map(x => x.objeto), mesa: j.mesa, taco: j.taco, marco: j.marco, progreso: j.progreso
   };
 }
@@ -162,6 +180,7 @@ const RUTAS = {
         j = (await cx.query(`insert into jugadores(nombre,proveedor,proveedor_id,foto,correo,monedas)
           values($1,'google',$2,$3,$4,0) returning *`, [limpioNombre(g.name) || 'Jugador', g.sub, g.picture || null, g.email || null])).rows[0];
         await mover(cx, j.id, MONEDAS_INICIO, 'regalo de bienvenida');
+        await darCodigo(cx, j.id);
         j = (await cx.query('select * from jugadores where id=$1', [j.id])).rows[0];
       } else {
         await cx.query('update jugadores set ultima_vez=now(), foto=coalesce($2,foto) where id=$1', [j.id, g.picture || null]);
@@ -269,6 +288,34 @@ const RUTAS = {
     return { ok: true };
   },
 
+  // ---- amigos de verdad (por el código de 4 dígitos) ----
+  'POST /api/buscar-codigo': async (req, c, j) => {
+    const cod = parseInt(c.codigo, 10);
+    const r = (await db.query('select id, nombre, foto, codigo from jugadores where codigo=$1', [cod])).rows[0];
+    if (!r) throw Object.assign(new Error('No hay nadie con ese código'), { codigo: 404 });
+    const ya = (await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [j.id, r.id])).rowCount;
+    return { jugador: { ...r, soyYo: r.id === j.id, yaEsAmigo: !!ya, enLinea: enLinea(r.id) } };
+  },
+  'POST /api/amigos/agregar': async (req, c, j) => {
+    const cod = parseInt(c.codigo, 10);
+    const r = (await db.query('select id, nombre from jugadores where codigo=$1', [cod])).rows[0];
+    if (!r) throw Object.assign(new Error('No hay nadie con ese código'), { codigo: 404 });
+    if (r.id === j.id) throw Object.assign(new Error('Ese es tu propio código'), { codigo: 400 });
+    // la amistad queda de los dos lados
+    await db.query('insert into amigos(jugador,amigo) values($1,$2),($2,$1) on conflict do nothing', [j.id, r.id]);
+    avisar(r.id, { t: 'amigo-nuevo', de: { id: j.id, nombre: j.nombre } });
+    return { ok: true, nombre: r.nombre };
+  },
+  'POST /api/amigos/quitar': async (req, c, j) => {
+    await db.query('delete from amigos where (jugador=$1 and amigo=$2) or (jugador=$2 and amigo=$1)', [j.id, +c.id]);
+    return { ok: true };
+  },
+  'GET /api/amigos': async (req, c, j) => {
+    const r = await db.query(`select p.id, p.nombre, p.foto, p.codigo from amigos a join jugadores p on p.id=a.amigo
+      where a.jugador=$1 order by p.nombre`, [j.id]);
+    return { amigos: r.rows.map(x => ({ ...x, enLinea: enLinea(x.id), jugando: jugando(x.id) })) };
+  },
+
   // guardar el progreso (nivel, liga, coronas…); por ahora lo manda el celular
   'POST /api/progreso': async (req, c, j) => {
     const datos = c.datos && typeof c.datos === 'object' ? c.datos : {};
@@ -298,20 +345,88 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-/* ---------- conexión en vivo (aquí irán buscar partida y los tiros) ---------- */
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
+/* ---------- conexión en vivo: amigos en línea, retos y partidas entre dos personas ----------
+   Cada celular se conecta a /ws y se identifica con su pase. El servidor:
+   - sabe quién está en línea (para la lista de amigos);
+   - pasa los retos ("X te reta") y las respuestas;
+   - en una partida, pasa los tiros de un celular al otro (cada celular mueve las bolas con la misma física
+     y el que tiró manda cómo quedó todo, así nunca se desacomodan);
+   - si alguien se va o se desconecta, le avisa al otro (gana el que se quedó). */
+const SOCK = new Map();          // jugador → conexión
+const RETOS = new Map();         // reto → { de, a, hasta }
+const PARTIDAS = new Map();      // partida → { j: [id1, id2] }
+let numReto = 0, numPartida = 0;
+const enLinea = id => SOCK.has(id);
+const jugando = id => !!(SOCK.get(id) && SOCK.get(id).partida);
+function avisar(id, msg) { const w = SOCK.get(id); if (w && w.readyState === 1) w.send(JSON.stringify(msg)); }
+async function sonAmigos(a, b) { return (await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [a, b])).rowCount > 0; }
+function terminarPartida(ws, aviso) {
+  const p = PARTIDAS.get(ws.partida); if (!p) { ws.partida = null; return; }
+  PARTIDAS.delete(ws.partida);
+  const otro = p.j.find(x => x !== ws.jug.id), wo = SOCK.get(otro);
+  if (wo) { wo.partida = null; if (aviso) avisar(otro, { t: aviso }); }
+  ws.partida = null;
+}
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32 * 1024 });
 wss.on('connection', ws => {
-  ws.vivo = true;
+  ws.vivo = true; ws.jug = null; ws.partida = null;
   ws.on('pong', () => { ws.vivo = true; });
-  ws.on('message', m => {
+  ws.on('message', async m => {
     let d; try { d = JSON.parse(m); } catch (_) { return; }
-    if (d.t === 'ping') ws.send(JSON.stringify({ t: 'pong', conectados: wss.clients.size }));
+    try {
+      if (d.t === 'ping') return ws.send(JSON.stringify({ t: 'pong', conectados: wss.clients.size }));
+      if (d.t === 'auth') {
+        const j = await quienEs({ headers: { authorization: 'Bearer ' + (d.pase || '') } });
+        if (!j) return ws.send(JSON.stringify({ t: 'auth-mal' }));
+        const viejo = SOCK.get(j.id); if (viejo && viejo !== ws) { viejo.jug = null; viejo.close(); }
+        ws.jug = { id: Number(j.id), nombre: j.nombre, foto: j.foto, codigo: j.codigo };
+        SOCK.set(ws.jug.id, ws);
+        return ws.send(JSON.stringify({ t: 'auth-ok' }));
+      }
+      if (!ws.jug) return;
+      const yo = ws.jug.id;
+      if (d.t === 'retar') {
+        const a = Number(d.a);
+        if (!(await sonAmigos(yo, a))) return ws.send(JSON.stringify({ t: 'reto-error', error: 'Solo puedes retar a tus amigos' }));
+        if (!enLinea(a)) return ws.send(JSON.stringify({ t: 'reto-error', error: 'Tu amigo no está en línea ahora' }));
+        if (jugando(a)) return ws.send(JSON.stringify({ t: 'reto-error', error: 'Tu amigo está jugando otra partida' }));
+        const id = ++numReto; RETOS.set(id, { de: yo, a, hasta: Date.now() + 30000 });
+        avisar(a, { t: 'reto', reto: id, de: { id: yo, nombre: ws.jug.nombre, foto: ws.jug.foto } });
+        return ws.send(JSON.stringify({ t: 'reto-enviado', reto: id }));
+      }
+      if (d.t === 'cancelar-reto') { const r = RETOS.get(d.reto); if (r && r.de === yo) { RETOS.delete(d.reto); avisar(r.a, { t: 'reto-cancelado', reto: d.reto }); } return; }
+      if (d.t === 'responder') {
+        const r = RETOS.get(d.reto); if (!r || r.a !== yo) return ws.send(JSON.stringify({ t: 'reto-error', error: 'Ese reto ya no existe' }));
+        RETOS.delete(d.reto);
+        if (!d.acepta) return avisar(r.de, { t: 'reto-rechazado', reto: d.reto, nombre: ws.jug.nombre });
+        const wd = SOCK.get(r.de); if (!wd || wd.partida) return ws.send(JSON.stringify({ t: 'reto-error', error: 'Tu amigo ya no está disponible' }));
+        const pid = ++numPartida, semilla = crypto.randomInt(1, 2 ** 31);
+        PARTIDAS.set(pid, { j: [r.de, yo] }); wd.partida = pid; ws.partida = pid;
+        const pub = w => ({ id: w.jug.id, nombre: w.jug.nombre, foto: w.jug.foto });
+        avisar(r.de, { t: 'empieza', partida: pid, semilla, rompes: true, rival: pub(ws) });   // rompe el que retó
+        avisar(yo, { t: 'empieza', partida: pid, semilla, rompes: false, rival: pub(wd) });
+        return;
+      }
+      if (d.t === 'p') {   // algo de la partida (tiro, estado, apuntar): se le pasa al otro tal cual
+        const p = PARTIDAS.get(ws.partida); if (!p) return;
+        const otro = p.j.find(x => x !== yo); return avisar(otro, { t: 'p', d: d.d });
+      }
+      if (d.t === 'fin') return terminarPartida(ws, null);          // terminó normal
+      if (d.t === 'salir') return terminarPartida(ws, 'abandono');  // se fue a la mitad
+    } catch (e) { console.error('ws', e); }
+  });
+  ws.on('close', () => {
+    if (ws.jug) { if (ws.partida) terminarPartida(ws, 'abandono'); if (SOCK.get(ws.jug.id) === ws) SOCK.delete(ws.jug.id); }
   });
   ws.send(JSON.stringify({ t: 'hola', conectados: wss.clients.size }));
 });
-setInterval(() => {
+setInterval(() => {   // cada 30 s se sacan las conexiones muertas (celular sin señal, app cerrada)
   for (const ws of wss.clients) { if (!ws.vivo) { ws.terminate(); continue; } ws.vivo = false; ws.ping(); }
 }, 30000);
+setInterval(() => {   // los retos que nadie contestó en 30 s se vencen
+  const ahora = Date.now();
+  for (const [id, r] of RETOS) if (ahora > r.hasta) { RETOS.delete(id); avisar(r.de, { t: 'reto-expiro', reto: id }); avisar(r.a, { t: 'reto-cancelado', reto: id }); }
+}, 5000);
 
 prepararDB();
 server.listen(PUERTO, () => console.log('Servidor de Billar RD en el puerto', PUERTO, GOOGLE_ID ? '(Google listo)' : '(falta GOOGLE_CLIENT_ID)'));

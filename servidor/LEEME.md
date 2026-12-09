@@ -35,3 +35,8 @@ cd /opt/billar/codigo/servidor && docker compose exec -T basedatos pg_dump -U bi
 En el servidor nuevo: instalar igual, copiar `.env` y `copia.sql`, cargarla con
 `docker compose exec -T basedatos psql -U billar billar < /opt/billar/copia.sql`, y cambiar `DOMINIO`
 (o apuntar el dominio al servidor nuevo).
+
+## Amigos y retos en vivo
+- Cada jugador tiene un `codigo` de 4 dígitos. Rutas: `POST /api/buscar-codigo`, `POST /api/amigos/agregar`, `POST /api/amigos/quitar`, `GET /api/amigos`.
+- `/ws`: `auth` (con el pase), `retar`, `responder`, `cancelar-reto`, `p` (jugadas), `fin`, `salir`. El servidor avisa `reto`, `empieza`, `abandono`, `amigo-nuevo`.
+- Los retos y partidas en curso viven en la memoria del servidor: si se reinicia, las partidas en curso se cortan (los amigos y códigos quedan en la base de datos).
