@@ -606,6 +606,22 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
  .mtabs{margin-bottom:8px}.mtabs button{min-height:36px}
  #tgrid .slot,#cgrid .slot{min-height:0;aspect-ratio:1.15}
 }
+/* ventanas de entrar con Google y de comprar (mismo estilo que la de dificultad) */
+.pcta{position:fixed;inset:0;z-index:15;background:#000c;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.pcta[hidden]{display:none}
+.pcta .card{position:relative;width:min(460px,92vw);max-height:96vh;overflow:auto;text-align:center;padding:18px 20px;border-radius:24px;border:1px solid #ffffff22;
+  background:radial-gradient(ellipse at 50% -10%,#2a4a86 0%,#13244a 45%,#0a1430 100%);box-shadow:0 20px 60px #000c,inset 0 1px 0 #ffffff22;animation:pdin .22s ease-out}
+.pcta .pdk{display:block;font:900 11px system-ui;letter-spacing:2px;color:#ffd23f}
+.pcta h2{margin:2px 0 6px;font:italic 900 clamp(22px,5vw,30px) system-ui;color:#fff}
+.pcta p{margin:4px 0 10px;color:#9fb4d6;font-size:13px}
+.pcta .pdc{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff33;background:#0008;color:#cfe0ff;font:900 16px system-ui;cursor:pointer}
+.gbtn{display:flex;justify-content:center;min-height:44px;margin:6px 0}
+.pentmsg{color:#ffb347!important;font-weight:700;min-height:16px}
+.pcta .pentsin{width:auto;min-height:0;margin:6px auto 0;padding:4px 8px;border:0;background:none!important;box-shadow:none;color:#9fb4d6;font:700 12px system-ui;text-decoration:underline;cursor:pointer}
+.pcp{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:#0008;border:1px solid #ffd23f88;margin:4px 0 6px}.pcp .coin{width:24px;height:24px}.pcp b{font:900 24px system-ui;color:#ffd23f}
+.pcta .apgo{width:100%;margin:4px 0 0;min-height:48px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 18px system-ui;box-shadow:0 6px 18px #ffc21a44;cursor:pointer}
+.pcta .apgo:disabled{filter:grayscale(1);opacity:.5}
+.cta-row span b{color:#ffd23f}.cta-b{padding:8px 14px;border-radius:10px;border:1px solid #ffd23f88;background:#1a1400;color:#ffd23f;font:800 13px system-ui;cursor:pointer}
+.iti em .coin{width:14px;height:14px;vertical-align:-2px}
 /* ===== Tienda y Colección futuristas ===== */
 #tgrid,#cgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:12px!important}
 .it{--cut:14px;position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0;border:0;cursor:pointer;color:#fff;font:inherit;text-align:left;
@@ -1429,6 +1445,11 @@ function over(w,why){
     const antes=STATS.monedas-pago,neto=ap?(w===0?ap:-ap):pago;
     $('ovpr').innerHTML=(neto>0?'<span class="m"><i class="coin"></i>+'+fmtM(neto)+(ap?' apuesta':'')+'</span>':neto<0?'<span class="n"><i class="coin"></i>−'+fmtM(-neto)+' apuesta</span>':'')+'<span class="x">+'+r.x+' XP</span>'+(r.sube?'<span class="u">⬆ Nivel '+r.sube+'</span>':'');
     G.ovMon={antes:ap?antes+ap:antes,neto,despues:STATS.monedas};
+    // con cuenta: el servidor paga con su propia tabla y su número manda
+    if(CUENTA.yo){const modo=isGuard()?'guardian':G.liga?(G.liga.casual?'casual':'liga'):'maquina';
+      api('POST','/api/partida',{modo,gano:w===0,dif:+$('diff').value,lvl:G.liga?G.liga.lvl:0,apuesta:G.liga&&G.liga.apuestaId||undefined})
+        .then(x=>{STATS.monedas=x.monedas;CUENTA.yo.monedas=x.monedas;guardarYo();saveStats();drawHome();setTimeout(()=>subirProgreso(),1500)})
+        .catch(()=>api('GET','/api/yo').then(x=>aplicarCuenta(x.yo)).catch(()=>{}))}
     if(r.sube===NIVEL_ONLINE||r.sube===NIVEL_REYES)$('op').textContent+=' '+(r.sube===NIVEL_ONLINE?'Se abrió Buscar partida.':'Se abrió el Mapa de Reyes.');
     ox.textContent=(ap?(w===0?'Ganaste la apuesta: +'+fmtM(ap)+' monedas · ':'Perdiste la apuesta: −'+fmtM(ap)+' monedas · '):pago?'+'+fmtM(pago)+' monedas · ':'')+'+'+r.x+' XP'+(r.sube?' · ¡Subiste a nivel '+r.sube+'!'+(r.sube===NIVEL_ONLINE?' Se abrió Buscar partida.':r.sube===NIVEL_REYES?' Se abrió el Mapa de Reyes.':''):'')}
   $('over').classList.toggle('gano',w===0);$('over').classList.toggle('perdio',w!==0);
@@ -1910,8 +1931,8 @@ wh.addEventListener('pointermove',e=>{if(!wd)return;const dy=e.clientY-wd.y;wd.y
 const wu=()=>{wd=null};wh.addEventListener('pointerup',wu);wh.addEventListener('pointercancel',wu);
 
 $('view').addEventListener('click',()=>{view3d=!view3d;$('view').textContent='Vista: '+(view3d?'3D':'Arriba');hud()});
-window.allowedTacos=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE_T.map(x=>x.t);return r>0?[0,...st,tableForRank(r)]:[0,...st]};
-window.allowedThemes=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE.map(x=>x.t);return r>0?[0,...st,tableForRank(r)]:[0,...st]};
+window.allowedTacos=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE_T.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('taco:'+t));return r>0?[0,...st,tableForRank(r)]:[0,...st]};
+window.allowedThemes=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('mesa:'+t));return r>0?[0,...st,tableForRank(r)]:[0,...st]};
 setTimeout(()=>{if(!allowedTacos().includes(tacoSel)){tacoSel=0;try{localStorage.setItem('billar_taco',0)}catch(_){}barCue()}},0);
 setTimeout(()=>{const ok=allowedThemes();if(!ok.includes(theme)){theme=0;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}},0);
 $('mesa').textContent=THEMES[theme].n;
@@ -2165,15 +2186,19 @@ function abrirApuesta(){$('apsal').textContent=fmtM(STATS.monedas);$('apmonto').
 $('apmonto').addEventListener('input',apuestaRes);
 document.querySelectorAll('.apchips button').forEach(b=>b.onclick=()=>{$('apmonto').value=b.dataset.a==='todo'?STATS.monedas:Math.min(+b.dataset.a,STATS.monedas);apuestaRes()});
 $('papx').onclick=()=>{$('papu').hidden=true};$('papu').addEventListener('click',e=>{if(e.target.id==='papu')$('papu').hidden=true});
-$('apgo').onclick=()=>{const v=apuestaRes();if(v===null)return;APUESTA=v;try{localStorage.setItem('billar_apuesta',v)}catch(_){}
-  if(v>0){STATS.monedas-=v;saveStats();if(typeof drawHome==='function')drawHome()}
+$('apgo').onclick=async()=>{const v=apuestaRes();if(v===null)return;APUESTA=v;try{localStorage.setItem('billar_apuesta',v)}catch(_){}
+  APUESTA_ID=null;
+  if(v>0&&CUENTA.yo){// con cuenta: el servidor guarda la apuesta y la descuenta
+    $('apgo').disabled=true;try{const r=await api('POST','/api/apuesta',{monto:v});APUESTA_ID=r.apuesta;STATS.monedas=r.monedas;CUENTA.yo.monedas=r.monedas;guardarYo();saveStats();drawHome()}
+    catch(e){toast(e.message);return}finally{$('apgo').disabled=false}}
+  else if(v>0){STATS.monedas-=v;saveStats();if(typeof drawHome==='function')drawHome()}
   $('papu').hidden=true;$('home').hidden=true;buscarCasual()};
 function buscarCasual(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
   jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,foto:jc.foto,nv:nvr,tit:'Nivel '+nvr,casual:true};
   const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent='Partida normal · Nivel '+mio+' · no cambia tu puesto en el mapa';o.hidden=false;
   $('lesc').hidden=true;
   setTimeout(()=>{$('lspin').className='lspin ok';const ei=typeof jc.esc==='number'?Math.floor(jc.esc/3):-1;if(ESCUDO[ei]){$('lesc').src=ESCUDO[ei];$('lesc').hidden=false;$('lspin').className='lspin ok oculto'}$('lbt').textContent='¡Rival encontrado!';$('lbp').textContent=rival.n+' · '+rival.prov+' · Nivel '+nvr+(ei>=0?' · '+escalonTxt(jc.esc):'')+(CAS.racha>=3?' · 🔔 Por tu racha te tocó alguien más fuerte':'');
-    setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:MED.nivel>=10,rival,casual:true,apuesta:APUESTA};breaker=0;G.score=[0,0];newGame();
+    setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:MED.nivel>=10,rival,casual:true,apuesta:APUESTA,apuestaId:APUESTA_ID};APUESTA_ID=null;breaker=0;G.score=[0,0];newGame();
       setMsg('Partida normal contra '+rival.n+' (nivel '+nvr+'). ¡Tú rompes!')},1100)},1400)}
 function casualOver(w){const gano=w===0;CAS.racha=gano?Math.max(0,CAS.racha)+1:Math.min(0,CAS.racha)-1;CAS[gano?'w':'l']++;saveCas();
   return 'Partida normal: no cambia tu liga ni tu puesto en el mapa.'+(CAS.racha>=3?' 🔥 Racha de '+CAS.racha+': la próxima te toca alguien más fuerte.':'')}
@@ -2329,7 +2354,8 @@ let hcT=null;hcar.addEventListener('scroll',()=>{const mid=hcar.scrollLeft+hcar.
 hcards.forEach((c,k)=>c.addEventListener('click',()=>{setHomeMode(k);homePlay()}));
 document.addEventListener('keydown',e=>{if($('home').hidden)return;if(e.key==='ArrowRight')goCard(homeMode+1,true);if(e.key==='ArrowLeft')goCard(homeMode-1,true)});
 document.querySelectorAll('#hdiff button').forEach(b=>b.onclick=()=>{$('diff').value=b.dataset.d;drawHome()});
-$('hname').addEventListener('change',()=>{NAME=$('hname').value.trim().slice(0,18)||'Jugador';try{localStorage.setItem('billar_nombre',NAME)}catch(_){}drawHome();hud()});
+$('hname').addEventListener('change',()=>{NAME=$('hname').value.trim().slice(0,18)||'Jugador';try{localStorage.setItem('billar_nombre',NAME)}catch(_){}drawHome();hud();
+  if(typeof CUENTA!=='undefined'&&CUENTA.yo)api('POST','/api/nombre',{nombre:NAME}).then(r=>{CUENTA.yo.nombre=r.nombre;guardarYo()}).catch(e=>toast(e.message))});
 $('hpf').onclick=()=>elegirFoto();
 // tocar tu foto: poner una foto del celular o escoger un ícono de provincia
 function elegirFoto(){let o=$('picon');if(!o){o=document.createElement('div');o.id='picon';document.body.appendChild(o)}
@@ -2399,7 +2425,8 @@ const PANELS={
     <div class="vrow"><span>Volumen de efectos</span><input type="range" min="0" max="100" step="5" value="${OPT.volEfectos}" data-v="volEfectos" aria-label="Volumen de efectos"><b>${OPT.volEfectos}%</b></div>
     <div class="trow">Música<button class="tg ${OPT.musica?'on':''}" data-o="musica" aria-label="Música"></button></div>
     <div class="vrow"><span>Volumen de la música</span><input type="range" min="0" max="100" step="5" value="${OPT.volMusica}" data-v="volMusica" aria-label="Volumen de la música"><b>${OPT.volMusica}%</b></div>
-    <div class="trow">Vibración<button class="tg ${OPT.vibrar?'on':''}" data-o="vibrar" aria-label="Vibración"></button></div>`]
+    <div class="trow">Vibración<button class="tg ${OPT.vibrar?'on':''}" data-o="vibrar" aria-label="Vibración"></button></div>
+    <div class="trow cta-row"><span>${CUENTA.yo?'Cuenta de Google: <b>'+esc(CUENTA.yo.nombre)+'</b>':'Sin cuenta (modo prueba)'}</span><button class="cta-b" id="btnCuenta">${CUENTA.yo?'Salir':'Entrar con Google'}</button></div>`]
 };
 // Marcos de perfil (la tarjeta del inicio). sl = corte [arriba, derecha, abajo, izquierda] en px de la imagen
 const PMARCOS=[{id:'dragon',n:'Dragón',img:'img/pmarco_dragon.jpg',mini:'img/mini_pmarco_dragon.jpg',sl:[235,320,325,290],bg:'img/fondo_pm_dragon.jpg'}];
@@ -2410,7 +2437,7 @@ function paintPM(hp,id){const pm=PMARCOS.find(x=>x.id===id);hp.classList.toggle(
   const[t,r,b,l]=pm.sl,k=Math.min(hp.offsetHeight/(t+b),hp.offsetWidth/(l+r))*.98||.25;
   hp.style.setProperty('--bi',"url('"+pm.img+"')");hp.style.setProperty('--sl',pm.sl.join(' '));
   [['--bt',t],['--br',r],['--bb',b],['--bl',l]].forEach(([v,x])=>hp.style.setProperty(v,(x*k).toFixed(1)+'px'))}
-function usePMarco(id){PMARCO=id;try{localStorage.setItem('billar_pmarco',id)}catch(_){}applyPMarco()}
+function usePMarco(id){PMARCO=id;try{localStorage.setItem('billar_pmarco',id)}catch(_){}applyPMarco();if(typeof servidorUsar==='function')servidorUsar('marco:'+id)}
 function pmSlot(x,label){return itCard(`data-pm="${x.id}"`,PMARCO===x.id,`<div class="itpm" style="${x.mini?"background-image:url('"+x.mini+"')":'background:linear-gradient(#17284a,#0e1a33)'}"></div>`,esc(x.n),label,'','#c06bff')}
 window.addEventListener('resize',()=>applyPMarco());
 /* ---------- Amigos ----------
@@ -2545,7 +2572,7 @@ const STORE=[{t:21,n:'Jaguar'},{t:20,n:'Pirata'},{t:19,n:'Diamante'},{t:18,n:'Pl
 const STORE_T=[{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t:12},{t:11},{t:10},{t:9},{t:8},{t:7}];
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
 function tacoSlot(k,label){return itCard(`data-c="${k}"`,tacoSel===k,`<div class="itcue" style="${tacoThumb(k)}"></div>`,'Taco '+esc(THEMES[k].n),label,'Toca para verlo en la mesa','#ffd23f')}
-function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue()}
+function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue();if(typeof servidorUsar==='function')servidorUsar('taco:'+k)}
 function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return TSRC[k]?"background-image:url('img/mini_mesa_t"+k+".jpg')":'background:#2d4a7a'}
 function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
 /* Tarjetas de la Tienda y la Colección (estilo futurista): esquinas cortadas, línea de luz arriba,
@@ -2559,7 +2586,7 @@ function tableSlot(k,label){return itCard(`data-k="${k}"`,theme===k,mesa3D(k),es
 // Vista previa: muestra la mesa de verdad, como se ve en el juego, sin cambiar la que usas
 let prevK=null,prevVol=null,prev3d=null,prevTaco=null,prevTipo='m';
 function verMesa(k,volver){prevTipo='m';prevK=k;prevVol=volver;prev3d=view3d;tableTheme=k;buildTable();
-  $('pvn').textContent=THEMES[k].n;$('pvuse').textContent=theme===k?'Ya la estás usando':'Usar esta mesa';$('pvuse').disabled=theme===k;
+  $('pvn').textContent=THEMES[k].n;pvBoton('mesa',k,theme===k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
 function cerrarVista(){if(prevK===null)return;$('pvcue').hidden=true;document.body.classList.remove('prevtaco');if(prevTipo==='t'){tacoSel=prevTaco;barCue()}$('prev').hidden=true;document.body.classList.remove('prevon');
@@ -2570,20 +2597,22 @@ $('pvback').onclick=cerrarVista;
 $('pvview').onclick=()=>{$('view').click();$('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D'};
 function verTaco(k,volver){prevTipo='t';prevK=k;prevVol=volver;prev3d=view3d;prevTaco=tacoSel;tacoSel=k;barCue();
   $('pvcue').src=CSRC[k];$('pvcue').hidden=false;document.body.classList.add('prevtaco');
-  $('pvn').textContent='Taco '+THEMES[k].n;$('pvuse').textContent=prevTaco===k?'Ya lo estás usando':'Usar este taco';$('pvuse').disabled=prevTaco===k;
+  $('pvn').textContent='Taco '+THEMES[k].n;pvBoton('taco',k,prevTaco===k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
-$('pvuse').onclick=()=>{const k=prevK;if(prevTipo==='t'){prevTaco=k;useTaco(k);toast('Ahora juegas con el taco '+THEMES[k].n);cerrarVista();return}theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;toast('Ahora juegas con la mesa '+THEMES[k].n);cerrarVista()};
+$('pvuse').onclick=()=>{const k=prevK,ac=$('pvuse').dataset.accion;if(ac==='entrar'){cerrarVista();abrirEntrar();return}
+  if(ac==='comprar'){comprar((prevTipo==='t'?'taco:':'mesa:')+k,()=>pvBoton(prevTipo==='t'?'taco':'mesa',k,false));return}
+  if(prevTipo==='t'){prevTaco=k;useTaco(k);toast('Ahora juegas con el taco '+THEMES[k].n);cerrarVista();return}theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}servidorUsar('mesa:'+k);$('mesa').textContent=THEMES[theme].n;toast('Ahora juegas con la mesa '+THEMES[k].n);cerrarVista()};
 function tiendaGrid(t){const g=$('tgrid'),n=$('tnote');
-  if(t==='m'){g.innerHTML=STORE.map(x=>tableSlot(x.t,'Gratis · toca para usar')).join('')+Array(Math.max(0,6-STORE.length)).fill(0).map(itProx).join('');
-    n.textContent='Las mesas se venden sin taco; el taco se escoge aparte en la pestaña Tacos. Por ahora todas están gratis y abiertas. Toca una para verla en el juego y, si te gusta, úsala.'}
-  else if(t==='f'){g.innerHTML=PMARCOS.map(x=>pmSlot(x,x.bg?'Marco + fondo · gratis':'Gratis · toca para usar')).join('')+Array(Math.max(0,6-PMARCOS.length)).fill(0).map(itProx).join('');
-    n.textContent='Cada marco trae el diseño completo: la tarjeta de tu perfil y el fondo de la pantalla de inicio. Por ahora están gratis y abiertos. La corona alrededor de tu foto la da tu puesto en el Mapa de Reyes.'}
-  else{g.innerHTML=STORE_T.map(x=>tacoSlot(x.t,'Gratis · toca para usar')).join('')+Array(Math.max(0,6-STORE_T.length)).fill(0).map(itProx).join('');
-    n.textContent='Los tacos se venden aparte de las mesas: comprar una mesa no trae su taco. Puedes usar cualquier taco tuyo con cualquier mesa tuya. Por ahora están gratis y abiertos. Toca uno para verlo en la mesa.'}
-  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){usePMarco(y.dataset.pm);tiendaGrid(t);return}const c=e.target.closest('[data-c]');if(c){verTaco(+c.dataset.c,()=>tiendaGrid(t));return}const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>tiendaGrid(t))}}
+  if(t==='m'){g.innerHTML=STORE.map(x=>tableSlot(x.t,etiTienda('mesa:'+x.t))).join('')+Array(Math.max(0,6-STORE.length)).fill(0).map(itProx).join('');
+    n.textContent='Las mesas se compran con las monedas que ganas jugando y apostando. Se venden sin taco: el taco va aparte. Toca una para verla en el juego y, si te gusta, cómprala.'}
+  else if(t==='f'){g.innerHTML=PMARCOS.map(x=>pmSlot(x,etiTienda('marco:'+x.id))).join('')+Array(Math.max(0,6-PMARCOS.length)).fill(0).map(itProx).join('');
+    n.textContent='Cada marco trae el diseño completo: la tarjeta de tu perfil y el fondo de la pantalla de inicio. Se compra con monedas. La corona alrededor de tu foto la da tu puesto en el Mapa de Reyes.'}
+  else{g.innerHTML=STORE_T.map(x=>tacoSlot(x.t,etiTienda('taco:'+x.t))).join('')+Array(Math.max(0,6-STORE_T.length)).fill(0).map(itProx).join('');
+    n.textContent='Los tacos se venden aparte de las mesas y se compran con monedas. Puedes usar cualquier taco tuyo con cualquier mesa tuya. Toca uno para verlo en la mesa.'}
+  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){const id=y.dataset.pm,ob='marco:'+id;if(esMio(ob)){usePMarco(id);tiendaGrid(t)}else comprar(ob,()=>{usePMarco(id);tiendaGrid(t)});return}const c=e.target.closest('[data-c]');if(c){verTaco(+c.dataset.c,()=>tiendaGrid(t));return}const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>tiendaGrid(t))}}
 function cosasGrid(c){
-  if(c==='f'){$('cgrid').innerHTML=[{id:'',n:'Sencillo'},...PMARCOS].map(x=>pmSlot(x,x.id?'De la tienda · toca para usar':'De todos · toca para usar')).join('');$('cgrid').onclick=e=>{const y=e.target.closest('[data-pm]');if(!y)return;usePMarco(y.dataset.pm);cosasGrid('f')};return}
+  if(c==='f'){$('cgrid').innerHTML=[{id:'',n:'Sencillo'},...PMARCOS.filter(x=>esMio('marco:'+x.id))].map(x=>pmSlot(x,x.id?'De la tienda · toca para usar':'De todos · toca para usar')).join('');$('cgrid').onclick=e=>{const y=e.target.closest('[data-pm]');if(!y)return;usePMarco(y.dataset.pm);cosasGrid('f')};return}
   const ks=allowedThemes();
   if(c==='t'){$('cgrid').innerHTML=allowedTacos().map(k=>tacoSlot(k,k===0?'De todos · toca para usar':STORE_T.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
     $('cgrid').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;verTaco(+x.dataset.c,()=>cosasGrid('t'))};return}
@@ -2606,6 +2635,103 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
 });
 $('hsAmigos').onclick=()=>abrirSeccion('amigos');$('hsClan').onclick=()=>abrirSeccion('clanes');drawSide();
 openHome();
+/* ===================== CUENTA (entrar con Google) Y SERVIDOR =====================
+   El servidor es el dueño de las monedas y de lo que compra cada jugador (decisión del dueño, 8 dic 2026).
+   - Al abrir sin cuenta sale «Entrar con Google» (o «Jugar sin cuenta»: modo prueba, no se compra nada).
+   - Al entrar: el nombre y la foto salen de Google (el nombre se puede cambiar). Cuenta nueva = empieza de
+     cero con 500 monedas; lo que había en el celular se guarda aparte (billar_respaldo_local).
+   - Tienda: cada cosa tiene precio en monedas (15,000 / 20,000 / 25,000). El servidor revisa y descuenta.
+   - Al terminar cada partida se avisa al servidor y él paga con su propia tabla; las apuestas también.
+   - El progreso (nivel, liga, corona, amigos…) se sube al servidor y se baja al entrar en otro celular. */
+const SERVIDOR='https://billar.2-31-75-80.sslip.io';
+const SYNC=['billar_stats','billar_liga','billar_reino','billar_medidor','billar_casual','billar_prov','billar_clan','billar_amigos','billar_reyes','billar_recj','billar_apuesta'];
+const CUENTA={pase:null,yo:null};try{CUENTA.pase=localStorage.getItem('billar_pase');CUENTA.yo=JSON.parse(localStorage.getItem('billar_cuenta_yo')||'null')}catch(_){}
+let PRECIOS={},APUESTA_ID=null;
+async function api(metodo,ruta,cuerpo){
+  const r=await fetch(SERVIDOR+ruta,{method:metodo,headers:{'content-type':'application/json',...(CUENTA.pase?{authorization:'Bearer '+CUENTA.pase}:{})},body:cuerpo?JSON.stringify(cuerpo):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&CUENTA.pase&&ruta!=='/api/entrar'){cerrarCuentaLocal();throw new Error('Tu sesión se venció: vuelve a entrar con Google')}
+  if(!r.ok)throw new Error(j.error||'No se pudo conectar con el servidor');return j}
+function guardarYo(){try{localStorage.setItem('billar_cuenta_yo',JSON.stringify(CUENTA.yo))}catch(_){}}
+function cerrarCuentaLocal(){CUENTA.pase=null;CUENTA.yo=null;try{localStorage.removeItem('billar_pase');localStorage.removeItem('billar_cuenta_yo')}catch(_){}}
+const precioDe=obj=>PRECIOS[obj]?PRECIOS[obj].precio:0;
+// ¿es tuyo? gratis para todos, de tu corona, o comprado con tu cuenta
+function esMio(obj){if(obj==='mesa:0'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
+  if((t==='mesa'||t==='taco')&&+v>=2&&+v<=6){let r=0;try{r=myRank()}catch(_){}return r>0&&tableForRank(r)===+v}
+  return !!(CUENTA.yo&&CUENTA.yo.cosas.includes(obj))}
+const etiTienda=obj=>esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:'Precio cargando…';
+// lo que te toca: pasa los datos del servidor al juego
+function aplicarCuenta(yo){CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;saveStats();
+  NAME=yo.nombre||NAME;try{localStorage.setItem('billar_nombre',NAME)}catch(_){}
+  if(yo.foto&&!localStorage.getItem('billar_foto'))FOTO=yo.foto;
+  if(esMio('mesa:'+yo.mesa)){theme=yo.mesa;try{localStorage.setItem('billar_mesa',theme)}catch(_){}if(!G.challenge&&$('prev').hidden){tableTheme=theme;buildTable()}}
+  else if(!esMio('mesa:'+theme)){theme=0;tableTheme=0;buildTable()}
+  if(esMio('taco:'+yo.taco)){tacoSel=yo.taco;try{localStorage.setItem('billar_taco',tacoSel)}catch(_){}barCue()}else if(!esMio('taco:'+tacoSel)){tacoSel=0;barCue()}
+  const mk='marco:'+(yo.marco||'');if(esMio(mk)&&PMARCO!==(yo.marco||'')){PMARCO=yo.marco||'';try{localStorage.setItem('billar_pmarco',PMARCO)}catch(_){}applyPMarco()}
+  else if(!esMio('marco:'+(PMARCO||''))){PMARCO='';applyPMarco()}
+  drawHome();try{hud()}catch(_){}}
+function servidorUsar(obj){if(CUENTA.yo)api('POST','/api/usar',{objeto:obj}).then(()=>{const[t,v]=obj.split(':');if(t==='marco')CUENTA.yo.marco=v;else CUENTA.yo[t]=+v;guardarYo()}).catch(()=>{})}
+// subir el progreso (cuando cambia), y al cerrar el juego
+let progUlt='';
+function datosProgreso(){const d={};for(const k of SYNC){const v=localStorage.getItem(k);if(v!==null)d[k]=v}return d}
+function subirProgreso(ahora){if(!CUENTA.yo)return;const d=datosProgreso(),s=JSON.stringify(d);if(s===progUlt)return;progUlt=s;
+  if(ahora){try{fetch(SERVIDOR+'/api/progreso',{method:'POST',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+CUENTA.pase},body:JSON.stringify({datos:d})})}catch(_){}return}
+  api('POST','/api/progreso',{datos:d}).catch(()=>{progUlt=''})}
+setInterval(()=>subirProgreso(),60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)subirProgreso(true)});
+// entrar con Google
+async function entrarConGoogle(cred){$('pentmsg').textContent='Entrando…';
+  try{const r=await api('POST','/api/entrar',{credencial:cred});CUENTA.pase=r.pase;try{localStorage.setItem('billar_pase',r.pase)}catch(_){}
+    const antes=localStorage.getItem('billar_cuenta_id');
+    if(antes!==String(r.yo.id)){// otra cuenta (o la primera vez): se cambia todo lo guardado en el celular
+      if(!antes&&!localStorage.getItem('billar_respaldo_local')){const b={};for(const k of SYNC.concat(['billar_mesa','billar_taco','billar_pmarco','billar_nombre']))if(localStorage.getItem(k)!==null)b[k]=localStorage.getItem(k);localStorage.setItem('billar_respaldo_local',JSON.stringify(b))}
+      for(const k of SYNC.concat(['billar_mesa','billar_taco','billar_pmarco','billar_foto']))localStorage.removeItem(k);
+      const p=r.yo.progreso||{};for(const k of SYNC)if(typeof p[k]==='string')localStorage.setItem(k,p[k]);
+      localStorage.setItem('billar_cuenta_id',String(r.yo.id));localStorage.setItem('billar_nombre',r.yo.nombre);
+      CUENTA.yo=r.yo;guardarYo();sessionStorage.setItem('billar_bienvenida',r.nuevo?'nuevo':'otra');location.reload();return}
+    aplicarCuenta(r.yo);$('pentrar').hidden=true;toast('¡Hola, '+r.yo.nombre+'!')}
+  catch(e){$('pentmsg').textContent=e.message}}
+let gisListo=null;
+function cargarGoogle(){if(gisListo)return gisListo;gisListo=new Promise(async(ok,mal)=>{try{
+  const c=await api('GET','/api/config').catch(()=>({}));if(!c.googleClientId)throw new Error('El inicio con Google se está preparando. Por ahora puedes jugar sin cuenta.');
+  await new Promise((s,f)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=s;sc.onerror=()=>f(new Error('No se pudo cargar Google'));document.head.appendChild(sc)});
+  google.accounts.id.initialize({client_id:c.googleClientId,callback:r=>entrarConGoogle(r.credential),ux_mode:'popup',auto_select:false,itp_support:true});ok()}catch(e){gisListo=null;mal(e)}});return gisListo}
+function abrirEntrar(){const o=$('pentrar');o.hidden=false;$('pentmsg').textContent='';
+  if(enAppNativa){$('pentmsg').textContent='En la app de Android, entrar con Google llega en la próxima versión. Mientras tanto entra desde la página del juego en el navegador.';return}
+  cargarGoogle().then(()=>{$('gbtn').innerHTML='';google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'es',width:280})}).catch(e=>{$('pentmsg').textContent=e.message})}
+const enAppNativa=!!(window.Capacitor&&(typeof window.Capacitor.isNativePlatform!=='function'||window.Capacitor.isNativePlatform()));
+// comprar (con ventanita para confirmar)
+function comprar(obj,despues){if(!CUENTA.yo){abrirEntrar();return}const p=precioDe(obj),it=PRECIOS[obj];if(!p){toast('Eso no está a la venta');return}
+  const o=$('pcompra');$('pcnom').textContent=(it.tipo==='mesa'?'Mesa ':it.tipo==='taco'?'Taco ':'Marco ')+it.n;$('pcpre').textContent=fmtM(p);$('pctiene').textContent=fmtM(STATS.monedas);
+  const alc=STATS.monedas>=p;$('pcok').disabled=!alc;$('pcfalta').textContent=alc?'Te quedan '+fmtM(STATS.monedas-p)+' monedas':'Te faltan '+fmtM(p-STATS.monedas)+' monedas. Gánalas jugando.';o.hidden=false;
+  $('pcok').onclick=async()=>{$('pcok').disabled=true;$('pcok').textContent='Comprando…';
+    try{const r=await api('POST','/api/comprar',{objeto:obj});CUENTA.yo.cosas.push(obj);CUENTA.yo.monedas=r.monedas;STATS.monedas=r.monedas;saveStats();guardarYo();drawHome();
+      o.hidden=true;try{audio();sMonedaFin()}catch(_){}toast('¡Es tuyo! '+it.n);if(despues)despues()}
+    catch(e){$('pcfalta').textContent=e.message}finally{$('pcok').textContent='Comprar';$('pcok').disabled=!(STATS.monedas>=p)}}}
+// botón de la vista previa: Usar / Comprar / Entrar
+function pvBoton(tipo,k,enUso){const obj=tipo+':'+k,b=$('pvuse');b.disabled=false;b.dataset.accion='usar';
+  if(enUso){b.textContent=tipo==='mesa'?'Ya la estás usando':'Ya lo estás usando';b.disabled=true;return}
+  if(!esMio(obj)){if(!CUENTA.yo){b.textContent='Entra con Google para comprar';b.dataset.accion='entrar';return}
+    const p=precioDe(obj);b.textContent=p?'Comprar por '+fmtM(p)+' monedas':'No está a la venta';b.dataset.accion=p?'comprar':'';b.disabled=!p;return}
+  b.textContent=tipo==='mesa'?'Usar esta mesa':'Usar este taco'}
+// ventanas: entrar y comprar
+document.body.insertAdjacentHTML('beforeend',`<div id="pentrar" class="pcta" hidden><div class="card"><span class="pdk">BIENVENIDO A</span><h2>BILLAR <span style="color:#ff5a5a">RD</span></h2>
+  <p>Entra con tu cuenta para guardar tus monedas, tus mesas, tus tacos y tu progreso. Si cambias de celular, entras y lo tienes todo.</p>
+  <div id="gbtn" class="gbtn"></div><p id="pentmsg" class="pentmsg"></p>
+  <button id="pentsin" class="pentsin">Jugar sin cuenta (modo prueba: no se compra nada)</button></div></div>
+<div id="pcompra" class="pcta" hidden><div class="card"><button class="pdc" id="pcx" aria-label="Cerrar">✕</button><span class="pdk">TIENDA</span><h2 id="pcnom"></h2>
+  <div class="pcp"><i class="coin"></i><b id="pcpre"></b></div><p>Tienes <b id="pctiene"></b> monedas</p><p id="pcfalta" class="pentmsg"></p>
+  <button id="pcok" class="apgo">Comprar</button></div></div>`);
+$('pentsin').onclick=()=>{sessionStorage.setItem('billar_sincuenta','1');$('pentrar').hidden=true};
+$('pcx').onclick=()=>{$('pcompra').hidden=true};
+document.addEventListener('click',e=>{if(!e.target.closest('#btnCuenta'))return;
+  if(CUENTA.yo){subirProgreso(true);api('POST','/api/salir',{}).catch(()=>{}).finally(()=>{cerrarCuentaLocal();sessionStorage.removeItem('billar_sincuenta');location.reload()})}
+  else{closeMenu();abrirEntrar()}});$('pcompra').addEventListener('click',e=>{if(e.target.id==='pcompra')$('pcompra').hidden=true});
+// al abrir: precios, tu cuenta y, si no has entrado, la pantalla de entrar
+api('GET','/api/tienda').then(r=>{PRECIOS=r.catalogo||{}}).catch(()=>{});
+if(CUENTA.pase){if(CUENTA.yo)aplicarCuenta(CUENTA.yo);api('GET','/api/yo').then(r=>{aplicarCuenta(r.yo);const b=sessionStorage.getItem('billar_bienvenida');sessionStorage.removeItem('billar_bienvenida');
+    if(b)toast(b==='nuevo'?'¡Bienvenido, '+r.yo.nombre+'! Empiezas con '+fmtM(r.yo.monedas)+' monedas':'¡Hola otra vez, '+r.yo.nombre+'!');progUlt=JSON.stringify(datosProgreso())}).catch(()=>{})}
+else if(!sessionStorage.getItem('billar_sincuenta'))setTimeout(abrirEntrar,300);
 }
 
 // app instalable: guarda el juego en el celular (solo cuando está montado en su página)

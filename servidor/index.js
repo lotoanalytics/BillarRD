@@ -1,16 +1,18 @@
-// Servidor de Billar RD: partidas en vivo, cuentas y base de datos.
-// Por ahora (paso 1) solo: se conecta a la base de datos, crea la tabla de jugadores,
-// cuenta cuántas personas hay conectadas y responde en /salud.
-// Lo siguiente (iniciar sesión con Google/Facebook, buscar partida, créditos) se va agregando aquí.
+// Servidor de Billar RD: cuentas (entrar con Google), monedas, tienda, lo que tiene cada jugador,
+// su progreso y la conexión en vivo. El servidor es el DUEÑO de las monedas y de las cosas compradas:
+// el celular solo pide; aquí se revisa y se guarda.
 const http = require('http');
+const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const { Pool } = require('pg');
+const { CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO } = require('./catalogo');
 
 const PUERTO = process.env.PUERTO || 3000;
+const GOOGLE_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
 const db = new Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
 let dbOk = false;
 
-// La base de datos tarda unos segundos en encender la primera vez: se espera hasta 1 minuto.
+/* ---------- base de datos ---------- */
 async function prepararDB() {
   for (let i = 0; i < 30; i++) {
     try {
@@ -18,9 +20,43 @@ async function prepararDB() {
         id bigserial primary key,
         creado timestamptz not null default now(),
         nombre text not null,
-        proveedor text,            -- google o facebook
-        proveedor_id text,         -- el número de la cuenta en Google o Facebook
+        proveedor text,
+        proveedor_id text,
         unique (proveedor, proveedor_id))`);
+      // columnas nuevas (se agregan solas si faltan)
+      await db.query(`alter table jugadores
+        add column if not exists foto text,
+        add column if not exists correo text,
+        add column if not exists monedas bigint not null default ${MONEDAS_INICIO},
+        add column if not exists mesa int not null default 0,
+        add column if not exists taco int not null default 0,
+        add column if not exists marco text not null default '',
+        add column if not exists progreso jsonb not null default '{}'::jsonb,
+        add column if not exists ultima_vez timestamptz not null default now(),
+        add column if not exists ultimo_pago timestamptz`);
+      await db.query(`create table if not exists sesiones(
+        llave text primary key,           -- huella (sha256) del pase; el pase completo solo lo tiene el celular
+        jugador bigint not null references jugadores(id) on delete cascade,
+        creado timestamptz not null default now())`);
+      await db.query(`create table if not exists cosas(
+        jugador bigint not null references jugadores(id) on delete cascade,
+        objeto text not null,             -- mesa:21, taco:21, marco:dragon
+        precio int not null,
+        comprado timestamptz not null default now(),
+        primary key (jugador, objeto))`);
+      await db.query(`create table if not exists movimientos(
+        id bigserial primary key,
+        jugador bigint not null references jugadores(id) on delete cascade,
+        cantidad bigint not null,         -- + entra, − sale
+        motivo text not null,
+        saldo bigint not null,
+        creado timestamptz not null default now())`);
+      await db.query(`create table if not exists apuestas(
+        id bigserial primary key,
+        jugador bigint not null references jugadores(id) on delete cascade,
+        monto bigint not null,
+        estado text not null default 'abierta',   -- abierta, ganada, perdida
+        creado timestamptz not null default now())`);
       dbOk = true;
       console.log('Base de datos lista');
       return;
@@ -31,26 +67,230 @@ async function prepararDB() {
   }
 }
 
-const server = http.createServer(async (req, res) => {
-  if (req.url === '/salud') {
-    let registrados = null;
-    try { registrados = (await db.query('select count(*)::int n from jugadores')).rows[0].n; dbOk = true; }
-    catch (e) { dbOk = false; }
-    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'no-store' });
-    res.end(JSON.stringify({
-      ok: true, juego: 'Billar RD',
-      conectados: wss.clients.size,
-      baseDeDatos: dbOk ? 'bien' : 'sin conexión',
-      jugadoresRegistrados: registrados,
-      hora: new Date().toISOString()
-    }));
-    return;
+/* ---------- entrar con Google: se revisa la firma del pase que da Google ---------- */
+let llavesG = { k: {}, hasta: 0 };
+async function llaveGoogle(kid) {
+  if (!llavesG.k[kid] || Date.now() > llavesG.hasta) {
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+    const j = await r.json();
+    llavesG = { k: Object.fromEntries(j.keys.map(k => [k.kid, k])), hasta: Date.now() + 3600e3 };
   }
-  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
-  res.end('Servidor de Billar RD encendido. Para ver cómo está: /salud');
+  const jwk = llavesG.k[kid];
+  if (!jwk) throw new Error('llave de Google desconocida');
+  return crypto.createPublicKey({ key: jwk, format: 'jwk' });
+}
+const b64 = s => Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+async function verificarGoogle(cred) {
+  if (!GOOGLE_ID) throw new Error('Falta GOOGLE_CLIENT_ID en el servidor');
+  const [h, p, f] = String(cred || '').split('.');
+  if (!h || !p || !f) throw new Error('pase incompleto');
+  const cab = JSON.parse(b64(h)), dat = JSON.parse(b64(p));
+  if (cab.alg !== 'RS256') throw new Error('pase raro');
+  const ok = crypto.verify('RSA-SHA256', Buffer.from(h + '.' + p), await llaveGoogle(cab.kid), b64(f));
+  if (!ok) throw new Error('firma falsa');
+  if (dat.aud !== GOOGLE_ID) throw new Error('el pase no es para este juego');
+  if (!['accounts.google.com', 'https://accounts.google.com'].includes(dat.iss)) throw new Error('el pase no es de Google');
+  if (dat.exp * 1000 < Date.now()) throw new Error('el pase ya venció');
+  return dat;   // sub, name, picture, email
+}
+
+/* ---------- ayudas ---------- */
+const huella = t => crypto.createHash('sha256').update(t).digest('hex');
+const limpioNombre = n => String(n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 18);
+function enviar(res, codigo, obj) {
+  res.writeHead(codigo, {
+    'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store',
+    'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization',
+    'access-control-allow-methods': 'GET, POST, OPTIONS'
+  });
+  res.end(JSON.stringify(obj));
+}
+function leerCuerpo(req) {
+  return new Promise((ok, mal) => {
+    let s = '';
+    req.on('data', c => { s += c; if (s.length > 64 * 1024) { mal(new Error('demasiado grande')); req.destroy(); } });
+    req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch (e) { mal(new Error('datos dañados')); } });
+  });
+}
+async function quienEs(req) {
+  const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!t) return null;
+  const r = await db.query(`select j.* from sesiones s join jugadores j on j.id=s.jugador
+    where s.llave=$1 and s.creado > now() - interval '60 days'`, [huella(t)]);
+  return r.rows[0] || null;
+}
+async function yoDe(j) {
+  const c = await db.query('select objeto from cosas where jugador=$1', [j.id]);
+  return {
+    id: j.id, nombre: j.nombre, foto: j.foto, monedas: Number(j.monedas),
+    cosas: c.rows.map(x => x.objeto), mesa: j.mesa, taco: j.taco, marco: j.marco, progreso: j.progreso
+  };
+}
+// mueve monedas dentro de una transacción y lo anota en el cuaderno (movimientos)
+async function mover(cx, jugador, cantidad, motivo) {
+  const r = await cx.query('update jugadores set monedas=monedas+$2 where id=$1 returning monedas', [jugador, cantidad]);
+  const saldo = Number(r.rows[0].monedas);
+  await cx.query('insert into movimientos(jugador,cantidad,motivo,saldo) values($1,$2,$3,$4)', [jugador, cantidad, motivo, saldo]);
+  return saldo;
+}
+async function enTransaccion(fn) {
+  const cx = await db.connect();
+  try { await cx.query('begin'); const r = await fn(cx); await cx.query('commit'); return r; }
+  catch (e) { await cx.query('rollback').catch(() => {}); throw e; }
+  finally { cx.release(); }
+}
+
+/* ---------- cada pedido ---------- */
+const RUTAS = {
+  'GET /salud': async () => {
+    let registrados = null;
+    try { registrados = (await db.query('select count(*)::int n from jugadores')).rows[0].n; dbOk = true; } catch (e) { dbOk = false; }
+    return { ok: true, juego: 'Billar RD', conectados: wss.clients.size, baseDeDatos: dbOk ? 'bien' : 'sin conexión',
+      jugadoresRegistrados: registrados, googleListo: !!GOOGLE_ID, hora: new Date().toISOString() };
+  },
+  'GET /api/config': async () => ({ googleClientId: GOOGLE_ID || null }),
+  'GET /api/tienda': async () => ({ catalogo: CATALOGO }),
+
+  // entrar con Google: crea la cuenta la primera vez (500 monedas) y da un pase para el celular
+  'POST /api/entrar': async (req, cuerpo) => {
+    const g = await verificarGoogle(cuerpo.credencial);
+    const r = await enTransaccion(async cx => {
+      let j = (await cx.query(`select * from jugadores where proveedor='google' and proveedor_id=$1`, [g.sub])).rows[0];
+      let nuevo = false;
+      if (!j) {
+        nuevo = true;
+        j = (await cx.query(`insert into jugadores(nombre,proveedor,proveedor_id,foto,correo,monedas)
+          values($1,'google',$2,$3,$4,0) returning *`, [limpioNombre(g.name) || 'Jugador', g.sub, g.picture || null, g.email || null])).rows[0];
+        await mover(cx, j.id, MONEDAS_INICIO, 'regalo de bienvenida');
+        j = (await cx.query('select * from jugadores where id=$1', [j.id])).rows[0];
+      } else {
+        await cx.query('update jugadores set ultima_vez=now(), foto=coalesce($2,foto) where id=$1', [j.id, g.picture || null]);
+      }
+      const pase = crypto.randomBytes(32).toString('hex');
+      await cx.query('insert into sesiones(llave,jugador) values($1,$2)', [huella(pase), j.id]);
+      return { pase, nuevo, j };
+    });
+    return { pase: r.pase, nuevo: r.nuevo, yo: await yoDe(r.j) };
+  },
+
+  'GET /api/yo': async (req, c, j) => ({ yo: await yoDe(j) }),
+
+  'POST /api/salir': async (req, c, j) => {
+    const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    await db.query('delete from sesiones where llave=$1', [huella(t)]);
+    return { ok: true };
+  },
+
+  // cambiar el nombre (de 2 a 18 letras)
+  'POST /api/nombre': async (req, c, j) => {
+    const n = limpioNombre(c.nombre);
+    if (n.length < 2) throw Object.assign(new Error('El nombre debe tener al menos 2 letras'), { codigo: 400 });
+    await db.query('update jugadores set nombre=$2 where id=$1', [j.id, n]);
+    return { nombre: n };
+  },
+
+  // comprar: el servidor revisa que exista, que no la tengas y que te alcance; descuenta y te la da
+  'POST /api/comprar': async (req, c, j) => {
+    const obj = String(c.objeto || ''), item = CATALOGO[obj];
+    if (!item) throw Object.assign(new Error('Eso no se vende en la tienda'), { codigo: 400 });
+    const r = await enTransaccion(async cx => {
+      const yo = (await cx.query('select monedas from jugadores where id=$1 for update', [j.id])).rows[0];
+      const ya = (await cx.query('select 1 from cosas where jugador=$1 and objeto=$2', [j.id, obj])).rowCount;
+      if (ya) throw Object.assign(new Error('Ya lo tienes'), { codigo: 400 });
+      if (Number(yo.monedas) < item.precio) throw Object.assign(new Error('No te alcanzan las monedas'), { codigo: 400 });
+      await cx.query('insert into cosas(jugador,objeto,precio) values($1,$2,$3)', [j.id, obj, item.precio]);
+      return mover(cx, j.id, -item.precio, 'compra ' + obj);
+    });
+    return { monedas: r, objeto: obj };
+  },
+
+  // ponerse una mesa, un taco o un marco (gratis, comprado o de corona)
+  'POST /api/usar': async (req, c, j) => {
+    const obj = String(c.objeto || ''), [tipo, val] = obj.split(':');
+    const corona = (tipo === 'mesa' || tipo === 'taco') && +val >= 2 && +val <= 6;
+    if (!['mesa', 'taco', 'marco'].includes(tipo)) throw Object.assign(new Error('Tipo desconocido'), { codigo: 400 });
+    if (!GRATIS.has(obj) && !corona) {
+      const tiene = (await db.query('select 1 from cosas where jugador=$1 and objeto=$2', [j.id, obj])).rowCount;
+      if (!tiene) throw Object.assign(new Error('Primero tienes que comprarlo'), { codigo: 403 });
+    }
+    const col = tipo === 'marco' ? 'marco' : tipo;
+    await db.query(`update jugadores set ${col}=$2 where id=$1`, [j.id, tipo === 'marco' ? (val || '') : +val]);
+    return { ok: true };
+  },
+
+  // apostar en Buscar partida: el servidor guarda la apuesta y la descuenta al empezar
+  'POST /api/apuesta': async (req, c, j) => {
+    const monto = Math.floor(+c.monto || 0);
+    if (monto <= 0) throw Object.assign(new Error('Apuesta inválida'), { codigo: 400 });
+    return enTransaccion(async cx => {
+      const yo = (await cx.query('select monedas from jugadores where id=$1 for update', [j.id])).rows[0];
+      if (Number(yo.monedas) < monto) throw Object.assign(new Error('No te alcanzan las monedas'), { codigo: 400 });
+      const a = (await cx.query('insert into apuestas(jugador,monto) values($1,$2) returning id', [j.id, monto])).rows[0];
+      const saldo = await mover(cx, j.id, -monto, 'apuesta #' + a.id);
+      return { apuesta: a.id, monedas: saldo };
+    });
+  },
+
+  // al terminar una partida: el servidor calcula el premio con su propia tabla
+  'POST /api/partida': async (req, c, j) => {
+    const gano = !!c.gano;
+    return enTransaccion(async cx => {
+      const yo = (await cx.query('select monedas, ultimo_pago from jugadores where id=$1 for update', [j.id])).rows[0];
+      let pago = 0, motivo = '';
+      if (c.apuesta) {
+        const a = (await cx.query(`select * from apuestas where id=$1 and jugador=$2 and estado='abierta' for update`, [+c.apuesta, j.id])).rows[0];
+        if (!a) throw Object.assign(new Error('Esa apuesta no existe o ya se cobró'), { codigo: 400 });
+        await cx.query('update apuestas set estado=$2 where id=$1', [a.id, gano ? 'ganada' : 'perdida']);
+        if (gano) { pago = 2 * Number(a.monto); motivo = 'ganó la apuesta #' + a.id; }
+      } else if (gano) {
+        // una partida de verdad dura más de 15 segundos: así nadie cobra mil veces seguidas a mano
+        if (yo.ultimo_pago && Date.now() - new Date(yo.ultimo_pago).getTime() < 15000)
+          throw Object.assign(new Error('Muy rápido'), { codigo: 429 });
+        const modo = String(c.modo || '');
+        pago = modo === 'guardian' ? PAGO_GUARDIAN
+          : (modo === 'liga' || modo === 'casual') ? (PAGO_LIGA[+c.lvl] ?? PAGO_LIGA[0])
+          : (PAGO_MAQUINA[+c.dif] ?? PAGO_MAQUINA[0]);
+        motivo = 'ganó (' + (modo || 'maquina') + ')';
+      }
+      let saldo = Number(yo.monedas);
+      if (pago > 0) {
+        saldo = await mover(cx, j.id, pago, motivo);
+        await cx.query('update jugadores set ultimo_pago=now() where id=$1', [j.id]);
+      }
+      return { pago, monedas: saldo };
+    });
+  },
+
+  // guardar el progreso (nivel, liga, coronas…); por ahora lo manda el celular
+  'POST /api/progreso': async (req, c, j) => {
+    const datos = c.datos && typeof c.datos === 'object' ? c.datos : {};
+    if (JSON.stringify(datos).length > 32 * 1024) throw Object.assign(new Error('Progreso muy grande'), { codigo: 400 });
+    await db.query('update jugadores set progreso=$2, ultima_vez=now() where id=$1', [j.id, datos]);
+    return { ok: true };
+  }
+};
+const LIBRES = new Set(['GET /salud', 'GET /api/config', 'GET /api/tienda', 'POST /api/entrar']);
+
+const server = http.createServer(async (req, res) => {
+  if (req.method === 'OPTIONS') return enviar(res, 200, {});
+  const ruta = req.method + ' ' + req.url.split('?')[0], fn = RUTAS[ruta];
+  if (!fn) {
+    if (ruta === 'GET /') { res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('Servidor de Billar RD encendido. Para ver cómo está: /salud'); }
+    return enviar(res, 404, { error: 'No existe' });
+  }
+  try {
+    const cuerpo = req.method === 'POST' ? await leerCuerpo(req) : {};
+    let j = null;
+    if (!LIBRES.has(ruta)) { j = await quienEs(req); if (!j) return enviar(res, 401, { error: 'Tienes que entrar con tu cuenta' }); }
+    enviar(res, 200, await fn(req, cuerpo, j));
+  } catch (e) {
+    const codigo = e.codigo || (ruta === 'POST /api/entrar' ? 401 : 500);
+    if (codigo === 500) console.error(ruta, e);
+    enviar(res, codigo, { error: codigo === 500 ? 'Algo falló en el servidor' : e.message });
+  }
 });
 
-// Conexión en vivo (WebSocket) en /ws: aquí irán buscar partida y los tiros.
+/* ---------- conexión en vivo (aquí irán buscar partida y los tiros) ---------- */
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
 wss.on('connection', ws => {
   ws.vivo = true;
@@ -61,11 +301,10 @@ wss.on('connection', ws => {
   });
   ws.send(JSON.stringify({ t: 'hola', conectados: wss.clients.size }));
 });
-// cada 30 segundos se sacan las conexiones muertas (celular sin señal, app cerrada)
 setInterval(() => {
   for (const ws of wss.clients) { if (!ws.vivo) { ws.terminate(); continue; } ws.vivo = false; ws.ping(); }
 }, 30000);
 
 prepararDB();
-server.listen(PUERTO, () => console.log('Servidor de Billar RD en el puerto', PUERTO));
+server.listen(PUERTO, () => console.log('Servidor de Billar RD en el puerto', PUERTO, GOOGLE_ID ? '(Google listo)' : '(falta GOOGLE_CLIENT_ID)'));
 process.on('SIGTERM', () => { server.close(); db.end(); process.exit(0); });

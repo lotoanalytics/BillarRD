@@ -23,6 +23,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://billar:${CLAVE_DB}@basedatos:5432/billar
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     depends_on: [ basedatos ]
     mem_limit: 512m
     <<: *registro

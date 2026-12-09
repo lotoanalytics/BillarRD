@@ -1,0 +1,37 @@
+// Lo que se vende en la Tienda y su precio en monedas del juego.
+// Decisión del dueño (8 dic 2026): tres niveles fijos — normales 15,000, especiales 20,000 y las mejores 25,000.
+// El número de cada mesa o taco es su tema en el juego (THEMES). La mesa y el taco Clásicos (0) y el marco
+// Sencillo son de todos; las mesas y tacos de corona (2 a 6) no se venden: los da el puesto en el Mapa de Reyes.
+const NORMAL = 15000, ESPECIAL = 20000, MEJOR = 25000;
+
+const MESAS = [
+  { t: 21, n: 'Jaguar', p: MEJOR }, { t: 20, n: 'Pirata', p: ESPECIAL }, { t: 19, n: 'Diamante', p: MEJOR },
+  { t: 18, n: 'Playa Caribe', p: NORMAL }, { t: 17, n: 'Neón Urbano', p: MEJOR }, { t: 16, n: 'Cobra', p: ESPECIAL },
+  { t: 14, n: 'Hielo', p: ESPECIAL }, { t: 13, n: 'Volcán', p: MEJOR }, { t: 12, n: 'Tiburón', p: ESPECIAL },
+  { t: 11, n: 'Águila Real', p: ESPECIAL }, { t: 10, n: 'Cocodrilo', p: NORMAL }, { t: 9, n: 'Carnaval', p: NORMAL },
+  { t: 8, n: 'Quisqueya', p: NORMAL }, { t: 7, n: 'Dragón Rojo', p: MEJOR }, { t: 1, n: 'Futurista', p: NORMAL }
+];
+const TACOS = [
+  { t: 21, n: 'Jaguar', p: MEJOR }, { t: 20, n: 'Pirata', p: ESPECIAL }, { t: 19, n: 'Diamante', p: MEJOR },
+  { t: 18, n: 'Playa Caribe', p: NORMAL }, { t: 17, n: 'Neón Urbano', p: MEJOR }, { t: 16, n: 'Cobra', p: ESPECIAL },
+  { t: 15, n: 'León', p: MEJOR }, { t: 14, n: 'Hielo', p: ESPECIAL }, { t: 13, n: 'Volcán', p: MEJOR },
+  { t: 12, n: 'Tiburón', p: ESPECIAL }, { t: 11, n: 'Águila Real', p: ESPECIAL }, { t: 10, n: 'Cocodrilo', p: NORMAL },
+  { t: 9, n: 'Carnaval', p: NORMAL }, { t: 8, n: 'Quisqueya', p: NORMAL }, { t: 7, n: 'Dragón Rojo', p: MEJOR }
+];
+const MARCOS = [{ id: 'dragon', n: 'Dragón', p: MEJOR }];
+
+// id de cada cosa: mesa:21, taco:21, marco:dragon
+const CATALOGO = {};
+for (const x of MESAS) CATALOGO['mesa:' + x.t] = { tipo: 'mesa', n: x.n, precio: x.p };
+for (const x of TACOS) CATALOGO['taco:' + x.t] = { tipo: 'taco', n: x.n, precio: x.p };
+for (const x of MARCOS) CATALOGO['marco:' + x.id] = { tipo: 'marco', n: x.n, precio: x.p };
+
+// gratis para todos
+const GRATIS = new Set(['mesa:0', 'taco:0', 'marco:']);
+
+// Premios al ganar (iguales a los del juego): Jugar con la máquina Fácil/Normal/Difícil,
+// Buscar partida y Mapa de Reyes por nivel, y Guardián. Sin límite por ahora (decisión del dueño).
+const PAGO_MAQUINA = [50, 200, 1000], PAGO_LIGA = [50, 100, 200], PAGO_GUARDIAN = 300;
+const MONEDAS_INICIO = 500;
+
+module.exports = { CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, NORMAL, ESPECIAL, MEJOR };
