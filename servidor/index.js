@@ -354,19 +354,56 @@ const server = http.createServer(async (req, res) => {
    - si alguien se va o se desconecta, le avisa al otro (gana el que se quedó). */
 const SOCK = new Map();          // jugador → conexión
 const RETOS = new Map();         // reto → { de, a, hasta }
-const PARTIDAS = new Map();      // partida → { j: [id1, id2] }
+const PARTIDAS = new Map();      // partida → { j: [id1, id2], monto, ap: {jugador: apuesta}, res: {jugador: ganó?} }
+const COLA = new Map();          // los que están en «Buscar partida» esperando a otra persona: jugador → { ws, monto, apuesta, desde }
 let numReto = 0, numPartida = 0;
 // ojo: la base de datos devuelve los números de cuenta (bigint) como texto ("3"); aquí todo se pasa a número
 const enLinea = id => SOCK.has(Number(id));
 const jugando = id => { const w = SOCK.get(Number(id)); return !!(w && w.partida); };
 function avisar(id, msg) { const w = SOCK.get(Number(id)); if (w && w.readyState === 1) w.send(JSON.stringify(msg)); }
 async function sonAmigos(a, b) { return (await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [a, b])).rowCount > 0; }
-function terminarPartida(ws, aviso) {
-  const p = PARTIDAS.get(ws.partida); if (!p) { ws.partida = null; return; }
-  PARTIDAS.delete(ws.partida);
-  const otro = p.j.find(x => x !== ws.jug.id), wo = SOCK.get(Number(otro));
-  if (wo) { wo.partida = null; if (aviso) avisar(otro, { t: aviso }); }
-  ws.partida = null;
+// paga la apuesta de una partida entre dos personas: el ganador se lleva las dos; si no se sabe quién ganó, se le devuelve a cada uno lo suyo
+async function liquidar(p, ganador) {
+  try {
+    await enTransaccion(async cx => {
+      for (const id of p.j) {
+        const ap = p.ap[id]; if (!ap) continue;
+        let estado = 'perdida';
+        if (ganador == null) { await mover(cx, id, p.monto, 'devolución de la apuesta #' + ap); estado = 'devuelta'; }
+        else if (Number(ganador) === Number(id)) { await mover(cx, id, 2 * p.monto, 'ganó la apuesta #' + ap + ' contra una persona'); estado = 'ganada'; }
+        await cx.query('update apuestas set estado=$2 where id=$1', [ap, estado]);
+      }
+    });
+    for (const id of p.j) {
+      const m = (await db.query('select monedas from jugadores where id=$1', [id])).rows[0];
+      if (m) avisar(id, { t: 'liquidado', monedas: Number(m.monedas), gano: ganador != null && Number(ganador) === Number(id), devuelta: ganador == null, monto: p.monto });
+    }
+  } catch (e) { console.error('liquidar', e); }
+}
+// cierra la partida; si llevaba apuesta, la paga (ganador = número de cuenta, o null para devolver)
+async function cerrarPartida(pid, ganador) {
+  const p = PARTIDAS.get(pid); if (!p) return;
+  PARTIDAS.delete(pid); clearTimeout(p.tm);
+  for (const id of p.j) { const w = SOCK.get(Number(id)); if (w && w.partida === pid) w.partida = null; }
+  if (p.monto > 0) await liquidar(p, ganador);
+}
+// alguien se fue a la mitad (botón Inicio o se le cayó la conexión): gana el otro
+function seFue(ws) {
+  const pid = ws.partida, p = PARTIDAS.get(pid); if (!p) { ws.partida = null; return; }
+  const yo = ws.jug.id, otro = p.j.find(x => x !== yo);
+  if (p.res[yo] !== undefined) return;                 // ya había terminado y avisado su resultado: no es abandono
+  if (p.res[otro] !== undefined) return cerrarPartida(pid, p.res[otro] ? otro : yo);
+  avisar(otro, { t: 'abandono' });
+  cerrarPartida(pid, otro);
+}
+function nuevaPartida(a, b, extra) {   // a rompe
+  const pid = ++numPartida, semilla = crypto.randomInt(1, 2 ** 31);
+  PARTIDAS.set(pid, { j: [a.jug.id, b.jug.id], monto: 0, ap: {}, res: {}, ...extra });
+  a.partida = pid; b.partida = pid;
+  const pub = w => ({ id: w.jug.id, nombre: w.jug.nombre, foto: w.jug.foto });
+  const modo = extra && extra.modo || 'amigo', monto = extra && extra.monto || 0;
+  avisar(a.jug.id, { t: 'empieza', partida: pid, semilla, rompes: true, rival: pub(b), modo, monto });
+  avisar(b.jug.id, { t: 'empieza', partida: pid, semilla, rompes: false, rival: pub(a), modo, monto });
 }
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32 * 1024 });
 wss.on('connection', ws => {
@@ -401,23 +438,54 @@ wss.on('connection', ws => {
         RETOS.delete(d.reto);
         if (!d.acepta) return avisar(r.de, { t: 'reto-rechazado', reto: d.reto, nombre: ws.jug.nombre });
         const wd = SOCK.get(Number(r.de)); if (!wd || wd.partida) return ws.send(JSON.stringify({ t: 'reto-error', error: 'Tu amigo ya no está disponible' }));
-        const pid = ++numPartida, semilla = crypto.randomInt(1, 2 ** 31);
-        PARTIDAS.set(pid, { j: [r.de, yo] }); wd.partida = pid; ws.partida = pid;
-        const pub = w => ({ id: w.jug.id, nombre: w.jug.nombre, foto: w.jug.foto });
-        avisar(r.de, { t: 'empieza', partida: pid, semilla, rompes: true, rival: pub(ws) });   // rompe el que retó
-        avisar(yo, { t: 'empieza', partida: pid, semilla, rompes: false, rival: pub(wd) });
-        return;
+        COLA.delete(yo); COLA.delete(wd.jug.id);
+        return nuevaPartida(wd, ws, { modo: 'amigo' });   // rompe el que retó
       }
       if (d.t === 'p') {   // algo de la partida (tiro, estado, apuntar): se le pasa al otro tal cual
         const p = PARTIDAS.get(ws.partida); if (!p) return;
         const otro = p.j.find(x => x !== yo); return avisar(otro, { t: 'p', d: d.d });
       }
-      if (d.t === 'fin') return terminarPartida(ws, null);          // terminó normal
-      if (d.t === 'salir') return terminarPartida(ws, 'abandono');  // se fue a la mitad
+      // «Buscar partida»: primero se busca a otra persona que esté buscando con la misma apuesta
+      if (d.t === 'buscar') {
+        if (ws.partida) return ws.send(JSON.stringify({ t: 'busqueda-cancelada' }));
+        const monto = Math.max(0, Math.floor(+d.monto || 0));
+        let apuesta = null;
+        if (monto > 0) {   // la apuesta ya la descontó /api/apuesta; aquí se revisa que sea suya, que esté abierta y que sea de ese monto
+          const a = (await db.query(`select id from apuestas where id=$1 and jugador=$2 and estado='abierta' and monto=$3`, [+d.apuesta, yo, monto])).rows[0];
+          if (!a) return ws.send(JSON.stringify({ t: 'busqueda-cancelada' }));
+          apuesta = a.id;
+        }
+        COLA.delete(yo);
+        let par = null;
+        for (const [id, c] of COLA) {
+          if (c.monto !== monto) continue;
+          if (c.ws.readyState !== 1 || SOCK.get(id) !== c.ws || c.ws.partida) { COLA.delete(id); continue; }
+          par = [id, c]; break;   // el que lleva más tiempo esperando va primero
+        }
+        if (!par) { COLA.set(yo, { ws, monto, apuesta, desde: Date.now() }); return ws.send(JSON.stringify({ t: 'buscando' })); }
+        const [oid, c] = par; COLA.delete(oid);
+        const ap = {};
+        if (monto > 0) {   // las dos apuestas quedan guardadas por el servidor hasta que se sepa quién ganó
+          await db.query(`update apuestas set estado='en-partida' where id in ($1, $2)`, [apuesta, c.apuesta]);
+          ap[yo] = apuesta; ap[oid] = c.apuesta;
+        }
+        return nuevaPartida(c.ws, ws, { modo: 'casual', monto, ap });   // rompe el que llevaba más rato buscando
+      }
+      if (d.t === 'dejar-buscar') { if (COLA.get(yo) && COLA.get(yo).ws === ws) { COLA.delete(yo); ws.send(JSON.stringify({ t: 'busqueda-cancelada' })); } return; }
+      if (d.t === 'fin') {   // terminó normal: cada celular dice si ganó
+        const pid = ws.partida, p = PARTIDAS.get(pid); if (!p) return;
+        if (!(p.monto > 0)) return cerrarPartida(pid);
+        const otro = p.j.find(x => x !== yo); p.res[yo] = !!d.gano;
+        if (p.res[otro] !== undefined)   // los dos dijeron: si están de acuerdo se paga; si no, se devuelve a cada uno
+          return cerrarPartida(pid, p.res[yo] !== p.res[otro] ? (p.res[yo] ? yo : otro) : null);
+        clearTimeout(p.tm); p.tm = setTimeout(() => cerrarPartida(pid, p.res[yo] ? yo : otro), 30000);
+        return;
+      }
+      if (d.t === 'salir') return seFue(ws);  // se fue a la mitad
     } catch (e) { console.error('ws', e); }
   });
   ws.on('close', () => {
-    if (ws.jug) { if (ws.partida) terminarPartida(ws, 'abandono'); if (SOCK.get(ws.jug.id) === ws) SOCK.delete(ws.jug.id); }
+    if (ws.jug) { if (ws.partida) seFue(ws); const c = COLA.get(ws.jug.id); if (c && c.ws === ws) COLA.delete(ws.jug.id); if (SOCK.get(ws.jug.id) === ws) SOCK.delete(ws.jug.id); }
   });
   ws.send(JSON.stringify({ t: 'hola', conectados: wss.clients.size }));
 });

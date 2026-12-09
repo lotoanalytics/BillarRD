@@ -2211,7 +2211,10 @@ $('apgo').onclick=async()=>{const v=apuestaRes();if(v===null)return;APUESTA=v;tr
     catch(e){toast(e.message);return}finally{$('apgo').disabled=false}}
   else if(v>0){STATS.monedas-=v;saveStats();if(typeof drawHome==='function')drawHome()}
   $('papu').hidden=true;$('home').hidden=true;buscarCasual()};
-function buscarCasual(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
+// «Buscar partida»: con cuenta, primero busca unos segundos a una PERSONA que también esté buscando (misma apuesta);
+// si no aparece nadie, te pone con un rival de la máquina como antes (buscarCasualMaquina).
+function buscarCasual(){if(CUENTA.yo&&enLinea.vivo)return enLinea.buscar(APUESTA_ID?APUESTA:0,APUESTA_ID,buscarCasualMaquina);buscarCasualMaquina()}
+function buscarCasualMaquina(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
   jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,foto:jc.foto,nv:nvr,tit:'Nivel '+nvr,casual:true};
   const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent='Partida normal · Nivel '+mio+' · no cambia tu puesto en el mapa';o.hidden=false;
   $('lesc').hidden=true;
@@ -2787,6 +2790,8 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     if(d.t==='reto-expiro'){cerrarEspera();toast('Tu amigo no contestó el reto');return}
     if(d.t==='reto-error'){cerrarEspera();sUI('error');toast(d.error);return}
     if(d.t==='empieza')return empezar(d);
+    if(d.t==='busqueda-cancelada')return aMaquina();
+    if(d.t==='liquidado')return liquidado(d);
     if(d.t==='abandono'){if(G.online&&G.state!=='over'){G.online.recibido=true;over(0,G.online.rival.nombre+' se fue de la partida. Ganaste.')}return}
     if(d.t==='p'&&G.online)return jugada(d.d)}
   // ---- retos ----
@@ -2799,11 +2804,26 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     let s=30;$('prets').textContent=s;clearInterval(tmIn);tmIn=setInterval(()=>{s--;$('prets').textContent=s;if(s<=0)responder(false)},1000)}
   function cerrarRetoIn(){clearInterval(tmIn);retoIn=null;$('preto').hidden=true}
   function responder(acepta){if(!retoIn)return;mandar({t:'responder',reto:retoIn.reto,acepta});cerrarRetoIn()}
+  // ---- Buscar partida contra personas ----
+  let busq=null;const ESPERA=12;
+  function buscar(monto,apuesta,siNo){const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lesc').hidden=true;o.hidden=false;
+    let s=ESPERA;const txt=()=>{$('lbp').textContent='Buscando personas en línea… '+s+' s'};txt();
+    if(busq){clearInterval(busq.tm);clearTimeout(busq.tf)}
+    const b={siNo};busq=b;b.tm=setInterval(()=>{if(busq!==b){clearInterval(b.tm);return}s--;if(s>0)return txt();clearInterval(b.tm);$('lbp').textContent='No hay nadie buscando ahora: te buscamos un rival…';
+      mandar({t:'dejar-buscar'});b.tf=setTimeout(aMaquina,2500)},1000);
+    if(!mandar({t:'buscar',monto,apuesta}))aMaquina()}
+  function aMaquina(){if(!busq)return;const f=busq.siNo;clearInterval(busq.tm);clearTimeout(busq.tf);busq=null;f()}
+  function liquidado(d){const O=G.online;STATS.monedas=d.monedas;if(CUENTA.yo){CUENTA.yo.monedas=d.monedas;guardarYo()}saveStats();drawHome&&drawHome();
+    if($('over').hidden){if(!d.re&&G.online&&G.online.terminada){d.re=1;setTimeout(()=>liquidado(d),900)}return}const m=d.monto;
+    if(d.devuelta){$('ovpr').innerHTML='<span class="x">↩ Apuesta devuelta</span>';$('ovsal').textContent=fmtM(d.monedas);return}
+    $('ovpr').innerHTML=(d.gano?'<span class="m"><i class="coin"></i>+'+fmtM(m)+' apuesta</span>':'<span class="n"><i class="coin"></i>−'+fmtM(m)+' apuesta</span>')+(O&&O.xp?'<span class="x">+'+O.xp+' XP</span>':'');
+    monedasVuelan(d.gano?{antes:d.monedas-m,neto:m,despues:d.monedas}:{antes:d.monedas+m,neto:-m,despues:d.monedas})}
   // ---- la partida ----
-  function empezar(d){cerrarEspera();cerrarRetoIn();closeMenu&&closeMenu();for(const id of['fprof','mapa','home','pentrar','pcompra'])if($(id))$(id).hidden=true;
-    G.challenge=null;G.provGame=null;G.liga=null;G.online={partida:d.partida,rival:d.rival,spin:{x:0,y:0},pend:null};
+  function empezar(d){if(busq){clearInterval(busq.tm);clearTimeout(busq.tf);busq=null}$('lbusca').hidden=true;$('papu')&&($('papu').hidden=true);cerrarEspera();cerrarRetoIn();closeMenu&&closeMenu();for(const id of['fprof','mapa','home','pentrar','pcompra'])if($(id))$(id).hidden=true;
+    G.challenge=null;G.provGame=null;G.liga=null;G.online={partida:d.partida,rival:d.rival,spin:{x:0,y:0},pend:null,modo:d.modo||'amigo',monto:d.monto||0};if(d.monto)APUESTA_ID=null;
     breaker=d.rompes?0:1;G.score=[0,0];RNG=semillaRNG(d.semilla);try{newGame()}finally{RNG=Math.random}
-    window.updHA&&window.updHA();sUI('modo');setMsg(d.rompes?'¡Partida contra '+d.rival.nombre+'! Tú rompes.':'¡Partida contra '+d.rival.nombre+'! Rompe '+d.rival.nombre+'.')}
+    window.updHA&&window.updHA();sUI('modo');const qu=d.modo==='casual'?'Partida contra '+d.rival.nombre+' (persona en línea'+(d.monto?' · apuesta '+fmtM(d.monto):'')+').':'¡Partida contra '+d.rival.nombre+'!';
+    setMsg(qu+(d.rompes?' Tú rompes.':' Rompe '+d.rival.nombre+'.'))}
   function tiro(a,pw){p({k:'tiro',a,p:pw,sx:G.spin.x,sy:G.spin.y,cx:cue.x,cy:cue.y})}
   function mira(now){if(now-miraUlt<140)return;const k=G.aim.toFixed(3)+'|'+cue.x.toFixed(1)+'|'+cue.y.toFixed(1);if(k===miraK)return;miraUlt=now;miraK=k;p({k:'mira',a:G.aim,cx:cue.x,cy:cue.y})}
   function estado(fin){p({k:'estado',b:balls.map(b=>[b.n,+b.x.toFixed(3),+b.y.toFixed(3),b.in?1:0,b.pidx??-1,b.pseq||0]),turn:G.turn,groups:G.groups,lp:G.lastPocket,
@@ -2821,13 +2841,22 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     G.turn=1-d.turn;const n=O.rival.nombre;
     setMsg(d.falta?'Falta de '+n+': '+d.falta+'. Tienes bola en mano.':G.turn===1?n+' metió y sigue.':'Te toca.');next()}
   function fin(w,why){const O=G.online;G.state='over';G.score[w]++;hud();
-    if(!O.recibido){if(shot&&shot.shooter===0)estado({w,why})}mandar({t:'fin'});O.terminada=true;
+    if(!O.recibido){if(shot&&shot.shooter===0)estado({w,why})}mandar({t:'fin',gano:w===0});O.terminada=true;
     $('ot').textContent=w===0?'¡Le ganaste a '+O.rival.nombre+'!':'Ganó '+O.rival.nombre;$('op').textContent=why;
-    $('tomap').hidden=true;$('ovpr').innerHTML='<span class="x">🤝 Partida amistosa · sin monedas</span>';let ox=$('oxp');if(ox)ox.textContent='';
+    $('tomap').hidden=true;let ox=$('oxp');if(ox)ox.textContent='';
+    if(O.modo==='casual'){   // Buscar partida contra una persona: cuenta como partida normal (récord, XP y premio)
+      const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas);O.xp=r.x;if(w===0)STATS.w++;else STATS.l++;saveStats();
+      $('op').textContent=why+' '+casualOver(w);
+      if(O.monto)$('ovpr').innerHTML='<span class="x">⏳ Cobrando la apuesta…</span><span class="x">+'+r.x+' XP</span>';
+      else{$('ovpr').innerHTML='<span class="x">+'+r.x+' XP</span>';
+        if(w===0&&CUENTA.yo)api('POST','/api/partida',{modo:'casual',gano:true,lvl:0}).then(x=>{const antes=STATS.monedas;STATS.monedas=x.monedas;CUENTA.yo.monedas=x.monedas;guardarYo();saveStats();
+          if(!$('over').hidden&&x.monedas>antes){$('ovpr').insertAdjacentHTML('afterbegin','<span class="m"><i class="coin"></i>+'+fmtM(x.monedas-antes)+'</span>');monedasVuelan({antes,neto:x.monedas-antes,despues:x.monedas})}}).catch(()=>{})}}
+    else $('ovpr').innerHTML='<span class="x">🤝 Partida amistosa · sin monedas</span>';
     $('over').classList.toggle('gano',w===0);$('over').classList.toggle('perdio',w!==0);$('ovic').textContent=w===0?'🏆':'🎱';$('ovk').textContent=w===0?'¡VICTORIA!':'FIN DE LA PARTIDA';
-    $('ovsal').textContent=fmtM(STATS.monedas);$('again').textContent='Revancha';setTimeout(()=>{$('over').hidden=false},700)}
+    $('ovsal').textContent=fmtM(STATS.monedas);$('again').textContent=O.modo==='casual'?'Buscar otra':'Revancha';setTimeout(()=>{$('over').hidden=false},700)}
   function salir(){if(G.online&&!G.online.terminada)mandar({t:'salir'});G.online=null;$('again').textContent='Jugar otra vez'}
-  function revancha(){const r=G.online&&G.online.rival;$('over').hidden=true;G.online=null;$('again').textContent='Jugar otra vez';openHome();if(r)retar({id:r.id,nombre:r.nombre})}
+  function revancha(){if(G.online&&G.online.modo==='casual'){$('over').hidden=true;G.online=null;$('again').textContent='Jugar otra vez';openHome();abrirApuesta();return}
+    const r=G.online&&G.online.rival;$('over').hidden=true;G.online=null;$('again').textContent='Jugar otra vez';openHome();if(r)retar({id:r.id,nombre:r.nombre})}
   // ventanitas: reto recibido y esperando
   document.body.insertAdjacentHTML('beforeend',`<div id="preto" class="pcta" hidden><div class="card"><span class="pdk">¡TE RETARON!</span><div id="pretf" class="pretf"></div><h2 id="pretn"></h2>
     <p>quiere jugar una partida contigo ahora mismo. <small>(Partida amistosa: no se apuestan monedas.)</small></p><p class="pentmsg">Se vence en <b id="prets">30</b> s</p>
@@ -2837,7 +2866,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   $('pretsi').onclick=()=>responder(true);$('pretno').onclick=()=>responder(false);
   $('pespx').onclick=()=>{if(retoOut&&retoOut.reto)mandar({t:'cancelar-reto',reto:retoOut.reto});cerrarEspera()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CUENTA.pase&&!ws)conectar()});
-  return{conectar,retar,tiro,mira,estado,finTiroRival,over:fin,salir,revancha,get vivo(){return vivo}}})();
+  return{conectar,buscar,retar,tiro,mira,estado,finTiroRival,over:fin,salir,revancha,get vivo(){return vivo}}})();
 
 // ---- panel de Amigos: tu código, buscar por código y tus amigos de verdad ----
 function codigoHTML(){if(!CUENTA.yo)return `<div class="fcod sin"><p>Entra con Google para tener tu <b>código de amigo</b> y jugar con tus amigos.</p><button class="apgo" onclick="closeMenu();abrirEntrar()">Entrar con Google</button></div>`;
