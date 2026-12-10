@@ -84,3 +84,11 @@ python3 herramientas/taco_redondo.py web/jugar/img/taco_tN.webp web/jugar/img/ta
 - Grosor: `CUE_HW[N]` × **1.5 desde arriba** (si no, se pierde) y × **1.1 en 3D**.
 - **Sombra suave** del taco sobre el paño, corrida un poquito (+3, +4) como si la lámpara estuviera arriba, en dos pasadas (una ancha y clarita y otra justa) para que la orilla sea suave.
 - El taco se dibuja encima de todo (sin prueba de profundidad), como siempre.
+
+### 2.4 Tacos con efecto (llamas que se mueven) — 10 dic 2026
+
+- Herramienta: `python3 herramientas/taco_fuego.py imagen.jpg N` (imagen vertical, punta arriba, fondo negro).
+- Recorte: palo por forma (recta en cada orilla, quitando lo que se sale); cola (calavera, cadena) por forma (lo claro + lo encerrado opaco); llamas sueltas por brillo (quitar el negro). Se revisa sobre verde y fucsia.
+- Efecto: 8 cuadros `taco_tN_f0..f7.webp`; se mueve solo lo que es fuego (ondas que suben hacia la punta, brillo que late, chispas que suben). Cuadro fijo `taco_tN_r.webp` para la barra JALA y la Tienda.
+- Juego: agregar `N` a `TACO_ANIM` (cuadros y velocidad); `texTaco` escoge el cuadro por la hora.
+- Grosor: `CUE_HW × grosor del mango en la tira ≈ 970` (así queda igual que los demás tacos); `CUE_BW ≈ 2.9 × CUE_HW`.

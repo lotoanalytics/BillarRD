@@ -13,6 +13,7 @@ const MESAS = [
   { t: 8, n: 'Quisqueya', p: NORMAL }, { t: 7, n: 'Dragón Rojo', p: MEJOR }, { t: 1, n: 'Futurista', p: NORMAL }
 ];
 const TACOS = [
+  { t: 24, n: 'Calavera de Fuego', p: MEJOR },   // 10 dic 2026: solo taco, con llamas que se mueven
   { t: 21, n: 'Jaguar', p: MEJOR }, { t: 20, n: 'Pirata', p: ESPECIAL }, { t: 19, n: 'Diamante', p: MEJOR },
   { t: 18, n: 'Playa Caribe', p: NORMAL }, { t: 17, n: 'Neón Urbano', p: MEJOR }, { t: 16, n: 'Cobra', p: ESPECIAL },
   { t: 15, n: 'León', p: MEJOR }, { t: 14, n: 'Hielo', p: ESPECIAL }, { t: 13, n: 'Volcán', p: MEJOR },
