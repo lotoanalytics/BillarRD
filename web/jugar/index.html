@@ -1215,7 +1215,7 @@ function buildTable(){needImgs(tableTheme);
       // luz en la nariz (un poquito hacia atrás de la orilla)
       const[a,b]=n,mx=(bk[0][0]+bk[1][0])/2-(a[0]+b[0])/2,my=(bk[0][1]+bk[1][1])/2-(a[1]+b[1])/2,ml=Math.hypot(mx,my),vx=mx/ml,vy=my/ml;
       addQuad(brillo,[...wp(a[0]+vx*.6,a[1]+vy*.6,15.4),0,0],[...wp(b[0]+vx*.6,b[1]+vy*.6,15.4),0,0],[...wp(b[0]+vx*2.2,b[1]+vy*2.2,15.6),0,0],[...wp(a[0]+vx*2.2,a[1]+vy*2.2,15.6),0,0])}
-    staticItem(bis1,[0,0,0,.22],null,0);staticItem(bis2,[0,0,0,.38],null,0);staticItem(brillo,[1,1,1,.22],null,0)}
+    staticItem(bis1,[1,1,1,.10],null,0);staticItem(bis2,[1,1,1,.30],null,0);staticItem(brillo,[1,1,1,.22],null,0)}   // la punta de la banda con luz: se ve clara la entrada de la boca
   if(tableTheme===1){const nl=[];for(const s of CUSH){const n=s.filter(isNose);if(n.length===2){const[a,b]=n,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),ox=-dy/l*.9,oy=dx/l*.9;
       const sgn=(a[0]+ox<0||a[0]+ox>W||a[1]+oy<0||a[1]+oy>H)?1:-1;
       addQuad(nl,[...wp(a[0],a[1],15.2),0,0],[...wp(b[0],b[1],15.2),0,0],[...wp(b[0]+ox*sgn*1.8,b[1]+oy*sgn*1.8,15.6),0,0],[...wp(a[0]+ox*sgn*1.8,a[1]+oy*sgn*1.8,15.6),0,0])}}
@@ -1245,7 +1245,9 @@ function updateCam(dt,snap){
   const f=V.norm(V.sub(C.at,C.eye));let r=V.cross(f,C.up);if(Math.hypot(...r)<1e-6)r=[1,0,0];r=V.norm(r);const u=V.cross(r,f);
   C.f=f;C.r=r;C.u=u;const e=C.eye;
   const view=[r[0],u[0],-f[0],0, r[1],u[1],-f[1],0, r[2],u[2],-f[2],0, -V.dot(r,e),-V.dot(u,e),V.dot(f,e),1];
-  const n=5,fa=20000,t=1/Math.tan(C.fov*Math.PI/360);
+  // cerca y lejos ajustados a la distancia de la cámara: con la vista de arriba la cámara está muy alta y, con 5 a 20000, el celular
+  // no distinguía qué pieza va delante (las bandas, bocas y biseles parpadeaban). (10 dic 2026)
+  const dd=Math.hypot(e[0]-C.at[0],e[1]-C.at[1],e[2]-C.at[2]),n=Math.max(5,dd-1600),fa=dd+2600,t=1/Math.tan(C.fov*Math.PI/360);
   const pr=[t/aspect,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0];
   const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=pr[k*4+j]*view[i*4+k];o[i*4+j]=s}
   C.mvp=new Float32Array(o);C.focal=ch/2*t;
@@ -1403,12 +1405,10 @@ function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a
   // paño: liso, con la luz de la lámpara en el centro
   g=c.createRadialGradient(W/2,H/2,30,W/2,H/2,H*.6);g.addColorStop(0,P.pano0);g.addColorStop(.6,P.pano1);g.addColorStop(1,P.pano2);
   c.fillStyle=g;c.fillRect(-CB,-CB,W+2*CB,H+2*CB);   // el paño sigue por debajo de las bandas hasta el hueco: la boca se ve del mismo color
-  // textura de tela: granito fino y fibras cortas, y la orilla un poco más oscura (viñeta)
+  // paño liso con un granito suave (sin granito fino ni fibras: parpadeaban al mover la cámara) y la luz de la lámpara
   c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.clip();
-  c.globalAlpha=.05;for(let i=0;i<16000;i++){c.fillStyle=Math.random()<.5?'#000':'#fff';c.fillRect(-CB+Math.random()*(W+2*CB),-CB+Math.random()*(H+2*CB),.7,.7)}
-  c.globalAlpha=.04;c.lineWidth=.35;for(let i=0;i<2200;i++){const x=Math.random()*W,y=Math.random()*H,a=Math.random()*6.28;c.strokeStyle=Math.random()<.5?'#0a3a1c':'#7fe0a0';c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*2.5,y+Math.sin(a)*2.5);c.stroke()}
-  c.globalAlpha=1;g=c.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.22)');c.fillStyle=g;c.fillRect(-CB,-CB,W+2*CB,H+2*CB);
-  g=c.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.55);g.addColorStop(0,'rgba(255,255,230,.07)');g.addColorStop(1,'rgba(255,255,230,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.globalAlpha=.03;for(let i=0;i<5000;i++){c.fillStyle=Math.random()<.5?'#000':'#fff';c.fillRect(-CB+Math.random()*(W+2*CB),-CB+Math.random()*(H+2*CB),1.4,1.4)}
+  c.globalAlpha=1;g=c.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.55);g.addColorStop(0,'rgba(255,255,230,.07)');g.addColorStop(1,'rgba(255,255,230,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
   c.restore();
   c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1.2;c.beginPath();c.moveTo(0,KITCHEN);c.lineTo(W,KITCHEN);c.stroke();
   // sombra de las bandas sobre el paño, solo a lo largo de ellas
