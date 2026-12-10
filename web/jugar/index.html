@@ -887,7 +887,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 <script>
 {
 const $=id=>document.getElementById(id);
-const W=500,H=1000,M=55,R=13;   // M: ancho de la madera (55 desde el 10 dic 2026, medido en 8 Ball Pool; antes 40)
+const W=500,H=1000,M=55,R=15;   // 10 dic 2026: bolas de radio 15 (antes 13), la misma medida de 8 Ball Pool (6 % del ancho de la mesa)   // M: ancho de la madera (55 desde el 10 dic 2026, medido en 8 Ball Pool; antes 40)
 /* TRONERAS: una sola geometría para el dibujo y para la física (así la bola entra donde se ve el hueco).
    Esquinas: la goma termina a PC=36 de la esquina (boca de ~2 bolas) y la quijada baja a 45° hasta el hueco.
    Medio: la goma termina a PS=27 del centro (boca de ~2 bolas) y la quijada se cierra un poco hacia el hueco.
@@ -898,7 +898,7 @@ const W=500,H=1000,M=55,R=13;   // M: ancho de la madera (55 desde el 10 dic 202
 /* (10 dic 2026, segunda vez) Medidas tomadas de la mesa de 8 Ball Pool y pasadas a nuestra escala (500 de ancho de paño):
    madera 55, banda 19, tronera de esquina centro (-15,-15) radio 32, boca de esquina 37 por lado; tronera del medio
    centro -27 radio 25, boca ±30. Antes: madera 40, banda 18, esquina (-11,-11) r27, medio -19 r20. */
-const PC=37,PS=30,CB=19;
+const PC=37,PS=35,CB=19;   // PS 35 (antes 30): con la bola más grande, la boca del medio se abrió para que sigan entrando los tiros en ángulo
 const MESA_PULIDA=new Set([]);   // (ya no se usa: el Trono Dorado pasó a FORMA)
 const FORMA=new Set([]);   // (10 dic 2026: el Trono Dorado pasó a dibujarse por código, drawTableTrono)   // mesas con la forma de la Clásica Pro y el diseño de su imagen encima (10 dic 2026: primero el Trono Dorado)
 const esForma=k=>k===22||k===2||FORMA.has(k)||!!(TSLICE[k]&&TSLICE[k].completa);   // mesas con el pulido nuevo (ver pulirMesa); cuando el dueño apruebe se agregan las demás
@@ -1658,9 +1658,17 @@ function spotNear(b,x,y){
    bola-bola: restitución 0.94 · banda: 0.6-0.9 según la velocidad
    la bola sale resbalando, el paño la pone a rodar y ahí frena despacio */
 let pocketSeq=0;const OPP_POCKET=[5,4,3,2,1,0],POCK_NAME=['de arriba a la izquierda','de arriba a la derecha','del medio a la izquierda','del medio a la derecha','de abajo a la izquierda','de abajo a la derecha'];
-const UNIT=.00254,GRAV=9.81/UNIT,MUS=.2,MUR=.01,EBALL=.94,STEPS=12,VMAX_MS=12;
-const powerToSpeed=p=>(.15+(VMAX_MS-.15)*Math.pow(clamp(p,0,100)/100,2.2))/UNIT;
-const speedToPower=v=>100*Math.pow(clamp((v*UNIT-.15)/(VMAX_MS-.15),0,1),1/2.2);
+// 10 dic 2026 (pedido del dueño, comparado con un video de 8 Ball Pool): fuerza máxima 8 m/s (antes 12) y un freno suave que
+// crece con la velocidad (FRENO): las bolas rápidas bajan de velocidad pronto y las lentas ruedan suave hasta parar.
+const UNIT=.00254,GRAV=9.81/UNIT,MUS=.2,MUR=.012,EBALL=.94,STEPS=12,VMAX_MS=8,FRENO=1.0,CURVA=1.8;
+const powerToSpeed=p=>(.15+(VMAX_MS-.15)*Math.pow(clamp(p,0,100)/100,CURVA))/UNIT;
+const speedToPower=v=>100*Math.pow(clamp((v*UNIT-.15)/(VMAX_MS-.15),0,1),1/CURVA);
+// velocidad que le queda a una bola después de recorrer d (desliza, luego rueda con rozamiento y freno) y la que hace falta
+function vTras(v0,d){const sk=12*v0*v0/(49*MUS*GRAV);if(d<=sk)return Math.sqrt(Math.max(0,v0*v0-2*MUS*GRAV*d));let v=v0*5/7,x=sk;const a=MUR*GRAV;
+  while(x<d){const dx=Math.min(4,d-x);v-=(a+FRENO*v)/Math.max(v,1)*dx;if(v<=0)return 0;x+=dx}return v}
+function vPara(d,vf){let lo=0,hi=40/UNIT;for(let i=0;i<26;i++){const m=(lo+hi)/2;if(vTras(m,d)>=vf)hi=m;else lo=m}return hi}
+// fuerza para que la bola objeto llegue a la tronera (d2+extra) con un corte cs, tirando la blanca desde d1
+function velNecesaria(d1,d2,cs,extra){const vc=vPara(d2+extra,0)/(Math.max(.25,cs)*(1+EBALL)/2);return Math.max(vc*1.05,vPara(d1,vc)*1.25,.35/UNIT)}
 // La misma física sirve para jugar y para que el Guardián pruebe tiros por dentro (sin sonido ni dibujos)
 function pocketB(b,ev,cual){let bi=cual??0,bd=1e9;if(cual==null)PV.forEach((p,i)=>{const d=Math.hypot(p[0]-b.x,p[1]-b.y);if(d<bd){bd=d;bi=i}});
   b.in=true;ev.pocket(b,bi);b.vx=b.vy=b.wx=b.wy=b.wz=0}
@@ -1694,7 +1702,7 @@ function physTick(L,ev){
       const ux=b.vx+R*b.wy,uy=b.vy-R*b.wx,us=Math.hypot(ux,uy);
       if(us>1.5){const f=Math.min(1,us/(3.5*slide)),fx=ux/us,fy=uy/us;
         b.vx-=slide*f*fx;b.vy-=slide*f*fy;b.wx+=spin*f*fy;b.wy-=spin*f*fx}
-      else{const sp=Math.hypot(b.vx,b.vy);if(sp>0){const k=Math.max(0,sp-roll)/sp;b.vx*=k;b.vy*=k}b.wx=b.vy/R;b.wy=-b.vx/R}
+      else{const sp=Math.hypot(b.vx,b.vy);if(sp>0){const k=Math.max(0,sp-roll-FRENO*sp*dt)/sp;b.vx*=k;b.vy*=k}b.wx=b.vy/R;b.wy=-b.vx/R}
       if(b.wz){const d=10*dt;b.wz=Math.abs(b.wz)<=d?0:b.wz-Math.sign(b.wz)*d}
       b.x+=b.vx*dt;b.y+=b.vy*dt;walls(b,ev)}
     for(let i=0;i<L.length;i++){const a=L[i];if(a.in)continue;
@@ -2011,9 +2019,7 @@ function bestShot(cx,cy,targets){
     const vx=gx-cx,vy=gy-cy,d1=Math.hypot(vx,vy);if(d1<2)continue;
     const cs=(vx*ux+vy*uy)/d1;if(cs<.3)continue;
     if(!clear(cx,cy,gx,gy,[cue,t])||!clear(t.x,t.y,p.x,p.y,[cue,t]))continue;
-    const v1=Math.sqrt((d2+60)/(12/(49*MUS*GRAV)+25/(98*MUR*GRAV))),vc=v1/(cs*(1+EBALL)/2);
-    let v0=vc*1.05;for(let k=0;k<3;k++){const sk=12*v0*v0/(49*MUS*GRAV);v0=d1>sk?Math.max(vc*1.05,1.4*Math.sqrt(vc*vc+2*MUR*GRAV*(d1-sk))):vc*1.05}
-    v0=Math.max(v0,.35/UNIT);if(v0>powerToSpeed(100))continue;
+    let v0=velNecesaria(d1,d2,cs,60);if(v0>powerToSpeed(100))continue;
     const score=cs*cs*1000/(d1+d2*1.6+120);
     if(!best||score>best.score)best={score,angle:Math.atan2(vy,vx),speed:v0};
   }
@@ -2146,8 +2152,7 @@ function candidates(L,cx,cy){
     const gx=t.x-ux*2*R,gy=t.y-uy*2*R;if(gx<R||gx>W-R||gy<R||gy>H-R)continue;
     const vx=gx-cx,vy=gy-cy,d1=Math.hypot(vx,vy);if(d1<1)continue;const cs=(vx*ux+vy*uy)/d1;if(cs<.2)continue;
     if(!clearL(L,cx,cy,gx,gy,[0,t.n])||!clearL(L,t.x,t.y,p.x,p.y,[0,t.n]))continue;
-    const v1=Math.sqrt((d2+50)/(12/(49*MUS*GRAV)+25/(98*MUR*GRAV))),vc=v1/(cs*(1+EBALL)/2);
-    let v0=vc*1.05;for(let k=0;k<3;k++){const sk=12*v0*v0/(49*MUS*GRAV);v0=d1>sk?Math.max(vc*1.05,1.4*Math.sqrt(vc*vc+2*MUR*GRAV*(d1-sk))):vc*1.05}
+    let v0=velNecesaria(d1,d2,cs,50);
     out.push({aim:Math.atan2(vy,vx),v0:Math.max(v0,.35/UNIT),cs,d:d1+d2,geo:cs*cs/(d1+d2+100)})}
   out.sort((a,b)=>b.geo-a.geo);return out.slice(0,G.maestro?26:16)}
 function safeties(L,cx,cy){const g=G.groups[1],tgt=grpTargets(L,g),out=[];
@@ -2163,8 +2168,7 @@ function safeties(L,cx,cy){const g=G.groups[1],tgt=grpTargets(L,g),out=[];
 const BANDAS=[{e:'x',v:R},{e:'x',v:W-R},{e:'y',v:R},{e:'y',v:H-R}];
 const espejo=(pt,bd)=>bd.e==='x'?{x:2*bd.v-pt.x,y:pt.y}:{x:pt.x,y:2*bd.v-pt.y};
 function cruceBanda(a,b,bd){const t=bd.e==='x'?(bd.v-a.x)/(b.x-a.x):(bd.v-a.y)/(b.y-a.y);return t>0&&t<1?{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}:null}
-function velPara(d1,d2,cs){const v1=Math.sqrt((d2+50)/(12/(49*MUS*GRAV)+25/(98*MUR*GRAV))),vc=v1/(Math.max(.25,cs)*(1+EBALL)/2);
-  let v0=vc*1.05;for(let k=0;k<3;k++){const sk=12*v0*v0/(49*MUS*GRAV);v0=d1>sk?Math.max(vc*1.05,1.4*Math.sqrt(vc*vc+2*MUR*GRAV*(d1-sk))):vc*1.05}return Math.max(v0,.35/UNIT)}
+function velPara(d1,d2,cs){return velNecesaria(d1,d2,cs,50)}
 function bandaCands(L,cx,cy){
   const g=G.groups[1],on8=!!g&&remaining(g).length===0,tgt=grpTargets(L,g),pk=G.lastPocket[1],out=[];
   for(const t of tgt)for(let pi=0;pi<6;pi++){if(on8&&pk!==null&&pi!==pk)continue;const p=POCK[pi];
