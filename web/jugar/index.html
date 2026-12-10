@@ -623,6 +623,13 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .pcta .card{position:relative;width:min(460px,92vw);max-height:96vh;overflow:auto;text-align:center;padding:18px 20px;border-radius:24px;border:1px solid #ffffff22;
   background:radial-gradient(ellipse at 50% -10%,#2a4a86 0%,#13244a 45%,#0a1430 100%);box-shadow:0 20px 60px #000c,inset 0 1px 0 #ffffff22;animation:pdin .22s ease-out}
 .pcta .pdk{display:block;font:900 11px system-ui;letter-spacing:2px;color:#ffd23f}
+.prg{width:min(620px,94vw)!important}#prango .prgx{min-height:0;padding:0;position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff33;background:#0b1730;color:#fff;font-size:16px;cursor:pointer}
+.prgp{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 10px}.prgp label{color:#cfe0ff;font-weight:700}.prgp small{color:#9fb4d6;font-size:11px}
+.prgp input,.prgrey input{width:80px;padding:6px 8px;border-radius:10px;border:1px solid #2d4a7a;background:#0b1730;color:#fff;font:inherit;font-size:16px;text-align:center;margin-left:6px}
+.prgl{display:flex;flex-direction:column;gap:6px}.prgf{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;background:#0b1730;border-left:4px solid var(--lc)}
+.prgf b{flex:1;min-width:0;display:flex;align-items:center;gap:6px;color:var(--lc);text-align:left;font-size:15px}.prgf b img{width:28px;height:28px;object-fit:contain}
+#prango .prgb{width:auto;min-height:0;padding:8px 12px;border-radius:10px;border:1px solid #ffffff22;background:linear-gradient(180deg,#1d3566,#13254a);color:#ffd23f;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+#prango .prgb.cal{width:100%;color:#cfe0ff}.prgrey{color:#ffd23f;font-weight:800}
 .pcta h2{margin:2px 0 6px;font:italic 900 clamp(22px,5vw,30px) system-ui;color:#fff}
 .pcta p{margin:4px 0 10px;color:#9fb4d6;font-size:13px}
 .pcta .pdc{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff33;background:#0008;color:#cfe0ff;font:900 16px system-ui;cursor:pointer}
@@ -2158,15 +2165,15 @@ function ligaCard(){const c=$('lcard');if(!c)return;
     else{c.style.setProperty('--lc','#ff7a59');c.innerHTML=`<img class="lescu" alt="" src="${ESCUDO_RET}"><b>Retador</b><small>Tienes ${LIGA.rp} puntos</small><small>Rey #${CORONAS}: ${k?esc(k.n)+' con '+k.pts:'hay coronas libres'}</small><div class="lb"><i style="width:${k?Math.min(100,LIGA.rp/(k.pts+1)*100):100}%"></i></div><small>${k?'Te faltan '+Math.max(1,k.pts+1-LIGA.rp)+' para entrar a las coronas':'¡Juega y entras a las coronas!'}</small>`}
     $('mchal').textContent='Buscar partida';return}
   $('mchal').textContent=ligaTope()&&LIGA.serie?'Jugar contra el Guardián':'Buscar partida';
-  if(LIGA.l<0){c.style.setProperty('--lc','#ffd23f');c.innerHTML=`<b>Clasificación</b><small>Juega ${LIGA_CAL} partidas para saber en qué liga empiezas</small><div class="lb"><i style="width:${LIGA.cal/LIGA_CAL*100}%"></i></div><small>${LIGA.cal} de ${LIGA_CAL} jugadas · ${plural(LIGA.calW,'ganada','ganadas')}</small>`+(!BLOQUEOS?`<button class="lprueba" id="lprueba">Prueba: saltar a Diamante ★★★ con 90 puntos</button>`:'');if($('lprueba'))$('lprueba').onclick=()=>{Object.assign(LIGA,{cal:LIGA_CAL,l:LIGA_ULT,e:3,pts:90,serie:null,fase:'liga'});saveLiga();ligaCard();drawTabla()};return}
+  if(LIGA.l<0){c.style.setProperty('--lc','#ffd23f');c.innerHTML=`<b>Clasificación</b><small>Juega ${LIGA_CAL} partidas para saber en qué liga empiezas</small><div class="lb"><i style="width:${LIGA.cal/LIGA_CAL*100}%"></i></div><small>${LIGA.cal} de ${LIGA_CAL} jugadas · ${plural(LIGA.calW,'ganada','ganadas')}</small>`+(!BLOQUEOS?`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`:'');if($('lprueba'))$('lprueba').onclick=()=>abrirRangoPrueba();return}
   const L=LIGAS[LIGA.l];c.style.setProperty('--lc',L.c);
   let h=(ESCUDO[LIGA.l]?`<img class="lescu" alt="" src="${ESCUDO[LIGA.l]}">`:'')+`<b>${L.n}</b><span class="est">${estrellas(LIGA.e)}</span>`;
   if(LIGA.serie){const sd=[...Array(LIGA.serie.w).fill('w'),...Array(LIGA.serie.l).fill('l')];while(sd.length<3)sd.push('');
     h+=`<small>${ligaTope()?'Serie contra el Guardián de '+esc(MYPROV||'tu provincia')+': gana 2 de 3':'Serie para subir: gana 2 de 3'}</small><div class="sd">${sd.map(x=>`<i class="${x}"></i>`).join('')}</div>`}
   else h+=`<div class="lb"><i style="width:${LIGA.pts/LIGA_META*100}%"></i></div><small>${LIGA.pts} pts${ligaTope()?' · Al llegar a 100: el Guardián de tu provincia':' · a los 100, serie para subir'}</small>`;
   if((LIGA.racha||0)>=3)h+=`<small style="color:#ffb347">🔥 Racha de ${LIGA.racha} ganadas</small>`;
-  if(typeof BLOQUEOS!=='undefined'&&!BLOQUEOS&&!ligaTope())h+=`<button class="lprueba" id="lprueba">Prueba: saltar a Diamante ★★★ con 90 puntos</button>`;
-  c.innerHTML=h;if($('lprueba'))$('lprueba').onclick=()=>{Object.assign(LIGA,{cal:LIGA_CAL,l:LIGA_ULT,e:3,pts:90,serie:null,fase:'liga'});saveLiga();ligaCard();drawTabla()}}
+  if(typeof BLOQUEOS!=='undefined'&&!BLOQUEOS)h+=`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`;
+  c.innerHTML=h;if($('lprueba'))$('lprueba').onclick=()=>abrirRangoPrueba()}
 /* ---------- Medidor escondido (coeficiente) ----------
    Cada jugador tiene un medidor de 0 a 100 que NADIE ve. Mide qué tan bueno es de verdad:
    gana o pierde, cuántas bolas mete, cuántas mete por tiro y cuántas faltas hace, contra qué nivel de máquina.
@@ -2451,6 +2458,7 @@ const PANELS={
     <div class="trow">Vibración<button class="tg ${OPT.vibrar?'on':''}" data-o="vibrar" aria-label="Vibración"></button></div>
     <div class="trow cta-row"><span>${CUENTA.yo?'Cuenta de Google: <b>'+esc(CUENTA.yo.nombre)+'</b>':'Sin cuenta (modo prueba)'}</span><button class="cta-b" id="btnCuenta">${CUENTA.yo?'Salir':'Entrar con Google'}</button></div>
     ${CUENTA.yo?'<div class="trow cta-row"><span>Borrar mi cuenta y todo lo mío del servidor</span><button class="cta-b cta-rojo" id="btnBorrar">Borrar mi cuenta</button></div>':''}
+    ${!BLOQUEOS?'<div class="trow cta-row"><span>🧪 Modo prueba: escoger mi rango (liga, estrellas, Retador o Rey)</span><button class="cta-b" id="btnRango">Escoger rango</button></div>':''}
     <p style="font-size:12px;color:#9fb4d6;margin-top:10px"><a href="../privacidad.html" target="_blank" rel="noopener" style="color:#7fd0ff">Política de privacidad</a></p>`]
 };
 // Marcos de perfil (la tarjeta del inicio). sl = corte [arriba, derecha, abajo, izquierda] en px de la imagen
@@ -2892,6 +2900,42 @@ function montarCodigo(){const q=$('fcq');if(!q)return;
     catch(err){b.disabled=false;toast(err.message)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('.fret');if(!b||b.disabled)return;enLinea.retar({id:+b.dataset.r,nombre:b.dataset.n})});
 if(CUENTA.pase)enLinea.conectar();
+/* ---------- MODO PRUEBA: escoger mi rango (pedido del dueño, para probar) ----------
+   Sale en Ajustes mientras BLOQUEOS=false. Te pone en la liga y estrellas que quieras (con los puntos que quieras),
+   en Clasificación, de Retador o de Rey #N. Para Rey #N y Retador llena las coronas de arriba con Reyes de prueba
+   (jugadores de relleno, marcados con prueba:true); al escoger otro rango esos Reyes de prueba se quitan. */
+document.body.insertAdjacentHTML('beforeend',`<div id="prango" class="pcta" hidden><div class="card prg"><button class="prgx" id="prgx" aria-label="Cerrar">✕</button>
+  <span class="pdk">🧪 MODO PRUEBA</span><h2>Escoge tu rango</h2>
+  <div class="prgp"><label>Puntos <input id="prgpts" type="number" min="0" max="999" inputmode="numeric" value="50"></label><small>En las ligas: de 0 a 99 (con 100 se juega la serie para subir). Rey y Retador: los que quieras.</small></div>
+  <div class="prgl" id="prgl"></div></div></div>`);
+function rangoPruebaHTML(){let h=`<button class="prgb cal" data-r="cal">Clasificación (sin liga)</button>`;
+  LIGAS.forEach((L,l)=>{h+=`<div class="prgf" style="--lc:${L.c}"><b>${ESCUDO[l]?`<img src="${ESCUDO[l]}" alt="">`:''}${L.n}</b>${[1,2,3].map(e=>`<button class="prgb" data-r="l" data-l="${l}" data-e="${e}">${'★'.repeat(e)}</button>`).join('')}</div>`});
+  h+=`<div class="prgf" style="--lc:#ff7a59"><b>${ESCUDO_RET?`<img src="${ESCUDO_RET}" alt="">`:''}Retador</b><button class="prgb" data-r="ret">Ponerme de Retador</button></div>
+    <div class="prgf" style="--lc:#ffd23f"><b>👑 Rey</b><span class="prgrey">#<input id="prgn" type="number" min="1" max="${CORONAS}" value="1" inputmode="numeric"></span><button class="prgb" data-r="rey">Ponerme de Rey</button></div>`;
+  return h}
+function abrirRangoPrueba(){$('prgl').innerHTML=rangoPruebaHTML();$('prango').hidden=false;sUI('abrir')}
+function reyesDePrueba(cuantos,base){   // Reyes de relleno por encima de ti (más puntos)
+  const js=JUGADORES_PRUEBA.filter(j=>/^b/.test(j.id));const out=[];
+  for(let k=0;k<cuantos;k++){const j=js[k%js.length];out.push({id:'prueba'+k,n:j.n,prov:j.prov,pts:base+5*(cuantos-k),t:k+2,prueba:true})}return out}
+function ponerRangoPrueba(b){const pts=Math.max(0,Math.floor(+$('prgpts').value||0)),r=b.dataset.r;let txt='';
+  REINO.elite=REINO.elite.filter(e=>!e.prueba);const sinYo=()=>{REINO.elite=REINO.elite.filter(e=>e.id!=='yo')};
+  if(r==='cal'){sinYo();Object.assign(LIGA,{cal:0,calW:0,l:-1,e:1,pts:0,serie:null,fase:'liga',rp:0,racha:0});txt='Clasificación'}
+  else if(r==='l'){sinYo();const l=+b.dataset.l,e=+b.dataset.e;Object.assign(LIGA,{cal:LIGA_CAL,calW:Math.max(LIGA.calW,0),l,e,pts:Math.min(99,pts),serie:null,fase:'liga',rp:0,racha:0});txt=LIGAS[l].n+' '+'★'.repeat(e)+' · '+LIGA.pts+' pts'}
+  else{   // Rey o Retador: tú en la élite y los demás de prueba
+    REINO.elite=REINO.elite.filter(e=>e.id==='yo');if(!REINO.elite.length)REINO.elite.push({id:'yo',prov:MYPROV||'',t:1});
+    const n=r==='rey'?Math.max(1,Math.min(CORONAS,Math.floor(+$('prgn').value||1))):CORONAS+1;
+    REINO.elite.push(...reyesDePrueba(n-1,pts));
+    Object.assign(LIGA,{cal:LIGA_CAL,l:LIGA_ULT,e:3,pts:0,serie:null,rp:pts,racha:0,fase:r==='rey'?'rey':'retador'});
+    txt=r==='rey'?'Rey #'+rangoId('yo')+' · '+pts+' pts':'Retador · '+pts+' pts'}
+  saveLiga();saveReino();
+  if(soyRey()){const rr=myRank();if(rr)setMyTable(rr)}
+  try{drawHome()}catch(_){}try{ligaCard()}catch(_){}try{drawTabla()}catch(_){}
+  if(typeof subirProgreso==='function')subirProgreso(true);
+  $('prango').hidden=true;sUI('usar');toast('🧪 Ahora eres '+txt)}
+$('prgx').onclick=()=>{$('prango').hidden=true;sUI('cerrar')};
+$('prango').onclick=e=>{if(e.target.id==='prango'){$('prango').hidden=true;return}const b=e.target.closest('.prgb');if(b)ponerRangoPrueba(b)};
+document.addEventListener('click',e=>{if(e.target.closest('#btnRango'))abrirRangoPrueba()});
+
 }
 
 // app instalable: guarda el juego en el celular (solo cuando está montado en su página)

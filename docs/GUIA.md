@@ -305,6 +305,7 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
   - Sin apuesta: cuenta como partida normal (récord, XP, racha y el premio normal de Buscar partida si ganas). Al terminar, el botón dice **«Buscar otra»** (abre la ventana de la apuesta).
   - Por ahora no se mira el nivel al emparejar personas (hay pocos jugadores): se prefiere jugar con una persona antes que con la máquina. El Mapa de Reyes sigue con rivales de la máquina, porque su liga y puntos todavía se guardan en el celular.
   - Probado en local con dos celulares: los dos buscando con 100 → se juntan; uno se va → el otro gana 600 y el que se fue queda en 400; con 200 y final normal → el ganador sube de 400 a 600 y el otro baja a 400; sin apuesta también se juntan; uno solo → a los 12 s le sale la máquina. Sin errores. `CACHE` → `billar-rd-v61`.
+- **Modo prueba: escoger mi rango (9 dic 2026).** Pedido del dueño para probar desde la app instalada: ponerse en el rango que quiera. En **Ajustes → «🧪 Modo prueba: escoger mi rango»** (y en la tarjeta de liga del Mapa de Reyes, botón «🧪 Prueba: escoger mi rango», que reemplaza al viejo «saltar a Diamante ★★★ con 90») se abre la ventana «Escoge tu rango»: **Puntos** (en las ligas de 0 a 99; con 100 se juega la serie para subir), **Clasificación**, cada liga (**Bronce, Plata, Oro, Platino, Diamante**) con **★ / ★★ / ★★★**, **Retador** y **Rey #N** (1 a 32). Para Rey #N pone N−1 **Reyes de prueba** por encima con más puntos (jugadores de relleno marcados `prueba:true`); para Retador llena las 32 coronas con Reyes de prueba. Al escoger otro rango, los Reyes de prueba se quitan. Pone la mesa de corona si quedas de Rey, refresca inicio, tarjeta de liga y Clasificación, y sube el progreso a tu cuenta. Solo sale mientras `BLOQUEOS=false`; **antes de lanzar el juego hay que quitarlo** (poner `BLOQUEOS=true`). Funciones: `abrirRangoPrueba`, `ponerRangoPrueba`, `reyesDePrueba`. No toca el servidor. `CACHE` → `billar-rd-v62`.
 - **Regla del dueño: coordinación.** Cada cambio se revisa en **todos los lugares donde sale lo mismo** (por ejemplo, ligas y coronas salen en la Clasificación, el perfil, la tarjeta de liga, la búsqueda de rival y las Divisiones), para que se vea igual en todo el juego.
 
 ### 7 de diciembre de 2026
@@ -362,6 +363,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - 8 dic 2026: servidor instalado, Google, cuentas y tienda (v57–v58).
 - 9 dic 2026: amigos por código y retos (v59) y el arreglo de «fuera de línea» (v60).
 
+- **Antes de lanzar:** poner `BLOQUEOS=true` (quita el modo prueba de escoger rango y los botones de prueba).
 - Ícono y nombre propio (dominio) si el dueño compra uno, por ejemplo billarrd.com.
 - Servidor online (Cloudflare Workers + Durable Objects + base de datos, o Supabase): cuentas, monedas seguras, amigos reales, Mapa de Reyes real, Buscar partida con apuestas.
 - Definir cómo se gana de verdad el #1 cuando haya jugadores reales.
