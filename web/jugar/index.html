@@ -893,6 +893,7 @@ const W=500,H=1000,M=40,R=13;
    Las quijadas van de la nariz de la goma hasta donde la goma toca el hueco (JC esquina, JM medio).
    La bola cae cuando su centro pasa por encima del borde del hueco (radio menos 1). */
 const PC=39,PS=30,CB=18;
+const MESA_PULIDA=new Set([2]);   // mesas con el pulido nuevo (ver pulirMesa); cuando el dueño apruebe se agregan las demás
 const PV_C=[-11,27],PV_M=[-19,20];   // tronera de esquina: corrimiento del centro y radio; del medio: x del centro y radio
 const JC=PV_C[0]+Math.sqrt(PV_C[1]**2-(-CB-PV_C[0])**2),JM=Math.sqrt(PV_M[1]**2-(-CB-PV_M[0])**2);   // donde la goma toca el hueco
 const COL={1:'#f7c51e',2:'#1f55d6',3:'#e02b2b',4:'#6c2bd9',5:'#f7801c',6:'#13883a',7:'#8a1f1f',8:'#151515'};
@@ -1071,6 +1072,7 @@ const shadowTex=texFrom(cvs(64,64,(c)=>{const g=c.createRadialGradient(32,32,4,3
 const forbidTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='#ff3b3b';c.lineWidth=12;c.beginPath();c.arc(64,64,52,0,7);c.stroke();c.beginPath();c.moveTo(28,100);c.lineTo(100,28);c.stroke()}),false);
 const gomaTex=texFrom(cvs(4,64,(c)=>{const g=c.createLinearGradient(0,0,0,64);g.addColorStop(0,'#c8c8c8');g.addColorStop(.55,'#f0f0f0');g.addColorStop(.86,'#ffffff');g.addColorStop(1,'#b0b0b0');c.fillStyle=g;c.fillRect(0,0,4,64)}),false);
 const frenteTex=texFrom(cvs(4,64,(c)=>{const g=c.createLinearGradient(0,0,0,64);g.addColorStop(0,'#ffffff');g.addColorStop(.35,'#d8d8d8');g.addColorStop(1,'#707070');c.fillStyle=g;c.fillRect(0,0,4,64)}),false);
+const fondoTex=texFrom(cvs(128,128,(c)=>{const g=c.createRadialGradient(80,80,4,64,64,64);g.addColorStop(0,'#000');g.addColorStop(.7,'#030303');g.addColorStop(1,'#0d0d0d');c.fillStyle=g;c.fillRect(0,0,128,128)}),false);   // fondo de la bolsa: más oscuro al centro (cavidad)
 const bolsaTex=texFrom(cvs(64,128,(c)=>{const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,'#15110d');g.addColorStop(.2,'#080706');g.addColorStop(.45,'#020202');g.addColorStop(1,'#000');
   c.fillStyle=g;c.fillRect(0,0,64,128);c.globalAlpha=.06;for(let i=0;i<64;i+=4){c.fillStyle=i%8?'#000':'#3a3028';c.fillRect(i,0,2,48)}}),false);   // cuero de la bolsa (casi negro: desde arriba se ve un solo hueco)
 const ringTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.arc(64,64,58,0,7);c.stroke()}),false);
@@ -1086,7 +1088,7 @@ function staticItem(verts,col,tex,cut){const b=gl.createBuffer();gl.bindBuffer(g
 const tv5=(x,y,h)=>[...wp(x,y,h),...uvOf(x,y)];
 const THEMES=[{n:'Clásica',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top:'#1f5a36',face:'#164829',jaw:'#0f361e'},
   {n:'Futurista',wall:'#05070a',sk0:'#14171c',sk1:'#0e1014',top:'#2a3d58',face:'#1a2840',jaw:'#121d30'},
-  {n:'Trono Dorado',wall:'#140c02',sk0:'#2e1d0e',sk1:'#22150a',top:'#1d5a3a',face:'#14432b',jaw:'#0c2e1d'},
+  {n:'Trono Dorado',wall:'#140c02',sk0:'#2e1d0e',sk1:'#22150a',top:'#237a4c',face:'#185a37',jaw:'#0e3a24'},
   {n:'Platino Real',wall:'#05080f',sk0:'#9aa3b2',sk1:'#6f7888',top:'#1f4fb0',face:'#173e8c',jaw:'#0f2c66'},
   {n:'Amatista Real',wall:'#0c0614',sk0:'#3a2258',sk1:'#2a1842',top:'#4a2a7a',face:'#3a1f62',jaw:'#2a1548'},
   {n:'Oro Esmeralda',wall:'#0a0803',sk0:'#6b5320',sk1:'#4a3a16',top:'#1d5a35',face:'#144428',jaw:'#0d321d'},
@@ -1115,8 +1117,8 @@ function buildTable(){needImgs(tableTheme);
       const q=(h0,h1)=>addQuad(tubo,[...wp(p0[0],p0[1],h0),u0,vh(h0)],[...wp(p1[0],p1[1],h0),u1,vh(h0)],[...wp(p1[0],p1[1],h1),u1,vh(h1)],[...wp(p0[0],p0[1],h1),u0,vh(h1)]);
       if(mx<-CB||mx>W+CB||my<-CB||my>H+CB)q(RT,0);
       q(0,HONDO);
-      fondo.push([...wp(x,y,HONDO),0,0],[...wp(p0[0],p0[1],HONDO),0,0],[...wp(p1[0],p1[1],HONDO),0,0])}}
-  staticItem(tubo,[1,1,1,1],bolsaTex,0);staticItem(fondo,hexC('#010101'),null,0);
+      fondo.push([...wp(x,y,HONDO),.5,.5],[...wp(p0[0],p0[1],HONDO),.5+.5*Math.cos(a0),.5+.5*Math.sin(a0)],[...wp(p1[0],p1[1],HONDO),.5+.5*Math.cos(a1),.5+.5*Math.sin(a1)])}}
+  staticItem(tubo,[1,1,1,1],bolsaTex,0);staticItem(fondo,[1,1,1,1],fondoTex,0);
   const wall=[];const vq=(x0,y0,x1,y1,h0,h1)=>addQuad(wall,[...wp(x0,y0,h0),0,0],[...wp(x1,y1,h0),0,0],[...wp(x1,y1,h1),0,0],[...wp(x0,y0,h1),0,0]);
   vq(JC,-CB,W-JC,-CB,0,RT);vq(JC,H+CB,W-JC,H+CB,0,RT);
   for(const xx of[-CB,W+CB]){vq(xx,JC,xx,H/2-JM,0,RT);vq(xx,H/2+JM,xx,H-JC,0,RT)}staticItem(wall,hexC(T.wall),null,0);
@@ -1171,6 +1173,20 @@ function buildTable(){needImgs(tableTheme);
     for(let i=0;i<4;i++){const a=s[i],b=s[(i+1)%4];if(!isNose(a)&&!isNose(b))continue;
       addQuad(isNose(a)&&isNose(b)?face:jaw,[...wp(a[0],a[1],hh(a)),.5,.03],[...wp(b[0],b[1],hh(b)),.5,.03],[...wp(b[0],b[1],0),.5,.97],[...wp(a[0],a[1],0),.5,.97])}}
   staticItem(top,hexC(T.top),gomaTex,0);staticItem(face,hexC(T.face),frenteTex,0);staticItem(jaw,hexC(T.jaw),frenteTex,0);
+  if(MESA_PULIDA.has(tableTheme)){const luz=[],corte=[],atras=[];
+    // tira de luz sobre el bisel (cerca de la nariz), línea oscura donde la banda se corta hacia la tronera y donde toca la madera
+    const tira=(L,a,b,w,h0,h1,o)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;const p=[a[0]+nx*o,a[1]+ny*o],q=[b[0]+nx*o,b[1]+ny*o],p2=[p[0]+nx*w,p[1]+ny*w],q2=[q[0]+nx*w,q[1]+ny*w];
+      addQuad(L,[...wp(p[0],p[1],h0),0,0],[...wp(q[0],q[1],h0),0,0],[...wp(q2[0],q2[1],h1),0,0],[...wp(p2[0],p2[1],h1),0,0])};
+    for(const sq of CUSH){const n=sq.filter(isNose),bk=sq.filter(p=>!isNose(p));const[a,b]=n,inv=(a[0]+a[1]>b[0]+b[1]);
+      // la normal de la tira apunta hacia atrás (a la madera)
+      const c0=[(bk[0][0]+bk[1][0])/2,(bk[0][1]+bk[1][1])/2],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],dx=b[0]-a[0],dy=b[1]-a[1],sgn=((-dy)*(c0[0]-m[0])+dx*(c0[1]-m[1]))>0?1:-1;
+      const A=sgn>0?a:b,B=sgn>0?b:a;tira(luz,A,B,2.4,15.4,16.1,2.2);
+      for(const p of n){const q=bk.reduce((u,v)=>Math.hypot(u[0]-p[0],u[1]-p[1])<Math.hypot(v[0]-p[0],v[1]-p[1])?u:v);
+        const ddx=q[0]-p[0],ddy=q[1]-p[1],l=Math.hypot(ddx,ddy),o=[-ddy/l*1.2,ddx/l*1.2];
+        addQuad(corte,[...wp(p[0],p[1],15.2),0,0],[...wp(q[0],q[1],RT+.2),0,0],[...wp(q[0]+o[0],q[1]+o[1],RT+.2),0,0],[...wp(p[0]+o[0],p[1]+o[1],15.2),0,0]);
+        addQuad(corte,[...wp(p[0],p[1],15.2),0,0],[...wp(q[0],q[1],RT+.2),0,0],[...wp(q[0]-o[0],q[1]-o[1],RT+.2),0,0],[...wp(p[0]-o[0],p[1]-o[1],15.2),0,0])}
+      tira(atras,bk[0],bk[1],1.4,RT+.15,RT+.15,-.7)}
+    staticItem(luz,[1,1,1,.16],null,0);staticItem(corte,[0,0,0,.55],null,0);staticItem(atras,[0,0,0,.6],null,0)}
   if(tableTheme===1){const nl=[];for(const s of CUSH){const n=s.filter(isNose);if(n.length===2){const[a,b]=n,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),ox=-dy/l*.9,oy=dx/l*.9;
       const sgn=(a[0]+ox<0||a[0]+ox>W||a[1]+oy<0||a[1]+oy>H)?1:-1;
       addQuad(nl,[...wp(a[0],a[1],15.2),0,0],[...wp(b[0],b[1],15.2),0,0],[...wp(b[0]+ox*sgn*1.8,b[1]+oy*sgn*1.8,15.6),0,0],[...wp(a[0]+ox*sgn*1.8,a[1]+oy*sgn*1.8,15.6),0,0])}}
@@ -1187,7 +1203,7 @@ const C={eye:[0,900,700],at:[0,0,0],up:[0,1,0],fov:50,r:[1,0,0],u:[0,1,0],f:[0,0
 let cw=1,ch=1,aspect=1;
 function camTarget(){
   const land=aspect>1.05,ca=Math.cos(G.aim),sa=Math.sin(G.aim);
-  if(!view3d){const fov=12,t=Math.tan(fov*Math.PI/360),hx=(land?H:W)/2+M,hy=(land?W:H)/2+M;
+  if(!view3d){const fov=24,t=Math.tan(fov*Math.PI/360),hx=(land?H:W)/2+M,hy=(land?W:H)/2+M;
     return{eye:[0,Math.max(hy/t,hx/(t*aspect))*1.03+25,0],at:[0,0,0],up:land?[-1,0,0]:[0,0,-1],fov}}
   if(G.state==='moving'||G.state==='over'||cue.in){const f=clamp(.62/aspect,.75,1.5),s=sa>=0?-1:1;
     return{eye:[0,860*f,s*600*f],at:[0,0,-s*40],up:[0,1,0],fov:land?42:50}}
@@ -1270,7 +1286,6 @@ function drawTableFut(c){
 //   pintadas en la imagen que se veían sucias) y se le pone una sombra suave y pareja debajo de las gomas;
 // - debajo de las gomas (franja de 14) se pinta del color del frente de la goma, así entre la goma y la tronera no
 //   se asoma madera de la imagen.
-const MESA_PULIDA=new Set([2]);
 function pulirMesa(c,I,T,k){const th=THEMES[k],B=7,S=9;
   c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
   // orilla del paño: copiar una franja de paño de un poco más adentro (S) encima de la orilla (B)
@@ -1278,10 +1293,28 @@ function pulirMesa(c,I,T,k){const th=THEMES[k],B=7,S=9;
   const t=tmp.getContext('2d');t.drawImage(c.canvas,0,0);   // copia de lo dibujado (en píxeles del lienzo)
   const px=(x,y)=>[(x+M)*sc,(y+M)*sc];
   const tira=(sx,sy,sw,sh,dx,dy)=>{const[a,b]=px(sx,sy);c.drawImage(tmp,a,b,sw*sc,sh*sc,dx,dy,sw,sh)};
+  // igual que tira, pero con la orilla difuminada (f) para que no se note la costura del parche
+  const tiraSuave=(sx,sy,sw,sh,dx,dy,f)=>{const pw=Math.ceil(sw*sc),ph=Math.ceil(sh*sc),q=document.createElement('canvas');q.width=pw;q.height=ph;const x=q.getContext('2d');
+    const[a,b]=px(sx,sy);x.drawImage(tmp,a,b,pw,ph,0,0,pw,ph);x.globalCompositeOperation='destination-in';const F=f*sc;
+    let g=x.createLinearGradient(0,0,pw,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(Math.min(.49,F/pw),'#000');g.addColorStop(Math.max(.51,1-F/pw),'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,pw,ph);
+    g=x.createLinearGradient(0,0,0,ph);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(Math.min(.49,F/ph),'#000');g.addColorStop(Math.max(.51,1-F/ph),'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,pw,ph);
+    c.drawImage(q,0,0,pw,ph,dx,dy,sw,sh)};
   tira(0,S,W,B,0,0);tira(0,H-S-B,W,B,0,H-B);tira(S,0,B,H,0,0);tira(W-S-B,0,B,H,W-B,0);
   // sombra pareja de las gomas sobre el paño
   const sombra=(x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,.42)');g.addColorStop(.45,'rgba(0,0,0,.14)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g};
-  sombra(0,0,0,8);c.fillRect(0,0,W,8);sombra(0,H,0,H-8);c.fillRect(0,H-8,W,8);sombra(0,0,8,0);c.fillRect(0,0,8,H);sombra(W,0,W-8,0);c.fillRect(W-8,0,8,H);
+  // junto a cada tronera el paño se rehace con paño limpio de la misma franja (quita rayitas y pedacitos que dejó la imagen)
+  // en cada esquina, la franja lisa entre la banda y la raya dorada (24 de ancho) se rehace con la misma franja de más allá
+  const F=24,L=70,FS=8;for(const[ex,ey]of[[0,0],[1,0],[0,1],[1,1]]){const x0=ex?W-L-FS:-FS,y0=ey?H-F-FS:-FS,sxA=ex?W-L-120:120;tiraSuave(sxA,y0,L+2*FS,F+2*FS,x0,y0,FS);
+    const x1=ex?W-F-FS:-FS,y1=ey?H-L-FS:-FS,syB=ey?H-L-120:120;tiraSuave(x1,syB,F+2*FS,L+2*FS,x1,y1,FS)}
+  for(const xx of[-8,W-34])tiraSuave(xx,H/2-290,42,200,xx,H/2-100,8);   // junto a las troneras del medio (la imagen traía sombra ahí)
+  // luz de lámpara: el centro del paño más claro y las orillas más oscuras (le da profundidad y color)
+  c.globalCompositeOperation='soft-light';let gl2=c.createRadialGradient(W/2,H/2,40,W/2,H/2,H*.62);gl2.addColorStop(0,'rgba(255,255,255,.55)');gl2.addColorStop(.55,'rgba(255,255,255,.12)');gl2.addColorStop(1,'rgba(0,0,0,.55)');
+  c.fillStyle=gl2;c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
+  // sombra de las bandas sobre el paño (más honda: las bandas se ven levantadas)
+  const sm=(x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(.3,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g};
+  // solo a lo largo de las bandas (en la boca de las troneras no hay banda, así que no hay sombra)
+  const S2=13;sm(0,0,0,S2);c.fillRect(PC,0,W-2*PC,S2);sm(0,H,0,H-S2);c.fillRect(PC,H-S2,W-2*PC,S2);
+  for(const[y0,y1]of[[PC,H/2-PS],[H/2+PS,H-PC]]){sm(0,0,S2,0);c.fillRect(0,y0,S2,y1-y0);sm(W,0,W-S2,0);c.fillRect(W-S2,y0,S2,y1-y0)}
   c.restore();
   // debajo de las gomas: color del frente de la goma (lo que se asoma entre la goma y la tronera)
   c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.rect(W,0,-W,H);c.clip('evenodd');c.fillStyle=th.jaw;c.fillRect(-CB,-CB,W+2*CB,H+2*CB);c.restore()}
@@ -1299,7 +1332,14 @@ function drawTableImg(c,k){
   if(MESA_PULIDA.has(k))pulirMesa(c,I,T,k);
   // el aro va solo en la madera (fuera de la línea de las gomas), así no sale un segundo aro corrido en el paño
   c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,30);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');
-  for(const[x,y,r]of PV){let g=c.createRadialGradient(x-4,y-4,2,x,y,r+6);g.addColorStop(0,T.ring[0]);g.addColorStop(.5,T.ring[1]);g.addColorStop(1,T.ring[2]);
+  if(MESA_PULIDA.has(k))for(const[x,y,r]of PV){
+    // sombra en la madera alrededor de la tronera, aro de metal con brillo y goma negra gruesa por dentro (varios niveles, como en una mesa real)
+    let g=c.createRadialGradient(x,y,r+6,x,y,r+16);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r+16,0,7);c.fill();
+    g=c.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,T.ring[0]);g.addColorStop(.45,T.ring[1]);g.addColorStop(1,T.ring[2]);c.fillStyle=g;c.beginPath();c.arc(x,y,r+9,0,7);c.fill();
+    c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=.8;c.beginPath();c.arc(x,y,r+9,0,7);c.stroke();
+    g=c.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,'#3a3a3a');g.addColorStop(.35,'#151515');g.addColorStop(1,'#050505');c.fillStyle=g;c.beginPath();c.arc(x,y,r+4,0,7);c.fill();
+    c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=.7;c.beginPath();c.arc(x,y,r+3.2,Math.PI*.9,Math.PI*1.6);c.stroke()}
+  else for(const[x,y,r]of PV){let g=c.createRadialGradient(x-4,y-4,2,x,y,r+6);g.addColorStop(0,T.ring[0]);g.addColorStop(.5,T.ring[1]);g.addColorStop(1,T.ring[2]);
     c.fillStyle=g;c.beginPath();c.arc(x,y,r+5,0,7);c.fill();
     if(T.glow){c.save();c.shadowColor=T.glow;c.shadowBlur=8;c.strokeStyle=T.glow;c.lineWidth=1.6;c.beginPath();c.arc(x,y,r+1,0,7);c.stroke();c.restore()}}
   c.restore();
