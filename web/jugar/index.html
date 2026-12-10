@@ -1098,7 +1098,7 @@ function staticItem(verts,col,tex,cut){const b=gl.createBuffer();gl.bindBuffer(g
 const tv5=(x,y,h)=>[...wp(x,y,h),...uvOf(x,y)];
 const THEMES=[{n:'Clásica',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top:'#1f5a36',face:'#164829',jaw:'#0f361e'},
   {n:'Futurista',wall:'#05070a',sk0:'#14171c',sk1:'#0e1014',top:'#2a3d58',face:'#1a2840',jaw:'#121d30'},
-  {n:'Trono Dorado',wall:'#140c02',sk0:'#2e1d0e',sk1:'#22150a',top:'#22774a',face:'#195c39',jaw:'#144a2e'},
+  {n:'Trono Dorado',wall:'#140c02',sk0:'#2e1d0e',sk1:'#22150a',top:'#1a5e3b',face:'#134a2e',jaw:'#0f3d26'},
   {n:'Platino Real',wall:'#05080f',sk0:'#9aa3b2',sk1:'#6f7888',top:'#1f4fb0',face:'#173e8c',jaw:'#0f2c66'},
   {n:'Amatista Real',wall:'#0c0614',sk0:'#3a2258',sk1:'#2a1842',top:'#4a2a7a',face:'#3a1f62',jaw:'#2a1548'},
   {n:'Oro Esmeralda',wall:'#0a0803',sk0:'#6b5320',sk1:'#4a3a16',top:'#1d5a35',face:'#144428',jaw:'#0d321d'},
@@ -1372,21 +1372,43 @@ function drawTableForma(c,k){const I=TIMG[k],T=TSLICE[k],th=THEMES[k],ok=I.compl
    bandas cortas, paño verde esmeralda con marco doble de oro, esquinas con volutas y la corona con su corona de laurel. */
 function oroGrad(c,x0,y0,x1,y1){const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#fff4c2');g.addColorStop(.3,'#f0c860');g.addColorStop(.6,'#b8862a');g.addColorStop(1,'#6e4a12');return g}
 function hoja(c,x,y,ang,L,An){c.save();c.translate(x,y);c.rotate(ang);
-  const forma=()=>{c.beginPath();c.moveTo(0,0);c.bezierCurveTo(L*.2,An*1.15,L*.7,An*1.05,L,0);c.bezierCurveTo(L*.7,-An*1.05,L*.2,-An*1.15,0,0);c.closePath()};
-  c.save();c.translate(.7,.9);forma();c.fillStyle='rgba(0,0,0,.4)';c.fill();c.restore();
-  forma();c.fillStyle=oroGrad(c,0,-An,L*.5,An*1.2);c.fill();c.strokeStyle='rgba(60,35,5,.8)';c.lineWidth=.35;c.stroke();
-  c.strokeStyle='rgba(255,250,215,.55)';c.lineWidth=.3;c.beginPath();c.moveTo(L*.08,0);c.lineTo(L*.85,0);c.stroke();c.restore()}
+  const mitad=(sg)=>{c.beginPath();c.moveTo(0,0);c.bezierCurveTo(L*.18,sg*An*1.25,L*.62,sg*An*1.1,L,0);c.closePath()};
+  // sombra debajo (relieve sobre la madera o el paño)
+  c.save();c.translate(.8,1.1);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(L*.18,An*1.25,L*.62,An*1.1,L,0);c.bezierCurveTo(L*.62,-An*1.1,L*.18,-An*1.25,0,0);c.fillStyle='rgba(0,0,0,.45)';c.fill();c.restore();
+  // mitad con luz
+  mitad(-1);let g=c.createLinearGradient(0,-An,L*.4,0);g.addColorStop(0,'#fff6cf');g.addColorStop(.45,'#f2cd6a');g.addColorStop(1,'#c9962f');c.fillStyle=g;c.fill();
+  // mitad en sombra
+  mitad(1);g=c.createLinearGradient(0,0,L*.3,An);g.addColorStop(0,'#c08a2a');g.addColorStop(.6,'#8a5e18');g.addColorStop(1,'#5a3a0c');c.fillStyle=g;c.fill();
+  // contorno y nervio
+  c.beginPath();c.moveTo(0,0);c.bezierCurveTo(L*.18,An*1.25,L*.62,An*1.1,L,0);c.bezierCurveTo(L*.62,-An*1.1,L*.18,-An*1.25,0,0);c.strokeStyle='rgba(50,30,5,.8)';c.lineWidth=.35;c.stroke();
+  c.strokeStyle='rgba(90,55,10,.7)';c.lineWidth=.4;c.beginPath();c.moveTo(L*.05,0);c.lineTo(L*.92,0);c.stroke();
+  c.strokeStyle='rgba(255,252,225,.7)';c.lineWidth=.3;c.beginPath();c.moveTo(L*.15,-An*.7);c.quadraticCurveTo(L*.5,-An*.95,L*.85,-An*.2);c.stroke();
+  c.restore()}
 // rama de laurel de (x0,y0) a (x1,y1): tallo con hojas en pares, cada vez más chicas hacia la punta
 function laurel(c,x0,y0,x1,y1,tam,curva){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),a=Math.atan2(dy,dx),nx=-dy/L,ny=dx/L;
   const P=t=>[x0+dx*t+nx*Math.sin(t*Math.PI)*curva,y0+dy*t+ny*Math.sin(t*Math.PI)*curva];
-  c.strokeStyle=oroGrad(c,x0,y0,x1,y1);c.lineWidth=1.1;c.beginPath();c.moveTo(x0,y0);for(let t=.05;t<=1.001;t+=.05)c.lineTo(...P(t));c.stroke();
-  const n=Math.max(3,Math.round(L/(tam*.6)));for(let i=0;i<n;i++){const t=(i+.5)/(n+.3),[x,y]=P(t),[x2,y2]=P(Math.min(1,t+.02)),aa=Math.atan2(y2-y,x2-x),k=1-t*.42,Lf=tam*k,Af=tam*.27*k;
-    hoja(c,x,y,aa-.8,Lf,Af);hoja(c,x,y,aa+.8,Lf,Af)}
-  hoja(c,x1,y1,a,tam*.5,tam*.16)}
-function rubi(c,x,y,r){let g=c.createRadialGradient(x,y,r*.6,x,y,r*1.75);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*1.75,0,7);c.fill();
-  c.fillStyle=oroGrad(c,x-r*1.4,y-r*1.4,x+r*1.4,y+r*1.4);c.beginPath();c.ellipse(x,y,r*1.4,r*1.1,0,0,7);c.fill();c.strokeStyle='rgba(60,35,5,.7)';c.lineWidth=.4;c.stroke();
-  g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,'#ff8c8c');g.addColorStop(.35,'#d3122a');g.addColorStop(.8,'#6a0410');g.addColorStop(1,'#2a0006');
-  c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,r*.75,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(x-r*.35,y-r*.3,r*.22,r*.13,-.6,0,7);c.fill()}
+  c.strokeStyle=oroGrad(c,x0,y0,x1,y1);c.lineWidth=1.3;c.beginPath();c.moveTo(x0,y0);for(let t=.05;t<=.9;t+=.05)c.lineTo(...P(t));c.stroke();
+  const n=Math.max(3,Math.round(L/(tam*.8)));
+  // de la punta hacia la base, así las hojas de la base quedan encima (como en un ramo de verdad)
+  for(let i=n-1;i>=0;i--){const t=(i+.35)/(n+.2),[x,y]=P(t),[x2,y2]=P(Math.min(1,t+.02)),aa=Math.atan2(y2-y,x2-x),k=1-t*.35,Lf=tam*k,Af=tam*.34*k;
+    hoja(c,x,y,aa-.58,Lf,Af);hoja(c,x,y,aa+.58,Lf,Af)}
+  hoja(c,...P(.97),a,tam*.62,tam*.2)}
+function tachuela(c,x,y,r){let g=c.createRadialGradient(x,y,r*.5,x,y,r*1.6);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x+.5,y+.7,r*1.6,0,7);c.fill();
+  c.fillStyle=oroGrad(c,x-r,y-r,x+r,y+r);c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='rgba(50,30,5,.8)';c.lineWidth=.35;c.stroke();
+  c.strokeStyle='rgba(90,55,10,.8)';c.lineWidth=.5;c.beginPath();c.arc(x,y,r*.55,0,7);c.stroke();c.fillStyle='rgba(255,250,220,.9)';c.beginPath();c.arc(x-r*.3,y-r*.3,r*.22,0,7);c.fill()}
+function rubi(c,x,y,r,vertical){c.save();c.translate(x,y);if(vertical)c.rotate(Math.PI/2);
+  // hojitas alrededor y remates de oro arriba y abajo
+  for(const sg of[-1,1]){hoja(c,0,sg*r*1.55,sg>0?Math.PI/2:-Math.PI/2,r*.9,r*.32);for(let i=0;i<4;i++){const aa=(sg>0?Math.PI*.25:-Math.PI*.25)+(sg>0?1:-1)*i*.32;hoja(c,Math.cos(Math.PI+(sg>0?-1:1)*(.5+i*.33))*r*1.5,Math.sin(Math.PI+(sg>0?-1:1)*(.5+i*.33))*r*1.15*-sg*-1,aa+(sg>0?0:Math.PI),r*.75,r*.25)}}
+  let g=c.createRadialGradient(0,0,r*.6,0,0,r*1.9);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.ellipse(.6,.9,r*1.9,r*1.6,0,0,7);c.fill();
+  // montura de oro (aro doble)
+  c.fillStyle=oroGrad(c,-r*1.45,-r*1.2,r*1.45,r*1.2);c.beginPath();c.ellipse(0,0,r*1.42,r*1.12,0,0,7);c.fill();c.strokeStyle='rgba(50,30,5,.85)';c.lineWidth=.45;c.stroke();
+  c.strokeStyle='rgba(255,245,200,.8)';c.lineWidth=.4;c.beginPath();c.ellipse(0,0,r*1.22,r*.95,0,Math.PI*1.05,Math.PI*1.75);c.stroke();
+  // piedra
+  g=c.createRadialGradient(-r*.3,-r*.3,r*.05,0,0,r*1.05);g.addColorStop(0,'#ff9a9a');g.addColorStop(.3,'#d8102a');g.addColorStop(.75,'#6e0412');g.addColorStop(1,'#2a0006');
+  c.fillStyle=g;c.beginPath();c.ellipse(0,0,r*1.02,r*.78,0,0,7);c.fill();c.strokeStyle='rgba(40,0,5,.8)';c.lineWidth=.4;c.stroke();
+  c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(-r*.35,-r*.32,r*.26,r*.13,-.6,0,7);c.fill();
+  c.fillStyle='rgba(255,180,180,.35)';c.beginPath();c.ellipse(r*.35,r*.3,r*.3,r*.15,-.6,0,7);c.fill();
+  c.restore()}
 // (10 dic 2026) Alrededor de cada hueco, sobre el paño: sombra suave redonda y labio de goma oscuro, como en 8 Ball Pool.
 // Así el hueco se ve redondo completo (antes el labio solo salía en la madera y en el paño quedaba una línea).
 function bocasRedondas(c){c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.clip();
@@ -1397,7 +1419,7 @@ function bocasRedondas(c){c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c
 function drawTableTrono(c){const T=TSLICE[2];let g;
   // madera de nogal oscuro con vetas, poros y barniz
   c.save();rr(c,-M,-M,W+2*M,H+2*M,16);c.clip();
-  c.fillStyle='#34200f';c.fillRect(-M,-M,W+2*M,H+2*M);
+  c.fillStyle='#2e1b0d';c.fillRect(-M,-M,W+2*M,H+2*M);
   const veta=(horiz)=>{for(let i=0;i<300;i++){const v=Math.random(),a=Math.random();c.globalAlpha=.06+Math.random()*.14;
       c.strokeStyle=a<.5?'#0e0602':a<.82?'#5a361a':'#7e5230';c.lineWidth=.25+Math.random()*1;c.beginPath();const amp=Math.random()<.2?3+Math.random()*4:Math.random()*1.3;
       if(horiz){const y=-M+v*(H+2*M);c.moveTo(-M,y);for(let x=-M;x<=W+M;x+=40)c.lineTo(x,y+Math.sin(x/37+i)*amp)}else{const x=-M+v*(W+2*M);c.moveTo(x,-M);for(let y=-M;y<=H+M;y+=40)c.lineTo(x+Math.sin(y/37+i)*amp,y)}c.stroke()}
@@ -1413,28 +1435,33 @@ function drawTableTrono(c){const T=TSLICE[2];let g;
   c.strokeStyle=oroGrad(c,-M,-M,W+M,H+M);c.lineWidth=1.6;rr(c,-M+2.2,-M+2.2,W+2*M-4.4,H+2*M-4.4,14);c.stroke();
   c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=1;rr(c,-M+.5,-M+.5,W+2*M-1,H+2*M-1,15.5);c.stroke();
   c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=1.2;c.strokeRect(-CB-4.6,-CB-4.6,W+2*CB+9.2,H+2*CB+9.2);
-  c.strokeStyle=oroGrad(c,-CB,-CB,W+CB,H+CB);c.lineWidth=2.4;c.strokeRect(-CB-2.4,-CB-2.4,W+2*CB+4.8,H+2*CB+4.8);
-  c.strokeStyle='rgba(255,245,200,.45)';c.lineWidth=.5;c.strokeRect(-CB-3.2,-CB-3.2,W+2*CB+6.4,H+2*CB+6.4);
+  // moldura de oro gruesa donde la madera toca la banda (como en el modelo): tres filos
+  c.strokeStyle='#6e4a12';c.lineWidth=4.6;c.strokeRect(-CB-2.6,-CB-2.6,W+2*CB+5.2,H+2*CB+5.2);
+  c.strokeStyle=oroGrad(c,-CB,-CB,W+CB,H+CB);c.lineWidth=3;c.strokeRect(-CB-2.6,-CB-2.6,W+2*CB+5.2,H+2*CB+5.2);
+  c.strokeStyle='rgba(255,247,210,.75)';c.lineWidth=.6;c.strokeRect(-CB-3.6,-CB-3.6,W+2*CB+7.2,H+2*CB+7.2);
+  c.strokeStyle='rgba(60,35,5,.8)';c.lineWidth=.6;c.strokeRect(-CB-1.1,-CB-1.1,W+2*CB+2.2,H+2*CB+2.2);
   // adornos de la madera (línea del centro de la madera)
-  const mc=-(M+CB)/2,tam=13,hueco=36;
+  const mc=-(M+CB)/2-1.5,tam=17,hueco=36;
   c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,16);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');
-  // bandas cortas: rubí en el medio y laurel hacia cada lado
-  for(const y of[mc,H-mc]){laurel(c,W/2-10,y,JC+16,y,tam,y<0?-2:2);laurel(c,W/2+10,y,W-JC-16,y,tam,y<0?2:-2);rubi(c,W/2,y,5.2)}
-  // bandas largas: en cada tramo, dos ramas que salen de una roseta en el medio del tramo
-  for(const x of[mc,W-mc])for(const[a,b]of[[JC+14,H/2-hueco],[H/2+hueco,H-JC-14]]){const m=(a+b)/2;laurel(c,x,m-7,x,a,tam,x<0?2:-2);laurel(c,x,m+7,x,b,tam,x<0?-2:2);
-    c.fillStyle=oroGrad(c,x-5,m-5,x+5,m+5);c.beginPath();c.arc(x,m,4.2,0,7);c.fill();c.strokeStyle='rgba(60,35,5,.7)';c.lineWidth=.4;c.stroke();
-    c.fillStyle='rgba(60,35,5,.55)';for(let i=0;i<8;i++){const t=i/8*6.283;c.beginPath();c.arc(x+Math.cos(t)*2.6,m+Math.sin(t)*2.6,.6,0,7);c.fill()}
-    c.fillStyle='#fff4c2';c.beginPath();c.arc(x,m,1.2,0,7);c.fill()}
+  // bandas cortas: rubí con su montura en el medio, ramos de laurel a cada lado y tachuelas (como en el modelo)
+  for(const y of[mc,H-mc]){const cv=y<0?1.2:-1.2;laurel(c,W/2-14,y,W/2-70,y,tam,cv);laurel(c,W/2+14,y,W/2+70,y,tam,-cv);
+    tachuela(c,W/2-84,y,3.2);tachuela(c,W/2+84,y,3.2);rubi(c,W/2,y,6.2,false);
+    // ramos que salen de las esquinas hacia adentro
+    laurel(c,JC+16,y,JC+70,y,tam*.95,-cv);laurel(c,W-JC-16,y,W-JC-70,y,tam*.95,cv)}
+  // bandas largas: en cada tramo un ramo largo desde cada punta hacia el centro, y una tachuela en el medio
+  for(const x of[mc,W-mc])for(const[a,b]of[[JC+18,H/2-hueco],[H/2+hueco,H-JC-18]]){const m=(a+b)/2,cv=x<0?1.5:-1.5;
+    const Lr=(b-a)*.32;laurel(c,x,a+4,x,a+4+Lr,tam,cv);laurel(c,x,b-4,x,b-4-Lr,tam,-cv);
+    laurel(c,x,m-8,x,m-8-Lr*.55,tam*.85,-cv);laurel(c,x,m+8,x,m+8+Lr*.55,tam*.85,cv);tachuela(c,x,m,3.4)}
   // junto a las troneras del medio, una voluta de oro a cada lado
-  for(const x of[mc,W-mc])for(const sgn of[-1,1]){const y=H/2+sgn*(hueco-6);c.strokeStyle=oroGrad(c,x-6,y-6,x+6,y+6);c.lineWidth=1.4;c.beginPath();
+  for(const x of[mc,W-mc])for(const sgn of[-1,1]){const y=H/2+sgn*(hueco-6);c.strokeStyle=oroGrad(c,x-6,y-6,x+6,y+6);c.lineWidth=1.6;c.beginPath();
     for(let t=0;t<=1.001;t+=.04){const r=5.5*(1-t*.7),aa=t*7.5;const px=x+Math.cos(aa)*r,py=y+sgn*Math.sin(aa)*r;t===0?c.moveTo(px,py):c.lineTo(px,py)}c.stroke()}
   c.restore();
   // tapas de oro en las esquinas
   c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,16);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');adornosForma(c,T.ring);c.restore();
   // paño verde esmeralda con la luz de la lámpara
-  g=c.createRadialGradient(W/2,H/2,30,W/2,H/2,H*.62);g.addColorStop(0,'#1f7a4c');g.addColorStop(.6,'#145a37');g.addColorStop(1,'#0d4228');
+  g=c.createRadialGradient(W/2,H/2,30,W/2,H/2,H*.62);g.addColorStop(0,'#196640');g.addColorStop(.55,'#0f4a2d');g.addColorStop(1,'#08321e');
   c.fillStyle=g;c.fillRect(-CB,-CB,W+2*CB,H+2*CB);
-  c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.clip();c.globalAlpha=.03;for(let i=0;i<5000;i++){c.fillStyle=Math.random()<.5?'#000':'#fff';c.fillRect(-CB+Math.random()*(W+2*CB),-CB+Math.random()*(H+2*CB),1.4,1.4)}c.restore();
+  c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.clip();c.globalAlpha=.045;for(let i=0;i<7000;i++){c.fillStyle=Math.random()<.5?'#000':'#9fe0b8';c.fillRect(-CB+Math.random()*(W+2*CB),-CB+Math.random()*(H+2*CB),1.4,1.4)}c.restore();
   // marco doble de oro en el paño, con las esquinas recortadas en cuarto de círculo y volutas
   const F=24,R=16;c.globalAlpha=.9;
   const marco=(o)=>{const x0=F+o,y0=F+o,x1=W-F-o,y1=H-F-o,r=R-o;c.beginPath();c.moveTo(x0+r,y0);c.lineTo(x1-r,y0);c.arc(x1,y0,r,Math.PI,Math.PI/2,true);c.lineTo(x1,y1-r);c.arc(x1,y1,r,-Math.PI/2,Math.PI,true);
@@ -1449,12 +1476,16 @@ function drawTableTrono(c){const T=TSLICE[2];let g;
   for(const s2 of[-1,1]){const pts=[];for(let i=0;i<=11;i++){const t=i/11,aa=Math.PI/2+s2*(.35+t*2.3);pts.push([X+Math.cos(aa)*52,Y+Math.sin(aa)*52])}
     c.strokeStyle=oroGrad(c,X-46,Y-46,X+46,Y+46);c.lineWidth=1;c.beginPath();c.moveTo(...pts[0]);for(const q of pts)c.lineTo(...q);c.stroke();
     for(let i=1;i<pts.length;i++){const[x,y]=pts[i],[xa,ya]=pts[i-1],aa=Math.atan2(y-ya,x-xa),k=1-i/pts.length*.45;hoja(c,x,y,aa-.75*s2,15*k,4.4*k);hoja(c,x,y,aa+.6*s2,13*k,3.9*k)}}
-  c.fillStyle=oroGrad(c,X-22,Y-24,X+22,Y+14);c.strokeStyle='rgba(40,25,5,.7)';c.lineWidth=.6;
-  c.beginPath();c.moveTo(X-22,Y+8);c.lineTo(X-25,Y-14);c.lineTo(X-12,Y-2);c.lineTo(X,Y-20);c.lineTo(X+12,Y-2);c.lineTo(X+25,Y-14);c.lineTo(X+22,Y+8);c.closePath();c.fill();c.stroke();
-  c.beginPath();c.rect(X-23,Y+8,46,7);c.fill();c.stroke();
-  for(const[x,y]of[[X-25,Y-14],[X,Y-20],[X+25,Y-14]]){c.beginPath();c.arc(x,y-2,2.6,0,7);c.fill();c.stroke()}
-  c.beginPath();c.rect(X-1.2,Y-31,2.4,10);c.rect(X-4,Y-28,8,2.4);c.fill();c.stroke();
-  for(const x of[X-14,X,X+14]){c.fillStyle='#a3122a';c.beginPath();c.arc(x,Y+11.5,1.8,0,7);c.fill()}
+  // corona tallada: cinco puntas con perlas, aro con piedras, sombra y luz
+  const corona=(dx,dy,col)=>{c.save();c.translate(dx,dy);c.beginPath();c.moveTo(X-24,Y+6);c.lineTo(X-28,Y-16);c.quadraticCurveTo(X-20,Y-4,X-13,Y-4);c.lineTo(X-12,Y-22);c.quadraticCurveTo(X-6,Y-7,X,Y-8);
+    c.lineTo(X,Y-27);c.lineTo(X,Y-8);c.quadraticCurveTo(X+6,Y-7,X+12,Y-22);c.lineTo(X+13,Y-4);c.quadraticCurveTo(X+20,Y-4,X+28,Y-16);c.lineTo(X+24,Y+6);c.closePath();c.fillStyle=col;c.fill();c.restore()};
+  corona(1,1.5,'rgba(0,0,0,.45)');corona(0,0,oroGrad(c,X-28,Y-27,X+20,Y+10));
+  c.strokeStyle='rgba(60,35,5,.8)';c.lineWidth=.5;c.beginPath();c.moveTo(X-24,Y+6);c.lineTo(X-28,Y-16);c.moveTo(X+24,Y+6);c.lineTo(X+28,Y-16);c.stroke();
+  c.fillStyle=oroGrad(c,X-25,Y+4,X+25,Y+14);c.fillRect(X-25,Y+4,50,9);c.strokeRect(X-25,Y+4,50,9);
+  c.strokeStyle='rgba(255,247,210,.7)';c.lineWidth=.5;c.beginPath();c.moveTo(X-24,Y+5.2);c.lineTo(X+24,Y+5.2);c.stroke();
+  for(const[x,y]of[[X-28,Y-16],[X-12,Y-22],[X+12,Y-22],[X+28,Y-16]])tachuela(c,x,y-2.4,2.4);
+  c.fillStyle=oroGrad(c,X-3,Y-38,X+3,Y-27);c.fillRect(X-1.3,Y-38,2.6,11);c.fillRect(X-4.5,Y-34.5,9,2.6);
+  for(const[x,cl]of[[X-15,'#c2122a'],[X,'#1a5fbf'],[X+15,'#c2122a']]){c.fillStyle=cl;c.beginPath();c.ellipse(x,Y+8.5,2.4,2.8,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(x-.7,Y+7.6,.7,0,7);c.fill()}
   c.globalAlpha=1;
   // sombra suave de las bandas sobre el paño
   const sm=(x0,y0,x1,y1)=>{g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.4,'rgba(0,0,0,.1)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g},S2=9;
@@ -3039,12 +3070,12 @@ const STORE_T=[{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
 function tacoSlot(k,label){return itCard(`data-c="${k}"`,tacoSel===k,`<div class="itcue" style="${tacoThumb(k)}"></div>`,'Taco '+esc(THEMES[k].n),label,'Toca para verlo en la mesa','#ffd23f')}
 function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue();if(typeof servidorUsar==='function')servidorUsar('taco:'+k)}
-function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_dib':'')+".jpg')":'background:#2d4a7a'}
+function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_dib2':'')+".jpg')":'background:#2d4a7a'}
 function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
 /* Tarjetas de la Tienda y la Colección (estilo futurista): esquinas cortadas, línea de luz arriba,
    esquineros brillantes y la cosa grande. La mesa sale en 3D, completa, con faldón y patas (CSS 3D sobre
    img/vista_mesa_tN.jpg, que se hace con herramientas/vista_mesa.py). */
-function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('img/vista_mesa_t"+k+(k===2?'_dib':'')+".jpg')":'background:'+T.top;
+function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('img/vista_mesa_t"+k+(k===2?'_dib2':'')+".jpg')":'background:'+T.top;
   return `<div class="m3d" style="--sk:${T.sk0};--sk2:${T.sk1}"><div class="m3p"><div class="m3top" style="${top}"></div><i class="m3f"></i><i class="m3r"></i><i class="m3g a"></i><i class="m3g b"></i><i class="m3g c"></i><i class="m3g d"></i></div><span class="m3sh"></span></div>`}
 function itCard(attr,on,vis,nombre,etiqueta,ver,color){return `<button class="it${on?' on':''}" ${attr} style="--g:${color||'#3fd0ff'}"><span class="itc a"></span><span class="itc b"></span>${on?'<span class="itok">EN USO</span>':''}<div class="itv">${vis}</div><div class="iti"><b>${nombre}</b><em>${on?'Ya lo tienes puesto':etiqueta}</em>${ver?`<span class="itver">${ver}</span>`:''}</div></button>`}
 const itProx=()=>`<div class="it prox"><div class="itv"><span class="itq">?</span></div><div class="iti"><b>Próximamente</b><em>Muy pronto en la tienda</em></div></div>`;
