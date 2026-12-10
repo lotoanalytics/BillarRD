@@ -1330,7 +1330,7 @@ function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a
   const dm=-(CB+M)/2;for(let i=1;i<4;i++){dia(W*i/4,dm);dia(W*i/4,H-dm)}for(let i=1;i<8;i++){if(i===4)continue;dia(dm,H*i/8);dia(W-dm,H*i/8)}
   // paño: liso, con la luz de la lámpara en el centro
   g=c.createRadialGradient(W/2,H/2,30,W/2,H/2,H*.6);g.addColorStop(0,P.pano0);g.addColorStop(.6,P.pano1);g.addColorStop(1,P.pano2);
-  c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle=g;c.fillRect(-CB,-CB,W+2*CB,H+2*CB);   // el paño sigue por debajo de las bandas hasta el hueco: la boca se ve del mismo color
   c.save();c.globalAlpha=.035;for(let i=0;i<6000;i++){c.fillStyle=Math.random()<.5?'#000':'#fff';c.fillRect(Math.random()*W,Math.random()*H,1.2,1.2)}c.restore();
   c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1.2;c.beginPath();c.moveTo(0,KITCHEN);c.lineTo(W,KITCHEN);c.stroke();
   // sombra de las bandas sobre el paño, solo a lo largo de ellas
@@ -1338,7 +1338,6 @@ function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a
   sm(0,0,0,S2);c.fillRect(PC,0,W-2*PC,S2);sm(0,H,0,H-S2);c.fillRect(PC,H-S2,W-2*PC,S2);
   for(const[y0,y1]of[[PC,H/2-PS],[H/2+PS,H-PC]]){sm(0,0,S2,0);c.fillRect(0,y0,S2,y1-y0);sm(W,0,W-S2,0);c.fillRect(W-S2,y0,S2,y1-y0)}
   // la garganta de cada tronera (entre la banda cortada y el hueco) es paño oscuro, no madera
-  c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.rect(W,0,-W,H);c.clip('evenodd');c.fillStyle='#1a6b3c';c.fillRect(-CB,-CB,W+2*CB,H+2*CB);c.restore();
   // bandas (en 2D, debajo de las de 3D): del color del paño, un poco más claras
   for(const s of CUSH){c.beginPath();c.moveTo(...s[0]);for(const q of s.slice(1))c.lineTo(...q);c.closePath();c.fillStyle=P.pano1;c.fill()}
 }
@@ -1347,38 +1346,34 @@ function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a
 //   pintadas en la imagen que se veían sucias) y se le pone una sombra suave y pareja debajo de las gomas;
 // - debajo de las gomas (franja de 14) se pinta del color del frente de la goma, así entre la goma y la tronera no
 //   se asoma madera de la imagen.
-function pulirMesa(c,I,T,k){const th=THEMES[k],B=7,S=9;
-  c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
-  // orilla del paño: copiar una franja de paño de un poco más adentro (S) encima de la orilla (B)
-  const tmp=document.createElement('canvas'),sc=c.getTransform().a;tmp.width=Math.ceil((W+2*M)*sc);tmp.height=Math.ceil((H+2*M)*sc);
-  const t=tmp.getContext('2d');t.drawImage(c.canvas,0,0);   // copia de lo dibujado (en píxeles del lienzo)
-  const px=(x,y)=>[(x+M)*sc,(y+M)*sc];
-  const tira=(sx,sy,sw,sh,dx,dy)=>{const[a,b]=px(sx,sy);c.drawImage(tmp,a,b,sw*sc,sh*sc,dx,dy,sw,sh)};
-  // igual que tira, pero con la orilla difuminada (f) para que no se note la costura del parche
-  const tiraSuave=(sx,sy,sw,sh,dx,dy,f)=>{const pw=Math.ceil(sw*sc),ph=Math.ceil(sh*sc),q=document.createElement('canvas');q.width=pw;q.height=ph;const x=q.getContext('2d');
-    const[a,b]=px(sx,sy);x.drawImage(tmp,a,b,pw,ph,0,0,pw,ph);x.globalCompositeOperation='destination-in';const F=f*sc;
-    let g=x.createLinearGradient(0,0,pw,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(Math.min(.49,F/pw),'#000');g.addColorStop(Math.max(.51,1-F/pw),'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,pw,ph);
-    g=x.createLinearGradient(0,0,0,ph);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(Math.min(.49,F/ph),'#000');g.addColorStop(Math.max(.51,1-F/ph),'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,pw,ph);
+function pulirMesa(c,I,T,k){const B=10,S=12;
+  // copia de lo dibujado, para tomar paño limpio de otro lado
+  const tmp=document.createElement('canvas'),scx=c.getTransform().a,scy=c.getTransform().d;tmp.width=c.canvas.width;tmp.height=c.canvas.height;   // el lienzo se estira distinto a lo ancho (scx) y a lo alto (scy)
+  const t=tmp.getContext('2d');t.drawImage(c.canvas,0,0);
+  const px=(x,y)=>[(x+M)*scx,(y+M)*scy];
+  const tira=(sx,sy,sw,sh,dx,dy)=>{const[a,b]=px(sx,sy);c.drawImage(tmp,a,b,sw*scx,sh*scy,dx,dy,sw,sh)};
+  const tiraSuave=(sx,sy,sw,sh,dx,dy,f)=>{const pw=Math.ceil(sw*scx),ph=Math.ceil(sh*scy),q=document.createElement('canvas');q.width=pw;q.height=ph;const x=q.getContext('2d');
+    const[a,b]=px(sx,sy);x.drawImage(tmp,a,b,pw,ph,0,0,pw,ph);x.globalCompositeOperation='destination-in';const Fx=f*scx,Fy=f*scy;
+    let g=x.createLinearGradient(0,0,pw,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(Math.min(.49,Fx/pw),'#000');g.addColorStop(Math.max(.51,1-Fx/pw),'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,pw,ph);
+    g=x.createLinearGradient(0,0,0,ph);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(Math.min(.49,Fy/ph),'#000');g.addColorStop(Math.max(.51,1-Fy/ph),'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,pw,ph);
     c.drawImage(q,0,0,pw,ph,dx,dy,sw,sh)};
+  // color del paño: promedio de una franja lisa junto a la banda
+  const colorPano=()=>{const[a,b]=px(W*.3,S);const d=t.getImageData(a|0,b|0,Math.max(1,(W*.4*scx)|0),Math.max(1,(B*scy)|0)).data;let r=0,g=0,bb=0,n=0;
+    for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];bb+=d[i+2];n++}return`rgb(${r/n|0},${g/n|0},${bb/n|0})`};
+  const pano=colorPano();
+  c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
+  // orilla del paño junto a las bandas: paño de un poco más adentro (borra la banda y las sombras que trae pintadas la imagen)
   tira(0,S,W,B,0,0);tira(0,H-S-B,W,B,0,H-B);tira(S,0,B,H,0,0);tira(W-S-B,0,B,H,W-B,0);
-  // sombra pareja de las gomas sobre el paño
-  const sombra=(x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,.42)');g.addColorStop(.45,'rgba(0,0,0,.14)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g};
-  // junto a cada tronera el paño se rehace con paño limpio de la misma franja (quita rayitas y pedacitos que dejó la imagen)
-  // en cada esquina, la franja lisa entre la banda y la raya dorada (24 de ancho) se rehace con la misma franja de más allá
+  // frente de cada boca: paño limpio copiado de la misma franja más allá (a lo largo de la banda, así las rayas decorativas siguen derechas)
   const F=24,L=70,FS=8;for(const[ex,ey]of[[0,0],[1,0],[0,1],[1,1]]){const x0=ex?W-L-FS:-FS,y0=ey?H-F-FS:-FS,sxA=ex?W-L-120:120;tiraSuave(sxA,y0,L+2*FS,F+2*FS,x0,y0,FS);
     const x1=ex?W-F-FS:-FS,y1=ey?H-L-FS:-FS,syB=ey?H-L-120:120;tiraSuave(x1,syB,F+2*FS,L+2*FS,x1,y1,FS)}
-  for(const xx of[-8,W-34])tiraSuave(xx,H/2-290,42,200,xx,H/2-100,8);   // junto a las troneras del medio (la imagen traía sombra ahí)
-  // luz de lámpara: el centro del paño más claro y las orillas más oscuras (le da profundidad y color)
-  c.globalCompositeOperation='soft-light';let gl2=c.createRadialGradient(W/2,H/2,40,W/2,H/2,H*.62);gl2.addColorStop(0,'rgba(255,255,255,.55)');gl2.addColorStop(.55,'rgba(255,255,255,.12)');gl2.addColorStop(1,'rgba(0,0,0,.55)');
-  c.fillStyle=gl2;c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
-  // sombra de las bandas sobre el paño (más honda: las bandas se ven levantadas)
-  const sm=(x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(.3,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g};
-  // solo a lo largo de las bandas (en la boca de las troneras no hay banda, así que no hay sombra)
-  const S2=13;sm(0,0,0,S2);c.fillRect(PC,0,W-2*PC,S2);sm(0,H,0,H-S2);c.fillRect(PC,H-S2,W-2*PC,S2);
-  for(const[y0,y1]of[[PC,H/2-PS],[H/2+PS,H-PC]]){sm(0,0,S2,0);c.fillRect(0,y0,S2,y1-y0);sm(W,0,W-S2,0);c.fillRect(W-S2,y0,S2,y1-y0)}
+  for(const xx of[-8,W-34])tiraSuave(xx,H/2-290,42,200,xx,H/2-100,8);
   c.restore();
-  // debajo de las gomas: color del frente de la goma (lo que se asoma entre la goma y la tronera)
-  c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.rect(W,0,-W,H);c.clip('evenodd');c.fillStyle=th.jaw;c.fillRect(-CB,-CB,W+2*CB,H+2*CB);c.restore()}
+  // la garganta de cada tronera (debajo de las bandas, entre la banda cortada y el hueco) va del color del paño:
+  // así, desde donde empieza lo negro del hueco, el paño se ve parejo
+  c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.rect(W,0,-W,H);c.clip('evenodd');c.fillStyle=pano;c.fillRect(-CB,-CB,W+2*CB,H+2*CB);
+  c.globalAlpha=.04;for(let i=0;i<1500;i++){c.fillStyle=Math.random()<.5?'#000':'#fff';const u=Math.random()*(2*(W+H)),x=u<W?u:u<W+H?(Math.random()<.5?-CB:W)+Math.random()*CB:u<2*W+H?u-W-H:(Math.random()<.5?-CB:W)+Math.random()*CB,
+    y=u<W?-Math.random()*CB:u<W+H?Math.random()*H:u<2*W+H?H+Math.random()*CB:Math.random()*H;c.fillRect(x,y,1.2,1.2)}c.restore()}
 function drawTableImg(c,k){
   const I=TIMG[k],T=TSLICE[k];
   if(!(I.complete&&I.naturalWidth)){const th=THEMES[k];c.save();rr(c,-M,-M,W+2*M,H+2*M,30);c.fillStyle=th.sk0;c.fill();c.fillStyle=th.top;c.fillRect(0,0,W,H);c.fillStyle='#000';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r,0,7);c.fill()}c.restore();return}
@@ -1390,7 +1385,7 @@ function drawTableImg(c,k){
     for(const a of[0,2])c.drawImage(I,ox[a],oy[1]+(y0-sh)*ky,ox[a+1]-ox[a],2*hh*ky,tx[a],y0,tx[a+1]-tx[a],2*hh)}
   else{c.fillStyle=T.ring[1];c.fillRect(-M,-M,W+2*M,H+2*M);c.fillStyle='#1d3a6b';c.fillRect(0,0,W,H)}
   c.restore();
-  if(MESA_PULIDA.has(k))pulirMesa(c,I,T,k);
+  if(k!==9&&k!==16)pulirMesa(c,I,T,k);   // todas las mesas de imagen: orilla y bocas limpias
   // el aro va solo en la madera (fuera de la línea de las gomas), así no sale un segundo aro corrido en el paño
   c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,30);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');
   if(MESA_PULIDA.has(k))for(const[x,y,r]of PV){
