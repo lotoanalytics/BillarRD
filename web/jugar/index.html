@@ -884,7 +884,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 <script>
 {
 const $=id=>document.getElementById(id);
-const W=500,H=1000,M=40,R=13;
+const W=500,H=1000,M=55,R=13;   // M: ancho de la madera (55 desde el 10 dic 2026, medido en 8 Ball Pool; antes 40)
 /* TRONERAS: una sola geometría para el dibujo y para la física (así la bola entra donde se ve el hueco).
    Esquinas: la goma termina a PC=36 de la esquina (boca de ~2 bolas) y la quijada baja a 45° hasta el hueco.
    Medio: la goma termina a PS=27 del centro (boca de ~2 bolas) y la quijada se cierra un poco hacia el hueco.
@@ -892,14 +892,17 @@ const W=500,H=1000,M=40,R=13;
    esquina centro (-11,-11) radio 27, boca de 39 por lado (~2.1 bolas); medio centro (-19, H/2) radio 20, boca ±30 (el hueco llega justo a la orilla de la mesa).
    Las quijadas van de la nariz de la goma hasta donde la goma toca el hueco (JC esquina, JM medio).
    La bola cae cuando su centro pasa por encima del borde del hueco (radio menos 1). */
-const PC=39,PS=30,CB=18;
+/* (10 dic 2026, segunda vez) Medidas tomadas de la mesa de 8 Ball Pool y pasadas a nuestra escala (500 de ancho de paño):
+   madera 55, banda 19, tronera de esquina centro (-15,-15) radio 32, boca de esquina 37 por lado; tronera del medio
+   centro -27 radio 25, boca ±30. Antes: madera 40, banda 18, esquina (-11,-11) r27, medio -19 r20. */
+const PC=37,PS=30,CB=19;
 const MESA_PULIDA=new Set([2]);   // mesas con el pulido nuevo (ver pulirMesa); cuando el dueño apruebe se agregan las demás
-const PV_C=[-11,27],PV_M=[-19,20];   // tronera de esquina: corrimiento del centro y radio; del medio: x del centro y radio
+const PV_C=[-15,32],PV_M=[-27,25];   // tronera de esquina: corrimiento del centro y radio; del medio: x del centro y radio
 const JC=PV_C[0]+Math.sqrt(PV_C[1]**2-(-CB-PV_C[0])**2),JM=Math.sqrt(PV_M[1]**2-(-CB-PV_M[0])**2);   // donde la goma toca el hueco
 const COL={1:'#f7c51e',2:'#1f55d6',3:'#e02b2b',4:'#6c2bd9',5:'#f7801c',6:'#13883a',7:'#8a1f1f',8:'#151515'};
 const colOf=n=>COL[n>8?n-8:n];
 const RGB={};for(let n=0;n<16;n++){const h=n===0?'#f4f1e8':colOf(n);RGB[n]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
-const POCK=[{x:-3,y:-3},{x:W+3,y:-3},{x:-8,y:H/2,s:1},{x:W+8,y:H/2,s:1},{x:-3,y:H+3},{x:W+3,y:H+3}];
+const POCK=[{x:-5,y:-5},{x:W+5,y:-5},{x:-12,y:H/2,s:1},{x:W+12,y:H/2,s:1},{x:-5,y:H+5},{x:W+5,y:H+5}];
 const PV=[[PV_C[0],PV_C[0],PV_C[1]],[W-PV_C[0],PV_C[0],PV_C[1]],[PV_M[0],H/2,PV_M[1]],[W-PV_M[0],H/2,PV_M[1]],[PV_C[0],H-PV_C[0],PV_C[1]],[W-PV_C[0],H-PV_C[0],PV_C[1]]];
 const HOYO=PV.map(([x,y,r])=>({x,y,k2:Math.pow(r-1,2)}));
 // gomas (bordes donde rebota la bola): la nariz y las dos quijadas de cada tramo, en el plano de la mesa
@@ -1076,6 +1079,8 @@ const frenteTex=texFrom(cvs(4,64,(c)=>{const g=c.createLinearGradient(0,0,0,64);
 const fondoTex=texFrom(cvs(128,128,(c)=>{const g=c.createRadialGradient(80,80,4,64,64,64);g.addColorStop(0,'#000');g.addColorStop(.7,'#030303');g.addColorStop(1,'#0d0d0d');c.fillStyle=g;c.fillRect(0,0,128,128)}),false);   // fondo de la bolsa: más oscuro al centro (cavidad)
 const bolsaTex=texFrom(cvs(64,128,(c)=>{const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,'#15110d');g.addColorStop(.2,'#080706');g.addColorStop(.45,'#020202');g.addColorStop(1,'#000');
   c.fillStyle=g;c.fillRect(0,0,64,128);c.globalAlpha=.06;for(let i=0;i<64;i+=4){c.fillStyle=i%8?'#000':'#3a3028';c.fillRect(i,0,2,48)}}),false);   // cuero de la bolsa (casi negro: desde arriba se ve un solo hueco)
+// hueco de la Clásica Pro (como en 8 Ball Pool): orilla café oscuro con luz arriba a la izquierda, centro negro
+const huecoTex=texFrom(cvs(128,128,(c)=>{c.fillStyle='#000';c.fillRect(0,0,128,128);const g=c.createRadialGradient(76,76,6,64,64,64);g.addColorStop(0,'#000');g.addColorStop(.55,'#050302');g.addColorStop(.85,'#1c0f08');g.addColorStop(.97,'#2e1a0e');g.addColorStop(1,'#000');c.fillStyle=g;c.beginPath();c.arc(64,64,64,0,7);c.fill()}),false);
 const ringTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.arc(64,64,58,0,7);c.stroke()}),false);
 const digTex={};for(let n=1;n<16;n++)digTex[n]=texFrom(DIGC[n],false);
 
@@ -1122,8 +1127,8 @@ function buildTable(){needImgs(tableTheme);
       fondo.push([...wp(x,y,HONDO),.5,.5],[...wp(p0[0],p0[1],HONDO),.5+.5*Math.cos(a0),.5+.5*Math.sin(a0)],[...wp(p1[0],p1[1],HONDO),.5+.5*Math.cos(a1),.5+.5*Math.sin(a1)])}}
   {const k=tableTheme===22?.2:1;staticItem(tubo,[k,k,k,1],bolsaTex,0);staticItem(fondo,[k,k,k,1],fondoTex,0)}
   if(tableTheme===22){const tapa=[];for(const[x,y,r]of PV){const N=48,h=-4,rr2=r+2;for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2;
-    tapa.push([...wp(x,y,h),0,0],[...wp(x+Math.cos(a0)*rr2,y+Math.sin(a0)*rr2,h),0,0],[...wp(x+Math.cos(a1)*rr2,y+Math.sin(a1)*rr2,h),0,0])}}
-    staticItem(tapa,[0,0,0,1],null,0)}   // fondo negro parejo un poquito por debajo del paño: desde arriba el hueco se ve negro y limpio, sin rayitas   // en la Clásica Pro el hueco es negro parejo, como en 8 Ball Pool
+    const u=q=>.5+.5*q*r/rr2;tapa.push([...wp(x,y,h),.5,.5],[...wp(x+Math.cos(a0)*rr2,y+Math.sin(a0)*rr2,h),u(Math.cos(a0))*0+.5+.5*Math.cos(a0),.5+.5*Math.sin(a0)],[...wp(x+Math.cos(a1)*rr2,y+Math.sin(a1)*rr2,h),.5+.5*Math.cos(a1),.5+.5*Math.sin(a1)])}}
+    staticItem(tapa,[1,1,1,1],huecoTex,0)}   // fondo negro parejo un poquito por debajo del paño: desde arriba el hueco se ve negro y limpio, sin rayitas   // en la Clásica Pro el hueco es negro parejo, como en 8 Ball Pool
   const wall=[];const vq=(x0,y0,x1,y1,h0,h1)=>addQuad(wall,[...wp(x0,y0,h0),0,0],[...wp(x1,y1,h0),0,0],[...wp(x1,y1,h1),0,0],[...wp(x0,y0,h1),0,0]);
   vq(JC,-CB,W-JC,-CB,0,RT);vq(JC,H+CB,W-JC,H+CB,0,RT);
   for(const xx of[-CB,W+CB]){vq(xx,JC,xx,H/2-JM,0,RT);vq(xx,H/2+JM,xx,H-JC,0,RT)}staticItem(wall,hexC(T.wall),null,0);
@@ -1208,7 +1213,7 @@ const C={eye:[0,900,700],at:[0,0,0],up:[0,1,0],fov:50,r:[1,0,0],u:[0,1,0],f:[0,0
 let cw=1,ch=1,aspect=1;
 function camTarget(){
   const land=aspect>1.05,ca=Math.cos(G.aim),sa=Math.sin(G.aim);
-  if(!view3d){const fov=24,t=Math.tan(fov*Math.PI/360),hx=(land?H:W)/2+M,hy=(land?W:H)/2+M;
+  if(!view3d){const fov=3,t=Math.tan(fov*Math.PI/360),hx=(land?H:W)/2+M,hy=(land?W:H)/2+M;
     return{eye:[0,Math.max(hy/t,hx/(t*aspect))*1.03+25,0],at:[0,0,0],up:land?[-1,0,0]:[0,0,-1],fov}}
   if(G.state==='moving'||G.state==='over'||cue.in){const f=clamp(.62/aspect,.75,1.5),s=sa>=0?-1:1;
     return{eye:[0,860*f,s*600*f],at:[0,0,-s*40],up:[0,1,0],fov:land?42:50}}
@@ -1292,7 +1297,7 @@ function drawTableFut(c){
    y diamantes blancos. Como no es una imagen recortada, no se deforma y no hay huecos pintados corridos. */
 function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a',made1:'#4e2510',met0:'#f2f4f7',met1:'#a9afb8',met2:'#5d636c'};let g;
   // madera
-  c.save();rr(c,-M,-M,W+2*M,H+2*M,14);c.clip();
+  c.save();rr(c,-M,-M,W+2*M,H+2*M,16);c.clip();
   c.fillStyle=P.made1;c.fillRect(-M,-M,W+2*M,H+2*M);
   c.globalAlpha=.10;for(let i=0;i<90;i++){const v=Math.random();c.strokeStyle=Math.random()<.5?'#000':'#c27a45';c.lineWidth=.6+Math.random()*1.6;c.beginPath();
     if(i%2){const y=-M+v*(H+2*M);c.moveTo(-M,y);c.bezierCurveTo(W*.3,y+6,W*.6,y-6,W+M,y+3)}else{const x=-M+v*(W+2*M);c.moveTo(x,-M);c.bezierCurveTo(x+6,H*.3,x-6,H*.6,x+3,H+M)}c.stroke()}
@@ -1303,16 +1308,19 @@ function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a
   lado([[-M,-M],[W+M,-M],[W+CB,-CB],[-CB,-CB]],0,-M,0,-CB);lado([[-M,H+M],[W+M,H+M],[W+CB,H+CB],[-CB,H+CB]],0,H+M,0,H+CB);
   lado([[-M,-M],[-CB,-CB],[-CB,H+CB],[-M,H+M]],-M,0,-CB,0);lado([[W+M,-M],[W+CB,-CB],[W+CB,H+CB],[W+M,H+M]],W+M,0,W+CB,0);
   c.restore();
-  c.strokeStyle='rgba(255,220,190,.22)';c.lineWidth=1.4;rr(c,-M+1.5,-M+1.5,W+2*M-3,H+2*M-3,12.5);c.stroke();
-  c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=1;rr(c,-M+.5,-M+.5,W+2*M-1,H+2*M-1,13.5);c.stroke();
+  c.strokeStyle='rgba(255,220,190,.22)';c.lineWidth=1.4;rr(c,-M+1.5,-M+1.5,W+2*M-3,H+2*M-3,14.5);c.stroke();
+  c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=1;rr(c,-M+.5,-M+.5,W+2*M-1,H+2*M-1,15.5);c.stroke();
   // tapas de metal de las esquinas (solo en la madera)
-  c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,14);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');
-  // tapa redonda de metal alrededor de cada tronera de esquina (como en 8 Ball Pool)
-  for(const[x,y,r]of PV.filter((_,i)=>i!==2&&i!==3)){const R2=r+15;
-    g=c.createRadialGradient(x,y,r,x,y,R2+4);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.75,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,R2+4,0,7);c.fill();
-    g=c.createLinearGradient(x-R2,y-R2,x+R2,y+R2);g.addColorStop(0,P.met0);g.addColorStop(.4,P.met1);g.addColorStop(.8,P.met2);g.addColorStop(1,P.met1);
-    c.fillStyle=g;c.beginPath();c.arc(x,y,R2,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1;c.stroke();
-    c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=.8;c.beginPath();c.arc(x,y,R2-1.2,Math.PI*.95,Math.PI*1.55);c.stroke()}
+  c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,16);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');
+  // tapa de metal en cada esquina, como en 8 Ball Pool: llena toda la esquina de la madera hasta donde termina el hueco (JC)
+  for(const[ex,ey]of[[0,0],[1,0],[0,1],[1,1]]){const x0=ex?W-JC:-M,x1=ex?W+M:JC,y0=ey?H-JC:-M,y1=ey?H+M:JC;
+    g=c.createLinearGradient(ex?W+M:-M,ey?H+M:-M,ex?W-JC:JC,ey?H-JC:JC);g.addColorStop(0,P.met0);g.addColorStop(.45,P.met1);g.addColorStop(1,P.met2);
+    c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0);
+    c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=1;c.beginPath();const xe=ex?W-JC:JC,ye=ey?H-JC:JC;
+    c.moveTo(xe,ey?H+M:-M);c.lineTo(xe,ey?H+CB:-CB);c.moveTo(ex?W+M:-M,ye);c.lineTo(ex?W+CB:-CB,ye);c.stroke();
+    // brillo del metal en la orilla de afuera
+    c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1.2;c.beginPath();c.moveTo(xe,ey?H+M-1.5:-M+1.5);c.lineTo(ex?W+M-14:-M+14,ey?H+M-1.5:-M+1.5);c.stroke();
+    c.beginPath();c.moveTo(ex?W+M-1.5:-M+1.5,ye);c.lineTo(ex?W+M-1.5:-M+1.5,ey?H+M-14:-M+14);c.stroke()}
   // labio de goma negra alrededor de cada tronera y sombra en la madera
   for(const[x,y,r]of PV){g=c.createRadialGradient(x,y,r,x,y,r+12);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r+12,0,7);c.fill();
     g=c.createRadialGradient(x+2,y+2,r-2,x,y,r+3.5);g.addColorStop(0,'#000');g.addColorStop(.8,'#141414');g.addColorStop(1,'#2a2a2a');c.fillStyle=g;c.beginPath();c.arc(x,y,r+3.5,0,7);c.fill()}
@@ -1330,7 +1338,7 @@ function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a
   sm(0,0,0,S2);c.fillRect(PC,0,W-2*PC,S2);sm(0,H,0,H-S2);c.fillRect(PC,H-S2,W-2*PC,S2);
   for(const[y0,y1]of[[PC,H/2-PS],[H/2+PS,H-PC]]){sm(0,0,S2,0);c.fillRect(0,y0,S2,y1-y0);sm(W,0,W-S2,0);c.fillRect(W-S2,y0,S2,y1-y0)}
   // la garganta de cada tronera (entre la banda cortada y el hueco) es paño oscuro, no madera
-  c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.rect(W,0,-W,H);c.clip('evenodd');c.fillStyle='#0e4425';c.fillRect(-CB,-CB,W+2*CB,H+2*CB);c.restore();
+  c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.rect(W,0,-W,H);c.clip('evenodd');c.fillStyle='#1a6b3c';c.fillRect(-CB,-CB,W+2*CB,H+2*CB);c.restore();
   // bandas (en 2D, debajo de las de 3D): del color del paño, un poco más claras
   for(const s of CUSH){c.beginPath();c.moveTo(...s[0]);for(const q of s.slice(1))c.lineTo(...q);c.closePath();c.fillStyle=P.pano1;c.fill()}
 }
