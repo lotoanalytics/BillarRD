@@ -256,8 +256,8 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .hp{margin-top:18px}
 .fq{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #2d4a7a;background:#0b1730;color:#fff;font:inherit;font-size:15px;margin-bottom:10px}
 .fme{width:100%;margin:2px 0 10px;padding:10px;border-radius:12px;border:1px dashed #ffd23f88;background:#0b1730;color:#ffd23f;font:inherit;font-weight:700;cursor:pointer}
-.conpm{position:relative;isolation:isolate;background:transparent!important;border-color:transparent!important;padding:12px 26px 12px 24px!important;box-shadow:0 4px 14px #0006}
-.conpm::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-style:solid;border-width:19px 26px 26px 23px;border-image-source:var(--bi);border-image-slice:var(--sl) fill;border-image-repeat:stretch}
+.conpm{position:relative;isolation:isolate;background:transparent!important;border-color:transparent!important;padding:12px calc(var(--fr,26px) + 2px) 12px calc(var(--fl,23px) + 2px)!important;box-shadow:0 4px 14px #0006}
+.conpm::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-style:solid;border-width:var(--ft,19px) var(--fr,26px) var(--fb,26px) var(--fl,23px);border-image-source:var(--bi);border-image-slice:var(--sl) fill;border-image-repeat:stretch}
 .conpm .fi b,.conpm .p{text-shadow:0 1px 3px #000}
 .rchico{height:18px;width:auto;max-width:24px;object-fit:contain;vertical-align:-3px;margin-left:6px;filter:drop-shadow(0 1px 2px #000a)}
 .frow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;margin-bottom:8px;border-radius:14px;border:1px solid #2d4a7a;background:#10203f;color:#fff;text-align:left;cursor:pointer;font:inherit}
@@ -2546,7 +2546,8 @@ const PANELS={
     <p style="font-size:12px;color:#9fb4d6;margin-top:10px"><a href="../privacidad.html" target="_blank" rel="noopener" style="color:#7fd0ff">Política de privacidad</a></p>`]
 };
 // Marcos de perfil (la tarjeta del inicio). sl = corte [arriba, derecha, abajo, izquierda] en px de la imagen
-const PMARCOS=[{id:'dragon',n:'Dragón',img:'img/pmarco_dragon.jpg',mini:'img/mini_pmarco_dragon.jpg',sl:[235,320,325,290],bg:'img/fondo_pm_dragon.jpg'}];
+const PMARCOS=[{id:'dragon',n:'Dragón',img:'img/pmarco_dragon.jpg',mini:'img/mini_pmarco_dragon.jpg',sl:[235,320,325,290],bg:'img/fondo_pm_dragon.jpg'},
+  {id:'real',n:'Billar Real',img:'img/pmarco_real.jpg',mini:'img/mini_pmarco_real.jpg',sl:[220,450,260,450],bg:'img/fondo_pm_real.jpg'}];
 let PMARCO='';try{PMARCO=localStorage.getItem('billar_pmarco')||''}catch(_){}
 function applyPMarco(){const hp=document.querySelector('#home .hp');if(!hp)return;const pm=PMARCOS.find(x=>x.id===PMARCO),hm=$('home');
   hm.classList.toggle('pmbg',!!(pm&&pm.bg));if(pm&&pm.bg)hm.style.setProperty('--hbg',"url('"+pm.bg+"')");paintPM(hp,PMARCO)}
@@ -2657,7 +2658,8 @@ function abrirSeccion(p){openMenu();document.querySelector('#mlist [data-p="'+p+
 // botones de arriba: abren la sección directo; «Volver» cierra y regresa al inicio
 document.querySelectorAll('#htop button').forEach(b=>b.onclick=()=>{abrirSeccion(b.dataset.p);$('menu').dataset.directo='1'});
 // el marco comprado de la Tienda (ej. Dragón) también se ve en las filas de Amigos, Clan y Mapa de Reyes
-function pmFila(id){const pm=PMARCOS.find(x=>x.id===id);if(!pm)return{c:'',st:'',v:''};const v=`--bi:url('${pm.img}');--sl:${pm.sl.join(' ')}`;return{c:' conpm',st:` style="${v}"`,v}}
+function pmFila(id){const pm=PMARCOS.find(x=>x.id===id);if(!pm)return{c:'',st:'',v:''};const k=.082,[t,r,b,l]=pm.sl.map(x=>Math.max(16,Math.min(40,x*k)).toFixed(1)+'px');   // el grosor de cada lado sale de cómo está cortado cada marco
+  const v=`--bi:url('${pm.img}');--sl:${pm.sl.join(' ')};--ft:${t};--fr:${r};--fb:${b};--fl:${l}`;return{c:' conpm',st:` style="${v}"`,v}}
 // la coronita (si es Rey) o el escudo de su división, chiquito al lado del nombre
 function rangoChico(j){let src='',t='';
   if(j.yo){try{const v=rangoVis();src=v.img||'';t=v.n}catch(_){}}

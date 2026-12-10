@@ -18,7 +18,7 @@ const TACOS = [
   { t: 12, n: 'Tiburón', p: ESPECIAL }, { t: 11, n: 'Águila Real', p: ESPECIAL }, { t: 10, n: 'Cocodrilo', p: NORMAL },
   { t: 9, n: 'Carnaval', p: NORMAL }, { t: 8, n: 'Quisqueya', p: NORMAL }, { t: 7, n: 'Dragón Rojo', p: MEJOR }
 ];
-const MARCOS = [{ id: 'dragon', n: 'Dragón', p: MEJOR }];
+const MARCOS = [{ id: 'dragon', n: 'Dragón', p: MEJOR }, { id: 'real', n: 'Billar Real', p: ESPECIAL }];
 
 // id de cada cosa: mesa:21, taco:21, marco:dragon
 const CATALOGO = {};
