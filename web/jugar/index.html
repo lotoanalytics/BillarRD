@@ -2398,8 +2398,8 @@ wh.addEventListener('pointermove',e=>{if(!wd)return;const dy=e.clientY-wd.y;wd.y
 const wu=()=>{wd=null};wh.addEventListener('pointerup',wu);wh.addEventListener('pointercancel',wu);
 
 $('view').addEventListener('click',()=>{view3d=!view3d;$('view').textContent='Vista: '+(view3d?'3D':'Arriba');hud()});
-window.allowedTacos=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE_T.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('taco:'+t));return r>0?[0,...st,tableForRank(r)]:[0,...st]};
-window.allowedThemes=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('mesa:'+t));return r>0?[22,...st,tableForRank(r)]:[22,...st]};
+window.allowedTacos=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE_T.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('taco:'+t));if(esDueno())return [0,...st,2,3,4,5,6];return r>0?[0,...st,tableForRank(r)]:[0,...st]};
+window.allowedThemes=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('mesa:'+t));if(esDueno())return [22,...st,2,3,4,5,6];return r>0?[22,...st,tableForRank(r)]:[22,...st]};
 setTimeout(()=>{if(!allowedTacos().includes(tacoSel)){tacoSel=0;try{localStorage.setItem('billar_taco',0)}catch(_){}barCue()}},0);
 setTimeout(()=>{const ok=allowedThemes();if(!ok.includes(theme)){theme=22;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}},0);
 $('mesa').textContent=THEMES[theme].n;
@@ -2618,7 +2618,7 @@ function ligaCard(){const c=$('lcard');if(!c)return;
     h+=`<small>${ligaTope()?'Serie contra el Guardián de '+esc(MYPROV||'tu provincia')+': gana 2 de 3':'Serie para subir: gana 2 de 3'}</small><div class="sd">${sd.map(x=>`<i class="${x}"></i>`).join('')}</div>`}
   else h+=`<div class="lb"><i style="width:${LIGA.pts/LIGA_META*100}%"></i></div><small>${LIGA.pts} pts${ligaTope()?' · Al llegar a 100: el Guardián de tu provincia':' · a los 100, serie para subir'}</small>`;
   if((LIGA.racha||0)>=3)h+=`<small style="color:#ffb347">🔥 Racha de ${LIGA.racha} ganadas</small>`;
-  if(typeof BLOQUEOS!=='undefined'&&!BLOQUEOS)h+=`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`;
+  if((typeof BLOQUEOS!=='undefined'&&!BLOQUEOS)||(esDueno()))h+=`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`;
   c.innerHTML=h;if($('lprueba'))$('lprueba').onclick=()=>abrirRangoPrueba()}
 /* ---------- Medidor escondido (coeficiente) ----------
    Cada jugador tiene un medidor de 0 a 100 que NADIE ve. Mide qué tan bueno es de verdad:
@@ -2908,7 +2908,7 @@ const PANELS={
     <div class="trow">Vibración<button class="tg ${OPT.vibrar?'on':''}" data-o="vibrar" aria-label="Vibración"></button></div>
     <div class="trow cta-row"><span>${CUENTA.yo?'Cuenta de Google: <b>'+esc(CUENTA.yo.nombre)+'</b>':'Sin cuenta (modo prueba)'}</span><button class="cta-b" id="btnCuenta">${CUENTA.yo?'Salir':'Entrar con Google'}</button></div>
     ${CUENTA.yo?'<div class="trow cta-row"><span>Borrar mi cuenta y todo lo mío del servidor</span><button class="cta-b cta-rojo" id="btnBorrar">Borrar mi cuenta</button></div>':''}
-    ${!BLOQUEOS?'<div class="trow cta-row"><span>🧪 Modo prueba: escoger mi rango (liga, estrellas, Retador o Rey)</span><button class="cta-b" id="btnRango">Escoger rango</button></div>':''}
+    ${!BLOQUEOS||esDueno()?'<div class="trow cta-row"><span>🧪 Modo prueba: escoger mi rango (liga, estrellas, Retador o Rey)</span><button class="cta-b" id="btnRango">Escoger rango</button></div>':''}
     <p style="font-size:12px;color:#9fb4d6;margin-top:10px"><a href="../privacidad.html" target="_blank" rel="noopener" style="color:#7fd0ff">Política de privacidad</a></p>`]
 };
 // Marcos de perfil (la tarjeta del inicio). sl = corte [arriba, derecha, abajo, izquierda] en px de la imagen
@@ -3176,7 +3176,8 @@ function guardarYo(){try{localStorage.setItem('billar_cuenta_yo',JSON.stringify(
 function cerrarCuentaLocal(){CUENTA.pase=null;CUENTA.yo=null;try{localStorage.removeItem('billar_pase');localStorage.removeItem('billar_cuenta_yo')}catch(_){}}
 const precioDe=obj=>PRECIOS[obj]?PRECIOS[obj].precio:0;
 // ¿es tuyo? gratis para todos, de tu corona, o comprado con tu cuenta
-function esMio(obj){if(obj==='mesa:0'||obj==='mesa:22'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
+function esDueno(){try{return !!(CUENTA.yo&&CUENTA.yo.dueno)}catch(_){return false}}   // cuenta del dueño (10 dic 2026): todo abierto, lo dice el servidor
+function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
   if((t==='mesa'||t==='taco')&&+v>=2&&+v<=6){let r=0;try{r=myRank()}catch(_){}return r>0&&tableForRank(r)===+v}
   return !!(CUENTA.yo&&CUENTA.yo.cosas.includes(obj))}
 const etiTienda=obj=>esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:'Precio cargando…';

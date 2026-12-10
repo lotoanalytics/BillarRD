@@ -9,6 +9,11 @@ const { CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO
 
 const PUERTO = process.env.PUERTO || 3000;
 const GOOGLE_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
+// cuentas del dueño (10 dic 2026): sus correos van en el .env del servidor (DUENOS), nunca en GitHub.
+// Esas cuentas tienen todo abierto: todas las mesas, tacos y marcos sin pagar, y el modo prueba de rango.
+const DUENOS = new Set((process.env.DUENOS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean));
+const esDueno = j => !!(j && j.correo && DUENOS.has(String(j.correo).toLowerCase()));
+const TODO = () => [...Object.keys(CATALOGO), ...[2, 3, 4, 5, 6].flatMap(n => ['mesa:' + n, 'taco:' + n])];
 const db = new Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
 let dbOk = false;
 
@@ -139,9 +144,10 @@ async function quienEs(req) {
 }
 async function yoDe(j) {
   const c = await db.query('select objeto from cosas where jugador=$1', [j.id]);
+  const dueno = esDueno(j);
   return {
-    id: j.id, nombre: j.nombre, foto: j.foto, codigo: j.codigo, monedas: Number(j.monedas),
-    cosas: c.rows.map(x => x.objeto), mesa: j.mesa, taco: j.taco, marco: j.marco, progreso: j.progreso
+    id: j.id, nombre: j.nombre, foto: j.foto, codigo: j.codigo, monedas: Number(j.monedas), dueno,
+    cosas: dueno ? [...new Set([...c.rows.map(x => x.objeto), ...TODO()])] : c.rows.map(x => x.objeto), mesa: j.mesa, taco: j.taco, marco: j.marco, progreso: j.progreso
   };
 }
 // mueve monedas dentro de una transacción y lo anota en el cuaderno (movimientos)
@@ -212,6 +218,7 @@ const RUTAS = {
   'POST /api/comprar': async (req, c, j) => {
     const obj = String(c.objeto || ''), item = CATALOGO[obj];
     if (!item) throw Object.assign(new Error('Eso no se vende en la tienda'), { codigo: 400 });
+    if (esDueno(j)) return { monedas: Number(j.monedas), objeto: obj };   // el dueño ya lo tiene todo, sin pagar
     const r = await enTransaccion(async cx => {
       const yo = (await cx.query('select monedas from jugadores where id=$1 for update', [j.id])).rows[0];
       const ya = (await cx.query('select 1 from cosas where jugador=$1 and objeto=$2', [j.id, obj])).rowCount;
@@ -228,7 +235,7 @@ const RUTAS = {
     const obj = String(c.objeto || ''), [tipo, val] = obj.split(':');
     const corona = (tipo === 'mesa' || tipo === 'taco') && +val >= 2 && +val <= 6;
     if (!['mesa', 'taco', 'marco'].includes(tipo)) throw Object.assign(new Error('Tipo desconocido'), { codigo: 400 });
-    if (!GRATIS.has(obj) && !corona) {
+    if (!GRATIS.has(obj) && !corona && !esDueno(j)) {
       const tiene = (await db.query('select 1 from cosas where jugador=$1 and objeto=$2', [j.id, obj])).rowCount;
       if (!tiene) throw Object.assign(new Error('Primero tienes que comprarlo'), { codigo: 403 });
     }
