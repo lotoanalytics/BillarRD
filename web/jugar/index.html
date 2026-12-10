@@ -912,10 +912,10 @@ const SEG=(()=>{const L=[],add=(a,b)=>L.push([a[0],a[1],b[0],b[1]]),mx=p=>[W-p[0
   return L.map(([ax,ay,bx,by])=>{const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;return{ax,ay,dx,dy,l2}})})();
 const KITCHEN=H*.75;
 const cv=$('c');
-let theme=0;try{theme=(+localStorage.getItem('billar_mesa')||0)%22}catch(_){}
+let theme=0;try{theme=(+localStorage.getItem('billar_mesa')||0)%23}catch(_){}
 let tableTheme=theme;
 // el taco se escoge aparte de la mesa (cualquier taco con cualquier mesa)
-let tacoSel=theme;try{const v=localStorage.getItem('billar_taco');if(v!==null)tacoSel=(+v||0)%22}catch(_){}
+let tacoSel=theme===22?0:theme;try{const v=localStorage.getItem('billar_taco');if(v!==null)tacoSel=(+v||0)%22}catch(_){}
 const TIMG={21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},CIMG={21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},VCUE={};
 const TSRC={},CSRC={};
 TSRC[0]='img/mesa_t0_b.jpg';
@@ -1000,6 +1000,7 @@ const CUSH=[[[JC,-CB],[W-JC,-CB],[W-PC,0],[PC,0]],[[PC,H],[W-PC,H],[W-JC,H+CB],[
   [[W,PC],[W+CB,JC],[W+CB,H/2-JM],[W,H/2-PS]],[[W,H/2+PS],[W+CB,H/2+JM],[W+CB,H-JC],[W,H-PC]]];
 function drawTable(c){
   if(tableTheme===1)return drawTableFut(c);
+  if(tableTheme===22)return drawTablePro(c);
   if(TSLICE[tableTheme])return drawTableImg(c,tableTheme);
   c.save();
   let g=c.createLinearGradient(-M,-M,W+M,H+M);g.addColorStop(0,'#7a3315');g.addColorStop(.5,'#a24c1f');g.addColorStop(1,'#6b2a10');
@@ -1044,7 +1045,7 @@ function shader(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SH
   const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}
   return{p,u}}
 const VS='attribute vec3 aP;attribute vec2 aT;uniform mat4 uM;varying vec2 vT;void main(){vT=aT;gl_Position=uM*vec4(aP,1.);}';
-const PB=shader(VS,'precision mediump float;varying vec2 vT;uniform sampler2D uS;uniform vec4 uC;uniform float uU,uCut;void main(){vec4 c=uU>.5?texture2D(uS,vT)*uC:uC;if(c.a<uCut)discard;gl_FragColor=c;}');
+const PB=shader(VS,'precision mediump float;varying vec2 vT;uniform sampler2D uS;uniform vec4 uC;uniform float uU,uCut;void main(){vec4 c=uU>.5?texture2D(uS,vT)*uC:uC;if(c.a<uCut)discard;if(uCut>0.)c.a=1.;gl_FragColor=c;}');
 const PBall=shader(VS,`precision highp float;varying vec2 vT;uniform sampler2D uS;uniform vec3 uB,uR,uUp,uF;uniform float uK,uE;uniform mat3 uRot;
 void main(){float d2=dot(vT,vT);if(d2>1.)discard;float nz=sqrt(1.-d2);vec3 nv=vec3(vT,nz);
 vec3 w=uR*vT.x+uUp*vT.y-uF*nz;vec3 l=uRot*vec3(w.x,w.z,-w.y);vec3 col=uB;
@@ -1093,7 +1094,8 @@ const THEMES=[{n:'Clásica',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top:'#1f5
   {n:'Amatista Real',wall:'#0c0614',sk0:'#3a2258',sk1:'#2a1842',top:'#4a2a7a',face:'#3a1f62',jaw:'#2a1548'},
   {n:'Oro Esmeralda',wall:'#0a0803',sk0:'#6b5320',sk1:'#4a3a16',top:'#1d5a35',face:'#144428',jaw:'#0d321d'},
   {n:'Guardián',wall:'#0a0b0e',sk0:'#4a2c18',sk1:'#3a2212',top:'#3a4a5e',face:'#2c3a4c',jaw:'#202c3a'},
-  {n:'Dragón Rojo',wall:'#120303',sk0:'#3a1008',sk1:'#2a0b06',top:'#6a1418',face:'#4e0e12',jaw:'#3a0a0d'},{n:'Quisqueya',wall:'#040c1e',sk0:'#1b3d7a',sk1:'#12306a',top:'#a3222c',face:'#7e1820',jaw:'#5c1117'},{n:'Carnaval',wall:'#12061e',sk0:'#d0780f',sk1:'#b0620a',top:'#5e2c80',face:'#46205f',jaw:'#331648'},{n:'Cocodrilo',wall:'#0b0804',sk0:'#3e2616',sk1:'#2e1c10',top:'#34482e',face:'#263822',jaw:'#1a2817'},{n:'Águila Real',wall:'#0d0705',sk0:'#4a2a18',sk1:'#3a2012',top:'#4a2e20',face:'#3a2318',jaw:'#2a1810'},{n:'Tiburón',wall:'#05080f',sk0:'#5a6270',sk1:'#454c58',top:'#1d3f78',face:'#163266',jaw:'#0f2450'},{n:'Volcán',wall:'#080504',sk0:'#3a2416',sk1:'#2a1a10',top:'#4a4c50',face:'#3a3c40',jaw:'#2a2c30'},{n:'Hielo',guia:[.04,.16,.34],wall:'#120d0a',sk0:'#3e2a1e',sk1:'#2e1f16',top:'#e8f2fa',face:'#c8dcec',jaw:'#a8c4dc'},{n:'León',wall:'#0a0603',sk0:'#5a3a14',sk1:'#4a2e10',top:'#6b4a24',face:'#5a3c1c',jaw:'#4a3016'},{n:'Cobra',wall:'#040604',sk0:'#1e2a1a',sk1:'#141e12',top:'#1a4a2c',face:'#123a22',jaw:'#0c2a18'},{n:'Neón Urbano',wall:'#030305',sk0:'#16161c',sk1:'#0e0e14',top:'#1c1c22',face:'#141418',jaw:'#0c0c10'},{n:'Playa Caribe',guia:[.02,.14,.24],wall:'#2a1f14',sk0:'#c8b090',sk1:'#a89070',top:'#2ab4c8',face:'#1e98ac',jaw:'#147a8c'},{n:'Diamante',wall:'#030303',sk0:'#1a1a1e',sk1:'#101014',top:'#1a1a1c',face:'#121214',jaw:'#0a0a0c'},{n:'Pirata',wall:'#0a0806',sk0:'#4a3a28',sk1:'#3a2c1e',top:'#1c2a4a',face:'#15203a',jaw:'#0f182c'},{n:'Jaguar',wall:'#06140a',sk0:'#c89a30',sk1:'#a07a20',top:'#1e6a30',face:'#165426',jaw:'#0f401c'}];
+  {n:'Dragón Rojo',wall:'#120303',sk0:'#3a1008',sk1:'#2a0b06',top:'#6a1418',face:'#4e0e12',jaw:'#3a0a0d'},{n:'Quisqueya',wall:'#040c1e',sk0:'#1b3d7a',sk1:'#12306a',top:'#a3222c',face:'#7e1820',jaw:'#5c1117'},{n:'Carnaval',wall:'#12061e',sk0:'#d0780f',sk1:'#b0620a',top:'#5e2c80',face:'#46205f',jaw:'#331648'},{n:'Cocodrilo',wall:'#0b0804',sk0:'#3e2616',sk1:'#2e1c10',top:'#34482e',face:'#263822',jaw:'#1a2817'},{n:'Águila Real',wall:'#0d0705',sk0:'#4a2a18',sk1:'#3a2012',top:'#4a2e20',face:'#3a2318',jaw:'#2a1810'},{n:'Tiburón',wall:'#05080f',sk0:'#5a6270',sk1:'#454c58',top:'#1d3f78',face:'#163266',jaw:'#0f2450'},{n:'Volcán',wall:'#080504',sk0:'#3a2416',sk1:'#2a1a10',top:'#4a4c50',face:'#3a3c40',jaw:'#2a2c30'},{n:'Hielo',guia:[.04,.16,.34],wall:'#120d0a',sk0:'#3e2a1e',sk1:'#2e1f16',top:'#e8f2fa',face:'#c8dcec',jaw:'#a8c4dc'},{n:'León',wall:'#0a0603',sk0:'#5a3a14',sk1:'#4a2e10',top:'#6b4a24',face:'#5a3c1c',jaw:'#4a3016'},{n:'Cobra',wall:'#040604',sk0:'#1e2a1a',sk1:'#141e12',top:'#1a4a2c',face:'#123a22',jaw:'#0c2a18'},{n:'Neón Urbano',wall:'#030305',sk0:'#16161c',sk1:'#0e0e14',top:'#1c1c22',face:'#141418',jaw:'#0c0c10'},{n:'Playa Caribe',guia:[.02,.14,.24],wall:'#2a1f14',sk0:'#c8b090',sk1:'#a89070',top:'#2ab4c8',face:'#1e98ac',jaw:'#147a8c'},{n:'Diamante',wall:'#030303',sk0:'#1a1a1e',sk1:'#101014',top:'#1a1a1c',face:'#121214',jaw:'#0a0a0c'},{n:'Pirata',wall:'#0a0806',sk0:'#4a3a28',sk1:'#3a2c1e',top:'#1c2a4a',face:'#15203a',jaw:'#0f182c'},{n:'Jaguar',wall:'#06140a',sk0:'#c89a30',sk1:'#a07a20',top:'#1e6a30',face:'#165426',jaw:'#0f401c'},
+  {n:'Clásica Pro',wall:'#1a0b04',sk0:'#4e2510',sk1:'#3a1a0b',top:'#33a25e',face:'#228448',jaw:'#1a6d3b'}];
 function buildTable(){needImgs(tableTheme);
   for(const s of STAT)gl.deleteBuffer(s.b);STAT.length=0;if(tableTex)gl.deleteTexture(tableTex);
   // TRONERAS DE VERDAD: el paño lleva el hueco abierto (transparente) y debajo hay un tubo con profundidad;
@@ -1110,7 +1112,7 @@ function buildTable(){needImgs(tableTheme);
   staticItem(rail,[1,1,1,1],railTex,.5);
   // la bolsa de cada tronera: pared que baja desde la madera (solo por detrás de las gomas) y desde el paño hasta el fondo,
   // con un degradado (cuero oscuro arriba → negro abajo) y un fondo negro
-  const tubo=[],fondo=[],vh=h=>(RT-h)/(RT-HONDO),r2=x=>x-.5;
+  const tubo=[],fondo=[],vh=h=>(RT-h)/(RT-HONDO),r2=x=>tableTheme===22?x+.4:x-.5;   // en la Clásica Pro la bolsa tapa la orilla del corte (sin rayita de luz)
   for(const[x,y,r0]of PV){const r=r2(r0),N=56;
     for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,am=(a0+a1)/2,mx=x+Math.cos(am)*r,my=y+Math.sin(am)*r;
       const p0=[x+Math.cos(a0)*r,y+Math.sin(a0)*r],p1=[x+Math.cos(a1)*r,y+Math.sin(a1)*r],u0=i/N,u1=(i+1)/N;
@@ -1118,7 +1120,10 @@ function buildTable(){needImgs(tableTheme);
       if(mx<-CB||mx>W+CB||my<-CB||my>H+CB)q(RT,0);
       q(0,HONDO);
       fondo.push([...wp(x,y,HONDO),.5,.5],[...wp(p0[0],p0[1],HONDO),.5+.5*Math.cos(a0),.5+.5*Math.sin(a0)],[...wp(p1[0],p1[1],HONDO),.5+.5*Math.cos(a1),.5+.5*Math.sin(a1)])}}
-  staticItem(tubo,[1,1,1,1],bolsaTex,0);staticItem(fondo,[1,1,1,1],fondoTex,0);
+  {const k=tableTheme===22?.2:1;staticItem(tubo,[k,k,k,1],bolsaTex,0);staticItem(fondo,[k,k,k,1],fondoTex,0)}
+  if(tableTheme===22){const tapa=[];for(const[x,y,r]of PV){const N=48,h=-4,rr2=r+2;for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2;
+    tapa.push([...wp(x,y,h),0,0],[...wp(x+Math.cos(a0)*rr2,y+Math.sin(a0)*rr2,h),0,0],[...wp(x+Math.cos(a1)*rr2,y+Math.sin(a1)*rr2,h),0,0])}}
+    staticItem(tapa,[0,0,0,1],null,0)}   // fondo negro parejo un poquito por debajo del paño: desde arriba el hueco se ve negro y limpio, sin rayitas   // en la Clásica Pro el hueco es negro parejo, como en 8 Ball Pool
   const wall=[];const vq=(x0,y0,x1,y1,h0,h1)=>addQuad(wall,[...wp(x0,y0,h0),0,0],[...wp(x1,y1,h0),0,0],[...wp(x1,y1,h1),0,0],[...wp(x0,y0,h1),0,0]);
   vq(JC,-CB,W-JC,-CB,0,RT);vq(JC,H+CB,W-JC,H+CB,0,RT);
   for(const xx of[-CB,W+CB]){vq(xx,JC,xx,H/2-JM,0,RT);vq(xx,H/2+JM,xx,H-JC,0,RT)}staticItem(wall,hexC(T.wall),null,0);
@@ -1280,6 +1285,54 @@ function drawTableFut(c){
   for(let i=1;i<4;i++){dot(W*i/4,-M/2-12);dot(W*i/4,H+M/2+12)}
   for(let i=1;i<8;i++){if(i===4)continue;dot(-M/2-12,H*i/8);dot(W+M/2+12,H*i/8)}
   c.restore();
+}
+/* CLÁSICA PRO (tema 22, 10 dic 2026): mesa dibujada por código a la medida exacta de las troneras y bandas del juego,
+   con la forma de las mesas de 8 Ball Pool: madera ancha con esquinas redondas, tapas de metal en las esquinas,
+   troneras grandes y redondas, bandas del mismo color del paño (un poco más claras), paño liso con luz en el centro
+   y diamantes blancos. Como no es una imagen recortada, no se deforma y no hay huecos pintados corridos. */
+function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a',made1:'#4e2510',met0:'#f2f4f7',met1:'#a9afb8',met2:'#5d636c'};let g;
+  // madera
+  c.save();rr(c,-M,-M,W+2*M,H+2*M,14);c.clip();
+  c.fillStyle=P.made1;c.fillRect(-M,-M,W+2*M,H+2*M);
+  c.globalAlpha=.10;for(let i=0;i<90;i++){const v=Math.random();c.strokeStyle=Math.random()<.5?'#000':'#c27a45';c.lineWidth=.6+Math.random()*1.6;c.beginPath();
+    if(i%2){const y=-M+v*(H+2*M);c.moveTo(-M,y);c.bezierCurveTo(W*.3,y+6,W*.6,y-6,W+M,y+3)}else{const x=-M+v*(W+2*M);c.moveTo(x,-M);c.bezierCurveTo(x+6,H*.3,x-6,H*.6,x+3,H+M)}c.stroke()}
+  c.globalAlpha=1;
+  // cada lado con su luz: orilla de afuera más oscura, el centro de la madera más claro y una línea oscura donde empieza la banda
+  const lado=(pts,x0,y0,x1,y1)=>{g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(.18,'rgba(0,0,0,.05)');g.addColorStop(.55,'rgba(255,210,170,.13)');g.addColorStop(.9,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.5)');
+    c.fillStyle=g;c.beginPath();c.moveTo(...pts[0]);for(const q of pts.slice(1))c.lineTo(...q);c.closePath();c.fill()};
+  lado([[-M,-M],[W+M,-M],[W+CB,-CB],[-CB,-CB]],0,-M,0,-CB);lado([[-M,H+M],[W+M,H+M],[W+CB,H+CB],[-CB,H+CB]],0,H+M,0,H+CB);
+  lado([[-M,-M],[-CB,-CB],[-CB,H+CB],[-M,H+M]],-M,0,-CB,0);lado([[W+M,-M],[W+CB,-CB],[W+CB,H+CB],[W+M,H+M]],W+M,0,W+CB,0);
+  c.restore();
+  c.strokeStyle='rgba(255,220,190,.22)';c.lineWidth=1.4;rr(c,-M+1.5,-M+1.5,W+2*M-3,H+2*M-3,12.5);c.stroke();
+  c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=1;rr(c,-M+.5,-M+.5,W+2*M-1,H+2*M-1,13.5);c.stroke();
+  // tapas de metal de las esquinas (solo en la madera)
+  c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,14);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');
+  // tapa redonda de metal alrededor de cada tronera de esquina (como en 8 Ball Pool)
+  for(const[x,y,r]of PV.filter((_,i)=>i!==2&&i!==3)){const R2=r+15;
+    g=c.createRadialGradient(x,y,r,x,y,R2+4);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.75,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,R2+4,0,7);c.fill();
+    g=c.createLinearGradient(x-R2,y-R2,x+R2,y+R2);g.addColorStop(0,P.met0);g.addColorStop(.4,P.met1);g.addColorStop(.8,P.met2);g.addColorStop(1,P.met1);
+    c.fillStyle=g;c.beginPath();c.arc(x,y,R2,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1;c.stroke();
+    c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=.8;c.beginPath();c.arc(x,y,R2-1.2,Math.PI*.95,Math.PI*1.55);c.stroke()}
+  // labio de goma negra alrededor de cada tronera y sombra en la madera
+  for(const[x,y,r]of PV){g=c.createRadialGradient(x,y,r,x,y,r+12);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r+12,0,7);c.fill();
+    g=c.createRadialGradient(x+2,y+2,r-2,x,y,r+3.5);g.addColorStop(0,'#000');g.addColorStop(.8,'#141414');g.addColorStop(1,'#2a2a2a');c.fillStyle=g;c.beginPath();c.arc(x,y,r+3.5,0,7);c.fill()}
+  c.restore();
+  // diamantes
+  const dia=(x,y)=>{c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(x+.6,y+.8,2.6,0,7);c.fill();g=c.createRadialGradient(x-.8,y-.8,.3,x,y,2.6);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d8d0c0');c.fillStyle=g;c.beginPath();c.arc(x,y,2.4,0,7);c.fill()};
+  const dm=-(CB+M)/2;for(let i=1;i<4;i++){dia(W*i/4,dm);dia(W*i/4,H-dm)}for(let i=1;i<8;i++){if(i===4)continue;dia(dm,H*i/8);dia(W-dm,H*i/8)}
+  // paño: liso, con la luz de la lámpara en el centro
+  g=c.createRadialGradient(W/2,H/2,30,W/2,H/2,H*.6);g.addColorStop(0,P.pano0);g.addColorStop(.6,P.pano1);g.addColorStop(1,P.pano2);
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.globalAlpha=.035;for(let i=0;i<6000;i++){c.fillStyle=Math.random()<.5?'#000':'#fff';c.fillRect(Math.random()*W,Math.random()*H,1.2,1.2)}c.restore();
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1.2;c.beginPath();c.moveTo(0,KITCHEN);c.lineTo(W,KITCHEN);c.stroke();
+  // sombra de las bandas sobre el paño, solo a lo largo de ellas
+  const sm=(x0,y0,x1,y1)=>{g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,.38)');g.addColorStop(.4,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g},S2=10;
+  sm(0,0,0,S2);c.fillRect(PC,0,W-2*PC,S2);sm(0,H,0,H-S2);c.fillRect(PC,H-S2,W-2*PC,S2);
+  for(const[y0,y1]of[[PC,H/2-PS],[H/2+PS,H-PC]]){sm(0,0,S2,0);c.fillRect(0,y0,S2,y1-y0);sm(W,0,W-S2,0);c.fillRect(W-S2,y0,S2,y1-y0)}
+  // la garganta de cada tronera (entre la banda cortada y el hueco) es paño oscuro, no madera
+  c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.rect(W,0,-W,H);c.clip('evenodd');c.fillStyle='#0e4425';c.fillRect(-CB,-CB,W+2*CB,H+2*CB);c.restore();
+  // bandas (en 2D, debajo de las de 3D): del color del paño, un poco más claras
+  for(const s of CUSH){c.beginPath();c.moveTo(...s[0]);for(const q of s.slice(1))c.lineTo(...q);c.closePath();c.fillStyle=P.pano1;c.fill()}
 }
 // MESAS PULIDAS (se prueba primero en una, el Trono Dorado; cuando el dueño apruebe se pasa a las demás):
 // - la orilla del paño junto a las gomas se rehace con paño de un poco más adentro (borra rayitas, manchas y sombras
@@ -2116,7 +2169,7 @@ const wu=()=>{wd=null};wh.addEventListener('pointerup',wu);wh.addEventListener('
 
 $('view').addEventListener('click',()=>{view3d=!view3d;$('view').textContent='Vista: '+(view3d?'3D':'Arriba');hud()});
 window.allowedTacos=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE_T.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('taco:'+t));return r>0?[0,...st,tableForRank(r)]:[0,...st]};
-window.allowedThemes=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('mesa:'+t));return r>0?[0,...st,tableForRank(r)]:[0,...st]};
+window.allowedThemes=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('mesa:'+t));return r>0?[0,22,...st,tableForRank(r)]:[0,22,...st]};
 setTimeout(()=>{if(!allowedTacos().includes(tacoSel)){tacoSel=0;try{localStorage.setItem('billar_taco',0)}catch(_){}barCue()}},0);
 setTimeout(()=>{const ok=allowedThemes();if(!ok.includes(theme)){theme=0;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}},0);
 $('mesa').textContent=THEMES[theme].n;
@@ -2805,12 +2858,12 @@ const STORE_T=[{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
 function tacoSlot(k,label){return itCard(`data-c="${k}"`,tacoSel===k,`<div class="itcue" style="${tacoThumb(k)}"></div>`,'Taco '+esc(THEMES[k].n),label,'Toca para verlo en la mesa','#ffd23f')}
 function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue();if(typeof servidorUsar==='function')servidorUsar('taco:'+k)}
-function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return TSRC[k]?"background-image:url('img/mini_mesa_t"+k+".jpg')":'background:#2d4a7a'}
+function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+".jpg')":'background:#2d4a7a'}
 function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
 /* Tarjetas de la Tienda y la Colección (estilo futurista): esquinas cortadas, línea de luz arriba,
    esquineros brillantes y la cosa grande. La mesa sale en 3D, completa, con faldón y patas (CSS 3D sobre
    img/vista_mesa_tN.jpg, que se hace con herramientas/vista_mesa.py). */
-function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:TSRC[k]?"background-image:url('img/vista_mesa_t"+k+".jpg')":'background:'+T.top;
+function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('img/vista_mesa_t"+k+".jpg')":'background:'+T.top;
   return `<div class="m3d" style="--sk:${T.sk0};--sk2:${T.sk1}"><div class="m3p"><div class="m3top" style="${top}"></div><i class="m3f"></i><i class="m3r"></i><i class="m3g a"></i><i class="m3g b"></i><i class="m3g c"></i><i class="m3g d"></i></div><span class="m3sh"></span></div>`}
 function itCard(attr,on,vis,nombre,etiqueta,ver,color){return `<button class="it${on?' on':''}" ${attr} style="--g:${color||'#3fd0ff'}"><span class="itc a"></span><span class="itc b"></span>${on?'<span class="itok">EN USO</span>':''}<div class="itv">${vis}</div><div class="iti"><b>${nombre}</b><em>${on?'Ya lo tienes puesto':etiqueta}</em>${ver?`<span class="itver">${ver}</span>`:''}</div></button>`}
 const itProx=()=>`<div class="it prox"><div class="itv"><span class="itq">?</span></div><div class="iti"><b>Próximamente</b><em>Muy pronto en la tienda</em></div></div>`;
@@ -2848,7 +2901,7 @@ function cosasGrid(c){
   const ks=allowedThemes();
   if(c==='t'){$('cgrid').innerHTML=allowedTacos().map(k=>tacoSlot(k,k===0?'De todos · toca para usar':STORE_T.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
     $('cgrid').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;verTaco(+x.dataset.c,()=>cosasGrid('t'))};return}
-  $('cgrid').innerHTML=ks.map(k=>tableSlot(k,k===0?'De todos · toca para usar':STORE.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
+  $('cgrid').innerHTML=ks.map(k=>tableSlot(k,k===0||k===22?'De todos · toca para usar':STORE.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
   $('cgrid').onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>cosasGrid('m'))}}
 document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PANELS[b.dataset.p];$('mlist').hidden=true;$('mpanel').hidden=false;$('mdraw').classList.add('enp');$('mptitle').textContent=t;$('mpbody').innerHTML=f();
   if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
@@ -2892,7 +2945,7 @@ function guardarYo(){try{localStorage.setItem('billar_cuenta_yo',JSON.stringify(
 function cerrarCuentaLocal(){CUENTA.pase=null;CUENTA.yo=null;try{localStorage.removeItem('billar_pase');localStorage.removeItem('billar_cuenta_yo')}catch(_){}}
 const precioDe=obj=>PRECIOS[obj]?PRECIOS[obj].precio:0;
 // ¿es tuyo? gratis para todos, de tu corona, o comprado con tu cuenta
-function esMio(obj){if(obj==='mesa:0'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
+function esMio(obj){if(obj==='mesa:0'||obj==='mesa:22'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
   if((t==='mesa'||t==='taco')&&+v>=2&&+v<=6){let r=0;try{r=myRank()}catch(_){}return r>0&&tableForRank(r)===+v}
   return !!(CUENTA.yo&&CUENTA.yo.cosas.includes(obj))}
 const etiTienda=obj=>esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:'Precio cargando…';

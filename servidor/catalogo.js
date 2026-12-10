@@ -27,7 +27,7 @@ for (const x of TACOS) CATALOGO['taco:' + x.t] = { tipo: 'taco', n: x.n, precio:
 for (const x of MARCOS) CATALOGO['marco:' + x.id] = { tipo: 'marco', n: x.n, precio: x.p };
 
 // gratis para todos
-const GRATIS = new Set(['mesa:0', 'taco:0', 'marco:']);
+const GRATIS = new Set(['mesa:0', 'mesa:22', 'taco:0', 'marco:']);   // 22 = Clásica Pro (10 dic 2026)
 
 // Premios al ganar (iguales a los del juego): Jugar con la máquina Fácil/Normal/Difícil,
 // Buscar partida y Mapa de Reyes por nivel, y Guardián. Sin límite por ahora (decisión del dueño).
