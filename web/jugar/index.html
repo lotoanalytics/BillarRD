@@ -927,7 +927,7 @@ TSRC[0]='img/mesa_t0_b.jpg';
 CSRC[0]='img/taco_t0.webp';
 TSRC[7]='img/mesa_t7_b.jpg';
 TSRC[21]='img/mesa_t21_b.jpg';CSRC[21]='img/taco_t21.webp';
-TSRC[20]='img/mesa_t20_b.jpg';CSRC[20]='img/taco_t20.webp';
+TSRC[20]='img/mesa_t20_grok.jpg';CSRC[20]='img/taco_t20.webp';   // Pirata hecho sobre la base, agrandado 1.5 % parejo (10 dic 2026)
 TSRC[19]='img/mesa_t19_b.jpg';CSRC[19]='img/taco_t19.webp';
 TSRC[18]='img/mesa_t18_b.jpg';CSRC[18]='img/taco_t18.webp';
 TSRC[17]='img/mesa_t17_b.jpg';CSRC[17]='img/taco_t17.webp';
@@ -949,7 +949,7 @@ CSRC[2]='img/taco_t2.webp';
 TSRC[3]='img/mesa_t3_grok3.jpg';   // versión con la estrella sola en el centro (pedido del dueño, 10 dic 2026)
 CSRC[3]='img/taco_t3.webp';
 const TSLICE={21:{ox:[1,72,646,718],oy:[1,77,1194,1278],ring:['#fff0c0','#c9a24a','#6b4f14'],rim:'#0a1a0c'},
-  20:{ox:[4,90,622,714],oy:[11,100,1174,1258],ring:['#e8d8b0','#a08860','#4a3a22'],rim:'#1a1208'},
+  20:{completa:1,ox:[4,90,622,714],oy:[11,100,1174,1258],ring:['#e8d8b0','#a08860','#4a3a22'],rim:'#1a1208'},
   19:{ox:[2,63,655,717],oy:[3,64,1201,1265],ring:['#ffffff','#c3cad6','#5b6472'],rim:'#050505'},
   18:{ox:[1,81,640,719],oy:[1,85,1189,1279],ring:['#fff8ec','#e0cfae','#9a8462'],rim:'#3a2c1c'},
   17:{ox:[2,66,654,718],oy:[3,66,1206,1270],ring:['#ffffff','#c3cad6','#5b6472'],rim:'#050508'},
@@ -1106,7 +1106,7 @@ const THEMES=[{n:'Clásica',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top:'#1f5
   {n:'Amatista Real',wall:'#0c0614',sk0:'#3a2258',sk1:'#2a1842',top:'#3f2555',face:'#2f1b42',jaw:'#23142f'},
   {n:'Oro Esmeralda',wall:'#0a0803',sk0:'#6b5320',sk1:'#4a3a16',top:'#0f4121',face:'#0b3119',jaw:'#082412'},
   {n:'Guardián',wall:'#0a0b0e',sk0:'#4a2c18',sk1:'#3a2212',top:'#1c3156',face:'#15253f',jaw:'#0f1b2e'},
-  {n:'Dragón Rojo',wall:'#120303',sk0:'#3a1008',sk1:'#2a0b06',top:'#6a1418',face:'#4e0e12',jaw:'#3a0a0d'},{n:'Quisqueya',wall:'#040c1e',sk0:'#1b3d7a',sk1:'#12306a',top:'#a3222c',face:'#7e1820',jaw:'#5c1117'},{n:'Carnaval',wall:'#12061e',sk0:'#d0780f',sk1:'#b0620a',top:'#5e2c80',face:'#46205f',jaw:'#331648'},{n:'Cocodrilo',wall:'#0b0804',sk0:'#3e2616',sk1:'#2e1c10',top:'#33a25e',face:'#228448',jaw:'#1a6d3b'},{n:'Águila Real',wall:'#0d0705',sk0:'#4a2a18',sk1:'#3a2012',top:'#4a2e20',face:'#3a2318',jaw:'#2a1810'},{n:'Tiburón',wall:'#05080f',sk0:'#5a6270',sk1:'#454c58',top:'#1d3f78',face:'#163266',jaw:'#0f2450'},{n:'Volcán',wall:'#080504',sk0:'#3a2416',sk1:'#2a1a10',top:'#4a4c50',face:'#3a3c40',jaw:'#2a2c30'},{n:'Hielo',guia:[.04,.16,.34],wall:'#120d0a',sk0:'#3e2a1e',sk1:'#2e1f16',top:'#e8f2fa',face:'#c8dcec',jaw:'#a8c4dc'},{n:'León',wall:'#0a0603',sk0:'#5a3a14',sk1:'#4a2e10',top:'#6b4a24',face:'#5a3c1c',jaw:'#4a3016'},{n:'Cobra',wall:'#040604',sk0:'#1e2a1a',sk1:'#141e12',top:'#1a4a2c',face:'#123a22',jaw:'#0c2a18'},{n:'Neón Urbano',wall:'#030305',sk0:'#16161c',sk1:'#0e0e14',top:'#1c1c22',face:'#141418',jaw:'#0c0c10'},{n:'Playa Caribe',guia:[.02,.14,.24],wall:'#2a1f14',sk0:'#c8b090',sk1:'#a89070',top:'#2ab4c8',face:'#1e98ac',jaw:'#147a8c'},{n:'Diamante',wall:'#030303',sk0:'#1a1a1e',sk1:'#101014',top:'#1a1a1c',face:'#121214',jaw:'#0a0a0c'},{n:'Pirata',wall:'#0a0806',sk0:'#4a3a28',sk1:'#3a2c1e',top:'#1c2a4a',face:'#15203a',jaw:'#0f182c'},{n:'Jaguar',wall:'#06140a',sk0:'#c89a30',sk1:'#a07a20',top:'#1e6a30',face:'#165426',jaw:'#0f401c'},
+  {n:'Dragón Rojo',wall:'#120303',sk0:'#3a1008',sk1:'#2a0b06',top:'#6a1418',face:'#4e0e12',jaw:'#3a0a0d'},{n:'Quisqueya',wall:'#040c1e',sk0:'#1b3d7a',sk1:'#12306a',top:'#a3222c',face:'#7e1820',jaw:'#5c1117'},{n:'Carnaval',wall:'#12061e',sk0:'#d0780f',sk1:'#b0620a',top:'#5e2c80',face:'#46205f',jaw:'#331648'},{n:'Cocodrilo',wall:'#0b0804',sk0:'#3e2616',sk1:'#2e1c10',top:'#33a25e',face:'#228448',jaw:'#1a6d3b'},{n:'Águila Real',wall:'#0d0705',sk0:'#4a2a18',sk1:'#3a2012',top:'#4a2e20',face:'#3a2318',jaw:'#2a1810'},{n:'Tiburón',wall:'#05080f',sk0:'#5a6270',sk1:'#454c58',top:'#1d3f78',face:'#163266',jaw:'#0f2450'},{n:'Volcán',wall:'#080504',sk0:'#3a2416',sk1:'#2a1a10',top:'#4a4c50',face:'#3a3c40',jaw:'#2a2c30'},{n:'Hielo',guia:[.04,.16,.34],wall:'#120d0a',sk0:'#3e2a1e',sk1:'#2e1f16',top:'#e8f2fa',face:'#c8dcec',jaw:'#a8c4dc'},{n:'León',wall:'#0a0603',sk0:'#5a3a14',sk1:'#4a2e10',top:'#6b4a24',face:'#5a3c1c',jaw:'#4a3016'},{n:'Cobra',wall:'#040604',sk0:'#1e2a1a',sk1:'#141e12',top:'#1a4a2c',face:'#123a22',jaw:'#0c2a18'},{n:'Neón Urbano',wall:'#030305',sk0:'#16161c',sk1:'#0e0e14',top:'#1c1c22',face:'#141418',jaw:'#0c0c10'},{n:'Playa Caribe',guia:[.02,.14,.24],wall:'#2a1f14',sk0:'#c8b090',sk1:'#a89070',top:'#2ab4c8',face:'#1e98ac',jaw:'#147a8c'},{n:'Diamante',wall:'#030303',sk0:'#1a1a1e',sk1:'#101014',top:'#1a1a1c',face:'#121214',jaw:'#0a0a0c'},{n:'Pirata',wall:'#0a0806',sk0:'#4a3a28',sk1:'#3a2c1e',top:'#185d78',face:'#124a60',jaw:'#0d3849'},{n:'Jaguar',wall:'#06140a',sk0:'#c89a30',sk1:'#a07a20',top:'#1e6a30',face:'#165426',jaw:'#0f401c'},
   {n:'Clásica Pro',wall:'#1a0b04',sk0:'#4e2510',sk1:'#3a1a0b',top:'#33a25e',face:'#228448',jaw:'#1a6d3b'}];
 function buildTable(){needImgs(tableTheme);
   for(const s of STAT)gl.deleteBuffer(s.b);STAT.length=0;if(tableTex)gl.deleteTexture(tableTex);
@@ -3077,12 +3077,12 @@ const STORE_T=[{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
 function tacoSlot(k,label){return itCard(`data-c="${k}"`,tacoSel===k,`<div class="itcue" style="${tacoThumb(k)}"></div>`,'Taco '+esc(THEMES[k].n),label,'Toca para verlo en la mesa','#ffd23f')}
 function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue();if(typeof servidorUsar==='function')servidorUsar('taco:'+k)}
-function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_grok':k===3?'_grok3':k===4||k===5||k===6||k===10?'_grok':'')+".jpg')":'background:#2d4a7a'}
+function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_grok':k===3?'_grok3':k===4||k===5||k===6||k===10||k===20?'_grok':'')+".jpg')":'background:#2d4a7a'}
 function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
 /* Tarjetas de la Tienda y la Colección (estilo futurista): esquinas cortadas, línea de luz arriba,
    esquineros brillantes y la cosa grande. La mesa sale en 3D, completa, con faldón y patas (CSS 3D sobre
    img/vista_mesa_tN.jpg, que se hace con herramientas/vista_mesa.py). */
-function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('img/vista_mesa_t"+k+(k===2?'_grok':k===3?'_grok3':k===4||k===5||k===6||k===10?'_grok':'')+".jpg')":'background:'+T.top;
+function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('img/vista_mesa_t"+k+(k===2?'_grok':k===3?'_grok3':k===4||k===5||k===6||k===10||k===20?'_grok':'')+".jpg')":'background:'+T.top;
   return `<div class="m3d" style="--sk:${T.sk0};--sk2:${T.sk1}"><div class="m3p"><div class="m3top" style="${top}"></div><i class="m3f"></i><i class="m3r"></i><i class="m3g a"></i><i class="m3g b"></i><i class="m3g c"></i><i class="m3g d"></i></div><span class="m3sh"></span></div>`}
 function itCard(attr,on,vis,nombre,etiqueta,ver,color){return `<button class="it${on?' on':''}" ${attr} style="--g:${color||'#3fd0ff'}"><span class="itc a"></span><span class="itc b"></span>${on?'<span class="itok">EN USO</span>':''}<div class="itv">${vis}</div><div class="iti"><b>${nombre}</b><em>${on?'Ya lo tienes puesto':etiqueta}</em>${ver?`<span class="itver">${ver}</span>`:''}</div></button>`}
 const itProx=()=>`<div class="it prox"><div class="itv"><span class="itq">?</span></div><div class="iti"><b>Próximamente</b><em>Muy pronto en la tienda</em></div></div>`;
