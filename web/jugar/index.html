@@ -1110,14 +1110,15 @@ function buildTable(){needImgs(tableTheme);
   // TRONERAS DE VERDAD: el paño lleva el hueco abierto (transparente) y debajo hay un tubo con profundidad;
   // así desde arriba se ve UN solo hueco limpio y en 3D se ve la bolsa hacia abajo, no una mancha pintada
   tableTex=texFrom(cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c);
-    c.globalCompositeOperation='destination-out';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r-.5,0,7);c.fill()}}),true);
+    c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle='#000';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r-.5,0,7);c.fill()}}),true);
   const T=THEMES[tableTheme],RT=20,BOT=-55,HONDO=-36;
   const felt=[];addQuad(felt,tv5(-M,-M,0),tv5(W+M,-M,0),tv5(W+M,H+M,0),tv5(-M,H+M,0));staticItem(felt,[1,1,1,1],tableTex,.5);
   const rail=[];const band=(x0,y0,x1,y1)=>addQuad(rail,tv5(x0,y0,RT),tv5(x1,y0,RT),tv5(x1,y1,RT),tv5(x0,y1,RT));
   band(-M,-M,W+M,-CB);band(-M,H+CB,W+M,H+M);band(-M,-CB,-CB,H+CB);band(W+CB,-CB,W+M,H+CB);
+  // (al cortar los huecos se pone pintura opaca: si no, el corte usaba la última pintura de la mesa, a veces transparente, y no abría el hueco)
   // la madera levantada lleva las troneras abiertas (si no, su hueco pintado no coincide con el de abajo al verlo en perspectiva)
   if(railTex)gl.deleteTexture(railTex);
-  railTex=texFrom(cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c);c.globalCompositeOperation='destination-out';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}),true);
+  railTex=texFrom(cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c);c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle='#000';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}),true);
   staticItem(rail,[1,1,1,1],railTex,.5);
   // la bolsa de cada tronera: pared que baja desde la madera (solo por detrás de las gomas) y desde el paño hasta el fondo,
   // con un degradado (cuero oscuro arriba → negro abajo) y un fondo negro
@@ -1386,6 +1387,13 @@ function rubi(c,x,y,r){let g=c.createRadialGradient(x,y,r*.6,x,y,r*1.75);g.addCo
   c.fillStyle=oroGrad(c,x-r*1.4,y-r*1.4,x+r*1.4,y+r*1.4);c.beginPath();c.ellipse(x,y,r*1.4,r*1.1,0,0,7);c.fill();c.strokeStyle='rgba(60,35,5,.7)';c.lineWidth=.4;c.stroke();
   g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,'#ff8c8c');g.addColorStop(.35,'#d3122a');g.addColorStop(.8,'#6a0410');g.addColorStop(1,'#2a0006');
   c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,r*.75,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(x-r*.35,y-r*.3,r*.22,r*.13,-.6,0,7);c.fill()}
+// (10 dic 2026) Alrededor de cada hueco, sobre el paño: sombra suave redonda y labio de goma oscuro, como en 8 Ball Pool.
+// Así el hueco se ve redondo completo (antes el labio solo salía en la madera y en el paño quedaba una línea).
+function bocasRedondas(c){c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.clip();
+  for(const[x,y,r]of PV){let g=c.createRadialGradient(x,y,r,x,y,r+13);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(.45,'rgba(0,0,0,.16)');g.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=g;c.beginPath();c.arc(x,y,r+13,0,7);c.fill();
+    g=c.createRadialGradient(x+1.5,y+1.5,r-1,x,y,r+3);g.addColorStop(0,'#050505');g.addColorStop(.75,'#161616');g.addColorStop(1,'rgba(30,30,30,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r+3,0,7);c.fill()}
+  c.restore()}
 function drawTableTrono(c){const T=TSLICE[2];let g;
   // madera de nogal oscuro con vetas, poros y barniz
   c.save();rr(c,-M,-M,W+2*M,H+2*M,16);c.clip();
@@ -1452,6 +1460,7 @@ function drawTableTrono(c){const T=TSLICE[2];let g;
   const sm=(x0,y0,x1,y1)=>{g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.4,'rgba(0,0,0,.1)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g},S2=9;
   sm(0,0,0,S2);c.fillRect(PC,0,W-2*PC,S2);sm(0,H,0,H-S2);c.fillRect(PC,H-S2,W-2*PC,S2);
   for(const[y0,y1]of[[PC,H/2-PS],[H/2+PS,H-PC]]){sm(0,0,S2,0);c.fillRect(0,y0,S2,y1-y0);sm(W,0,W-S2,0);c.fillRect(W-S2,y0,S2,y1-y0)}
+  bocasRedondas(c);
 }
 function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a',made1:'#4e2510',met0:'#f2f4f7',met1:'#a9afb8',met2:'#5d636c'};let g;
   // madera
@@ -1507,6 +1516,7 @@ function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a
   // la garganta de cada tronera (entre la banda cortada y el hueco) es paño oscuro, no madera
   // bandas (en 2D, debajo de las de 3D): del color del paño, un poco más claras
   for(const s of CUSH){c.beginPath();c.moveTo(...s[0]);for(const q of s.slice(1))c.lineTo(...q);c.closePath();c.fillStyle=P.pano1;c.fill()}
+  bocasRedondas(c);
 }
 // MESAS PULIDAS (se prueba primero en una, el Trono Dorado; cuando el dueño apruebe se pasa a las demás):
 // - la orilla del paño junto a las gomas se rehace con paño de un poco más adentro (borra rayitas, manchas y sombras
@@ -2259,7 +2269,8 @@ function render(now){
   const mine=G.state==='aim'&&G.turn===0,aiming=(mine||(G.state==='ai'&&G.aiAnim)||(G.state==='rival'&&G.online&&G.online.veo))&&!cue.in;
   gl.depthMask(false);
   if(mine&&G.ballInHand){
-    if(G.kitchen){const k=[],q=(x,y)=>[...wp(x,y,.4),0,0];/* sin tapar las troneras de las esquinas */addQuad(k,q(0,KITCHEN),q(W,KITCHEN),q(W,H-30),q(0,H-30));addQuad(k,q(30,H-30),q(W-30,H-30),q(W-30,H),q(30,H));k.push(q(0,H-30),q(30,H-30),q(30,H),q(W,H-30),q(W-30,H),q(W-30,H-30));tris(k,[1,1,1,.08],null)}
+    if(G.kitchen){const k=[],q=(x,y)=>[...wp(x,y,.4),0,0];/* sin tapar las troneras: las esquinas se cortan en diagonal por la boca */
+      addQuad(k,q(0,KITCHEN),q(W,KITCHEN),q(W,H-PC),q(0,H-PC));addQuad(k,q(0,H-PC),q(W,H-PC),q(W-PC,H),q(PC,H));tris(k,[1,1,1,.08],null)}
     const f=[],o=[];for(let i=0;i<40;i++){const a1=i/40*6.2832,a2=(i+1)/40*6.2832,c=wp(cue.x,cue.y,.5);
       f.push([...c,0,0],[...wp(cue.x+Math.cos(a1)*R*3,cue.y+Math.sin(a1)*R*3,.5),0,0],[...wp(cue.x+Math.cos(a2)*R*3,cue.y+Math.sin(a2)*R*3,.5),0,0]);
       flatLine(o,cue.x+Math.cos(a1)*R*3,cue.y+Math.sin(a1)*R*3,cue.x+Math.cos(a2)*R*3,cue.y+Math.sin(a2)*R*3,1.3,.6)}
