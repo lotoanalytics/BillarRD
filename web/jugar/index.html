@@ -898,7 +898,7 @@ const W=500,H=1000,M=55,R=13;   // M: ancho de la madera (55 desde el 10 dic 202
 const PC=37,PS=30,CB=19;
 const MESA_PULIDA=new Set([]);   // (ya no se usa: el Trono Dorado pasó a FORMA)
 const FORMA=new Set([]);   // (10 dic 2026: el Trono Dorado pasó a dibujarse por código, drawTableTrono)   // mesas con la forma de la Clásica Pro y el diseño de su imagen encima (10 dic 2026: primero el Trono Dorado)
-const esForma=k=>k===22||k===2||FORMA.has(k);   // mesas con el pulido nuevo (ver pulirMesa); cuando el dueño apruebe se agregan las demás
+const esForma=k=>k===22||k===2||FORMA.has(k)||!!(TSLICE[k]&&TSLICE[k].completa);   // mesas con el pulido nuevo (ver pulirMesa); cuando el dueño apruebe se agregan las demás
 const PV_C=[-15,32],PV_M=[-27,25];   // tronera de esquina: corrimiento del centro y radio; del medio: x del centro y radio
 const JC=PV_C[0]+Math.sqrt(PV_C[1]**2-(-CB-PV_C[0])**2),JM=Math.sqrt(PV_M[1]**2-(-CB-PV_M[0])**2);   // donde la goma toca el hueco
 const COL={1:'#f7c51e',2:'#1f55d6',3:'#e02b2b',4:'#6c2bd9',5:'#f7801c',6:'#13883a',7:'#8a1f1f',8:'#151515'};
@@ -945,7 +945,7 @@ TSRC[6]='img/mesa_t6_b.jpg';CSRC[6]='img/taco_t6.webp';
 TSRC[5]='img/mesa_t5_b.jpg';CSRC[5]='img/taco_t5.webp';
 TSRC[4]='img/mesa_t4_b.jpg';CSRC[4]='img/taco_t4.webp';
 TSRC[2]='img/mesa_t2_grok.jpg';   // imagen de Grok hecha sobre nuestra mesa exportada (cae en su sitio), 10 dic 2026   // imagen hecha a la medida de la mesa (10 dic 2026)CSRC[2]='img/taco_t2.webp';
-TSRC[3]='img/mesa_t3_b.jpg';CSRC[3]='img/taco_t3.webp';
+TSRC[3]='img/mesa_t3_grok.jpg';CSRC[3]='img/taco_t3.webp';
 const TSLICE={21:{ox:[1,72,646,718],oy:[1,77,1194,1278],ring:['#fff0c0','#c9a24a','#6b4f14'],rim:'#0a1a0c'},
   20:{ox:[4,90,622,714],oy:[11,100,1174,1258],ring:['#e8d8b0','#a08860','#4a3a22'],rim:'#1a1208'},
   19:{ox:[2,63,655,717],oy:[3,64,1201,1265],ring:['#ffffff','#c3cad6','#5b6472'],rim:'#050505'},
@@ -962,7 +962,7 @@ const TSLICE={21:{ox:[1,72,646,718],oy:[1,77,1194,1278],ring:['#fff0c0','#c9a24a
   7:{ox:[5,78,642,715],oy:[7,88,1178,1265],ring:['#ffe7a8','#c9963a','#5a3510'],rim:'#2a0606'},
   0:{ox:[3,63,656,717],oy:[3,65,1211,1277],ring:['#ffffff','#c9ced6','#6d737d'],rim:'#1a0d08'},
   2:{completa:1,ring:['#fff3c4','#d8a63e','#6e4a10'],rim:'#3a2a10'},   // nariz: el paño de la imagen empieza donde empieza el paño de juego
-  3:{ox:[4,67,652,714],oy:[5,65,1207,1270],ring:['#ffffff','#c3cad6','#5b6472'],rim:'#1d2a44',glow:'#4aa3ff'},
+  3:{completa:1,ox:[4,67,652,714],oy:[5,65,1207,1270],ring:['#ffffff','#c3cad6','#5b6472'],rim:'#1d2a44',glow:'#4aa3ff'},
   4:{ox:[4,64,653,715],oy:[5,65,1202,1262],ring:['#ffffff','#c3c8d0','#5b6070'],rim:'#1a0f2a'},
   5:{ox:[5,63,655,713],oy:[5,67,1207,1267],ring:['#fff0c0','#c9a24a','#6b4f14'],rim:'#1f1606'},
   6:{ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#ffffff','#c9ced6','#6d737d'],rim:'#141a22'}};
@@ -1006,7 +1006,8 @@ const CUSH=[[[JC,-CB],[W-JC,-CB],[W-PC,0],[PC,0]],[[PC,H],[W-PC,H],[W-JC,H+CB],[
 function drawTable(c){
   if(tableTheme===1)return drawTableFut(c);
   if(tableTheme===22)return drawTablePro(c);
-  if(tableTheme===2){const I=TIMG[2];return I&&I.complete&&I.naturalWidth?drawTableForma(c,2):drawTableTrono(c)}   // si la imagen no ha llegado, el dibujo por código
+  if(tableTheme===2){const I=TIMG[2];return I&&I.complete&&I.naturalWidth?drawTableForma(c,2):drawTableTrono(c)}
+  if(TSLICE[tableTheme]&&TSLICE[tableTheme].completa)return drawTableForma(c,tableTheme);   // mesas hechas por Grok sobre la base (10 dic 2026)   // si la imagen no ha llegado, el dibujo por código
   if(FORMA.has(tableTheme))return drawTableForma(c,tableTheme);
   if(TSLICE[tableTheme])return drawTableImg(c,tableTheme);
   c.save();
@@ -1099,7 +1100,7 @@ const tv5=(x,y,h)=>[...wp(x,y,h),...uvOf(x,y)];
 const THEMES=[{n:'Clásica',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top:'#1f5a36',face:'#164829',jaw:'#0f361e'},
   {n:'Futurista',wall:'#05070a',sk0:'#14171c',sk1:'#0e1014',top:'#2a3d58',face:'#1a2840',jaw:'#121d30'},
   {n:'Trono Dorado',wall:'#140c02',sk0:'#2e1d0e',sk1:'#22150a',top:'#1a5e3b',face:'#134a2e',jaw:'#0f3d26'},
-  {n:'Platino Real',wall:'#05080f',sk0:'#9aa3b2',sk1:'#6f7888',top:'#1f4fb0',face:'#173e8c',jaw:'#0f2c66'},
+  {n:'Platino Real',wall:'#05080f',sk0:'#9aa3b2',sk1:'#6f7888',top:'#0a2f7a',face:'#08255f',jaw:'#061c49'},
   {n:'Amatista Real',wall:'#0c0614',sk0:'#3a2258',sk1:'#2a1842',top:'#4a2a7a',face:'#3a1f62',jaw:'#2a1548'},
   {n:'Oro Esmeralda',wall:'#0a0803',sk0:'#6b5320',sk1:'#4a3a16',top:'#1d5a35',face:'#144428',jaw:'#0d321d'},
   {n:'Guardián',wall:'#0a0b0e',sk0:'#4a2c18',sk1:'#3a2212',top:'#3a4a5e',face:'#2c3a4c',jaw:'#202c3a'},
@@ -3074,12 +3075,12 @@ const STORE_T=[{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
 function tacoSlot(k,label){return itCard(`data-c="${k}"`,tacoSel===k,`<div class="itcue" style="${tacoThumb(k)}"></div>`,'Taco '+esc(THEMES[k].n),label,'Toca para verlo en la mesa','#ffd23f')}
 function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue();if(typeof servidorUsar==='function')servidorUsar('taco:'+k)}
-function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_grok':'')+".jpg')":'background:#2d4a7a'}
+function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2||k===3?'_grok':'')+".jpg')":'background:#2d4a7a'}
 function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
 /* Tarjetas de la Tienda y la Colección (estilo futurista): esquinas cortadas, línea de luz arriba,
    esquineros brillantes y la cosa grande. La mesa sale en 3D, completa, con faldón y patas (CSS 3D sobre
    img/vista_mesa_tN.jpg, que se hace con herramientas/vista_mesa.py). */
-function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('img/vista_mesa_t"+k+(k===2?'_grok':'')+".jpg')":'background:'+T.top;
+function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('img/vista_mesa_t"+k+(k===2||k===3?'_grok':'')+".jpg')":'background:'+T.top;
   return `<div class="m3d" style="--sk:${T.sk0};--sk2:${T.sk1}"><div class="m3p"><div class="m3top" style="${top}"></div><i class="m3f"></i><i class="m3r"></i><i class="m3g a"></i><i class="m3g b"></i><i class="m3g c"></i><i class="m3g d"></i></div><span class="m3sh"></span></div>`}
 function itCard(attr,on,vis,nombre,etiqueta,ver,color){return `<button class="it${on?' on':''}" ${attr} style="--g:${color||'#3fd0ff'}"><span class="itc a"></span><span class="itc b"></span>${on?'<span class="itok">EN USO</span>':''}<div class="itv">${vis}</div><div class="iti"><b>${nombre}</b><em>${on?'Ya lo tienes puesto':etiqueta}</em>${ver?`<span class="itver">${ver}</span>`:''}</div></button>`}
 const itProx=()=>`<div class="it prox"><div class="itv"><span class="itq">?</span></div><div class="iti"><b>Próximamente</b><em>Muy pronto en la tienda</em></div></div>`;
