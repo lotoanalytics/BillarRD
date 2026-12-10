@@ -14,7 +14,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist'])
     pg=b.new_page(viewport={'width':740,'height':360})
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
-    pg.goto('http://127.0.0.1:%d/jugar/'%port)
+    pg.add_init_script("sessionStorage.setItem('billar_sincuenta','1')");pg.goto('http://127.0.0.1:%d/jugar/'%port)
     pg.evaluate("localStorage.setItem('billar_prov','Santiago')");pg.reload();pg.wait_for_timeout(1500)
     def empezar():
         if modo=='facil':pg.evaluate("document.getElementById('diff').value=0;homePlay.ok=true;homePlay()")

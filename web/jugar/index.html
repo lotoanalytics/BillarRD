@@ -888,20 +888,25 @@ const W=500,H=1000,M=40,R=13;
 /* TRONERAS: una sola geometría para el dibujo y para la física (así la bola entra donde se ve el hueco).
    Esquinas: la goma termina a PC=36 de la esquina (boca de ~2 bolas) y la quijada baja a 45° hasta el hueco.
    Medio: la goma termina a PS=27 del centro (boca de ~2 bolas) y la quijada se cierra un poco hacia el hueco.
-   Hueco de esquina: centro (-4.25,-4.25) radio 28. Hueco del medio: centro (-14, H/2) radio 20.
+   (10 dic 2026, pedido del dueño comparando con 8 Ball Pool) Gomas más anchas (CB=18) y huecos MÁS ADENTRO de la esquina:
+   esquina centro (-11,-11) radio 27, boca de 39 por lado (~2.1 bolas); medio centro (-19, H/2) radio 20, boca ±30 (el hueco llega justo a la orilla de la mesa).
+   Las quijadas van de la nariz de la goma hasta donde la goma toca el hueco (JC esquina, JM medio).
    La bola cae cuando su centro pasa por encima del borde del hueco (radio menos 1). */
-const PC=36,PS=27,CB=14;
+const PC=39,PS=30,CB=18;
+const PV_C=[-11,27],PV_M=[-19,20];   // tronera de esquina: corrimiento del centro y radio; del medio: x del centro y radio
+const JC=PV_C[0]+Math.sqrt(PV_C[1]**2-(-CB-PV_C[0])**2),JM=Math.sqrt(PV_M[1]**2-(-CB-PV_M[0])**2);   // donde la goma toca el hueco
 const COL={1:'#f7c51e',2:'#1f55d6',3:'#e02b2b',4:'#6c2bd9',5:'#f7801c',6:'#13883a',7:'#8a1f1f',8:'#151515'};
 const colOf=n=>COL[n>8?n-8:n];
 const RGB={};for(let n=0;n<16;n++){const h=n===0?'#f4f1e8':colOf(n);RGB[n]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
-const POCK=[{x:-4,y:-4},{x:W+4,y:-4},{x:-9,y:H/2,s:1},{x:W+9,y:H/2,s:1},{x:-4,y:H+4},{x:W+4,y:H+4}];
-const PV=[[-4.25,-4.25,28],[W+4.25,-4.25,28],[-14,H/2,20],[W+14,H/2,20],[-4.25,H+4.25,28],[W+4.25,H+4.25,28]];
+const POCK=[{x:-3,y:-3},{x:W+3,y:-3},{x:-8,y:H/2,s:1},{x:W+8,y:H/2,s:1},{x:-3,y:H+3},{x:W+3,y:H+3}];
+const PV=[[PV_C[0],PV_C[0],PV_C[1]],[W-PV_C[0],PV_C[0],PV_C[1]],[PV_M[0],H/2,PV_M[1]],[W-PV_M[0],H/2,PV_M[1]],[PV_C[0],H-PV_C[0],PV_C[1]],[W-PV_C[0],H-PV_C[0],PV_C[1]]];
 const HOYO=PV.map(([x,y,r])=>({x,y,k2:Math.pow(r-1,2)}));
 // gomas (bordes donde rebota la bola): la nariz y las dos quijadas de cada tramo, en el plano de la mesa
 const SEG=(()=>{const L=[],add=(a,b)=>L.push([a[0],a[1],b[0],b[1]]),mx=p=>[W-p[0],p[1]],my=p=>[p[0],H-p[1]];
-  const top=[[[PC,0],[W-PC,0]],[[PC,0],[PC-18,-18]],[[W-PC,0],[W-PC+18,-18]]];
+  const ext=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];   // alarga la quijada un poco hacia adentro del hueco
+  const top=[[[PC,0],[W-PC,0]],[[PC,0],ext([PC,0],[JC,-CB],1.25)],[[W-PC,0],ext([W-PC,0],[W-JC,-CB],1.25)]];
   top.forEach(([a,b])=>{add(a,b);add(my(a),my(b))});
-  const izq=[[[0,PC],[0,H/2-PS]],[[0,PC],[-18,PC-18]],[[0,H/2-PS],[-18,H/2-18]]];
+  const izq=[[[0,PC],[0,H/2-PS]],[[0,PC],ext([0,PC],[-CB,JC],1.25)],[[0,H/2-PS],ext([0,H/2-PS],[-CB,H/2-JM],1.25)]];
   izq.forEach(([a,b])=>{add(a,b);add(mx(a),mx(b));add(my(a),my(b));add(mx(my(a)),mx(my(b)))});
   return L.map(([ax,ay,bx,by])=>{const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;return{ax,ay,dx,dy,l2}})})();
 const KITCHEN=H*.75;
@@ -989,9 +994,9 @@ for(let n=1;n<16;n++){const c=document.createElement('canvas');c.width=c.height=
 
 /* ---------- mesa ---------- */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-const CUSH=[[[PC-CB,-CB],[W-PC+CB,-CB],[W-PC,0],[PC,0]],[[PC,H],[W-PC,H],[W-PC+CB,H+CB],[PC-CB,H+CB]],
-  [[-CB,PC-CB],[0,PC],[0,H/2-PS],[-CB,H/2-20]],[[-CB,H/2+20],[0,H/2+PS],[0,H-PC],[-CB,H-PC+CB]],
-  [[W,PC],[W+CB,PC-CB],[W+CB,H/2-20],[W,H/2-PS]],[[W,H/2+PS],[W+CB,H/2+20],[W+CB,H-PC+CB],[W,H-PC]]];
+const CUSH=[[[JC,-CB],[W-JC,-CB],[W-PC,0],[PC,0]],[[PC,H],[W-PC,H],[W-JC,H+CB],[JC,H+CB]],
+  [[-CB,JC],[0,PC],[0,H/2-PS],[-CB,H/2-JM]],[[-CB,H/2+JM],[0,H/2+PS],[0,H-PC],[-CB,H-JC]],
+  [[W,PC],[W+CB,JC],[W+CB,H/2-JM],[W,H/2-PS]],[[W,H/2+PS],[W+CB,H/2+JM],[W+CB,H-JC],[W,H-PC]]];
 function drawTable(c){
   if(tableTheme===1)return drawTableFut(c);
   if(TSLICE[tableTheme])return drawTableImg(c,tableTheme);
@@ -1004,13 +1009,13 @@ function drawTable(c){
   c.restore();
   c.strokeStyle='#ffffff30';c.lineWidth=2;rr(c,-M+3,-M+3,W+2*M-6,H+2*M-6,27);c.stroke();
   c.fillStyle='#3b1506';c.fillRect(-17,-17,W+34,H+34);
-  c.fillStyle='#16743a';c.fillRect(-14,-14,W+28,H+28);
+  c.fillStyle='#16743a';c.fillRect(-CB,-CB,W+2*CB,H+2*CB);
   g=c.createRadialGradient(W/2,H/2,40,W/2,H/2,H*.62);g.addColorStop(0,'#3dbb68');g.addColorStop(.6,'#259a4c');g.addColorStop(1,'#187a3a');
   c.fillStyle=g;c.fillRect(0,0,W,H);
   c.save();c.globalAlpha=.03;for(let i=0;i<2500;i++){c.fillStyle=Math.random()<.5?'#000':'#fff';c.fillRect(Math.random()*W,Math.random()*H,2,2)}c.restore();
   c.strokeStyle='#ffffff30';c.lineWidth=1.5;c.beginPath();c.moveTo(0,KITCHEN);c.lineTo(W,KITCHEN);c.stroke();
   c.fillStyle='#ffffff50';c.beginPath();c.arc(W/2,H*.27,3,0,7);c.fill();c.beginPath();c.arc(W/2,KITCHEN,3,0,7);c.fill();
-  c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,30);c.rect(W+14,-14,-W-28,H+28);c.clip('evenodd');
+  c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,30);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');
   for(const[x,y,r]of PV){g=c.createRadialGradient(x-6,y-6,2,x,y,r+12);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#c9ced6');g.addColorStop(1,'#6d737d');
     c.fillStyle=g;c.beginPath();c.arc(x,y,r+11,0,7);c.fill();c.strokeStyle='#0005';c.lineWidth=1.5;c.stroke()}
   c.restore();
@@ -1096,7 +1101,7 @@ function buildTable(){needImgs(tableTheme);
   const T=THEMES[tableTheme],RT=20,BOT=-55,HONDO=-36;
   const felt=[];addQuad(felt,tv5(-M,-M,0),tv5(W+M,-M,0),tv5(W+M,H+M,0),tv5(-M,H+M,0));staticItem(felt,[1,1,1,1],tableTex,.5);
   const rail=[];const band=(x0,y0,x1,y1)=>addQuad(rail,tv5(x0,y0,RT),tv5(x1,y0,RT),tv5(x1,y1,RT),tv5(x0,y1,RT));
-  band(-M,-M,W+M,-14);band(-M,H+14,W+M,H+M);band(-M,-14,-14,H+14);band(W+14,-14,W+M,H+14);
+  band(-M,-M,W+M,-CB);band(-M,H+CB,W+M,H+M);band(-M,-CB,-CB,H+CB);band(W+CB,-CB,W+M,H+CB);
   // la madera levantada lleva las troneras abiertas (si no, su hueco pintado no coincide con el de abajo al verlo en perspectiva)
   if(railTex)gl.deleteTexture(railTex);
   railTex=texFrom(cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c);c.globalCompositeOperation='destination-out';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}),true);
@@ -1108,13 +1113,13 @@ function buildTable(){needImgs(tableTheme);
     for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,am=(a0+a1)/2,mx=x+Math.cos(am)*r,my=y+Math.sin(am)*r;
       const p0=[x+Math.cos(a0)*r,y+Math.sin(a0)*r],p1=[x+Math.cos(a1)*r,y+Math.sin(a1)*r],u0=i/N,u1=(i+1)/N;
       const q=(h0,h1)=>addQuad(tubo,[...wp(p0[0],p0[1],h0),u0,vh(h0)],[...wp(p1[0],p1[1],h0),u1,vh(h0)],[...wp(p1[0],p1[1],h1),u1,vh(h1)],[...wp(p0[0],p0[1],h1),u0,vh(h1)]);
-      if(mx<-14||mx>W+14||my<-14||my>H+14)q(RT,0);
+      if(mx<-CB||mx>W+CB||my<-CB||my>H+CB)q(RT,0);
       q(0,HONDO);
       fondo.push([...wp(x,y,HONDO),0,0],[...wp(p0[0],p0[1],HONDO),0,0],[...wp(p1[0],p1[1],HONDO),0,0])}}
   staticItem(tubo,[1,1,1,1],bolsaTex,0);staticItem(fondo,hexC('#010101'),null,0);
   const wall=[];const vq=(x0,y0,x1,y1,h0,h1)=>addQuad(wall,[...wp(x0,y0,h0),0,0],[...wp(x1,y1,h0),0,0],[...wp(x1,y1,h1),0,0],[...wp(x0,y0,h1),0,0]);
-  vq(PC-CB,-CB,W-PC+CB,-CB,0,RT);vq(PC-CB,H+CB,W-PC+CB,H+CB,0,RT);
-  for(const xx of[-CB,W+CB]){vq(xx,PC-CB,xx,H/2-20,0,RT);vq(xx,H/2+20,xx,H-PC+CB,0,RT)}staticItem(wall,hexC(T.wall),null,0);
+  vq(JC,-CB,W-JC,-CB,0,RT);vq(JC,H+CB,W-JC,H+CB,0,RT);
+  for(const xx of[-CB,W+CB]){vq(xx,JC,xx,H/2-JM,0,RT);vq(xx,H/2+JM,xx,H-JC,0,RT)}staticItem(wall,hexC(T.wall),null,0);
   const skirt=(o,h0,h1,k)=>{const a=[],b=[],q=(L,x0,y0,x1,y1)=>addQuad(L,[...wp(x0,y0,h0),0,0],[...wp(x1,y1,h0),0,0],[...wp(x1,y1,h1),0,0],[...wp(x0,y0,h1),0,0]);
     q(a,-M+8,H+M+o,W+M-8,H+M+o);q(a,-M+8,-M-o,W+M-8,-M-o);q(b,-M-o,-M+8,-M-o,H+M-8);q(b,W+M+o,-M+8,W+M+o,H+M-8);return[a,b]};
   const[s0,s1]=skirt(0,RT,BOT);staticItem(s0,hexC(T.sk0),null,0);staticItem(s1,hexC(T.sk1),null,0);
@@ -1218,7 +1223,7 @@ function drawTableFut(c){
   let g=c.createLinearGradient(-M,-M,W+M,H+M);g.addColorStop(0,'#fff0b8');g.addColorStop(.3,'#d9a83c');g.addColorStop(.6,'#f6d27a');g.addColorStop(1,'#a87a22');
   c.strokeStyle=g;c.lineWidth=3.5;rr(c,-M+2,-M+2,W+2*M-4,H+2*M-4,28);c.stroke();
   c.fillStyle='#0a0d12';c.fillRect(-17,-17,W+34,H+34);
-  c.fillStyle='#16223a';c.fillRect(-14,-14,W+28,H+28);
+  c.fillStyle='#16223a';c.fillRect(-CB,-CB,W+2*CB,H+2*CB);
   g=c.createRadialGradient(W/2,H/2,40,W/2,H/2,H*.62);g.addColorStop(0,'#33496a');g.addColorStop(.6,'#24364f');g.addColorStop(1,'#18253a');
   c.fillStyle=g;c.fillRect(0,0,W,H);
   c.save();c.globalAlpha=.035;for(let i=0;i<2500;i++){c.fillStyle=Math.random()<.5?'#000':'#fff';c.fillRect(Math.random()*W,Math.random()*H,2,2)}c.restore();
@@ -1237,7 +1242,7 @@ function drawTableFut(c){
   c.lineWidth=1.4;for(const[a,b,d,e]of[[30,H*.12,30,H*.38],[W-30,H*.12,W-30,H*.38],[30,H*.62,30,H*.88],[W-30,H*.62,W-30,H*.88]])L(a,b,d,e);
   c.restore();
   // troneras doradas
-  c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,30);c.rect(W+14,-14,-W-28,H+28);c.clip('evenodd');
+  c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,30);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');
   for(const[x,y,r]of PV){g=c.createRadialGradient(x-6,y-6,2,x,y,r+12);g.addColorStop(0,'#fff6cf');g.addColorStop(.45,'#e0b04a');g.addColorStop(1,'#7a5714');
     c.fillStyle=g;c.beginPath();c.arc(x,y,r+11,0,7);c.fill()}
   c.restore();
@@ -1279,7 +1284,7 @@ function pulirMesa(c,I,T,k){const th=THEMES[k],B=7,S=9;
   sombra(0,0,0,8);c.fillRect(0,0,W,8);sombra(0,H,0,H-8);c.fillRect(0,H-8,W,8);sombra(0,0,8,0);c.fillRect(0,0,8,H);sombra(W,0,W-8,0);c.fillRect(W-8,0,8,H);
   c.restore();
   // debajo de las gomas: color del frente de la goma (lo que se asoma entre la goma y la tronera)
-  c.save();c.beginPath();c.rect(-14,-14,W+28,H+28);c.rect(W,0,-W,H);c.clip('evenodd');c.fillStyle=th.jaw;c.fillRect(-14,-14,W+28,H+28);c.restore()}
+  c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.rect(W,0,-W,H);c.clip('evenodd');c.fillStyle=th.jaw;c.fillRect(-CB,-CB,W+2*CB,H+2*CB);c.restore()}
 function drawTableImg(c,k){
   const I=TIMG[k],T=TSLICE[k];
   if(!(I.complete&&I.naturalWidth)){const th=THEMES[k];c.save();rr(c,-M,-M,W+2*M,H+2*M,30);c.fillStyle=th.sk0;c.fill();c.fillStyle=th.top;c.fillRect(0,0,W,H);c.fillStyle='#000';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r,0,7);c.fill()}c.restore();return}
@@ -1293,7 +1298,7 @@ function drawTableImg(c,k){
   c.restore();
   if(MESA_PULIDA.has(k))pulirMesa(c,I,T,k);
   // el aro va solo en la madera (fuera de la línea de las gomas), así no sale un segundo aro corrido en el paño
-  c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,30);c.rect(W+14,-14,-W-28,H+28);c.clip('evenodd');
+  c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,30);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');
   for(const[x,y,r]of PV){let g=c.createRadialGradient(x-4,y-4,2,x,y,r+6);g.addColorStop(0,T.ring[0]);g.addColorStop(.5,T.ring[1]);g.addColorStop(1,T.ring[2]);
     c.fillStyle=g;c.beginPath();c.arc(x,y,r+5,0,7);c.fill();
     if(T.glow){c.save();c.shadowColor=T.glow;c.shadowBlur=8;c.strokeStyle=T.glow;c.lineWidth=1.6;c.beginPath();c.arc(x,y,r+1,0,7);c.stroke();c.restore()}}

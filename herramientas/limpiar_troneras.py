@@ -12,7 +12,8 @@ ox = [int(v) for v in sys.argv[3].split(',')]; oy = [int(v) for v in sys.argv[4]
 im = cv2.imread(ent); H, W = im.shape[:2]
 TW, TH = 500, 1000                                     # medidas de la mesa en el juego
 sx = (ox[2] - ox[1]) / TW; sy = (oy[2] - oy[1]) / TH
-PV = [(-4.25, -4.25, 28), (TW + 4.25, -4.25, 28), (-14, TH / 2, 20), (TW + 14, TH / 2, 20), (-4.25, TH + 4.25, 28), (TW + 4.25, TH + 4.25, 28)]
+# las troneras del juego (igual que PV en index.html: esquina centro -11 radio 27, medio centro -19 radio 20)
+PV = [(-11, -11, 27), (TW + 11, -11, 27), (-19, TH / 2, 20), (TW + 19, TH / 2, 20), (-11, TH + 11, 27), (TW + 11, TH + 11, 27)]
 yy, xx = np.mgrid[0:H, 0:W]
 pano = (xx >= ox[1]) & (xx < ox[2]) & (yy >= oy[1]) & (yy < oy[2])
 tapa = np.zeros((H, W), bool)                          # lo que tapa la tronera del juego: el hueco en el paño, hueco + aro en la madera
