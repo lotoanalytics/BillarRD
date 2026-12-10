@@ -132,11 +132,11 @@ Billar bola 8 para celular, pensado para jugadores de República Dominicana. Por
 
 ## 5. Física (números reales)
 
-- 1 unidad del juego = 2.54 mm. Mesa: 500 × 1000 unidades de paño (mesa de 9 pies aprox.), bola R = 13.
-- Gravedad real, fricción de deslizamiento 0.2 (`MUS`), de rodamiento 0.01, choque entre bolas 0.94.
+- 1 unidad del juego = 2.54 mm. Mesa: 500 × 1000 unidades de paño (mesa de 9 pies aprox.), bola R = 15 (desde el 10 dic 2026; antes 13, la real sería 11.25: se agrandó como en 8 Ball Pool para que se vea).
+- Gravedad real, fricción de deslizamiento 0.2 (`MUS`), de rodamiento 0.012 (`MUR`) más un freno suave que crece con la velocidad (`FRENO` 1.0 por segundo, desde el 10 dic 2026), choque entre bolas 0.94.
 - La bola desliza y luego rueda; el corrido y el retroceso salen de la física, no de trucos.
 - Banda: pierde más fuerza mientras más duro llega (0.9 a 0.6) y sale casi sin giro.
-- Fuerza: curva `(0.15 + 11.85 × p^2.2) m/s`. Verificado: al 20% la bola recorre 0.66 m (teoría 0.67 m).
+- Fuerza: curva `(0.15 + 7.85 × p^1.8) m/s` (máximo 8 m/s desde el 10 dic 2026; antes `0.15 + 11.85 × p^2.2`, máximo 12).
 - 12 pasos de cálculo por cuadro (1/60 s) para que no se atraviesen.
 - **Importante:** la física está en una sola función `physTick` que usan **tanto el juego como el Guardián**. Así el Guardián calcula exactamente lo que va a pasar. Si se cambia la física, cambia para los dos.
 - Esta misma física servirá para el online: cada celular manda solo el tiro (ángulo, fuerza, efecto) y el otro lo repite igual.
