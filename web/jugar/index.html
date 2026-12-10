@@ -772,7 +772,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 #prev .pvt b{font:italic 900 20px system-ui;color:#ffd23f}
 #prev .pvb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #prev .pvbr{flex-basis:100%;height:0}
-#pvcue{flex:0 0 auto;width:min(calc(100% - 130px),900px);max-width:none;height:auto;margin:2vh auto 0;filter:drop-shadow(0 6px 10px #000c);pointer-events:none}#pvcue[hidden]{display:none}
+#pvcue{flex:0 0 auto;width:min(calc(100% - 130px),900px);max-width:none;height:auto;margin:2vh auto 0;filter:drop-shadow(0 6px 10px #000c);pointer-events:none}#pvcue[hidden]{display:none}#pvcue.fuego{background:var(--brillo) center/100% 100% no-repeat;animation:pvFuego 1.4s ease-in-out infinite}@keyframes pvFuego{0%,100%{filter:drop-shadow(0 6px 10px #000c) brightness(1.1) saturate(1.2)}50%{filter:drop-shadow(0 6px 10px #000c) brightness(1.24) saturate(1.35)}}   /* 10 dic 2026: taco con fuego prendido en la vista previa */
 body.prevon.prevtaco #pbar{visibility:visible}
 #prev .pvb button{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid #2d4a7a;background:#0e1a33e6;color:#fff;font:800 15px system-ui}
 #prev .pvb button.g{background:#ffd23f;color:#1a1400;border-color:#ffd23f}
@@ -3145,14 +3145,18 @@ function verMesa(k,volver){prevTipo='m';prevK=k;prevVol=volver;prev3d=view3d;tab
   $('pvn').textContent=THEMES[k].n;pvBoton('mesa',k,theme===k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
-function cerrarVista(){if(prevK===null)return;$('pvcue').hidden=true;document.body.classList.remove('prevtaco');if(prevTipo==='t'){tacoSel=prevTaco;barCue()}$('prev').hidden=true;document.body.classList.remove('prevon');
+// 10 dic 2026: en la vista previa el taco con efecto se ve prendido: sus cuadros se van cambiando y el fuego brilla
+let PV_ANIM=null;
+function pvAnimar(k){const im=$('pvcue');if(PV_ANIM){clearInterval(PV_ANIM);PV_ANIM=null}im.classList.remove('fuego');const A=k!=null&&TACO_ANIM[k];if(!A)return;
+  im.classList.add('fuego');im.style.setProperty('--brillo',"url('img/taco_t"+k+"_brillo.webp')");const src=[];for(let i=0;i<A.n;i++){src.push('img/taco_t'+k+'_f'+i+'.webp');const I=new Image();I.src=src[i]}let i=0;PV_ANIM=setInterval(()=>{i=(i+1)%A.n;im.src=src[i]},A.ms)}
+function cerrarVista(){if(prevK===null)return;pvAnimar(null);$('pvcue').hidden=true;document.body.classList.remove('prevtaco');if(prevTipo==='t'){tacoSel=prevTaco;barCue()}$('prev').hidden=true;document.body.classList.remove('prevon');
   if(view3d!==prev3d)$('view').click();
   prevK=null;if(!G.challenge){tableTheme=theme;buildTable()}
   $('home').hidden=false;$('menu').hidden=false;if(prevVol)prevVol()}
 $('pvback').onclick=cerrarVista;
 $('pvview').onclick=()=>{$('view').click();$('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D'};
 function verTaco(k,volver){prevTipo='t';prevK=k;prevVol=volver;prev3d=view3d;prevTaco=tacoSel;tacoSel=k;barCue();
-  $('pvcue').src=CSRC[k];$('pvcue').hidden=false;document.body.classList.add('prevtaco');
+  $('pvcue').src=CSRC[k];$('pvcue').hidden=false;pvAnimar(k);document.body.classList.add('prevtaco');
   $('pvn').textContent='Taco '+THEMES[k].n;pvBoton('taco',k,prevTaco===k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
