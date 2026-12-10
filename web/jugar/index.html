@@ -945,7 +945,7 @@ TSRC[6]='img/mesa_t6_b.jpg';CSRC[6]='img/taco_t6.webp';
 TSRC[5]='img/mesa_t5_b.jpg';CSRC[5]='img/taco_t5.webp';
 TSRC[4]='img/mesa_t4_b.jpg';CSRC[4]='img/taco_t4.webp';
 TSRC[2]='img/mesa_t2_grok.jpg';   // imagen de Grok hecha sobre nuestra mesa exportada (cae en su sitio), 10 dic 2026   // imagen hecha a la medida de la mesa (10 dic 2026)CSRC[2]='img/taco_t2.webp';
-TSRC[3]='img/mesa_t3_grok2.jpg';   // versión con la estrella sola en el centro (pedido del dueño, 10 dic 2026)CSRC[3]='img/taco_t3.webp';
+TSRC[3]='img/mesa_t3_grok3.jpg';   // versión con la estrella sola en el centro (pedido del dueño, 10 dic 2026)CSRC[3]='img/taco_t3.webp';
 const TSLICE={21:{ox:[1,72,646,718],oy:[1,77,1194,1278],ring:['#fff0c0','#c9a24a','#6b4f14'],rim:'#0a1a0c'},
   20:{ox:[4,90,622,714],oy:[11,100,1174,1258],ring:['#e8d8b0','#a08860','#4a3a22'],rim:'#1a1208'},
   19:{ox:[2,63,655,717],oy:[3,64,1201,1265],ring:['#ffffff','#c3cad6','#5b6472'],rim:'#050505'},
@@ -3075,12 +3075,12 @@ const STORE_T=[{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
 function tacoSlot(k,label){return itCard(`data-c="${k}"`,tacoSel===k,`<div class="itcue" style="${tacoThumb(k)}"></div>`,'Taco '+esc(THEMES[k].n),label,'Toca para verlo en la mesa','#ffd23f')}
 function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue();if(typeof servidorUsar==='function')servidorUsar('taco:'+k)}
-function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_grok':k===3?'_grok2':'')+".jpg')":'background:#2d4a7a'}
+function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_grok':k===3?'_grok3':'')+".jpg')":'background:#2d4a7a'}
 function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
 /* Tarjetas de la Tienda y la Colección (estilo futurista): esquinas cortadas, línea de luz arriba,
    esquineros brillantes y la cosa grande. La mesa sale en 3D, completa, con faldón y patas (CSS 3D sobre
    img/vista_mesa_tN.jpg, que se hace con herramientas/vista_mesa.py). */
-function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('img/vista_mesa_t"+k+(k===2?'_grok':k===3?'_grok2':'')+".jpg')":'background:'+T.top;
+function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('img/vista_mesa_t"+k+(k===2?'_grok':k===3?'_grok3':'')+".jpg')":'background:'+T.top;
   return `<div class="m3d" style="--sk:${T.sk0};--sk2:${T.sk1}"><div class="m3p"><div class="m3top" style="${top}"></div><i class="m3f"></i><i class="m3r"></i><i class="m3g a"></i><i class="m3g b"></i><i class="m3g c"></i><i class="m3g d"></i></div><span class="m3sh"></span></div>`}
 function itCard(attr,on,vis,nombre,etiqueta,ver,color){return `<button class="it${on?' on':''}" ${attr} style="--g:${color||'#3fd0ff'}"><span class="itc a"></span><span class="itc b"></span>${on?'<span class="itok">EN USO</span>':''}<div class="itv">${vis}</div><div class="iti"><b>${nombre}</b><em>${on?'Ya lo tienes puesto':etiqueta}</em>${ver?`<span class="itver">${ver}</span>`:''}</div></button>`}
 const itProx=()=>`<div class="it prox"><div class="itv"><span class="itq">?</span></div><div class="iti"><b>Próximamente</b><em>Muy pronto en la tienda</em></div></div>`;
