@@ -2273,17 +2273,19 @@ function drawBall(b,x,y,h){
   if(b.n>0){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,digTex[b.n]);gl.uniform1i(P.u.uS,0)}
   bindVerts(pack(v));gl.drawArrays(gl.TRIANGLES,0,6);
 }
+// 10 dic 2026: en línea, cuando le toca al rival se ve SU taco (lo manda al empezar la partida); si todavía no ha llegado su imagen, el tuyo
+function tacoVisto(){const O=G.online;if(O&&G.turn===1&&O.rivalTaco!=null&&cueTex[O.rivalTaco])return O.rivalTaco;return tacoSel}
 function drawStick(p){gl.disable(gl.DEPTH_TEST);try{drawStick0(p)}finally{gl.enable(gl.DEPTH_TEST)}}
-function drawStick0(p){
+function drawStick0(p){const tk=tacoVisto();
   const ca=Math.cos(G.aim),sa=Math.sin(G.aim),s0=R+3+p*.9,L=380,tg=Math.tan(.1);
   const pt=t=>wp(cue.x-ca*(s0+t),cue.y-sa*(s0+t),R+1+t*tg),w=t=>2+3.2*t/L;
   
-  if(cueTex[tacoSel]){const A=pt(0),B=pt(L),side=V.norm(V.cross(V.sub(B,A),V.sub(C.eye,A))),hw=(CUE_HW[tacoSel]||4.8)*(view3d?1.1:1.5),v=[];   // 10 dic 2026: más grueso (desde arriba se perdía) y la tira con volumen (taco_redondo.py) para que se vea real
+  if(cueTex[tk]){const A=pt(0),B=pt(L),side=V.norm(V.cross(V.sub(B,A),V.sub(C.eye,A))),hw=(CUE_HW[tk]||4.8)*(view3d?1.1:1.5),v=[];   // 10 dic 2026: más grueso (desde arriba se perdía) y la tira con volumen (taco_redondo.py) para que se vea real
     {const sp=t=>wp(cue.x-ca*(s0+t)+3,cue.y-sa*(s0+t)+4,.6),SA=sp(0),SB=sp(L),sd=V.norm(V.cross(V.sub(SB,SA),V.sub(C.eye,SA))),u=[];   // sombra suave del taco sobre el paño (como la luz de la lámpara): lo despega de la mesa; dos pasadas, una ancha y clarita y otra justa, para que la orilla sea suave
       for(const[sw,al]of[[hw*1.35,.16],[hw*1.08,.24]]){u.length=0;addQuad(u,[...V.add(SA,V.mul(sd,sw)),0,0],[...V.add(SB,V.mul(sd,sw)),1,0],[...V.sub(SB,V.mul(sd,sw)),1,1],[...V.sub(SA,V.mul(sd,sw)),0,1]);
-        gl.depthMask(false);useBasic([0,0,0,al],cueTex[tacoSel],0);bindVerts(pack(u));gl.drawArrays(gl.TRIANGLES,0,6)}}
+        gl.depthMask(false);useBasic([0,0,0,al],cueTex[tk],0);bindVerts(pack(u));gl.drawArrays(gl.TRIANGLES,0,6)}}
     addQuad(v,[...V.add(A,V.mul(side,hw)),0,0],[...V.add(B,V.mul(side,hw)),1,0],[...V.sub(B,V.mul(side,hw)),1,1],[...V.sub(A,V.mul(side,hw)),0,1]);
-    gl.depthMask(false);useBasic([1,1,1,1],cueTex[tacoSel],.03);bindVerts(pack(v));gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true);return}
+    gl.depthMask(false);useBasic([1,1,1,1],cueTex[tk],.03);bindVerts(pack(v));gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true);return}
   const segs=[[0,4,'#3a6fd8'],[4,14,'#f6f1e4'],[14,120,'#f0cf98'],[120,230,'#d9a866'],[230,236,'#e8c547'],[236,290,'#3a2618'],[290,294,'#e8c547'],[294,L-14,'#24160d'],[L-14,L,'#0a0a0a']];
   for(const[a,b,col]of segs){const A=pt(a),B=pt(b),ax=V.sub(B,A),side=V.norm(V.cross(ax,V.sub(C.eye,A))),v=[];
     addQuad(v,[...V.add(A,V.mul(side,w(a))),0,0],[...V.add(B,V.mul(side,w(b))),0,0],[...V.sub(B,V.mul(side,w(b))),0,0],[...V.sub(A,V.mul(side,w(a))),0,0]);
@@ -3325,13 +3327,18 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     G.challenge=null;G.provGame=null;G.liga=null;G.online={partida:d.partida,rival:d.rival,spin:{x:0,y:0},pend:null,modo:d.modo||'amigo',monto:d.monto||0};if(d.monto)APUESTA_ID=null;
     breaker=d.rompes?0:1;G.score=[0,0];RNG=semillaRNG(d.semilla);try{newGame()}finally{RNG=Math.random}
     window.updHA&&window.updHA();sUI('modo');const qu=d.modo==='casual'?'Partida contra '+d.rival.nombre+' (persona en línea'+(d.monto?' · apuesta '+fmtM(d.monto):'')+').':'¡Partida contra '+d.rival.nombre+'!';
-    setMsg(qu+(d.rompes?' Tú rompes.':' Rompe '+d.rival.nombre+'.'))}
+    // mesa y taco (10 dic 2026): los dos juegan en la MISMA mesa; una partida en la tuya y la siguiente en la del otro (lo decide el servidor con tuMesa;
+    // si el servidor es viejo, la del que rompe). Cada uno manda su mesa y su taco al otro.
+    G.online.miMesa=d.tuMesa!==undefined?!!d.tuMesa:!!d.rompes;p({k:'equipo',mesa:theme,taco:tacoSel});
+    setMsg(qu+(d.rompes?' Tú rompes.':' Rompe '+d.rival.nombre+'.')+(G.online.miMesa?' Se juega en tu mesa.':' Se juega en la mesa de '+d.rival.nombre+'.'))}
   function tiro(a,pw){p({k:'tiro',a,p:pw,sx:G.spin.x,sy:G.spin.y,cx:cue.x,cy:cue.y})}
   // 10 dic 2026: la mira se manda más seguido (cada 70 ms) y con lo que se jala el taco; el otro celular la mueve suave (ver suavizarMira)
   function mira(now){if(now-miraUlt<70)return;const k=G.aim.toFixed(3)+'|'+cue.x.toFixed(1)+'|'+cue.y.toFixed(1)+'|'+(G.pull||0).toFixed(2);if(k===miraK)return;miraUlt=now;miraK=k;p({k:'mira',a:G.aim,cx:cue.x,cy:cue.y,j:+(G.pull||0).toFixed(3)})}
   function estado(fin){p({k:'estado',b:balls.map(b=>[b.n,+b.x.toFixed(3),+b.y.toFixed(3),b.in?1:0,b.pidx??-1,b.pseq||0]),turn:G.turn,groups:G.groups,lp:G.lastPocket,
     bih:G.ballInHand,kit:G.kitchen,brk:G.isBreak,falta:G.ultFalta||'',ps:pocketSeq,fin})}
   function jugada(d){const O=G.online;
+    if(d.k==='equipo'){const tk=+d.taco,mk=+d.mesa;if(CSRC[tk]&&CIMG[tk]){O.rivalTaco=tk;needTaco(tk)}
+      if(!O.miMesa&&THEMES[mk]&&mk!==0&&mk!==15&&tableTheme!==mk){tableTheme=mk;needImgs(mk);buildTable()}return}
     if(d.k==='mira'){if(G.state!=='rival')return;if(!O.veo||!G.miraMeta){G.aim=d.a;if(G.ballInHand){cue.x=cue.px=d.cx;cue.y=cue.py=d.cy}G.aiPower=(d.j||0)*100}G.miraMeta={a:d.a,cx:d.cx,cy:d.cy,j:d.j||0};O.veo=true;return}
     if(d.k==='tiro'){O.veo=false;G.miraMeta=null;cue.x=cue.px=d.cx;cue.y=cue.py=d.cy;cue.in=false;O.spin={x:d.sx,y:d.sy};G.aim=d.a;G.turn=1;shoot(d.a,d.p);return}
     if(d.k==='estado'){if(G.state==='moving'){O.pend=d;clearTimeout(O.tmPend);O.tmPend=setTimeout(()=>{if(O.pend===d&&G.state==='moving'){G.state='espera';aplicar(d)}},6000);return}aplicar(d)}}

@@ -403,14 +403,19 @@ function seFue(ws) {
   avisar(otro, { t: 'abandono' });
   cerrarPartida(pid, otro);
 }
+const TURNO_MESA = new Map();   // pareja de jugadores → cuántas partidas han jugado (para turnar la mesa)
 function nuevaPartida(a, b, extra) {   // a rompe
   const pid = ++numPartida, semilla = crypto.randomInt(1, 2 ** 31);
   PARTIDAS.set(pid, { j: [a.jug.id, b.jug.id], monto: 0, ap: {}, res: {}, ...extra });
   a.partida = pid; b.partida = pid;
   const pub = w => ({ id: w.jug.id, nombre: w.jug.nombre, foto: w.jug.foto });
   const modo = extra && extra.modo || 'amigo', monto = extra && extra.monto || 0;
-  avisar(a.jug.id, { t: 'empieza', partida: pid, semilla, rompes: true, rival: pub(b), modo, monto });
-  avisar(b.jug.id, { t: 'empieza', partida: pid, semilla, rompes: false, rival: pub(a), modo, monto });
+  // mesa (10 dic 2026): los dos juegan en la misma mesa; entre los mismos dos jugadores se turna: una partida en la mesa de uno, la siguiente en la del otro
+  const llave = [a.jug.id, b.jug.id].map(Number).sort((x, y) => x - y).join('-'), n = TURNO_MESA.get(llave) || 0;
+  TURNO_MESA.set(llave, n + 1);
+  const dueMesa = n % 2 === 0 ? a.jug.id : b.jug.id;
+  avisar(a.jug.id, { t: 'empieza', partida: pid, semilla, rompes: true, rival: pub(b), modo, monto, tuMesa: dueMesa === a.jug.id });
+  avisar(b.jug.id, { t: 'empieza', partida: pid, semilla, rompes: false, rival: pub(a), modo, monto, tuMesa: dueMesa === b.jug.id });
 }
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32 * 1024 });
 wss.on('connection', ws => {
