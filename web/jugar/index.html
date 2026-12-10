@@ -261,11 +261,27 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .frow em{font-style:normal;font-size:12px;font-weight:700;padding:5px 9px;border-radius:10px;background:#22385e;color:#cfe0ff}.frow em.amigo{background:#1d6b3a;color:#fff}.frow em.enviada{background:#6b5a1d;color:#ffe9a8}
 .hside{display:none}
 @media (orientation:landscape) and (max-height:600px){
- #home{grid-template-columns:auto 1fr clamp(130px,17vw,190px)!important}
+ #home{grid-template-columns:auto 1fr clamp(150px,19vw,210px)!important}
  .hlogo{grid-column:3!important}
  .hcar{grid-column:1/3!important}
  .hside{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:10px;height:100%;padding:4px 0 6px}
 }
+.hsp{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:16px;border:1.5px solid #3fa8ff88;overflow:hidden;
+  background:linear-gradient(180deg,#0f2147ee,#0a1430f2);box-shadow:0 0 16px #3fa8ff33,inset 0 1px 0 #ffffff14}
+.hstabs{display:flex;flex:none;border-bottom:1px solid #ffffff18}
+.hstabs button{flex:1;padding:8px 2px;background:none;border:0;color:#7f93b8;font:italic 900 13px system-ui;letter-spacing:.5px;cursor:pointer;border-bottom:2px solid transparent}
+.hstabs button.on{color:#3fa8ff;border-bottom-color:#3fa8ff;background:linear-gradient(0deg,#3fa8ff22,transparent)}
+.hstabs button[data-t=c].on{color:#c06bff;border-bottom-color:#c06bff;background:linear-gradient(0deg,#c06bff22,transparent)}
+.hslist{flex:1;min-height:0;overflow-y:auto;padding:5px;display:flex;flex-direction:column;gap:4px;scrollbar-width:none}.hslist::-webkit-scrollbar{display:none}
+.hsf{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:9px;background:#ffffff0a;border:1px solid #ffffff10;cursor:default}
+.hsf[data-j]{cursor:pointer}.hsf.hsyo{border-color:#ffd23f55;background:#ffd23f12}
+.hsf .fdot{flex:none;margin:0}
+.hsn{flex:1;min-width:0;color:#e8eefc;font:700 12px/1.15 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsn small{display:block;color:#7f93b8;font:600 9.5px system-ui}
+.hsf .hsret{flex:none;width:28px;height:24px;padding:0;border-radius:8px;font-size:13px;line-height:24px}
+.hsvac{margin:auto 4px;color:#9fb4d6;font:600 11.5px system-ui;text-align:center}
+.hscl{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 6px}.hscl .ctag{font-size:12px;padding:3px 8px}.hscl b{color:#e8c8ff;font:800 12px system-ui}.hscl small{color:#9fb4d6;font-size:10px}
+.hsmas{flex:none;margin:5px;padding:7px 4px;border-radius:10px;border:1px solid #3fa8ff66;background:#3fa8ff1f;color:#bfe0ff;font:800 11px system-ui;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hsb{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:18px;border:1.5px solid var(--g);
  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--g) 30%,transparent),#0b1428 70%);color:#fff;font:inherit;cursor:pointer;box-shadow:0 0 14px color-mix(in srgb,var(--g) 45%,transparent)}
 .hsb:active{transform:scale(.96)}
@@ -416,7 +432,11 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .hxp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb020,#ffe27a)}
 .hking{margin-top:5px;font-size:12px;font-weight:900;color:#ffd23f}
 .hrec{flex:none;text-align:center;line-height:1}
-.hrec b{font-size:22px;color:#7fe0ff}.hrec small{display:block;font-size:10px;color:#9fb4d6;margin-top:3px}
+.hrec b{font-size:22px;color:#7fe0ff}
+.hrango{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.hrimg{width:46px;height:40px;display:flex;align-items:center;justify-content:center}.hrimg img{max-width:100%;max-height:100%;filter:drop-shadow(0 0 5px var(--rc))}
+.hrimg i{width:32px;height:32px;border-radius:50%;border:2px dashed #9fb4d6;display:flex;align-items:center;justify-content:center;color:#9fb4d6;font:900 15px system-ui;font-style:normal}
+.hrango small{font:800 10px system-ui;white-space:nowrap;margin-top:0!important}.hrec small{display:block;font-size:10px;color:#9fb4d6;margin-top:3px}
 .hcoin{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:4px 9px 4px 5px;border-radius:14px;background:#0009;border:1px solid #ffd23f66}
 .hcoin i,.coin{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c2,#ffd23f 45%,#c98a10);box-shadow:inset 0 0 0 2px #e8a91a,0 0 6px #ffd23f88;vertical-align:-3px}
 .hrec .hcoin b{font-size:15px;color:#ffd23f}
@@ -450,7 +470,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 @media (orientation:landscape) and (max-height:600px){
  #home{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:12px;row-gap:6px;padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));align-items:center}
  .hp{grid-column:1;grid-row:1;justify-self:start;align-self:start;width:400px;padding:8px;zoom:.68}
- .hlogo{grid-column:3;grid-row:1;justify-self:end;align-self:start;margin:6px 6px 0;font-size:26px}
+ .hlogo{grid-column:3;grid-row:1;justify-self:end;align-self:start;margin:6px 6px 0;font-size:clamp(16px,2.6vw,26px);white-space:nowrap}
  .htop{grid-column:2;grid-row:1;align-self:start;justify-self:center;margin-top:4px;min-width:0;max-width:100%}
  .hcar{grid-column:1/3;grid-row:2;height:100%;width:100%;padding:4px 0 6px;justify-content:center;gap:clamp(12px,3vw,34px);overflow:visible;scroll-snap-type:none}
  .hcard{height:100%;max-width:none;transform:none;opacity:1;box-shadow:0 0 16px color-mix(in srgb,var(--g) 55%,transparent),0 8px 24px #000c;transition:transform .15s,box-shadow .2s}
@@ -781,7 +801,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
       <div class="hking" id="hking" hidden></div>
       <div class="hfrom" id="hfrom" hidden></div>
     </div>
-    <div class="hrec"><b id="hw">0</b><small>ganadas</small><span class="hcoin" title="Tus monedas"><i></i><b id="hcoin">0</b></span></div>
+    <div class="hrec"><button class="hrango" id="hrango" aria-label="Tu división"><span class="hrimg" id="hrimg"></span><small id="hrtxt">Sin liga</small></button><b id="hw" hidden>0</b><span class="hcoin" title="Tus monedas"><i></i><b id="hcoin">0</b></span></div>
     <button class="hmenu" id="hmenu" aria-label="Abrir menú"><i></i><i></i><i></i></button>
   </div>
   <nav class="htop" id="htop" aria-label="Accesos">
@@ -796,8 +816,8 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
     <button class="hcard" data-m="reyes" style="--g:#ffcf4a"><span class="hlock" data-need="reyes"></span><img alt="" src="img/modo_reyes.webp"><span class="ht"><b>MAPA DE REYES</b><small>Reta a los Guardianes de las 32 provincias</small></span></button>
   </div>
   <div class="hside" id="hside">
-    <button class="hsb" id="hsAmigos" style="--g:#3fa8ff"><b>AMIGOS</b><span class="hsav" id="hsav"></span><small id="hsaN">Busca jugadores</small></button>
-    <button class="hsb" id="hsClan" style="--g:#c06bff"><b>CLANES</b><span class="hsclan" id="hsclan">🛡️</span><small id="hscN">Crea o únete a un clan</small></button>
+    <div class="hsp" id="hsp"><div class="hstabs"><button data-t="a" class="on">AMIGOS</button><button data-t="c">CLAN</button></div>
+      <div class="hslist" id="hslist"></div><button class="hsmas" id="hsmas">＋ Agregar amigos</button></div>
   </div>
   <div class="hdots" id="hdots" hidden><i></i><i></i><i></i></div>
   <div class="hdiff" id="hdiff" hidden><button data-d="0">Fácil</button><button data-d="1">Normal</button><button data-d="2">Difícil</button></div>
@@ -1564,7 +1584,7 @@ function sUI(tipo){if(!ac||(window.__opt&&!window.__opt.sonido))return;const t=a
 const UI_SON=[
   ['.hcard,.pdb button','modo'],['#apgo,.apgo,#again,#lbusca button','go'],
   ['#mx,.mx,.pdc,#papx,#pdx,#pfx,#fx,#cx,#fclose,#mclose,#pvback,#tohome,#soonok,#mdim','cerrar'],['#mback','cerrar'],
-  ['#hmenu,#htop button,#mlist .mi,#hsAmigos,#hsClan,#hpf,#vdiv,.frango,#tomap','abrir'],
+  ['#hmenu,#htop button,#mlist .mi,#hsmas,#hrango,#hpf,#vdiv,.frango,#tomap','abrir'],
   ['#ttabs button,#ctabs button,#cltabs button,#ftabs button,[role=tab]','tab'],['[data-o]','switch'],
   ['#pvuse','usar'],['#tgrid [data-k],#tgrid [data-c],#tgrid [data-pm],#cgrid [data-k],#cgrid [data-c],#cgrid [data-pm]','item'],
   ['.pin','pin'],['.apchips button','chip'],['button,[role=button]','tap']];
@@ -2420,10 +2440,13 @@ const saveStats=()=>{try{localStorage.setItem('billar_stats',JSON.stringify(STAT
 let NAME='Jugador';try{NAME=localStorage.getItem('billar_nombre')||'Jugador'}catch(_){}
 let homeMode=0;
 const hcards=[...document.querySelectorAll('.hcard')],hcar=$('hcar');
-function drawHome(){window.__name=NAME;
+function drawRango(){const I=$('hrimg');if(!I)return;let v;try{v=rangoVis()}catch(_){return}
+  I.innerHTML=v.img?`<img alt="" src="${v.img}">`:'<i>?</i>';I.style.setProperty('--rc',v.c);
+  $('hrtxt').textContent=LIGA.fase==='liga'&&LIGA.l>=0?v.n+' '+estrellas(LIGA.e):LIGA.fase==='liga'?'Sin liga':v.n;$('hrtxt').style.color=v.c}
+function drawHome(){window.__name=NAME;try{drawRango()}catch(_){}
   $('hname').value=NAME;
 
-  const nv=nivelDe(STATS.xp);$('hlvl').textContent='Nivel '+nv.n;$('hxp').style.width=(nv.resto/nv.falta*100)+'%';$('hxp').parentNode.title=nv.resto+' / '+nv.falta+' XP';$('hw').textContent=STATS.w;$('hw').nextElementSibling.textContent=STATS.w===1?'ganada':'ganadas';$('hcoin').textContent=fmtM(STATS.monedas);
+  const nv=nivelDe(STATS.xp);$('hlvl').textContent='Nivel '+nv.n;$('hxp').style.width=(nv.resto/nv.falta*100)+'%';$('hxp').parentNode.title=nv.resto+' / '+nv.falta+' XP';$('hw').textContent=STATS.w;$('hcoin').textContent=fmtM(STATS.monedas);
   hcards.forEach(c=>{const m=c.dataset.m,need=nivelNec(m),lk=c.querySelector('.hlock');c.classList.toggle('lock',bloqueado(m));
     if(lk)lk.textContent=need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
   const r=myRank();$('hking').hidden=!r&&!soyRetador();if(r)$('hking').textContent='Rey '+romano(r)+(r===1?' · Rey de Reyes':'');else if(soyRetador())$('hking').textContent='Retador · '+LIGA.rp+' pts';
@@ -2609,10 +2632,23 @@ function clanesView(tab,q){const L=$('clist');q=(q||'').trim().toLowerCase();
   L.onclick=e=>{const x=e.target.closest('[data-cl]');if(!x)return;const c=CLANES_PRUEBA.find(y=>y.id===x.dataset.cl);if(CLAN&&CLAN.id===c.id)return;
     CLAN={...c,m:c.m+1};saveClan();toast('Ahora eres del clan '+c.n);clanesView(tab,q)}}
 // columna de la derecha del inicio: Amigos y Clanes
-function drawSide(){if(!$('hsav'))return;const ams=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]==='amigo');
-  $('hsav').innerHTML=ams.length?ams.slice(0,3).map(j=>`<i>${esc(j.n[0])}</i>`).join('')+(ams.length>3?`<i>+${ams.length-3}</i>`:''):'<i>👥</i>';
-  $('hsaN').textContent=ams.length?ams.length+(ams.length===1?' amigo':' amigos'):'Busca jugadores';
-  $('hsclan').textContent=CLAN?CLAN.tag:'🛡️';$('hscN').textContent=CLAN?CLAN.n:'Crea o únete a un clan'}
+// columna derecha del inicio: un solo cuadro con dos pestañas (Amigos / Clan), estilo lista de amigos de los juegos
+let AMR=[],HSTAB='a';   // AMR = amigos de verdad (del servidor); HSTAB = pestaña escogida
+function drawSide(){const L=$('hslist');if(!L)return;let conCuenta=false;try{conCuenta=!!CUENTA.yo}catch(_){}
+  document.querySelectorAll('#hsp .hstabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===HSTAB));
+  const prueba=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]==='amigo');
+  if(HSTAB==='a'){
+    const reales=[...AMR].sort((a,b)=>(b.enLinea&&!b.jugando)-(a.enLinea&&!a.jugando)||b.enLinea-a.enLinea);
+    let h=reales.map(a=>`<div class="hsf"><i class="fdot ${a.jugando?'jg':a.enLinea?'on':''}"></i><span class="hsn">${esc(a.nombre)}<small>${a.jugando?'Jugando':a.enLinea?'En línea':'Fuera de línea'}</small></span>
+      <button class="fret hsret" data-r="${a.id}" data-n="${esc(a.nombre)}" ${a.enLinea&&!a.jugando?'':'disabled'} aria-label="Retar a ${esc(a.nombre)}">⚔</button></div>`).join('');
+    h+=prueba.map(j=>`<div class="hsf hsfp" data-j="${j.id}"><i class="fdot"></i><span class="hsn">${esc(j.n)}<small>De prueba</small></span></div>`).join('');
+    L.innerHTML=h||`<p class="hsvac">${conCuenta?'Todavía no tienes amigos. Pídeles su código.':'Entra con Google para tener amigos y retarlos.'}</p>`;
+    const n=reales.filter(a=>a.enLinea).length;$('hsmas').textContent=n?'🟢 '+n+' en línea · ＋ Agregar':'＋ Agregar amigos'}
+  else{
+    if(!CLAN){L.innerHTML='<p class="hsvac">Todavía no tienes clan.</p>';$('hsmas').textContent='🛡️ Crear o buscar clan';return}
+    const mi=yo();L.innerHTML=`<div class="hscl"><span class="ctag">${esc(CLAN.tag)}</span><b>${esc(CLAN.n)}</b><small>${CLAN.m} ${CLAN.m===1?'miembro':'miembros'}</small></div>`+
+      [{n:mi.n,yo:1},...prueba.slice(0,4).map(j=>({n:j.n,id:j.id}))].map(m=>`<div class="hsf${m.yo?' hsyo':''}" ${m.id?`data-j="${m.id}"`:'data-j="yo"'}><i class="fdot ${m.yo?'on':''}"></i><span class="hsn">${esc(m.n)}${m.yo?' (tú)':''}</span></div>`).join('');
+    $('hsmas').textContent='🛡️ Ver mi clan'}}
 function abrirSeccion(p){openMenu();document.querySelector('#mlist [data-p="'+p+'"]').click()}
 // botones de arriba: abren la sección directo; «Volver» cierra y regresa al inicio
 document.querySelectorAll('#htop button').forEach(b=>b.onclick=()=>{abrirSeccion(b.dataset.p);$('menu').dataset.directo='1'});
@@ -2724,7 +2760,11 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
   if(b.dataset.p==='ajustes')$('mpbody').oninput=e=>{const x=e.target.closest('[data-v]');if(!x)return;OPT[x.dataset.v]=+x.value;x.nextElementSibling.textContent=x.value+'%';saveOpt();volAplicar()};
   if(b.dataset.p==='ajustes')$('mpbody').onclick=e=>{const x=e.target.closest('[data-o]');if(!x)return;OPT[x.dataset.o]=!OPT[x.dataset.o];x.classList.toggle('on',OPT[x.dataset.o]);saveOpt();if(x.dataset.o==='musica'){OPT.musica?musicaOn():musicaOff()}};
 });
-$('hsAmigos').onclick=()=>abrirSeccion('amigos');$('hsClan').onclick=()=>abrirSeccion('clanes');drawSide();
+document.querySelectorAll('#hsp .hstabs button').forEach(b=>b.onclick=()=>{HSTAB=b.dataset.t;sUI('tab');drawSide()});
+$('hsmas').onclick=()=>abrirSeccion(HSTAB==='a'?'amigos':'clanes');
+$('hslist').addEventListener('click',e=>{if(e.target.closest('.fret'))return;const x=e.target.closest('[data-j]');if(!x)return;
+  verPerfil(x.dataset.j==='yo'?yo():JUGADORES_PRUEBA.find(j=>j.id===x.dataset.j))});
+$('hrango').onclick=()=>verDivisiones();drawSide();
 openHome();
 /* ===================== CUENTA (entrar con Google) Y SERVIDOR =====================
    El servidor es el dueño de las monedas y de lo que compra cada jugador (decisión del dueño, 8 dic 2026).
@@ -2847,7 +2887,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     if(d.t==='hola')return mandar({t:'auth',pase:CUENTA.pase});
     if(d.t==='auth-ok'){vivo=true;espera=1000;if(G.online&&G.online.cortado&&!G.online.terminada){G.online.recibido=true;over(1,'Se cortó tu conexión y la partida se terminó.')}return}
     if(d.t==='auth-mal')return;
-    if(d.t==='amigo-nuevo'){toast('👥 '+d.de.nombre+' te agregó de amigo');refrescarAmigos();return}
+    if(d.t==='amigo-nuevo'){toast('👥 '+d.de.nombre+' te agregó de amigo');refrescarAmigos();amigosHome();return}
     if(d.t==='reto')return retoRecibido(d);
     if(d.t==='reto-cancelado'){if(retoIn&&retoIn.reto===d.reto)cerrarRetoIn();return}
     if(d.t==='reto-enviado'){if(retoOut)retoOut.reto=d.reto;return}
@@ -2957,6 +2997,9 @@ function montarCodigo(){const q=$('fcq');if(!q)return;
     catch(err){b.disabled=false;toast(err.message)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('.fret');if(!b||b.disabled)return;enLinea.retar({id:+b.dataset.r,nombre:b.dataset.n})});
 if(CUENTA.pase)enLinea.conectar();
+// amigos de verdad para el cuadro del inicio (se ponen al día cada 20 s mientras se ve el inicio)
+async function amigosHome(){if(!CUENTA.yo)return;try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];drawSide()}catch(_){}}
+amigosHome();setInterval(()=>{if(!$('home').hidden&&!document.hidden)amigosHome()},20000);drawSide();
 /* ---------- SUBIDA DE DIVISIÓN (pedido del dueño) ----------
    Cuando subes de división (Clasificación → liga, Bronce → Plata → Oro → Platino → Diamante → Retador → Rey,
    o a una corona de un grupo mejor), sale en pantalla: el escudo viejo tiembla, se agrieta y se rompe en pedazos,
