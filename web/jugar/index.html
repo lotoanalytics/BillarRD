@@ -1846,7 +1846,7 @@ function shoot(a,p){
   cue.vx=Math.cos(a)*sp;cue.vy=Math.sin(a)*sp;cue.wx=k*cue.vy/R;cue.wy=-k*cue.vx/R;cue.wz=-2.5*side*sp/R;
   const g=G.groups[G.turn];
   shot={shooter:G.turn,firstHit:null,pocketed:[],isBreak:G.isBreak,onEight:!!g&&remaining(g).length===0};
-  G.state='moving';G.ballInHand=false;G.kitchen=false;G.aiAnim=null;sCue(p/100);if(G.turn===0){G.spin={x:0,y:0};if(typeof spinDot==='function')spinDot()}hud();
+  G.state='moving';G.ballInHand=false;G.kitchen=false;G.aiAnim=null;sCue(p/100);fuegoTiro();if(G.turn===0){G.spin={x:0,y:0};if(typeof spinDot==='function')spinDot()}hud();
 }
 function endShot(){
   const s=shot,me=s.shooter,ot=1-me,g=G.groups[me],who=me===0?'Tú':OPP()+'';
@@ -1981,7 +1981,7 @@ function monedasVuelan(mo){const sal=$('ovsal'),wal=$('ovwal');if(!sal)return;au
     const dx=(Math.random()-.5)*90,dy=-40-Math.random()*50,an=c.animate([{left:x0+'px',top:y0+'px',transform:'scale(.6)',opacity:0},{left:(x0+dx)+'px',top:(y0+dy)+'px',transform:'scale(1.15)',opacity:1,offset:.35},{left:x1+'px',top:y1+'px',transform:'scale(.7)',opacity:1}],{duration:620,easing:'cubic-bezier(.5,0,.6,1)'});
     an.onfinish=()=>{c.remove();llegan++;sMoneda(llegan);sal.textContent=fmtM(mo.antes+mo.neto*llegan/N);wal.classList.remove('pum');void wal.offsetWidth;wal.classList.add('pum');
       if(llegan===N){sal.textContent=fmtM(mo.despues);sMonedaFin()}}},i*70)}}
-function newGame(){
+function newGame(){if(typeof FUEGO!=="undefined"){FUEGO.p=[];FUEGO.on=false}
   G.mst={tiros:0,bolas:0,faltas:0};
   window.updHA&&window.updHA();
   {const want=G.challenge?(G.challenge.rank===1?2:G.challenge.rank<=3?3:G.challenge.rank<=8?4:G.challenge.rank<=16?5:6):theme;if(want!==tableTheme&&typeof buildTable==='function'){tableTheme=want;buildTable()}}
@@ -2317,6 +2317,48 @@ function drawGuide(){
   tris(v,lc,null);if(!bad)tris(v2,[...gc,.55],null);
   const g=[];billboard(g,wp(ex,ey,R),bad?R*1.25:R);tris(g,bad?[1,1,1,1]:[...gc,.95],bad?forbidTex:ringTex);
 }
+
+// 10 dic 2026: rastro de fuego (idea del dueño, como la llanta del motor de la calavera de fuego). Si el taco que se ve
+// tirar es uno con fuego (FUEGO_TACOS), la blanca va dejando por donde pasa una marca quemada en el paño y llamas
+// que suben y se apagan en unos segundos. Es SOLO para verse: no toca la física ni el tiro.
+const FUEGO_TACOS={24:1},FUEGO={on:false,p:[],ult:null,tex:null,banda:null,quema:null,vida:2600,trazo:0};
+function fuegoTexturas(){if(FUEGO.tex)return;const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return texFrom(c,false)};
+  FUEGO.tex=mk(64,128,(x,w,h)=>{   // llama: base ancha abajo, punta arriba, centro amarillo claro y orilla roja
+    for(let k=0;k<3;k++){const col=[['#ff2a0000','#ff3a08bb'],['#ff7a1000','#ff9a1ef0'],['#ffe07000','#fff4c0ff']][k],sc=[1,.72,.42][k];
+      x.save();x.translate(w/2,h*.96);x.scale(sc,sc);const g=x.createLinearGradient(0,0,0,-h*.95);g.addColorStop(0,col[1]);g.addColorStop(.68,col[1]);g.addColorStop(1,col[0]);
+      x.fillStyle=g;x.filter='blur('+(3-k)+'px)';x.beginPath();x.moveTo(0,-h*.95);x.bezierCurveTo(w*.28,-h*.55,w*.46,-h*.25,w*.3,-h*.06);x.quadraticCurveTo(0,h*.03,-w*.3,-h*.06);x.bezierCurveTo(-w*.46,-h*.25,-w*.28,-h*.55,0,-h*.95);x.fill();x.restore()}});
+  // banda de fuego a lo ancho del camino: centro amarillo, orilla roja que se desvanece (con un poco de ruido a lo largo)
+  FUEGO.banda=mk(64,64,(x,w,h)=>{for(let yy=0;yy<h;yy++){const g=x.createLinearGradient(0,0,0,0);const r=.5+.05*Math.sin(yy*.4)+.03*Math.sin(yy*1.1);
+    const gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#ff200000');gr.addColorStop(.5-r*.5,'#ff3a0880');gr.addColorStop(.5-r*.22,'#ff9a1ee0');gr.addColorStop(.5,'#fff2b0ff');gr.addColorStop(.5+r*.22,'#ff9a1ee0');gr.addColorStop(.5+r*.5,'#ff3a0880');gr.addColorStop(1,'#ff200000');x.fillStyle=gr;x.fillRect(0,yy,w,1)}});
+  FUEGO.quema=mk(64,8,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'#00000000');g.addColorStop(.25,'#120400b0');g.addColorStop(.5,'#000000e0');g.addColorStop(.75,'#120400b0');g.addColorStop(1,'#00000000');x.fillStyle=g;x.fillRect(0,0,w,h)})}
+function fuegoTiro(){let tk=null;try{tk=tacoVisto()}catch(_){}FUEGO.on=!!FUEGO_TACOS[tk];if(FUEGO.on){fuegoTexturas();FUEGO.ult=null;FUEGO.trazo++}}
+function fuegoGrabar(now){if(!FUEGO.on)return;if(G.state!=='moving'||cue.in||Math.hypot(cue.vx,cue.vy)<.02){FUEGO.on=false;return}
+  const u=FUEGO.ult;if(!u){const q={x:cue.x,y:cue.y,t:now,s:Math.random()*1000,z:FUEGO.trazo,n:0};FUEGO.p.push(q);FUEGO.ult=q;return}
+  const d=Math.hypot(cue.x-u.x,cue.y-u.y);if(d<3)return;const k=Math.min(80,Math.floor(d/3));
+  for(let i=1;i<=k;i++){const f=i/k,q={x:u.x+(cue.x-u.x)*f,y:u.y+(cue.y-u.y)*f,t:u.t+(now-u.t)*f,s:Math.random()*1000,z:FUEGO.trazo,n:u.n+i};FUEGO.p.push(q)}
+  FUEGO.ult=FUEGO.p[FUEGO.p.length-1];if(FUEGO.p.length>900)FUEGO.p.splice(0,FUEGO.p.length-900)}
+const fuegoNivel=(q,now)=>Math.max(0,1-(now-q.t)/FUEGO.vida);
+function tiraFuego(now,ancho,alto,cubetas,flick){   // tira continua a lo largo del camino, por cubetas de lo apagado que va
+  const P=FUEGO.p;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1];if(a.z!==b.z)continue;const v=fuegoNivel(a,now);if(v<=0)continue;
+    const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w1=ancho*(flick?(.8+.3*Math.sin(now/60+a.s)):1)*(flick?Math.sqrt(v):1),w2=ancho*(flick?(.8+.3*Math.sin(now/60+b.s)):1)*(flick?Math.sqrt(fuegoNivel(b,now)):1);
+    const vv=(a.n%16)/16,vw=vv+1/16,c=cubetas[Math.min(cubetas.length-1,Math.floor(v*cubetas.length))];
+    addQuad(c,[...wp(a.x+nx*w1,a.y+ny*w1,alto),0,vv],[...wp(b.x+nx*w2,b.y+ny*w2,alto),0,vw],[...wp(b.x-nx*w2,b.y-ny*w2,alto),1,vw],[...wp(a.x-nx*w1,a.y-ny*w1,alto),1,vv])}}
+function drawFuegoPiso(now){FUEGO.p=FUEGO.p.filter(q=>now-q.t<FUEGO.vida);if(FUEGO.p.length<2)return;
+  const Q=[[],[],[],[],[]];tiraFuego(now,R*1.05,.35,Q,false);Q.forEach((c,i)=>{if(c.length)tris(c,[1,1,1,.25+.6*(i+.5)/5],FUEGO.quema)});   // marca quemada, como de goma
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE);   // la luz del fuego se suma (brilla) sobre el paño
+  const B=[[],[],[],[],[],[]];tiraFuego(now,R*1.8,.5,B,true);B.forEach((c,i)=>{if(c.length)tris(c,[1,1,1,Math.pow((i+.5)/6,1.3)],FUEGO.banda)});
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
+function drawFuegoLlamas(now){if(!FUEGO.p.length&&!FUEGO.on)return;const grupos=[[],[],[],[]];
+  const fw=V.norm(V.sub(C.at,C.eye));let cr=V.cross(fw,C.up);if(Math.hypot(...cr)<1e-6)cr=[1,0,0];cr=V.norm(cr);const cu=V.norm(V.cross(cr,fw));   // las llamas miran siempre a la cámara: se ven altas en 3D y desde arriba
+  const llama=(x,y,alto,anc,al,s)=>{if(alto<1)return;const b=wp(x,y,.5),side=cr;
+    const sway=Math.sin(now/90+s)*anc*.4,tt=V.add(V.add(b,V.mul(cu,alto)),V.mul(side,sway));
+    const g=grupos[Math.min(3,Math.floor(al*4))];g.push([...V.add(b,V.mul(side,-anc)),0,1],[...V.add(b,V.mul(side,anc)),1,1],[...V.add(tt,V.mul(side,anc)),1,0],[...V.add(b,V.mul(side,-anc)),0,1],[...V.add(tt,V.mul(side,anc)),1,0],[...V.add(tt,V.mul(side,-anc)),0,0])};
+  for(const q of FUEGO.p){if(q.n%3)continue;const v=fuegoNivel(q,now);if(v<=0)continue;
+    const nace=Math.min(1,(now-q.t)/120),f=nace*Math.pow(v,.7),flick=.7+.3*Math.sin(now/55+q.s*3)*Math.sin(now/37+q.s);
+    llama(q.x+Math.sin(q.s)*R*.35,q.y+Math.cos(q.s)*R*.35,R*(3.6+2.2*((q.s*7)%1))*f*flick,R*1.15*f,Math.min(1,v*1.3),q.s)}
+  if(FUEGO.on&&!cue.in)for(let k=0;k<4;k++)llama(cue.x+Math.cos(k*1.6+now/70)*R*.45,cue.y+Math.sin(k*1.6+now/70)*R*.45,R*(4.2+.9*Math.sin(now/50+k)),R*1.3,1,k*7);   // la blanca prendida mientras corre
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE);grupos.forEach((g,j)=>{if(g.length)tris(g,[1,1,1,(j+.5)/4],FUEGO.tex)});
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
 function render(now){
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);
@@ -2333,6 +2375,7 @@ function render(now){
   const sh=[];for(const b of balls)if(!b.in){const x=b.x+3,y=b.y+4,s=R*1.25;
     addQuad(sh,[...wp(x-s,y-s,.3),0,0],[...wp(x+s,y-s,.3),1,0],[...wp(x+s,y+s,.3),1,1],[...wp(x-s,y+s,.3),0,1])}
   tris(sh,[1,1,1,1],shadowTex);
+  fuegoGrabar(now);drawFuegoPiso(now);
   drawPocketBlink(now);
   if(aiming)drawGuide();
   gl.depthMask(true);
@@ -2340,6 +2383,7 @@ function render(now){
     drawBall(b,b.sink.x+(b.sink.px-b.sink.x)*e,b.sink.y+(b.sink.py-b.sink.y)*e,R*(1-t*1.6))}}
   const vis=balls.filter(b=>!b.in).map(b=>{const c=wp(b.x,b.y,R);return[b,V.dot(V.sub(c,C.eye),V.sub(c,C.eye))]}).sort((a,b)=>b[1]-a[1]);
   for(const[b]of vis)drawBall(b,b.x,b.y,R);
+  gl.depthMask(false);drawFuegoLlamas(now);gl.depthMask(true);
   if(aiming)drawStick(mine?G.pull*100:G.aiPower);
 }
 
