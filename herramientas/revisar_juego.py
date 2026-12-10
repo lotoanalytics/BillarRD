@@ -33,12 +33,14 @@ with sync_playwright() as p:
         try:el.tap(timeout=3000)
         except Exception as e:problemas.append(('no se pudo tocar',paso[0],str(e)[:120]));return False
         pg.wait_for_timeout(espera);return True
-    pg.goto('http://127.0.0.1:%d/jugar/'%port);pg.wait_for_timeout(2000);shot(pg,'inicio')
+    pg.goto('http://127.0.0.1:%d/jugar/'%port);pg.wait_for_timeout(1500)
+    # sin cuenta (modo prueba): se cierra la ventana de «Entrar con Google»
+    pg.evaluate("sessionStorage.setItem('billar_sincuenta','1');const e=document.getElementById('pentrar');if(e)e.hidden=true");pg.wait_for_timeout(500);shot(pg,'inicio')
     # ---- inicio: tarjetas
     t('.hcard[data-m=maquina]','tarjeta máquina');shot(pg,'dificultad');t('#pdx','cerrar dificultad')
     t('.hcard[data-m=online]','tarjeta buscar partida');shot(pg,'apuesta');t('#papx','cerrar apuesta')
-    t('#hsAmigos','amigos lateral');shot(pg,'amigos');t('#mx','cerrar menú')
-    t('#hsClan','clanes lateral');shot(pg,'clanes');t('#mx','cerrar menú')
+    t('#hsp .hstabs [data-t=a]','pestaña amigos');t('#hsmas','agregar amigos');shot(pg,'amigos');t('#mx','cerrar menú')
+    t('#hsp .hstabs [data-t=c]','pestaña clan');t('#hsmas','ver clan');shot(pg,'clanes');t('#mx','cerrar menú')
     # ---- menú: cada opción
     for op in ['tienda','prov','amigos','cosas','reglas','ajustes']:
         if op in('tienda','prov','cosas'):t('#htop [data-p="%s"]'%op,'arriba '+op,500)  # Tienda, Colección y Provincia están arriba en el inicio

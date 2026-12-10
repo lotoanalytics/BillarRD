@@ -256,6 +256,10 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .hp{margin-top:18px}
 .fq{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #2d4a7a;background:#0b1730;color:#fff;font:inherit;font-size:15px;margin-bottom:10px}
 .fme{width:100%;margin:2px 0 10px;padding:10px;border-radius:12px;border:1px dashed #ffd23f88;background:#0b1730;color:#ffd23f;font:inherit;font-weight:700;cursor:pointer}
+.conpm{position:relative;isolation:isolate;background:transparent!important;border-color:transparent!important;padding:12px 26px 12px 24px!important;box-shadow:0 4px 14px #0006}
+.conpm::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-style:solid;border-width:19px 26px 26px 23px;border-image-source:var(--bi);border-image-slice:var(--sl) fill;border-image-repeat:stretch}
+.conpm .fi b,.conpm .p{text-shadow:0 1px 3px #000}
+.rchico{height:18px;width:auto;max-width:24px;object-fit:contain;vertical-align:-3px;margin-left:6px;filter:drop-shadow(0 1px 2px #000a)}
 .frow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;margin-bottom:8px;border-radius:14px;border:1px solid #2d4a7a;background:#10203f;color:#fff;text-align:left;cursor:pointer;font:inherit}
 .frow .fi{flex:1;min-width:0}.frow .fi b{display:block;font-size:15px}.frow .fi small{color:#9fb4d6;font-size:12px}
 .frow em{font-style:normal;font-size:12px;font-weight:700;padding:5px 9px;border-radius:10px;background:#22385e;color:#cfe0ff}.frow em.amigo{background:#1d6b3a;color:#fff}.frow em.enviada{background:#6b5a1d;color:#ffe9a8}
@@ -2150,7 +2154,7 @@ function topLiga(l){const L=JUGADORES_PRUEBA.filter(j=>typeof j.esc==='number'&&
   if(LIGA.fase==='liga'&&LIGA.l===l)L.push({id:'yo',j:yo(),e:LIGA.e,pts:LIGA.pts,yo:true});
   return L.sort((a,b)=>b.e-a.e||b.pts-a.pts)}
 function topLigaHTML(l){const L=topLiga(l),top=L.slice(0,10),mio=L.findIndex(x=>x.yo);
-  const fila=(x,k)=>`<div class="tr tj${x.yo?' trme':''}" data-tj="${x.id}" style="--lc:${LIGAS[l].c}"><div class="n tjt">${ESCUDO[l]?`<img alt="" src="${ESCUDO[l]}">`:''}<span>${estrellas(x.e)}</span></div>${pfHTML(0,'',40,null,x.yo?null:x.j)}<div class="p">${esc(x.yo?NAME+' (tú)':x.j.n)}<small><b class="tjp">${x.pts} pts</b>${x.e===3&&x.pts>=80?' · ¡por subir!':''}</small><span class="tjb"><i style="width:${x.pts}%"></i></span></div><div class="s${x.yo?' y':''}">${x.yo?'Tú':'Ver'}</div></div>`;
+  const fila=(x,k)=>{const pf=pmFila(x.yo?PMARCO:(x.j&&x.j.pm));return `<div class="tr tj${x.yo?' trme':''}${pf.c}" data-tj="${x.id}" style="--lc:${LIGAS[l].c};${pf.v}"><div class="n tjt">${ESCUDO[l]?`<img alt="" src="${ESCUDO[l]}">`:''}<span>${estrellas(x.e)}</span></div>${pfHTML(0,'',40,null,x.yo?null:x.j)}<div class="p">${esc(x.yo?NAME+' (tú)':x.j.n)}<small><b class="tjp">${x.pts} pts</b>${x.e===3&&x.pts>=80?' · ¡por subir!':''}</small><span class="tjb"><i style="width:${x.pts}%"></i></span></div><div class="s${x.yo?' y':''}">${x.yo?'Tú':'Ver'}</div></div>`};
   let h=top.length?top.map(fila).join(''):'<p class="fnone">Todavía no hay jugadores en esta liga.</p>';
   if(mio>=10)h+=`<div class="tdots">⋯</div>`+fila(L[mio],mio);
   return h}
@@ -2169,13 +2173,13 @@ function verDivisiones(){let o=$('pdiv');if(!o){o=document.createElement('div');
   o.innerHTML=h;o.hidden=false}
 function drawTabla(){
   const mp=getProv();let h='';const L=listaReyes();
-  L.forEach((x,i)=>{const r=i+1;h+=`<div class="tr${x.yo?' trme':''}" data-rp="${esc(x.id)}"><div class="n tcor" style="--tc:${tier(r).c}"><img alt="Corona ${romano(r)}" src="${CROWN[FRAME_OF[tIdx(r)]]}"></div>${pfHTML(r,'',50,null,x.yo?null:{n:x.n,foto:iconoDe(x.prov,x.n)})}
-      <div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small style="color:#ffd23f">Rey ${romano(r)} · de ${esc(x.prov)}</small><small>${x.pts} puntos · ${estReyTxt(x.pts)}</small></div>
+  L.forEach((x,i)=>{const r=i+1,pf=pmFila(x.yo?PMARCO:(perfilRey(x)||{}).pm);h+=`<div class="tr${x.yo?' trme':''}${pf.c}" data-rp="${esc(x.id)}"${pf.st}><div class="n tcor" style="--tc:${tier(r).c}"><img alt="Corona ${romano(r)}" src="${CROWN[FRAME_OF[tIdx(r)]]}"></div>${pfHTML(r,'',50,null,x.yo?null:{n:x.n,foto:iconoDe(x.prov,x.n)})}
+      <div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small style="color:#ffd23f">Rey ${romano(r)}${x.prov?' · de '+esc(x.prov):''}</small><small>${x.pts} puntos · ${estReyTxt(x.pts)}</small></div>
       <div class="s ${x.yo?'y':'a'}">${x.yo?'Tú':'Rey'}</div></div>`});
   for(let r=L.length+1;r<=32;r++)h+=`<div class="tr off"><div class="n tcor" style="--tc:${tier(r).c}"><img alt="Corona ${romano(r)}" src="${CROWN[FRAME_OF[tIdx(r)]]}"></div><span class="tlibre">${romano(r)}</span><div class="p">Sin Rey todavía<small style="color:#ffd23f99">Corona ${romano(r)} libre: la toma el próximo que le gane a un Guardián</small></div></div>`;
   h+='<div class="tsep">RETADORES</div>';
   const rets=listaRetadores();
-  h+=rets.length?rets.map(x=>`<div class="tr${x.yo?' trme':''}"${x.yo?'':` data-rp="${esc(x.id)}"`}><div class="n"></div><img class="escu" alt="Retador" src="${ESCUDO_RET}"><div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small>Retador · de ${esc(x.prov)} · ${x.pts} puntos</small></div>${x.yo?'<div class="s y">Tú</div>':''}</div>`).join(''):'<p class="fnone">Nadie todavía. Cuando las '+CORONAS+' coronas tengan Rey, el que le gane al Guardián queda aquí hasta que pase en puntos al Rey '+romano(CORONAS)+'.</p>';
+  h+=rets.length?rets.map(x=>{const pf=pmFila(x.yo?PMARCO:'');return `<div class="tr${x.yo?' trme':''}${pf.c}"${pf.st}${x.yo?'':` data-rp="${esc(x.id)}"`}><div class="n"></div><img class="escu" alt="Retador" src="${ESCUDO_RET}"><div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small>Retador${x.prov?' · de '+esc(x.prov):''} · ${x.pts} puntos</small></div>${x.yo?'<div class="s y">Tú</div>':''}</div>`}).join(''):'<p class="fnone">Nadie todavía. Cuando las '+CORONAS+' coronas tengan Rey, el que le gane al Guardián queda aquí hasta que pase en puntos al Rey '+romano(CORONAS)+'.</p>';
   // los 10 mejores de tu liga (por estrellas y puntos): los que están por subir. Tocar abre su perfil.
   const li=LIGA.fase==='liga'&&LIGA.l>=0?LIGA.l:LIGA_ULT,LL=LIGAS[li];
   h+=`<div class="tsep tsepb"><span>${LIGA.fase==='liga'&&LIGA.l>=0?'TU LIGA':'LOS QUE VIENEN SUBIENDO'} · ${LL.n.toUpperCase()} · LOS 10 MEJORES</span><button class="vdiv" id="vdiv">Ver divisiones</button></div>`;
@@ -2652,8 +2656,17 @@ function drawSide(){const L=$('hslist');if(!L)return;let conCuenta=false;try{con
 function abrirSeccion(p){openMenu();document.querySelector('#mlist [data-p="'+p+'"]').click()}
 // botones de arriba: abren la sección directo; «Volver» cierra y regresa al inicio
 document.querySelectorAll('#htop button').forEach(b=>b.onclick=()=>{abrirSeccion(b.dataset.p);$('menu').dataset.directo='1'});
-function amigoRow(j){const st=AMIGOS[j.id],nv=nivelDe(j.xp).n;
-  return `<button class="frow" data-j="${j.id}">${pfHTML(j.r,'',44,null,j)}<span class="fi"><b>${esc(j.n)}</b><small>Nivel ${nv}${j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):''}${j.prov?' · '+esc(j.prov):''}</small></span><em class="${st||''}">${st==='amigo'?'Amigo':st==='enviada'?'Enviada':'Ver'}</em></button>`}
+// el marco comprado de la Tienda (ej. Dragón) también se ve en las filas de Amigos, Clan y Mapa de Reyes
+function pmFila(id){const pm=PMARCOS.find(x=>x.id===id);if(!pm)return{c:'',st:'',v:''};const v=`--bi:url('${pm.img}');--sl:${pm.sl.join(' ')}`;return{c:' conpm',st:` style="${v}"`,v}}
+// la coronita (si es Rey) o el escudo de su división, chiquito al lado del nombre
+function rangoChico(j){let src='',t='';
+  if(j.yo){try{const v=rangoVis();src=v.img||'';t=v.n}catch(_){}}
+  else if(j.r){src=CROWN[FRAME_OF[tIdx(j.r)]];t='Rey '+romano(j.r)}
+  else if(j.ret){src=ESCUDO_RET;t='Retador'}
+  else if(typeof j.esc==='number'){const l=Math.floor(j.esc/3);src=ESCUDO[l]||'';t=LIGAS[l]?LIGAS[l].n:''}
+  return src?`<img class="rchico" alt="${esc(t)}" title="${esc(t)}" src="${src}">`:''}
+function amigoRow(j){const st=AMIGOS[j.id],nv=nivelDe(j.xp).n,pf=pmFila(j.pm);
+  return `<button class="frow${pf.c}" data-j="${j.id}"${pf.st}>${pfHTML(j.r,'',44,null,j.yo?null:j)}<span class="fi"><b>${esc(j.n)}${rangoChico(j)}</b><small>Nivel ${nv}${j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):''}${j.prov?' · '+esc(j.prov):''}</small></span><em class="${st||''}">${st==='amigo'?'Amigo':st==='enviada'?'Enviada':'Ver'}</em></button>`}
 function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
   let js=JUGADORES_PRUEBA.filter(j=>!q||j.n.toLowerCase().includes(q)||j.prov.toLowerCase().includes(q));
   if(tab==='m')js=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]);
