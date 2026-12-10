@@ -944,7 +944,7 @@ CSRC[7]='img/taco_t7.webp';
 TSRC[6]='img/mesa_t6_b.jpg';CSRC[6]='img/taco_t6.webp';
 TSRC[5]='img/mesa_t5_b.jpg';CSRC[5]='img/taco_t5.webp';
 TSRC[4]='img/mesa_t4_b.jpg';CSRC[4]='img/taco_t4.webp';
-TSRC[2]='img/mesa_t2_forma.jpg';   // imagen hecha a la medida de la mesa (10 dic 2026)CSRC[2]='img/taco_t2.webp';
+TSRC[2]='img/mesa_t2_grok.jpg';   // imagen de Grok hecha sobre nuestra mesa exportada (cae en su sitio), 10 dic 2026   // imagen hecha a la medida de la mesa (10 dic 2026)CSRC[2]='img/taco_t2.webp';
 TSRC[3]='img/mesa_t3_b.jpg';CSRC[3]='img/taco_t3.webp';
 const TSLICE={21:{ox:[1,72,646,718],oy:[1,77,1194,1278],ring:['#fff0c0','#c9a24a','#6b4f14'],rim:'#0a1a0c'},
   20:{ox:[4,90,622,714],oy:[11,100,1174,1258],ring:['#e8d8b0','#a08860','#4a3a22'],rim:'#1a1208'},
@@ -961,7 +961,7 @@ const TSLICE={21:{ox:[1,72,646,718],oy:[1,77,1194,1278],ring:['#fff0c0','#c9a24a
   8:{ox:[6,68,650,714],oy:[6,71,1201,1269],ring:['#ffffff','#c9ced6','#6d737d'],rim:'#0a1530'},
   7:{ox:[5,78,642,715],oy:[7,88,1178,1265],ring:['#ffe7a8','#c9963a','#5a3510'],rim:'#2a0606'},
   0:{ox:[3,63,656,717],oy:[3,65,1211,1277],ring:['#ffffff','#c9ced6','#6d737d'],rim:'#1a0d08'},
-  2:{ox:[0,66,670,736],oy:[0,70,1269,1339],pano:[81,655,84,1255],ring:['#fff3c4','#d8a63e','#6e4a10'],rim:'#3a2a10'},   // nariz: el paño de la imagen empieza donde empieza el paño de juego
+  2:{completa:1,ring:['#fff3c4','#d8a63e','#6e4a10'],rim:'#3a2a10'},   // nariz: el paño de la imagen empieza donde empieza el paño de juego
   3:{ox:[4,67,652,714],oy:[5,65,1207,1270],ring:['#ffffff','#c3cad6','#5b6472'],rim:'#1d2a44',glow:'#4aa3ff'},
   4:{ox:[4,64,653,715],oy:[5,65,1202,1262],ring:['#ffffff','#c3c8d0','#5b6070'],rim:'#1a0f2a'},
   5:{ox:[5,63,655,713],oy:[5,67,1207,1267],ring:['#fff0c0','#c9a24a','#6b4f14'],rim:'#1f1606'},
@@ -1006,7 +1006,7 @@ const CUSH=[[[JC,-CB],[W-JC,-CB],[W-PC,0],[PC,0]],[[PC,H],[W-PC,H],[W-JC,H+CB],[
 function drawTable(c){
   if(tableTheme===1)return drawTableFut(c);
   if(tableTheme===22)return drawTablePro(c);
-  if(tableTheme===2)return drawTableTrono(c);
+  if(tableTheme===2){const I=TIMG[2];return I&&I.complete&&I.naturalWidth?drawTableForma(c,2):drawTableTrono(c)}   // si la imagen no ha llegado, el dibujo por código
   if(FORMA.has(tableTheme))return drawTableForma(c,tableTheme);
   if(TSLICE[tableTheme])return drawTableImg(c,tableTheme);
   c.save();
@@ -1340,6 +1340,10 @@ function adornosForma(c,met){let g;
    del Trono Dorado encima»). La madera de la imagen va en la madera (hasta donde empieza la banda) y el paño de la imagen va desde
    debajo de las bandas, así la boca de cada tronera es del mismo paño hasta el hueco. Tapas de metal del color de la mesa (ring). */
 function drawTableForma(c,k){const I=TIMG[k],T=TSLICE[k],th=THEMES[k],ok=I.complete&&I.naturalWidth;let g;
+  if(ok&&T.completa){
+    // imagen hecha sobre nuestra mesa exportada: cubre la mesa entera (de -M a W+M) tal como viene, sin cortes
+    c.save();rr(c,-M,-M,W+2*M,H+2*M,16);c.clip();c.drawImage(I,0,0,I.naturalWidth,I.naturalHeight,-M,-M,W+2*M,H+2*M);c.restore();
+    bocasRedondas(c);return}
   c.save();rr(c,-M,-M,W+2*M,H+2*M,16);c.clip();
   if(ok){const ox=T.ox,oy=T.oy,tx=[-M,-CB,W+CB,W+M],ty=[-M,-CB,H+CB,H+M],d=8;
     // la madera es la orilla de la imagen; el paño se toma 8 px más adentro, para dejar afuera la rayita dorada que enmarca el paño
@@ -3070,12 +3074,12 @@ const STORE_T=[{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
 function tacoSlot(k,label){return itCard(`data-c="${k}"`,tacoSel===k,`<div class="itcue" style="${tacoThumb(k)}"></div>`,'Taco '+esc(THEMES[k].n),label,'Toca para verlo en la mesa','#ffd23f')}
 function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue();if(typeof servidorUsar==='function')servidorUsar('taco:'+k)}
-function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_dib2':'')+".jpg')":'background:#2d4a7a'}
+function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_grok':'')+".jpg')":'background:#2d4a7a'}
 function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
 /* Tarjetas de la Tienda y la Colección (estilo futurista): esquinas cortadas, línea de luz arriba,
    esquineros brillantes y la cosa grande. La mesa sale en 3D, completa, con faldón y patas (CSS 3D sobre
    img/vista_mesa_tN.jpg, que se hace con herramientas/vista_mesa.py). */
-function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('img/vista_mesa_t"+k+(k===2?'_dib2':'')+".jpg')":'background:'+T.top;
+function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('img/vista_mesa_t"+k+(k===2?'_grok':'')+".jpg')":'background:'+T.top;
   return `<div class="m3d" style="--sk:${T.sk0};--sk2:${T.sk1}"><div class="m3p"><div class="m3top" style="${top}"></div><i class="m3f"></i><i class="m3r"></i><i class="m3g a"></i><i class="m3g b"></i><i class="m3g c"></i><i class="m3g d"></i></div><span class="m3sh"></span></div>`}
 function itCard(attr,on,vis,nombre,etiqueta,ver,color){return `<button class="it${on?' on':''}" ${attr} style="--g:${color||'#3fd0ff'}"><span class="itc a"></span><span class="itc b"></span>${on?'<span class="itok">EN USO</span>':''}<div class="itv">${vis}</div><div class="iti"><b>${nombre}</b><em>${on?'Ya lo tienes puesto':etiqueta}</em>${ver?`<span class="itver">${ver}</span>`:''}</div></button>`}
 const itProx=()=>`<div class="it prox"><div class="itv"><span class="itq">?</span></div><div class="iti"><b>Próximamente</b><em>Muy pronto en la tienda</em></div></div>`;
