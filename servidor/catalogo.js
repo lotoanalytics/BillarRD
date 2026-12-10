@@ -5,6 +5,7 @@
 const NORMAL = 15000, ESPECIAL = 20000, MEJOR = 25000;
 
 const MESAS = [
+  { t: 23, n: 'Galaxia', p: MEJOR },   // 10 dic 2026
   { t: 21, n: 'Jaguar', p: MEJOR }, { t: 20, n: 'Pirata', p: ESPECIAL }, { t: 19, n: 'Diamante', p: MEJOR },
   { t: 18, n: 'Playa Caribe', p: NORMAL }, { t: 17, n: 'Neón Urbano', p: MEJOR }, { t: 16, n: 'Cobra', p: ESPECIAL },
   { t: 14, n: 'Hielo', p: ESPECIAL }, { t: 13, n: 'Volcán', p: MEJOR }, { t: 12, n: 'Tiburón', p: ESPECIAL },
