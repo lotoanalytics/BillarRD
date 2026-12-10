@@ -630,6 +630,55 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .prgf b{flex:1;min-width:0;display:flex;align-items:center;gap:6px;color:var(--lc);text-align:left;font-size:15px}.prgf b img{width:28px;height:28px;object-fit:contain}
 #prango .prgb{width:auto;min-height:0;padding:8px 12px;border-radius:10px;border:1px solid #ffffff22;background:linear-gradient(180deg,#1d3566,#13254a);color:#ffd23f;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
 #prango .prgb.cal{width:100%;color:#cfe0ff}.prgrey{color:#ffd23f;font-weight:800}
+#subida{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,#1a2c55 0%,#070d1e 60%,#02050c 100%);animation:sbentra .3s ease-out}#subida[hidden]{display:none}
+@keyframes sbentra{from{opacity:0}to{opacity:1}}
+.sbrayos{position:absolute;left:50%;top:42%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;opacity:0;transition:opacity .6s;
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--nc) 34%,transparent) 0deg 7deg,transparent 7deg 20deg);
+  -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 58%);mask-image:radial-gradient(circle,#000 8%,transparent 58%);animation:sbgira 14s linear infinite}
+@keyframes sbgira{to{transform:rotate(360deg)}}
+.sbluz{position:absolute;left:50%;top:42%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,color-mix(in srgb,var(--nc) 70%,#fff) 0%,color-mix(in srgb,var(--nc) 40%,transparent) 30%,transparent 68%);transition:opacity .4s}
+.sbcentro{position:relative;width:min(46vmin,260px);height:min(46vmin,260px);margin-top:-4vh}
+.sbviejo,.sbnuevo,.sbchis{position:absolute;inset:0}
+.sbviejo img,.sbnuevo img{width:100%;height:100%;object-fit:contain}
+.sbviejo{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--vc) 60%,transparent));opacity:0}
+#subida.viejo .sbviejo{opacity:1;animation:sbaparece .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sbaparece{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+#subida.tiembla .sbviejo{animation:sbtiembla .08s linear infinite}
+@keyframes sbtiembla{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-4px,2px) rotate(-1.5deg)}50%{transform:translate(3px,-3px) rotate(1deg)}75%{transform:translate(-2px,-2px) rotate(1.5deg)}100%{transform:translate(2px,3px) rotate(-1deg)}}
+.sbviejo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sbviejo path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px var(--vc));stroke-dasharray:80;stroke-dashoffset:80;opacity:0}
+#subida.tiembla .sbviejo path{animation:sbgrieta .3s ease-out forwards}
+@keyframes sbgrieta{from{stroke-dashoffset:80;opacity:1}to{stroke-dashoffset:0;opacity:1}}
+#subida.rompe .sbviejo{animation:none;filter:none}
+.sbp{position:absolute;inset:0;background:center/contain no-repeat;animation:sbvuela .9s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes sbvuela{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rt)) scale(.7);opacity:0}}
+#subida.rompe::after{content:'';position:absolute;inset:0;background:#fff;animation:sbflash .45s ease-out forwards;pointer-events:none}
+@keyframes sbflash{from{opacity:.85}to{opacity:0}}
+.sbnuevo{opacity:0;transform:scale(0)}
+#subida.nuevo .sbrayos{opacity:1}#subida.nuevo .sbluz{opacity:.9;animation:sblate 2.4s ease-in-out infinite}
+@keyframes sblate{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+#subida.nuevo .sbnuevo{opacity:1;animation:sbsale .8s cubic-bezier(.25,1.7,.45,1) forwards,sbflota 3s ease-in-out .8s infinite;filter:drop-shadow(0 0 18px var(--nc)) drop-shadow(0 0 40px color-mix(in srgb,var(--nc) 60%,transparent))}
+@keyframes sbsale{0%{transform:scale(0) rotate(-25deg)}60%{transform:scale(1.25) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes sbflota{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.03)}}
+.sbbrillo{position:absolute;inset:0;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;
+  background:linear-gradient(115deg,transparent 30%,#ffffffd0 48%,transparent 62%) -200% 0/250% 100% no-repeat;mix-blend-mode:screen}
+#subida.nuevo .sbbrillo{animation:sbbrilla 2.2s ease-in-out .6s infinite}
+@keyframes sbbrilla{0%{background-position:-200% 0}60%,100%{background-position:200% 0}}
+.sbchis i{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;background:#fff;box-shadow:0 0 8px #fff,0 0 14px var(--nc);opacity:0;animation:sbchispa 1.3s ease-out forwards}
+@keyframes sbchispa{0%{transform:translate(0,0) scale(1.4);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.sbder{position:relative;display:flex;flex-direction:column;align-items:center}.sbtxt{position:relative;text-align:center;margin-top:3vh;opacity:0;transform:translateY(16px);transition:.5s cubic-bezier(.3,1.4,.5,1)}
+#subida.nuevo .sbtxt{opacity:1;transform:none;transition-delay:.35s}
+.sbtxt small{display:block;color:#fff;font:900 clamp(13px,2.6vmin,18px) system-ui;letter-spacing:5px;text-shadow:0 0 10px var(--nc)}
+.sbtxt h2{margin:2px 0;font:italic 900 clamp(34px,8vmin,64px) system-ui;color:var(--nc);letter-spacing:2px;
+  background:linear-gradient(180deg,#fff 0%,var(--nc) 55%,color-mix(in srgb,var(--nc) 60%,#000) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--nc) 70%,transparent))}
+.sbtxt p{margin:0;color:#cfe0ff;font:700 clamp(12px,2.4vmin,16px) system-ui}
+#sbok{position:relative;margin-top:2.5vh;min-width:220px;padding:12px 26px;border-radius:14px;border:0;font:900 17px system-ui;color:#1a1400;
+  background:linear-gradient(180deg,#ffe066,#f0a800);box-shadow:0 0 20px #ffd23f66;opacity:0;pointer-events:none;transition:opacity .4s}
+#subida.listo #sbok{opacity:1;pointer-events:auto}
+@media (orientation:landscape) and (max-height:500px){#subida{flex-direction:row;gap:5vw}.sbcentro{margin-top:0;width:min(58vh,250px);height:min(58vh,250px)}.sbrayos,.sbluz{left:32%;top:50%}
+  .sbtxt{margin-top:0;text-align:left}.sbder{align-items:flex-start}}
 .pcta h2{margin:2px 0 6px;font:italic 900 clamp(22px,5vw,30px) system-ui;color:#fff}
 .pcta p{margin:4px 0 10px;color:#9fb4d6;font-size:13px}
 .pcta .pdc{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff33;background:#0008;color:#cfe0ff;font:900 16px system-ui;cursor:pointer}
@@ -1479,7 +1528,7 @@ function over(w,why){
   $('over').classList.toggle('gano',w===0);$('over').classList.toggle('perdio',w!==0);
   $('ovic').textContent=w===0?(isGuard()||G.challenge?'👑':'🏆'):'🎱';$('ovk').textContent=w===0?'¡VICTORIA!':'FIN DE LA PARTIDA';
   const mo=G.ovMon||{antes:STATS.monedas,neto:0,despues:STATS.monedas};G.ovMon=null;$('ovsal').textContent=fmtM(mo.antes);
-  setTimeout(()=>{$('over').hidden=false;setTimeout(()=>monedasVuelan(mo),450)},700);
+  setTimeout(()=>{$('over').hidden=false;if(SUBIDA){const sb=SUBIDA;SUBIDA=null;setTimeout(()=>mostrarSubida(sb.de,sb.a,()=>monedasVuelan(mo)),500)}else setTimeout(()=>monedasVuelan(mo),450)},700);
 }
 /* monedas que salen del premio y vuelan a tu dinero, con su sonido de moneda; el número va subiendo */
 /* ---------- efectos de la interfaz (como en juegos profesionales): uno distinto para cada cosa ----------
@@ -2261,7 +2310,8 @@ function buscarLiga(){
   setTimeout(()=>{$('lspin').className='lspin ok';const ei=rival.t!=null&&rival.t<=ESC_TOPE?Math.floor(rival.t/3):-1;if(ESCUDO[ei]){$('lesc').src=ESCUDO[ei];$('lesc').hidden=false;$('lspin').className='lspin ok oculto'}$('lbt').textContent='¡Rival encontrado!';$('lbp').textContent=rival.n+' · '+rival.tit+((LIGA.racha||0)>=3?' · 🔔 Por tu racha te tocó alguien más fuerte':'');
     setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:MED.nivel>=10,rival};breaker=0;G.score=[0,0];newGame();
       setMsg((real?(soyRey()?'Rey':'Retador')+' · '+LIGA.rp+' puntos':LIGA.l<0?'Clasificación '+(LIGA.cal+1)+'/'+LIGA_CAL:ligaNombre())+' contra '+rival.n+'. ¡Tú rompes!')},1100)},1400)}
-function ligaOver(w){const gano=w===0;let t='',m='';
+function ligaOver(w){const a=rangoVis(),r=ligaOverIn(w),d=rangoVis();if(d.v>a.v)SUBIDA={de:a,a:d};return r}
+function ligaOverIn(w){const gano=w===0;let t='',m='';
   LIGA.racha=gano?Math.max(0,LIGA.racha||0)+1:Math.min(0,LIGA.racha||0)-1;
   const rv=G.liga&&G.liga.rival||{},dif=(rv.t??miEscalon())-miEscalon();
   if(LIGA.fase!=='liga'){const antes=LIGA.rp,antesR=myRank(),gana=REY_GANA+(rv.fuerte?3:0);LIGA.rp=Math.max(0,LIGA.rp+(gano?gana:-REY_PIERDE));
@@ -2900,6 +2950,70 @@ function montarCodigo(){const q=$('fcq');if(!q)return;
     catch(err){b.disabled=false;toast(err.message)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('.fret');if(!b||b.disabled)return;enLinea.retar({id:+b.dataset.r,nombre:b.dataset.n})});
 if(CUENTA.pase)enLinea.conectar();
+/* ---------- SUBIDA DE DIVISIÓN (pedido del dueño) ----------
+   Cuando subes de división (Clasificación → liga, Bronce → Plata → Oro → Platino → Diamante → Retador → Rey,
+   o a una corona de un grupo mejor), sale en pantalla: el escudo viejo tiembla, se agrieta y se rompe en pedazos,
+   y el nuevo aparece encima brillando, con rayos de luz, chispas y sonido de victoria.
+   Las estrellas (★ → ★★) no la activan: solo las divisiones. */
+function rangoVis(){
+  if(LIGA.fase==='rey'){const r=(typeof myRank==='function'&&myRank())||rangoId('yo')||CORONAS,k=tIdx(r);return{img:CROWN[FRAME_OF[k]],n:'Rey #'+r,c:tier(r).c,v:20+(4-k),tipo:'CORONA'}}
+  if(LIGA.fase==='retador')return{img:ESCUDO_RET,n:'Retador',c:'#ff7a59',v:10,tipo:'DIVISIÓN'};
+  if(LIGA.l>=0)return{img:ESCUDO[LIGA.l],n:LIGAS[LIGA.l].n,c:LIGAS[LIGA.l].c,v:LIGA.l,tipo:'DIVISIÓN'};
+  return{img:null,n:'Clasificación',c:'#9fb4d6',v:-1,tipo:'DIVISIÓN'}}
+let SUBIDA=null;   // subida que se muestra al abrir la ventana del fin de partida
+document.body.insertAdjacentHTML('beforeend',`<div id="subida" hidden><div class="sbrayos"></div><div class="sbluz"></div>
+  <div class="sbcentro"><div class="sbviejo" id="sbviejo"></div><div class="sbnuevo" id="sbnuevo"></div><div class="sbchis" id="sbchis"></div></div>
+  <div class="sbder"><div class="sbtxt"><small id="sbk">¡NUEVA DIVISIÓN!</small><h2 id="sbn"></h2><p id="sbp"></p></div><button id="sbok">Continuar</button></div></div>`);
+// sonidos hechos por código: grieta, vidrio rompiéndose y fanfarria de victoria
+function sbRuido(t,dur,f,q,vol,tipo){const n=ac.createBufferSource();n.buffer=noise;const fl=ac.createBiquadFilter();fl.type=tipo||'bandpass';fl.frequency.value=f;fl.Q.value=q;
+  const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);n.loop=true;n.connect(fl);fl.connect(g);g.connect(dry);n.start(t,Math.random()*.1);n.stop(t+dur+.02)}
+function sbTono(t,f,dur,vol,tipo,ataque){const o=ac.createOscillator(),g=ac.createGain();o.type=tipo||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+(ataque||.01));g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g);g.connect(dry);o.start(t);o.stop(t+dur+.05);return o}
+function sGrieta(){if(!ac||!noise||(window.__opt&&!window.__opt.sonido))return;const t=ac.currentTime+.01;
+  sbRuido(t,.09,2600,1.2,.5);sbRuido(t+.025,.05,5200,2,.25);sbTono(t,180,.12,.25,'triangle',.003)}
+function sRompe(){if(!ac||!noise||(window.__opt&&!window.__opt.sonido))return;const t=ac.currentTime+.01;
+  sbRuido(t,.5,3200,.7,.9);sbRuido(t,.25,900,.8,.6);sbTono(t,90,.35,.5,'sine',.004);
+  for(let k=0;k<12;k++)sbTono(t+.02+Math.random()*.35,2800+Math.random()*4200,.12+Math.random()*.2,.05+Math.random()*.05,'sine',.002)}
+function sVictoria(){if(!ac||!noise||(window.__opt&&!window.__opt.sonido))return;const t=ac.currentTime+.02;
+  // barrido de aire que sube
+  const n=ac.createBufferSource();n.buffer=noise;n.loop=true;const fl=ac.createBiquadFilter();fl.type='bandpass';fl.Q.value=1.5;fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(5000,t+.45);
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.35);g.gain.exponentialRampToValueAtTime(.001,t+.6);n.connect(fl);fl.connect(g);g.connect(dry);n.start(t);n.stop(t+.65);
+  // golpe grave
+  sbTono(t+.45,70,.6,.6,'sine',.005);
+  // fanfarria tipo metales: arpegio que sube y acorde final mayor
+  const metal=(tt,f,dur,vol)=>{[1,1.004].forEach(d=>{const o=ac.createOscillator(),lp=ac.createBiquadFilter(),gg=ac.createGain();o.type='sawtooth';o.frequency.value=f*d;
+    lp.type='lowpass';lp.frequency.setValueAtTime(900,tt);lp.frequency.linearRampToValueAtTime(3200,tt+.06);lp.frequency.exponentialRampToValueAtTime(1400,tt+dur);
+    gg.gain.setValueAtTime(0,tt);gg.gain.linearRampToValueAtTime(vol,tt+.025);gg.gain.setValueAtTime(vol*.8,tt+dur*.6);gg.gain.exponentialRampToValueAtTime(.0005,tt+dur);
+    o.connect(lp);lp.connect(gg);gg.connect(dry);o.start(tt);o.stop(tt+dur+.05)})};
+  const b=t+.45;[[523.25,0],[659.25,.12],[783.99,.24]].forEach(([f,d])=>metal(b+d,f,.22,.06));
+  [523.25,659.25,783.99,1046.5].forEach(f=>metal(b+.38,f,1.6,.045));
+  // brillo "radiante": campanitas altas que bajan como lluvia
+  for(let k=0;k<14;k++){const f=[2093,2349,2637,3136,3520][k%5]*(k>6?2:1);sbTono(b+.4+k*.055,f,.7,.03,'sine',.004)}
+  sbTono(b+.38,1046.5,2.2,.035,'triangle',.08);sbTono(b+.38,1568,2.2,.02,'sine',.12)}
+function sbPedazos(img){   // el escudo viejo partido en 6 pedazos que salen volando
+  const cortes=[[[50,50],[0,0],[50,0]],[[50,50],[50,0],[100,0],[100,40]],[[50,50],[100,40],[100,100],[70,100]],[[50,50],[70,100],[20,100]],[[50,50],[20,100],[0,100],[0,55]],[[50,50],[0,55],[0,0]]];
+  return cortes.map((p,i)=>{const cx=p.reduce((a,q)=>a+q[0],0)/p.length-50,cy=p.reduce((a,q)=>a+q[1],0)/p.length-50,d=Math.hypot(cx,cy)||1;
+    return `<i class="sbp" style="background-image:url(${img});clip-path:polygon(${p.map(q=>q[0]+'% '+q[1]+'%').join(',')});--dx:${(cx/d*(140+Math.random()*90)).toFixed(0)}px;--dy:${(cy/d*(140+Math.random()*90)+60).toFixed(0)}px;--rt:${((Math.random()-.5)*160).toFixed(0)}deg;animation-delay:${i*12}ms"></i>`}).join('')}
+const SB_GRIETAS=['M50 50 L38 30 L42 18 L30 6','M50 50 L66 38 L74 22 L92 14','M50 50 L60 66 L56 82 L68 96','M50 50 L32 60 L20 58 L6 72','M50 50 L52 34 L60 24','M50 50 L40 74 L30 84'];
+function mostrarSubida(de,a,despues){audio();const S=$('subida'),V=$('sbviejo'),N=$('sbnuevo'),C=$('sbchis');
+  S.style.setProperty('--nc',a.c);S.style.setProperty('--vc',de.c);S.className='';S.hidden=false;
+  $('sbk').textContent=a.tipo==='CORONA'?(de.tipo==='CORONA'?'¡SUBISTE DE CORONA!':'¡ERES REY!'):'¡NUEVA DIVISIÓN!';
+  $('sbn').textContent=a.n.toUpperCase();$('sbp').textContent=de.img?'Subiste de '+de.n+' a '+a.n:'Empiezas en '+a.n;
+  V.innerHTML=de.img?`<img src="${de.img}" alt=""><svg viewBox="0 0 100 100">${SB_GRIETAS.map((d,i)=>`<path d="${d}" style="animation-delay:${[0,0,300,300,550,550][i]}ms"/>`).join('')}</svg>`:'';
+  N.innerHTML=`<img src="${a.img||''}" alt=""><span class="sbbrillo" style="-webkit-mask-image:url(${a.img});mask-image:url(${a.img})"></span>`;C.innerHTML='';
+  const tm=[];const luego=(ms,f)=>tm.push(setTimeout(f,ms));
+  const nuevo=()=>{S.classList.add('nuevo');sVictoria();
+    C.innerHTML=Array.from({length:28},(_,i)=>{const an=i/28*Math.PI*2+Math.random()*.2,r=120+Math.random()*130;
+      return `<i style="--x:${(Math.cos(an)*r).toFixed(0)}px;--y:${(Math.sin(an)*r).toFixed(0)}px;animation-delay:${(Math.random()*200).toFixed(0)}ms;--s:${(4+Math.random()*6).toFixed(1)}px"></i>`}).join('');
+    try{navigator.vibrate&&navigator.vibrate([40,30,80])}catch(_){}
+    luego(900,()=>S.classList.add('listo'))};
+  if(de.img){S.classList.add('viejo');
+    luego(450,()=>{S.classList.add('tiembla');sGrieta()});luego(750,sGrieta);luego(1000,sGrieta);
+    luego(1250,()=>{V.innerHTML=sbPedazos(de.img);S.classList.add('rompe');sRompe()});
+    luego(1650,nuevo)}
+  else luego(250,nuevo);
+  $('sbok').onclick=()=>{tm.forEach(clearTimeout);S.hidden=true;S.className='';sUI('cerrar');despues&&despues()}}
+
 /* ---------- MODO PRUEBA: escoger mi rango (pedido del dueño, para probar) ----------
    Sale en Ajustes mientras BLOQUEOS=false. Te pone en la liga y estrellas que quieras (con los puntos que quieras),
    en Clasificación, de Retador o de Rey #N. Para Rey #N y Retador llena las coronas de arriba con Reyes de prueba
@@ -2917,7 +3031,7 @@ function abrirRangoPrueba(){$('prgl').innerHTML=rangoPruebaHTML();$('prango').hi
 function reyesDePrueba(cuantos,base){   // Reyes de relleno por encima de ti (más puntos)
   const js=JUGADORES_PRUEBA.filter(j=>/^b/.test(j.id));const out=[];
   for(let k=0;k<cuantos;k++){const j=js[k%js.length];out.push({id:'prueba'+k,n:j.n,prov:j.prov,pts:base+5*(cuantos-k),t:k+2,prueba:true})}return out}
-function ponerRangoPrueba(b){const pts=Math.max(0,Math.floor(+$('prgpts').value||0)),r=b.dataset.r;let txt='';
+function ponerRangoPrueba(b){const antesV=rangoVis(),pts=Math.max(0,Math.floor(+$('prgpts').value||0)),r=b.dataset.r;let txt='';
   REINO.elite=REINO.elite.filter(e=>!e.prueba);const sinYo=()=>{REINO.elite=REINO.elite.filter(e=>e.id!=='yo')};
   if(r==='cal'){sinYo();Object.assign(LIGA,{cal:0,calW:0,l:-1,e:1,pts:0,serie:null,fase:'liga',rp:0,racha:0});txt='Clasificación'}
   else if(r==='l'){sinYo();const l=+b.dataset.l,e=+b.dataset.e;Object.assign(LIGA,{cal:LIGA_CAL,calW:Math.max(LIGA.calW,0),l,e,pts:Math.min(99,pts),serie:null,fase:'liga',rp:0,racha:0});txt=LIGAS[l].n+' '+'★'.repeat(e)+' · '+LIGA.pts+' pts'}
@@ -2931,7 +3045,7 @@ function ponerRangoPrueba(b){const pts=Math.max(0,Math.floor(+$('prgpts').value|
   if(soyRey()){const rr=myRank();if(rr)setMyTable(rr)}
   try{drawHome()}catch(_){}try{ligaCard()}catch(_){}try{drawTabla()}catch(_){}
   if(typeof subirProgreso==='function')subirProgreso(true);
-  $('prango').hidden=true;sUI('usar');toast('🧪 Ahora eres '+txt)}
+  $('prango').hidden=true;const despV=rangoVis();if(despV.v>antesV.v)mostrarSubida(antesV,despV);else{sUI('usar');toast('🧪 Ahora eres '+txt)}}
 $('prgx').onclick=()=>{$('prango').hidden=true;sUI('cerrar')};
 $('prango').onclick=e=>{if(e.target.id==='prango'){$('prango').hidden=true;return}const b=e.target.closest('.prgb');if(b)ponerRangoPrueba(b)};
 document.addEventListener('click',e=>{if(e.target.closest('#btnRango'))abrirRangoPrueba()});
