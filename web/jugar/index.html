@@ -918,7 +918,7 @@ const SEG=(()=>{const L=[],add=(a,b)=>L.push([a[0],a[1],b[0],b[1]]),mx=p=>[W-p[0
   return L.map(([ax,ay,bx,by])=>{const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;return{ax,ay,dx,dy,l2}})})();
 const KITCHEN=H*.75;
 const cv=$('c');
-let theme=0;try{theme=(+localStorage.getItem('billar_mesa')||0)%24}catch(_){}
+let theme=22;try{const v=localStorage.getItem('billar_mesa');theme=v===null?22:(+v||0)%24;if(theme===0)theme=22}catch(_){}   // 10 dic 2026: la Clásica vieja (0) se quitó; la Clásica Pro (22) es ahora «Clásica» y la de todos
 let tableTheme=theme;
 // el taco se escoge aparte de la mesa (cualquier taco con cualquier mesa)
 let tacoSel=theme>=22?0:theme;try{const v=localStorage.getItem('billar_taco');if(v!==null)tacoSel=(+v||0)%22}catch(_){}
@@ -1104,7 +1104,7 @@ function addQuad(list,a,b,c,d){list.push(a,b,c,a,c,d)}
 function pack(verts){const f=new Float32Array(verts.length*5);verts.forEach((v,i)=>f.set(v,i*5));return f}
 function staticItem(verts,col,tex,cut){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,pack(verts),gl.STATIC_DRAW);STAT.push({b,n:verts.length,col,tex,cut})}
 const tv5=(x,y,h)=>[...wp(x,y,h),...uvOf(x,y)];
-const THEMES=[{n:'Clásica',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top:'#1f5a36',face:'#164829',jaw:'#0f361e'},
+const THEMES=[{n:'Clásica vieja',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top:'#1f5a36',face:'#164829',jaw:'#0f361e'},
   {n:'Futurista',wall:'#05070a',sk0:'#14171c',sk1:'#0e1014',top:'#1061a0',face:'#0c4c7e',jaw:'#08385d'},
   {n:'Trono Dorado',wall:'#140c02',sk0:'#2e1d0e',sk1:'#22150a',top:'#1a5e3b',face:'#134a2e',jaw:'#0f3d26'},
   {n:'Platino Real',wall:'#05080f',sk0:'#9aa3b2',sk1:'#6f7888',top:'#0a2f7a',face:'#08255f',jaw:'#061c49'},
@@ -1112,7 +1112,7 @@ const THEMES=[{n:'Clásica',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top:'#1f5
   {n:'Oro Esmeralda',wall:'#0a0803',sk0:'#6b5320',sk1:'#4a3a16',top:'#0f4121',face:'#0b3119',jaw:'#082412'},
   {n:'Guardián',wall:'#0a0b0e',sk0:'#4a2c18',sk1:'#3a2212',top:'#1c3156',face:'#15253f',jaw:'#0f1b2e'},
   {n:'Dragón Rojo',wall:'#120303',sk0:'#3a1008',sk1:'#2a0b06',top:'#6e1314',face:'#550f10',jaw:'#3e0b0c'},{n:'Quisqueya',wall:'#040c1e',sk0:'#1b3d7a',sk1:'#12306a',top:'#055396',face:'#044279',jaw:'#03315a'},{n:'Carnaval',wall:'#12061e',sk0:'#d0780f',sk1:'#b0620a',top:'#1a5587',face:'#144269',jaw:'#0f304c'},{n:'Cocodrilo',wall:'#0b0804',sk0:'#3e2616',sk1:'#2e1c10',top:'#33a25e',face:'#228448',jaw:'#1a6d3b'},{n:'Águila Real',wall:'#0d0705',sk0:'#4a2a18',sk1:'#3a2012',top:'#1e4a4b',face:'#173a3b',jaw:'#112b2c'},{n:'Tiburón',wall:'#05080f',sk0:'#5a6270',sk1:'#454c58',top:'#1a3c60',face:'#142f4c',jaw:'#0f2339'},{n:'Volcán',wall:'#080504',sk0:'#3a2416',sk1:'#2a1a10',top:'#444446',face:'#363638',jaw:'#28282a'},{n:'Hielo',guia:[.04,.16,.34],wall:'#120d0a',sk0:'#3e2a1e',sk1:'#2e1f16',top:'#a6d2dc',face:'#86b6c2',jaw:'#6a98a6'},{n:'León',wall:'#0a0603',sk0:'#5a3a14',sk1:'#4a2e10',top:'#6b4a24',face:'#5a3c1c',jaw:'#4a3016'},{n:'Cobra',wall:'#040604',sk0:'#1e2a1a',sk1:'#141e12',top:'#1e5338',face:'#17402b',jaw:'#10301f'},{n:'Neón Urbano',wall:'#030305',sk0:'#16161c',sk1:'#0e0e14',top:'#1e353e',face:'#16282f',jaw:'#0f1c21'},{n:'Playa Caribe',guia:[.02,.14,.24],wall:'#2a1f14',sk0:'#c8b090',sk1:'#a89070',top:'#4aa7b2',face:'#3a8b95',jaw:'#2c6e77'},{n:'Diamante',wall:'#030303',sk0:'#1a1a1e',sk1:'#101014',top:'#2a2a2c',face:'#1e1e20',jaw:'#141416'},{n:'Pirata',wall:'#0a0806',sk0:'#4a3a28',sk1:'#3a2c1e',top:'#185d78',face:'#124a60',jaw:'#0d3849'},{n:'Jaguar',wall:'#06140a',sk0:'#c89a30',sk1:'#a07a20',top:'#2b2b25',face:'#202019',jaw:'#161611'},
-  {n:'Clásica Pro',wall:'#1a0b04',sk0:'#4e2510',sk1:'#3a1a0b',top:'#33a25e',face:'#228448',jaw:'#1a6d3b'},
+  {n:'Clásica',wall:'#1a0b04',sk0:'#4e2510',sk1:'#3a1a0b',top:'#33a25e',face:'#228448',jaw:'#1a6d3b'},
   {n:'Galaxia',wall:'#06040e',sk0:'#2a1e4a',sk1:'#1c1436',top:'#254a76',face:'#1c385a',jaw:'#142844'}];   // 23: hecha sobre la base de la Clásica Pro (10 dic 2026)
 function buildTable(){needImgs(tableTheme);
   for(const s of STAT)gl.deleteBuffer(s.b);STAT.length=0;if(tableTex)gl.deleteTexture(tableTex);
@@ -2394,9 +2394,9 @@ const wu=()=>{wd=null};wh.addEventListener('pointerup',wu);wh.addEventListener('
 
 $('view').addEventListener('click',()=>{view3d=!view3d;$('view').textContent='Vista: '+(view3d?'3D':'Arriba');hud()});
 window.allowedTacos=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE_T.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('taco:'+t));return r>0?[0,...st,tableForRank(r)]:[0,...st]};
-window.allowedThemes=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('mesa:'+t));return r>0?[0,22,...st,tableForRank(r)]:[0,22,...st]};
+window.allowedThemes=()=>{let r=0;try{r=myRank()}catch(_){}const st=STORE.map(x=>x.t).filter(t=>typeof esMio!=='function'||esMio('mesa:'+t));return r>0?[22,...st,tableForRank(r)]:[22,...st]};
 setTimeout(()=>{if(!allowedTacos().includes(tacoSel)){tacoSel=0;try{localStorage.setItem('billar_taco',0)}catch(_){}barCue()}},0);
-setTimeout(()=>{const ok=allowedThemes();if(!ok.includes(theme)){theme=0;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}},0);
+setTimeout(()=>{const ok=allowedThemes();if(!ok.includes(theme)){theme=22;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}},0);
 $('mesa').textContent=THEMES[theme].n;
 $('mesa').addEventListener('click',()=>{const ok=allowedThemes();theme=ok[(ok.indexOf(theme)+1)%ok.length];try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}});
 // las imágenes de cada mesa y taco se bajan solo cuando hacen falta
@@ -3127,7 +3127,7 @@ function cosasGrid(c){
   const ks=allowedThemes();
   if(c==='t'){$('cgrid').innerHTML=allowedTacos().map(k=>tacoSlot(k,k===0?'De todos · toca para usar':STORE_T.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
     $('cgrid').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;verTaco(+x.dataset.c,()=>cosasGrid('t'))};return}
-  $('cgrid').innerHTML=ks.map(k=>tableSlot(k,k===0||k===22?'De todos · toca para usar':STORE.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
+  $('cgrid').innerHTML=ks.map(k=>tableSlot(k,k===22?'De todos · toca para usar':STORE.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
   $('cgrid').onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>cosasGrid('m'))}}
 document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PANELS[b.dataset.p];$('mlist').hidden=true;$('mpanel').hidden=false;$('mdraw').classList.add('enp');$('mptitle').textContent=t;$('mpbody').innerHTML=f();
   if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
@@ -3179,8 +3179,9 @@ const etiTienda=obj=>esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i
 function aplicarCuenta(yo){CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;saveStats();
   NAME=yo.nombre||NAME;try{localStorage.setItem('billar_nombre',NAME)}catch(_){}
   if(yo.foto&&!localStorage.getItem('billar_foto'))FOTO=yo.foto;
-  if(esMio('mesa:'+yo.mesa)){theme=yo.mesa;try{localStorage.setItem('billar_mesa',theme)}catch(_){}if(!G.challenge&&$('prev').hidden){tableTheme=theme;buildTable()}}
-  else if(!esMio('mesa:'+theme)){theme=0;tableTheme=0;buildTable()}
+  if(yo.mesa===0||yo.mesa==='0')yo.mesa=22;   // la Clásica vieja ya no existe: la del servidor pasa a la Clásica (22)
+  if(esMio('mesa:'+yo.mesa)){theme=+yo.mesa;try{localStorage.setItem('billar_mesa',theme)}catch(_){}if(!G.challenge&&$('prev').hidden){tableTheme=theme;buildTable()}}
+  else if(!esMio('mesa:'+theme)){theme=22;tableTheme=22;buildTable()}
   if(esMio('taco:'+yo.taco)){tacoSel=yo.taco;try{localStorage.setItem('billar_taco',tacoSel)}catch(_){}barCue()}else if(!esMio('taco:'+tacoSel)){tacoSel=0;barCue()}
   const mk='marco:'+(yo.marco||'');if(esMio(mk)&&PMARCO!==(yo.marco||'')){PMARCO=yo.marco||'';try{localStorage.setItem('billar_pmarco',PMARCO)}catch(_){}applyPMarco()}
   else if(!esMio('marco:'+(PMARCO||''))){PMARCO='';applyPMarco()}
