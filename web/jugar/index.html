@@ -896,7 +896,9 @@ const W=500,H=1000,M=55,R=13;   // M: ancho de la madera (55 desde el 10 dic 202
    madera 55, banda 19, tronera de esquina centro (-15,-15) radio 32, boca de esquina 37 por lado; tronera del medio
    centro -27 radio 25, boca ±30. Antes: madera 40, banda 18, esquina (-11,-11) r27, medio -19 r20. */
 const PC=37,PS=30,CB=19;
-const MESA_PULIDA=new Set([2]);   // mesas con el pulido nuevo (ver pulirMesa); cuando el dueño apruebe se agregan las demás
+const MESA_PULIDA=new Set([]);   // (ya no se usa: el Trono Dorado pasó a FORMA)
+const FORMA=new Set([2]);   // mesas con la forma de la Clásica Pro y el diseño de su imagen encima (10 dic 2026: primero el Trono Dorado)
+const esForma=k=>k===22||FORMA.has(k);   // mesas con el pulido nuevo (ver pulirMesa); cuando el dueño apruebe se agregan las demás
 const PV_C=[-15,32],PV_M=[-27,25];   // tronera de esquina: corrimiento del centro y radio; del medio: x del centro y radio
 const JC=PV_C[0]+Math.sqrt(PV_C[1]**2-(-CB-PV_C[0])**2),JM=Math.sqrt(PV_M[1]**2-(-CB-PV_M[0])**2);   // donde la goma toca el hueco
 const COL={1:'#f7c51e',2:'#1f55d6',3:'#e02b2b',4:'#6c2bd9',5:'#f7801c',6:'#13883a',7:'#8a1f1f',8:'#151515'};
@@ -1004,6 +1006,7 @@ const CUSH=[[[JC,-CB],[W-JC,-CB],[W-PC,0],[PC,0]],[[PC,H],[W-PC,H],[W-JC,H+CB],[
 function drawTable(c){
   if(tableTheme===1)return drawTableFut(c);
   if(tableTheme===22)return drawTablePro(c);
+  if(FORMA.has(tableTheme))return drawTableForma(c,tableTheme);
   if(TSLICE[tableTheme])return drawTableImg(c,tableTheme);
   c.save();
   let g=c.createLinearGradient(-M,-M,W+M,H+M);g.addColorStop(0,'#7a3315');g.addColorStop(.5,'#a24c1f');g.addColorStop(1,'#6b2a10');
@@ -1094,7 +1097,7 @@ function staticItem(verts,col,tex,cut){const b=gl.createBuffer();gl.bindBuffer(g
 const tv5=(x,y,h)=>[...wp(x,y,h),...uvOf(x,y)];
 const THEMES=[{n:'Clásica',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top:'#1f5a36',face:'#164829',jaw:'#0f361e'},
   {n:'Futurista',wall:'#05070a',sk0:'#14171c',sk1:'#0e1014',top:'#2a3d58',face:'#1a2840',jaw:'#121d30'},
-  {n:'Trono Dorado',wall:'#140c02',sk0:'#2e1d0e',sk1:'#22150a',top:'#237a4c',face:'#185a37',jaw:'#0e3a24'},
+  {n:'Trono Dorado',wall:'#140c02',sk0:'#2e1d0e',sk1:'#22150a',top:'#1f6a43',face:'#175536',jaw:'#13472d'},
   {n:'Platino Real',wall:'#05080f',sk0:'#9aa3b2',sk1:'#6f7888',top:'#1f4fb0',face:'#173e8c',jaw:'#0f2c66'},
   {n:'Amatista Real',wall:'#0c0614',sk0:'#3a2258',sk1:'#2a1842',top:'#4a2a7a',face:'#3a1f62',jaw:'#2a1548'},
   {n:'Oro Esmeralda',wall:'#0a0803',sk0:'#6b5320',sk1:'#4a3a16',top:'#1d5a35',face:'#144428',jaw:'#0d321d'},
@@ -1117,7 +1120,7 @@ function buildTable(){needImgs(tableTheme);
   staticItem(rail,[1,1,1,1],railTex,.5);
   // la bolsa de cada tronera: pared que baja desde la madera (solo por detrás de las gomas) y desde el paño hasta el fondo,
   // con un degradado (cuero oscuro arriba → negro abajo) y un fondo negro
-  const tubo=[],fondo=[],vh=h=>(RT-h)/(RT-HONDO),r2=x=>tableTheme===22?x+.4:x-.5;   // en la Clásica Pro la bolsa tapa la orilla del corte (sin rayita de luz)
+  const tubo=[],fondo=[],vh=h=>(RT-h)/(RT-HONDO),r2=x=>esForma(tableTheme)?x+.4:x-.5;   // en la Clásica Pro la bolsa tapa la orilla del corte (sin rayita de luz)
   for(const[x,y,r0]of PV){const r=r2(r0),N=56;
     for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,am=(a0+a1)/2,mx=x+Math.cos(am)*r,my=y+Math.sin(am)*r;
       const p0=[x+Math.cos(a0)*r,y+Math.sin(a0)*r],p1=[x+Math.cos(a1)*r,y+Math.sin(a1)*r],u0=i/N,u1=(i+1)/N;
@@ -1125,8 +1128,8 @@ function buildTable(){needImgs(tableTheme);
       if(mx<-CB||mx>W+CB||my<-CB||my>H+CB)q(RT,0);
       q(0,HONDO);
       fondo.push([...wp(x,y,HONDO),.5,.5],[...wp(p0[0],p0[1],HONDO),.5+.5*Math.cos(a0),.5+.5*Math.sin(a0)],[...wp(p1[0],p1[1],HONDO),.5+.5*Math.cos(a1),.5+.5*Math.sin(a1)])}}
-  {const k=tableTheme===22?.2:1;staticItem(tubo,[k,k,k,1],bolsaTex,0);staticItem(fondo,[k,k,k,1],fondoTex,0)}
-  if(tableTheme===22){const tapa=[];for(const[x,y,r]of PV){const N=48,h=-4,rr2=r+2;for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2;
+  {const k=esForma(tableTheme)?.2:1;staticItem(tubo,[k,k,k,1],bolsaTex,0);staticItem(fondo,[k,k,k,1],fondoTex,0)}
+  if(esForma(tableTheme)){const tapa=[];for(const[x,y,r]of PV){const N=48,h=-4,rr2=r+2;for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2;
     const u=q=>.5+.5*q*r/rr2;tapa.push([...wp(x,y,h),.5,.5],[...wp(x+Math.cos(a0)*rr2,y+Math.sin(a0)*rr2,h),u(Math.cos(a0))*0+.5+.5*Math.cos(a0),.5+.5*Math.sin(a0)],[...wp(x+Math.cos(a1)*rr2,y+Math.sin(a1)*rr2,h),.5+.5*Math.cos(a1),.5+.5*Math.sin(a1)])}}
     staticItem(tapa,[1,1,1,1],huecoTex,0)}   // fondo negro parejo un poquito por debajo del paño: desde arriba el hueco se ve negro y limpio, sin rayitas   // en la Clásica Pro el hueco es negro parejo, como en 8 Ball Pool
   const wall=[];const vq=(x0,y0,x1,y1,h0,h1)=>addQuad(wall,[...wp(x0,y0,h0),0,0],[...wp(x1,y1,h0),0,0],[...wp(x1,y1,h1),0,0],[...wp(x0,y0,h1),0,0]);
@@ -1295,6 +1298,39 @@ function drawTableFut(c){
    con la forma de las mesas de 8 Ball Pool: madera ancha con esquinas redondas, tapas de metal en las esquinas,
    troneras grandes y redondas, bandas del mismo color del paño (un poco más claras), paño liso con luz en el centro
    y diamantes blancos. Como no es una imagen recortada, no se deforma y no hay huecos pintados corridos. */
+function adornosForma(c,met){let g;
+  // tapa de metal en cada esquina, como en 8 Ball Pool: llena toda la esquina de la madera hasta donde termina el hueco (JC)
+  for(const[ex,ey]of[[0,0],[1,0],[0,1],[1,1]]){const x0=ex?W-JC:-M,x1=ex?W+M:JC,y0=ey?H-JC:-M,y1=ey?H+M:JC;
+    g=c.createLinearGradient(ex?W+M:-M,ey?H+M:-M,ex?W-JC:JC,ey?H-JC:JC);g.addColorStop(0,met[0]);g.addColorStop(.45,met[1]);g.addColorStop(1,met[2]);
+    c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0);
+    c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=1;c.beginPath();const xe=ex?W-JC:JC,ye=ey?H-JC:JC;
+    c.moveTo(xe,ey?H+M:-M);c.lineTo(xe,ey?H+CB:-CB);c.moveTo(ex?W+M:-M,ye);c.lineTo(ex?W+CB:-CB,ye);c.stroke();
+    // brillo del metal en la orilla de afuera
+    c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1.2;c.beginPath();c.moveTo(xe,ey?H+M-1.5:-M+1.5);c.lineTo(ex?W+M-14:-M+14,ey?H+M-1.5:-M+1.5);c.stroke();
+    c.beginPath();c.moveTo(ex?W+M-1.5:-M+1.5,ye);c.lineTo(ex?W+M-1.5:-M+1.5,ey?H+M-14:-M+14);c.stroke()}
+  // labio de goma negra alrededor de cada tronera y sombra en la madera
+  for(const[x,y,r]of PV){g=c.createRadialGradient(x,y,r,x,y,r+12);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r+12,0,7);c.fill();
+    g=c.createRadialGradient(x+2,y+2,r-2,x,y,r+3.5);g.addColorStop(0,'#000');g.addColorStop(.8,'#141414');g.addColorStop(1,'#2a2a2a');c.fillStyle=g;c.beginPath();c.arc(x,y,r+3.5,0,7);c.fill()}
+}
+/* LA FORMA DE LA CLÁSICA PRO CON EL DISEÑO DE UNA IMAGEN (10 dic 2026, pedido del dueño: «clonar la mesa nueva y ponerle el diseño
+   del Trono Dorado encima»). La madera de la imagen va en la madera (hasta donde empieza la banda) y el paño de la imagen va desde
+   debajo de las bandas, así la boca de cada tronera es del mismo paño hasta el hueco. Tapas de metal del color de la mesa (ring). */
+function drawTableForma(c,k){const I=TIMG[k],T=TSLICE[k],th=THEMES[k],ok=I.complete&&I.naturalWidth;let g;
+  c.save();rr(c,-M,-M,W+2*M,H+2*M,16);c.clip();
+  if(ok){const ox=T.ox,oy=T.oy,tx=[-M,-CB,W+CB,W+M],ty=[-M,-CB,H+CB,H+M],d=8;
+    // la madera es la orilla de la imagen; el paño se toma 8 px más adentro, para dejar afuera la rayita dorada que enmarca el paño
+    const sx=[[ox[0],ox[1]],[ox[1]+d,ox[2]-d],[ox[2],ox[3]]],sy=[[oy[0],oy[1]],[oy[1]+d,oy[2]-d],[oy[2],oy[3]]];
+    for(let a=0;a<3;a++)for(let b=0;b<3;b++)c.drawImage(I,sx[a][0],sy[b][0],sx[a][1]-sx[a][0],sy[b][1]-sy[b][0],tx[a],ty[b],tx[a+1]-tx[a]+.4,ty[b+1]-ty[b]+.4)}
+  else{c.fillStyle=th.sk0;c.fillRect(-M,-M,W+2*M,H+2*M);c.fillStyle=th.top;c.fillRect(-CB,-CB,W+2*CB,H+2*CB)}
+  c.restore();
+  c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=1;rr(c,-M+.5,-M+.5,W+2*M-1,H+2*M-1,15.5);c.stroke();
+  c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,16);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');
+  adornosForma(c,T.ring);c.restore();
+  // sombra suave de las bandas sobre el paño, solo a lo largo de ellas
+  const sm=(x0,y0,x1,y1)=>{g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,.3)');g.addColorStop(.4,'rgba(0,0,0,.1)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g},S2=9;
+  sm(0,0,0,S2);c.fillRect(PC,0,W-2*PC,S2);sm(0,H,0,H-S2);c.fillRect(PC,H-S2,W-2*PC,S2);
+  for(const[y0,y1]of[[PC,H/2-PS],[H/2+PS,H-PC]]){sm(0,0,S2,0);c.fillRect(0,y0,S2,y1-y0);sm(W,0,W-S2,0);c.fillRect(W-S2,y0,S2,y1-y0)}
+}
 function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a',made1:'#4e2510',met0:'#f2f4f7',met1:'#a9afb8',met2:'#5d636c'};let g;
   // madera
   c.save();rr(c,-M,-M,W+2*M,H+2*M,16);c.clip();
@@ -1312,18 +1348,7 @@ function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a
   c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=1;rr(c,-M+.5,-M+.5,W+2*M-1,H+2*M-1,15.5);c.stroke();
   // tapas de metal de las esquinas (solo en la madera)
   c.save();c.beginPath();c.roundRect(-M,-M,W+2*M,H+2*M,16);c.rect(W+CB,-CB,-W-2*CB,H+2*CB);c.clip('evenodd');
-  // tapa de metal en cada esquina, como en 8 Ball Pool: llena toda la esquina de la madera hasta donde termina el hueco (JC)
-  for(const[ex,ey]of[[0,0],[1,0],[0,1],[1,1]]){const x0=ex?W-JC:-M,x1=ex?W+M:JC,y0=ey?H-JC:-M,y1=ey?H+M:JC;
-    g=c.createLinearGradient(ex?W+M:-M,ey?H+M:-M,ex?W-JC:JC,ey?H-JC:JC);g.addColorStop(0,P.met0);g.addColorStop(.45,P.met1);g.addColorStop(1,P.met2);
-    c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0);
-    c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=1;c.beginPath();const xe=ex?W-JC:JC,ye=ey?H-JC:JC;
-    c.moveTo(xe,ey?H+M:-M);c.lineTo(xe,ey?H+CB:-CB);c.moveTo(ex?W+M:-M,ye);c.lineTo(ex?W+CB:-CB,ye);c.stroke();
-    // brillo del metal en la orilla de afuera
-    c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1.2;c.beginPath();c.moveTo(xe,ey?H+M-1.5:-M+1.5);c.lineTo(ex?W+M-14:-M+14,ey?H+M-1.5:-M+1.5);c.stroke();
-    c.beginPath();c.moveTo(ex?W+M-1.5:-M+1.5,ye);c.lineTo(ex?W+M-1.5:-M+1.5,ey?H+M-14:-M+14);c.stroke()}
-  // labio de goma negra alrededor de cada tronera y sombra en la madera
-  for(const[x,y,r]of PV){g=c.createRadialGradient(x,y,r,x,y,r+12);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r+12,0,7);c.fill();
-    g=c.createRadialGradient(x+2,y+2,r-2,x,y,r+3.5);g.addColorStop(0,'#000');g.addColorStop(.8,'#141414');g.addColorStop(1,'#2a2a2a');c.fillStyle=g;c.beginPath();c.arc(x,y,r+3.5,0,7);c.fill()}
+  adornosForma(c,[P.met0,P.met1,P.met2]);
   c.restore();
   // diamantes
   const dia=(x,y)=>{c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(x+.6,y+.8,2.6,0,7);c.fill();g=c.createRadialGradient(x-.8,y-.8,.3,x,y,2.6);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d8d0c0');c.fillStyle=g;c.beginPath();c.arc(x,y,2.4,0,7);c.fill()};
