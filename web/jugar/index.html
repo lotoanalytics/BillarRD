@@ -912,29 +912,29 @@ let tableTheme=theme;
 let tacoSel=theme;try{const v=localStorage.getItem('billar_taco');if(v!==null)tacoSel=(+v||0)%22}catch(_){}
 const TIMG={21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},CIMG={21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},VCUE={};
 const TSRC={},CSRC={};
-TSRC[0]='img/mesa_t0.jpg';
+TSRC[0]='img/mesa_t0_b.jpg';
 CSRC[0]='img/taco_t0.webp';
-TSRC[7]='img/mesa_t7.jpg';
-TSRC[21]='img/mesa_t21.jpg';CSRC[21]='img/taco_t21.webp';
-TSRC[20]='img/mesa_t20.jpg';CSRC[20]='img/taco_t20.webp';
-TSRC[19]='img/mesa_t19.jpg';CSRC[19]='img/taco_t19.webp';
-TSRC[18]='img/mesa_t18.jpg';CSRC[18]='img/taco_t18.webp';
-TSRC[17]='img/mesa_t17.jpg';CSRC[17]='img/taco_t17.webp';
+TSRC[7]='img/mesa_t7_b.jpg';
+TSRC[21]='img/mesa_t21_b.jpg';CSRC[21]='img/taco_t21.webp';
+TSRC[20]='img/mesa_t20_b.jpg';CSRC[20]='img/taco_t20.webp';
+TSRC[19]='img/mesa_t19_b.jpg';CSRC[19]='img/taco_t19.webp';
+TSRC[18]='img/mesa_t18_b.jpg';CSRC[18]='img/taco_t18.webp';
+TSRC[17]='img/mesa_t17_b.jpg';CSRC[17]='img/taco_t17.webp';
 TSRC[16]='img/mesa_t16.jpg';CSRC[16]='img/taco_t16.webp';
 CSRC[15]='img/taco_t15.webp'; // León: por ahora solo el taco (la mesa llega después y será el tema 15)
-TSRC[14]='img/mesa_t14.jpg';CSRC[14]='img/taco_t14.webp';
-TSRC[13]='img/mesa_t13.jpg';CSRC[13]='img/taco_t13.webp';
-TSRC[12]='img/mesa_t12.jpg';CSRC[12]='img/taco_t12.webp';
-TSRC[11]='img/mesa_t11.jpg';CSRC[11]='img/taco_t11.webp';
-TSRC[10]='img/mesa_t10.jpg';CSRC[10]='img/taco_t10.webp';
+TSRC[14]='img/mesa_t14_b.jpg';CSRC[14]='img/taco_t14.webp';
+TSRC[13]='img/mesa_t13_b.jpg';CSRC[13]='img/taco_t13.webp';
+TSRC[12]='img/mesa_t12_b.jpg';CSRC[12]='img/taco_t12.webp';
+TSRC[11]='img/mesa_t11_b.jpg';CSRC[11]='img/taco_t11.webp';
+TSRC[10]='img/mesa_t10_b.jpg';CSRC[10]='img/taco_t10.webp';
 TSRC[9]='img/mesa_t9.jpg';CSRC[9]='img/taco_t9.webp';
-TSRC[8]='img/mesa_t8.jpg';CSRC[8]='img/taco_t8.webp';
+TSRC[8]='img/mesa_t8_b.jpg';CSRC[8]='img/taco_t8.webp';
 CSRC[7]='img/taco_t7.webp';
-TSRC[6]='img/mesa_t6.jpg';CSRC[6]='img/taco_t6.webp';
-TSRC[5]='img/mesa_t5.jpg';CSRC[5]='img/taco_t5.webp';
-TSRC[4]='img/mesa_t4.jpg';CSRC[4]='img/taco_t4.webp';
-TSRC[2]='img/mesa_t2.jpg';CSRC[2]='img/taco_t2.webp';
-TSRC[3]='img/mesa_t3.jpg';CSRC[3]='img/taco_t3.webp';
+TSRC[6]='img/mesa_t6_b.jpg';CSRC[6]='img/taco_t6.webp';
+TSRC[5]='img/mesa_t5_b.jpg';CSRC[5]='img/taco_t5.webp';
+TSRC[4]='img/mesa_t4_b.jpg';CSRC[4]='img/taco_t4.webp';
+TSRC[2]='img/mesa_t2_b.jpg';CSRC[2]='img/taco_t2.webp';
+TSRC[3]='img/mesa_t3_b.jpg';CSRC[3]='img/taco_t3.webp';
 const TSLICE={21:{ox:[1,72,646,718],oy:[1,77,1194,1278],ring:['#fff0c0','#c9a24a','#6b4f14'],rim:'#0a1a0c'},
   20:{ox:[4,90,622,714],oy:[11,100,1174,1258],ring:['#e8d8b0','#a08860','#4a3a22'],rim:'#1a1208'},
   19:{ox:[2,63,655,717],oy:[3,64,1201,1265],ring:['#ffffff','#c3cad6','#5b6472'],rim:'#050505'},
@@ -1064,6 +1064,10 @@ const TX=1024,TY=2048;
 let tableTex=null,railTex=null;const cueTex={};
 const shadowTex=texFrom(cvs(64,64,(c)=>{const g=c.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}),false);
 const forbidTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='#ff3b3b';c.lineWidth=12;c.beginPath();c.arc(64,64,52,0,7);c.stroke();c.beginPath();c.moveTo(28,100);c.lineTo(100,28);c.stroke()}),false);
+const gomaTex=texFrom(cvs(4,64,(c)=>{const g=c.createLinearGradient(0,0,0,64);g.addColorStop(0,'#c8c8c8');g.addColorStop(.55,'#f0f0f0');g.addColorStop(.86,'#ffffff');g.addColorStop(1,'#b0b0b0');c.fillStyle=g;c.fillRect(0,0,4,64)}),false);
+const frenteTex=texFrom(cvs(4,64,(c)=>{const g=c.createLinearGradient(0,0,0,64);g.addColorStop(0,'#ffffff');g.addColorStop(.35,'#d8d8d8');g.addColorStop(1,'#707070');c.fillStyle=g;c.fillRect(0,0,4,64)}),false);
+const bolsaTex=texFrom(cvs(64,128,(c)=>{const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,'#2a221b');g.addColorStop(.18,'#16120e');g.addColorStop(.5,'#070605');g.addColorStop(1,'#000');
+  c.fillStyle=g;c.fillRect(0,0,64,128);c.globalAlpha=.10;for(let i=0;i<64;i+=4){c.fillStyle=i%8?'#000':'#3a3028';c.fillRect(i,0,2,128)}}),false);   // cuero de la bolsa
 const ringTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.arc(64,64,58,0,7);c.stroke()}),false);
 const digTex={};for(let n=1;n<16;n++)digTex[n]=texFrom(DIGC[n],false);
 
@@ -1085,21 +1089,29 @@ const THEMES=[{n:'Clásica',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top:'#1f5
   {n:'Dragón Rojo',wall:'#120303',sk0:'#3a1008',sk1:'#2a0b06',top:'#6a1418',face:'#4e0e12',jaw:'#3a0a0d'},{n:'Quisqueya',wall:'#040c1e',sk0:'#1b3d7a',sk1:'#12306a',top:'#a3222c',face:'#7e1820',jaw:'#5c1117'},{n:'Carnaval',wall:'#12061e',sk0:'#d0780f',sk1:'#b0620a',top:'#5e2c80',face:'#46205f',jaw:'#331648'},{n:'Cocodrilo',wall:'#0b0804',sk0:'#3e2616',sk1:'#2e1c10',top:'#34482e',face:'#263822',jaw:'#1a2817'},{n:'Águila Real',wall:'#0d0705',sk0:'#4a2a18',sk1:'#3a2012',top:'#4a2e20',face:'#3a2318',jaw:'#2a1810'},{n:'Tiburón',wall:'#05080f',sk0:'#5a6270',sk1:'#454c58',top:'#1d3f78',face:'#163266',jaw:'#0f2450'},{n:'Volcán',wall:'#080504',sk0:'#3a2416',sk1:'#2a1a10',top:'#4a4c50',face:'#3a3c40',jaw:'#2a2c30'},{n:'Hielo',guia:[.04,.16,.34],wall:'#120d0a',sk0:'#3e2a1e',sk1:'#2e1f16',top:'#e8f2fa',face:'#c8dcec',jaw:'#a8c4dc'},{n:'León',wall:'#0a0603',sk0:'#5a3a14',sk1:'#4a2e10',top:'#6b4a24',face:'#5a3c1c',jaw:'#4a3016'},{n:'Cobra',wall:'#040604',sk0:'#1e2a1a',sk1:'#141e12',top:'#1a4a2c',face:'#123a22',jaw:'#0c2a18'},{n:'Neón Urbano',wall:'#030305',sk0:'#16161c',sk1:'#0e0e14',top:'#1c1c22',face:'#141418',jaw:'#0c0c10'},{n:'Playa Caribe',guia:[.02,.14,.24],wall:'#2a1f14',sk0:'#c8b090',sk1:'#a89070',top:'#2ab4c8',face:'#1e98ac',jaw:'#147a8c'},{n:'Diamante',wall:'#030303',sk0:'#1a1a1e',sk1:'#101014',top:'#1a1a1c',face:'#121214',jaw:'#0a0a0c'},{n:'Pirata',wall:'#0a0806',sk0:'#4a3a28',sk1:'#3a2c1e',top:'#1c2a4a',face:'#15203a',jaw:'#0f182c'},{n:'Jaguar',wall:'#06140a',sk0:'#c89a30',sk1:'#a07a20',top:'#1e6a30',face:'#165426',jaw:'#0f401c'}];
 function buildTable(){needImgs(tableTheme);
   for(const s of STAT)gl.deleteBuffer(s.b);STAT.length=0;if(tableTex)gl.deleteTexture(tableTex);
-  tableTex=texFrom(cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c)}),true);
-  const T=THEMES[tableTheme],RT=20,BOT=-55;
-  const felt=[];addQuad(felt,tv5(-M,-M,0),tv5(W+M,-M,0),tv5(W+M,H+M,0),tv5(-M,H+M,0));staticItem(felt,[1,1,1,1],tableTex,0);
+  // TRONERAS DE VERDAD: el paño lleva el hueco abierto (transparente) y debajo hay un tubo con profundidad;
+  // así desde arriba se ve UN solo hueco limpio y en 3D se ve la bolsa hacia abajo, no una mancha pintada
+  tableTex=texFrom(cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c);
+    c.globalCompositeOperation='destination-out';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r-.5,0,7);c.fill()}}),true);
+  const T=THEMES[tableTheme],RT=20,BOT=-55,HONDO=-36;
+  const felt=[];addQuad(felt,tv5(-M,-M,0),tv5(W+M,-M,0),tv5(W+M,H+M,0),tv5(-M,H+M,0));staticItem(felt,[1,1,1,1],tableTex,.5);
   const rail=[];const band=(x0,y0,x1,y1)=>addQuad(rail,tv5(x0,y0,RT),tv5(x1,y0,RT),tv5(x1,y1,RT),tv5(x0,y1,RT));
   band(-M,-M,W+M,-14);band(-M,H+14,W+M,H+M);band(-M,-14,-14,H+14);band(W+14,-14,W+M,H+14);
   // la madera levantada lleva las troneras abiertas (si no, su hueco pintado no coincide con el de abajo al verlo en perspectiva)
   if(railTex)gl.deleteTexture(railTex);
   railTex=texFrom(cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c);c.globalCompositeOperation='destination-out';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}),true);
   staticItem(rail,[1,1,1,1],railTex,.5);
-  // tubo oscuro de cada tronera, solo donde pasa por debajo de la madera
-  const tubo=[];for(const[x,y,r]of PV){const N=40;for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,am=(a0+a1)/2,mx=x+Math.cos(am)*r,my=y+Math.sin(am)*r;
-    if(!(mx<-14||mx>W+14||my<-14||my>H+14))continue;
-    const p0=[x+Math.cos(a0)*r,y+Math.sin(a0)*r],p1=[x+Math.cos(a1)*r,y+Math.sin(a1)*r];
-    addQuad(tubo,[...wp(p0[0],p0[1],RT),0,0],[...wp(p1[0],p1[1],RT),0,0],[...wp(p1[0],p1[1],0),0,0],[...wp(p0[0],p0[1],0),0,0])}}
-  staticItem(tubo,hexC('#050608'),null,0);
+  // la bolsa de cada tronera: pared que baja desde la madera (solo por detrás de las gomas) y desde el paño hasta el fondo,
+  // con un degradado (cuero oscuro arriba → negro abajo) y un fondo negro
+  const tubo=[],fondo=[],vh=h=>(RT-h)/(RT-HONDO),r2=x=>x-.5;
+  for(const[x,y,r0]of PV){const r=r2(r0),N=56;
+    for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,am=(a0+a1)/2,mx=x+Math.cos(am)*r,my=y+Math.sin(am)*r;
+      const p0=[x+Math.cos(a0)*r,y+Math.sin(a0)*r],p1=[x+Math.cos(a1)*r,y+Math.sin(a1)*r],u0=i/N,u1=(i+1)/N;
+      const q=(h0,h1)=>addQuad(tubo,[...wp(p0[0],p0[1],h0),u0,vh(h0)],[...wp(p1[0],p1[1],h0),u1,vh(h0)],[...wp(p1[0],p1[1],h1),u1,vh(h1)],[...wp(p0[0],p0[1],h1),u0,vh(h1)]);
+      if(mx<-14||mx>W+14||my<-14||my>H+14)q(RT,0);
+      q(0,HONDO);
+      fondo.push([...wp(x,y,HONDO),0,0],[...wp(p0[0],p0[1],HONDO),0,0],[...wp(p1[0],p1[1],HONDO),0,0])}}
+  staticItem(tubo,[1,1,1,1],bolsaTex,0);staticItem(fondo,hexC('#010101'),null,0);
   const wall=[];const vq=(x0,y0,x1,y1,h0,h1)=>addQuad(wall,[...wp(x0,y0,h0),0,0],[...wp(x1,y1,h0),0,0],[...wp(x1,y1,h1),0,0],[...wp(x0,y0,h1),0,0]);
   vq(PC-CB,-CB,W-PC+CB,-CB,0,RT);vq(PC-CB,H+CB,W-PC+CB,H+CB,0,RT);
   for(const xx of[-CB,W+CB]){vq(xx,PC-CB,xx,H/2-20,0,RT);vq(xx,H/2+20,xx,H-PC+CB,0,RT)}staticItem(wall,hexC(T.wall),null,0);
@@ -1149,10 +1161,11 @@ function buildTable(){needImgs(tableTheme);
     const[p0,p1]=skirt(.4,-38,-40.5);staticItem(p0.concat(p1),hexC('#a98bff'),null,0)}
   const isNose=p=>p[0]===0||p[0]===W||p[1]===0||p[1]===H,hh=p=>isNose(p)?15:RT;
   const top=[],face=[],jaw=[];
-  for(const s of CUSH){addQuad(top,...s.map(p=>[...wp(p[0],p[1],hh(p)),0,0]));
+  // las gomas con luz y sombra (no de un solo color plano): arriba se aclaran hacia la nariz, el frente se oscurece hacia el paño
+  for(const s of CUSH){addQuad(top,...s.map(p=>[...wp(p[0],p[1],hh(p)),.5,isNose(p)?.97:.03]));
     for(let i=0;i<4;i++){const a=s[i],b=s[(i+1)%4];if(!isNose(a)&&!isNose(b))continue;
-      addQuad(isNose(a)&&isNose(b)?face:jaw,[...wp(a[0],a[1],hh(a)),0,0],[...wp(b[0],b[1],hh(b)),0,0],[...wp(b[0],b[1],0),0,0],[...wp(a[0],a[1],0),0,0])}}
-  staticItem(top,hexC(T.top),null,0);staticItem(face,hexC(T.face),null,0);staticItem(jaw,hexC(T.jaw),null,0);
+      addQuad(isNose(a)&&isNose(b)?face:jaw,[...wp(a[0],a[1],hh(a)),.5,.03],[...wp(b[0],b[1],hh(b)),.5,.03],[...wp(b[0],b[1],0),.5,.97],[...wp(a[0],a[1],0),.5,.97])}}
+  staticItem(top,hexC(T.top),gomaTex,0);staticItem(face,hexC(T.face),frenteTex,0);staticItem(jaw,hexC(T.jaw),frenteTex,0);
   if(tableTheme===1){const nl=[];for(const s of CUSH){const n=s.filter(isNose);if(n.length===2){const[a,b]=n,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),ox=-dy/l*.9,oy=dx/l*.9;
       const sgn=(a[0]+ox<0||a[0]+ox>W||a[1]+oy<0||a[1]+oy>H)?1:-1;
       addQuad(nl,[...wp(a[0],a[1],15.2),0,0],[...wp(b[0],b[1],15.2),0,0],[...wp(b[0]+ox*sgn*1.8,b[1]+oy*sgn*1.8,15.6),0,0],[...wp(a[0]+ox*sgn*1.8,a[1]+oy*sgn*1.8,15.6),0,0])}}
