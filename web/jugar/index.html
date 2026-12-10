@@ -2403,7 +2403,7 @@ function eliteDe(id){return eliteTodos().find(x=>x.id===id)||null}
 // para el mapa: el Rey mejor puesto de esa provincia (puede haber varios Reyes de la misma provincia)
 function reyDe(pv){return listaReyes().find(x=>x.prov===pv)||null}
 function rangoDe(pv){const k=reyDe(pv);return k?rangoId(k.id):0}
-function perfilRey(x){if(!x)return null;if(x.yo)return yo();const r=rangoId(x.id);return{id:'rey:'+x.id,foto:iconoDe(x.prov,x.n),n:x.n,prov:x.prov,xp:16000+x.pts*40,r,w:120+x.pts,l:60+Math.round(x.pts/4),pm:r&&r<=3?'dragon':'',pts:x.pts,ret:!r}}
+function perfilRey(x){if(!x)return null;if(x.yo)return yo();const r=rangoId(x.id);return{id:'rey:'+x.id,foto:iconoDe(x.prov,x.n),n:x.n,prov:x.prov,xp:16000+x.pts*40,r,w:120+x.pts,l:60+Math.round(x.pts/4),pm:r&&r<=PMARCOS.length*2?pmMaquina(r):'',pts:x.pts,ret:!r}}
 // después de cada partida de Rey o Retador: ¿entraste a las coronas, cambiaste de corona o bajaste a Retador?
 function revisarCorona(antesR){if(!REINO.elite.some(e=>e.id==='yo'))return '';const r=rangoId('yo');let msg='';
   if(r&&!soyRey()){LIGA.fase='rey';msg='¡Entraste a las coronas! Ahora eres Rey '+romano(r)+'.'}
@@ -2546,6 +2546,9 @@ const PANELS={
     <p style="font-size:12px;color:#9fb4d6;margin-top:10px"><a href="../privacidad.html" target="_blank" rel="noopener" style="color:#7fd0ff">Política de privacidad</a></p>`]
 };
 // Marcos de perfil (la tarjeta del inicio). sl = corte [arriba, derecha, abajo, izquierda] en px de la imagen
+// marco de la Tienda que lleva una máquina: se reparten todos los marcos en orden, el más nuevo primero,
+// así cada marco nuevo que se agrega sale enseguida puesto en máquinas (Reyes de prueba, amigos de prueba y relleno)
+function pmMaquina(k){const L=PMARCOS.length;return L?PMARCOS[(L-1-(Math.abs(k|0)%L))].id:''}
 const PMARCOS=[{id:'dragon',n:'Dragón',img:'img/pmarco_dragon.jpg',mini:'img/mini_pmarco_dragon.jpg',sl:[235,320,325,290],bg:'img/fondo_pm_dragon.jpg'},
   {id:'real',n:'Billar Real',img:'img/pmarco_real.jpg',mini:'img/mini_pmarco_real.jpg',sl:[220,450,260,450],bg:'img/fondo_pm_real.jpg'}];
 let PMARCO='';try{PMARCO=localStorage.getItem('billar_pmarco')||''}catch(_){}
@@ -2570,6 +2573,8 @@ const JUGADORES_PRUEBA=[
   {id:'p6',n:'Reina del Paño',prov:'Duarte',xp:1500,r:0,w:61,l:44,pm:'',esc:5,clan:'BES'},
   {id:'p7',n:'Junior RD',prov:'San Cristóbal',xp:700,r:0,w:40,l:38,pm:'',esc:3},
   {id:'p8',n:'Papi Banda',prov:'La Romana',xp:200,r:0,w:12,l:15,pm:'',esc:1}];
+// los jugadores de prueba lucen los marcos de la Tienda (uno distinto cada uno, en orden) para que el dueño los vea puestos
+JUGADORES_PRUEBA.slice(0,8).forEach((j,k)=>{j.pm=k<PMARCOS.length*2?pmMaquina(k):''});
 /* Íconos de provincia (los hace la otra IA; se van agregando). Sirven en vez de foto. */
 const ICONOS={'Azua':'img/prov_azua.webp','Bahoruco':'img/prov_bahoruco.webp','Barahona':'img/prov_barahona.webp','Dajabón':'img/prov_dajabon.webp','Distrito Nacional':'img/prov_dn.webp','Duarte':'img/prov_duarte.webp','Elías Piña':'img/prov_eliaspina.webp','El Seibo':'img/prov_elseibo.webp','Espaillat':'img/prov_espaillat.webp','Hato Mayor':'img/prov_hatomayor.webp','Hermanas Mirabal':'img/prov_hmirabal.webp','Independencia':'img/prov_independencia.webp','La Altagracia':'img/prov_altagracia.webp','La Romana':'img/prov_laromana.webp','La Vega':'img/prov_lavega.webp','María Trinidad Sánchez':'img/prov_mtsanchez.webp','Monseñor Nouel':'img/prov_mnouel.webp','Monte Cristi':'img/prov_montecristi.webp','Monte Plata':'img/prov_monteplata.webp','Pedernales':'img/prov_pedernales.webp'};
 const ICONO_LISTA=Object.entries(ICONOS);
@@ -2587,7 +2592,7 @@ function iconoDe(prov,semilla){if(ICONOS[prov])return ICONOS[prov];if(!ICONO_LIS
   for(let i=0;i<72;i++){let n;do{n=NOM[rnd()*NOM.length|0]+' '+APE[rnd()*APE.length|0]+APO[rnd()*APO.length|0]}while(usados.has(n));usados.add(n);
     const nv=1+Math.floor(Math.pow(rnd(),1.35)*60);let xp=0;for(let k=1;k<nv;k++)xp+=60+20*(k-1);xp+=rnd()*(60+20*(nv-1))|0;
     const jug=Math.round(nv*9+rnd()*40),pct=.35+Math.min(.4,nv/150)+rnd()*.12,w=Math.round(jug*pct);
-    JUGADORES_PRUEBA.push({id:'b'+i,n,prov:PROV[rnd()*PROV.length|0][0],xp,r:0,w,l:jug-w,pm:rnd()<.1?'dragon':'',col:COL[rnd()*COL.length|0],
+    JUGADORES_PRUEBA.push({id:'b'+i,n,prov:PROV[rnd()*PROV.length|0][0],xp,r:0,w,l:jug-w,pm:rnd()<.1?pmMaquina(i):'',col:COL[rnd()*COL.length|0],
       esc:Math.max(0,Math.min(ESC_TOPE,Math.round((nv-14)/3.2+(rnd()-.5)*3))),clan:rnd()<.45?['RDC','CAP8','BES','ORO','SUR'][rnd()*5|0]:''})}})();
 // récord de los jugadores de relleno (se va sumando con lo que juegan contigo)
 JUGADORES_PRUEBA.forEach(j=>{if(!j.foto)j.foto=iconoDe(j.prov,j.id)});
