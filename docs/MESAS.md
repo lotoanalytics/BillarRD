@@ -92,3 +92,4 @@ python3 herramientas/taco_redondo.py web/jugar/img/taco_tN.webp web/jugar/img/ta
 - Efecto: 8 cuadros `taco_tN_f0..f7.webp`; se mueve solo lo que es fuego (ondas que suben hacia la punta, brillo que late, chispas que suben). Cuadro fijo `taco_tN_r.webp` para la barra JALA y la Tienda.
 - Juego: agregar `N` a `TACO_ANIM` (cuadros y velocidad); `texTaco` escoge el cuadro por la hora.
 - Grosor: `CUE_HW × grosor del mango en la tira ≈ 970` (así queda igual que los demás tacos); `CUE_BW ≈ 2.9 × CUE_HW`.
+- Vista previa: el taco grande cambia sus cuadros (`pvAnimar`) y lleva detrás `taco_tN_brillo.webp` (solo el fuego, difuminado) con brillo que late, para que se vea prendido.
