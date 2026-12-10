@@ -347,6 +347,21 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 9. Pendiente
 
+### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
+El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya que pasar al servidor de Hetzner se anota aquí** y se deja pendiente. Cuando el dueño diga «vamos a pasar los cambios al servidor» (y que tiene la PC lista), Claude le manda los comandos de esta lista, **un paso a la vez**, y la va tachando.
+- Los cambios del juego (`web/`) **no** van aquí: Cloudflare los publica solo.
+- Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
+
+**Pendientes ahora:**
+1. **Actualizar el servidor con «Buscar partida contra personas»** (commit `92ec3ca`, 9 dic 2026, caché v61). En PowerShell (`ssh root@2.31.75.80`):
+   `cd /opt/billar/codigo && git pull && cd servidor && docker compose up -d --build --force-recreate servidor`
+   Comprobar: dos celulares con cuenta tocan Buscar partida con la misma apuesta → se juntan.
+2. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.
+
+**Hechos:**
+- 8 dic 2026: servidor instalado, Google, cuentas y tienda (v57–v58).
+- 9 dic 2026: amigos por código y retos (v59) y el arreglo de «fuera de línea» (v60).
+
 - Ícono y nombre propio (dominio) si el dueño compra uno, por ejemplo billarrd.com.
 - Servidor online (Cloudflare Workers + Durable Objects + base de datos, o Supabase): cuentas, monedas seguras, amigos reales, Mapa de Reyes real, Buscar partida con apuestas.
 - Definir cómo se gana de verdad el #1 cuando haya jugadores reales.
