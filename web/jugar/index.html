@@ -3047,7 +3047,7 @@ function drawSide(){const L=$('hslist');if(!L)return;let conCuenta=false;try{con
   const prueba=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]==='amigo');
   if(HSTAB==='a'){
     const reales=[...AMR].sort((a,b)=>(b.enLinea&&!b.jugando)-(a.enLinea&&!a.jugando)||b.enLinea-a.enLinea);
-    let h=reales.map(a=>`<div class="hsf"><i class="fdot ${a.jugando?'jg':a.enLinea?'on':''}"></i><span class="hsn">${esc(a.nombre)}<small>${a.jugando?'Jugando':a.enLinea?'En línea':'Fuera de línea'}</small></span>
+    let h=reales.map(a=>`<div class="hsf"><i class="fdot ${a.jugando?'jg':a.enLinea?'on':''}"></i><span class="hsn">${esc(a.nombre)}${(()=>{try{return rangoChico(personaJ(a))}catch(_){return ''}})()}<small>${a.jugando?'Jugando':a.enLinea?'En línea':'Fuera de línea'}</small></span>
       <button class="fret hsret" data-r="${a.id}" data-n="${esc(a.nombre)}" ${a.enLinea&&!a.jugando?'':'disabled'} aria-label="Retar a ${esc(a.nombre)}">⚔</button></div>`).join('');
     h+=prueba.map(j=>`<div class="hsf hsfp" data-j="${j.id}"><i class="fdot"></i><span class="hsn">${esc(j.n)}<small>De prueba</small></span></div>`).join('');
     L.innerHTML=h||`<p class="hsvac">${conCuenta?'Todavía no tienes amigos. Pídeles su código.':'Entra con Google para tener amigos y retarlos.'}</p>`;
@@ -3415,18 +3415,21 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
 function codigoHTML(){if(!CUENTA.yo)return `<div class="fcod sin"><p>Entra con Google para tener tu <b>código de amigo</b> y jugar con tus amigos.</p><button class="apgo" onclick="closeMenu();abrirEntrar()">Entrar con Google</button></div>`;
   return `<div class="fcod"><div class="fcmio"><small>TU CÓDIGO DE AMIGO</small><b>${CUENTA.yo.codigo||'····'}</b><em>Dáselo a tus amigos para que te agreguen</em></div>
     <div class="fcbus"><input id="fcq" inputmode="numeric" maxlength="4" placeholder="Código de tu amigo" autocomplete="off"><button id="fcgo">Buscar</button></div><div id="fcres"></div></div>`}
-function amigoRealRow(a){return `<div class="frow freal" data-a="${a.id}">${pfHTML(0,'',44,null,{n:a.nombre,foto:a.foto||''})}<span class="fi"><b>${esc(a.nombre)}</b><small><i class="fdot ${a.jugando?'jg':a.enLinea?'on':''}"></i>${a.jugando?'Jugando':a.enLinea?'En línea':'Fuera de línea'} · #${a.codigo}</small></span>
+// persona real (amigo o búsqueda por código) como un jugador más: su ícono, su marco, su escudo o corona y su nivel (10 dic 2026)
+function personaJ(a){const j=realJ({...a,n:a.nombre||a.n});if(a.fase==='rey'||a.fase==='retador'){const r=rangoId('real:'+a.id);if(r)j.r=r;else j.ret=true;j.esc=undefined}return j}
+function personaSub(j){const nv=nivelDe(j.xp).n;return 'Nivel '+nv+(j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):'')}
+function amigoRealRow(a){const j=personaJ(a),pf=pmFila(j.pm);return `<div class="frow freal${pf.c}" data-a="${a.id}"${pf.st}>${pfHTML(j.r||0,'',44,null,j)}<span class="fi"><b>${esc(a.nombre)}${rangoChico(j)}</b><small><i class="fdot ${a.jugando?'jg':a.enLinea?'on':''}"></i>${a.jugando?'Jugando':a.enLinea?'En línea':'Fuera de línea'} · ${personaSub(j)} · #${a.codigo}</small></span>
   <button class="fret" data-r="${a.id}" data-n="${esc(a.nombre)}" ${a.enLinea&&!a.jugando?'':'disabled'}>⚔ Retar</button></div>`}
 let tmAmigos=0;
 async function refrescarAmigos(){const L=$('freales');clearTimeout(tmAmigos);if(!L||!CUENTA.yo)return;
   tmAmigos=setTimeout(()=>{if($('freales')&&!$('mpanel').hidden)refrescarAmigos()},10000);   // el punto de «en línea» se pone al día solo
-  try{const r=await api('GET','/api/amigos');L.innerHTML=r.amigos.length?'<p class="fsub">TUS AMIGOS</p>'+r.amigos.map(amigoRealRow).join(''):'<p class="fnone">Todavía no tienes amigos con cuenta. Pídeles su código y búscalos arriba.</p>'}
+  try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];L.innerHTML=r.amigos.length?'<p class="fsub">TUS AMIGOS</p>'+r.amigos.map(amigoRealRow).join(''):'<p class="fnone">Todavía no tienes amigos con cuenta. Pídeles su código y búscalos arriba.</p>'}
   catch(_){L.innerHTML='<p class="fnone">No se pudo cargar tu lista ahora.</p>'}}
 function montarCodigo(){const q=$('fcq');if(!q)return;
   const buscar=async()=>{const c=q.value.replace(/\D/g,'');const R=$('fcres');if(c.length!==4){sUI('error');R.innerHTML='<p class="pentmsg">El código tiene 4 números</p>';return}
     R.innerHTML='<p class="fnone">Buscando…</p>';
-    try{const{jugador:j}=await api('POST','/api/buscar-codigo',{codigo:c});
-      R.innerHTML=`<div class="frow freal">${pfHTML(0,'',44,null,{n:j.nombre,foto:j.foto||''})}<span class="fi"><b>${esc(j.nombre)}</b><small>#${j.codigo}${j.enLinea?' · En línea':''}</small></span>
+    try{const{jugador:j}=await api('POST','/api/buscar-codigo',{codigo:c});BUSCADO=j;
+      const pj=personaJ(j),pf=pmFila(pj.pm);R.innerHTML=`<div class="frow freal${pf.c}" data-a="${j.id}"${pf.st}>${pfHTML(pj.r||0,'',44,null,pj)}<span class="fi"><b>${esc(j.nombre)}${rangoChico(pj)}</b><small>${personaSub(pj)} · #${j.codigo}${j.enLinea?' · En línea':''}</small></span>
         ${j.soyYo?'<em>Eres tú</em>':j.yaEsAmigo?'<em class="amigo">Amigo</em>':`<button class="fadd" data-c="${j.codigo}">＋ Agregar</button>`}</div>`}
     catch(e){sUI('error');R.innerHTML='<p class="pentmsg">'+esc(e.message)+'</p>'}};
   $('fcgo').onclick=buscar;q.oninput=()=>{q.value=q.value.replace(/\D/g,'').slice(0,4);if(q.value.length===4)buscar()};
@@ -3434,6 +3437,10 @@ function montarCodigo(){const q=$('fcq');if(!q)return;
     try{const r=await api('POST','/api/amigos/agregar',{codigo:b.dataset.c});sUI('usar');toast('👥 '+r.nombre+' ya es tu amigo');b.outerHTML='<em class="amigo">Amigo</em>';refrescarAmigos()}
     catch(err){b.disabled=false;toast(err.message)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('.fret');if(!b||b.disabled)return;enLinea.retar({id:+b.dataset.r,nombre:b.dataset.n})});
+// tocar a un amigo de verdad (o al que encontraste por código) abre su perfil, como con los demás
+document.addEventListener('click',e=>{if(e.target.closest('.fret,.fadd'))return;const f=e.target.closest('.frow.freal[data-a]');if(!f)return;const id=+f.dataset.a;
+  const a=AMR.find(x=>+x.id===id)||(BUSCADO&&+BUSCADO.id===id?BUSCADO:null);if(a)verPerfil(personaJ(a))});
+let BUSCADO=null;
 if(CUENTA.pase)enLinea.conectar();
 // amigos de verdad para el cuadro del inicio (se ponen al día cada 20 s mientras se ve el inicio)
 async function amigosHome(){if(!CUENTA.yo)return;try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];drawSide()}catch(_){}}

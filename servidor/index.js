@@ -298,7 +298,8 @@ const RUTAS = {
   // ---- amigos de verdad (por el código de 4 dígitos) ----
   'POST /api/buscar-codigo': async (req, c, j) => {
     const cod = parseInt(c.codigo, 10);
-    const r = (await db.query('select id, nombre, foto, codigo from jugadores where codigo=$1', [cod])).rows[0];
+    const r0 = (await db.query('select id, nombre, foto, codigo, marco, progreso from jugadores where codigo=$1', [cod])).rows[0];
+    const r = r0 && { ...pubRango(r0), codigo: r0.codigo };
     if (!r) throw Object.assign(new Error('No hay nadie con ese código'), { codigo: 404 });
     const ya = (await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [j.id, r.id])).rowCount;
     return { jugador: { ...r, soyYo: String(r.id) === String(j.id), yaEsAmigo: !!ya, enLinea: enLinea(r.id) } };
@@ -318,9 +319,9 @@ const RUTAS = {
     return { ok: true };
   },
   'GET /api/amigos': async (req, c, j) => {
-    const r = await db.query(`select p.id, p.nombre, p.foto, p.codigo from amigos a join jugadores p on p.id=a.amigo
+    const r = await db.query(`select p.id, p.nombre, p.foto, p.codigo, p.marco, p.progreso from amigos a join jugadores p on p.id=a.amigo
       where a.jugador=$1 order by p.nombre`, [j.id]);
-    return { amigos: r.rows.map(x => ({ ...x, enLinea: enLinea(x.id), jugando: jugando(x.id) })) };
+    return { amigos: r.rows.map(x => ({ ...pubRango(x), codigo: x.codigo, enLinea: enLinea(x.id), jugando: jugando(x.id) })) };
   },
 
   // guardar el progreso (nivel, liga, coronas…); por ahora lo manda el celular
@@ -390,6 +391,14 @@ function filaRango(x) {
   const foto = typeof p.billar_foto === 'string' && p.billar_foto.startsWith('img/') ? p.billar_foto : (x.foto || '');
   return { id: Number(x.id), n: x.nombre, foto, pm: x.marco || '', fase: L.fase || 'liga', l: L.l, e: L.e || 1, pts: Math.max(0, Math.round(L.pts || 0)),
     rp: Math.round(L.rp || 0), t: yoE && yoE.t || 0, prov: String(prov || '').slice(0, 40), xp: Math.round(S.xp || 0), w: Math.round(S.w || S.ganadas || 0), l2: Math.round(S.l || S.perdidas || 0) };
+}
+// lo que se muestra de una persona (amigos y búsqueda): su ícono, su marco, su rango, nivel y récord (10 dic 2026)
+function pubRango(x) {
+  const f = filaRango(x);
+  if (f) return { ...f, nombre: x.nombre };
+  const p = x.progreso || {}, S = leer(p, 'billar_stats') || {};
+  const foto = typeof p.billar_foto === 'string' && p.billar_foto.startsWith('img/') ? p.billar_foto : (x.foto || '');
+  return { id: Number(x.id), n: x.nombre, nombre: x.nombre, foto, pm: x.marco || '', fase: 'cal', xp: Math.round(S.xp || 0), w: Math.round(S.w || 0), l2: Math.round(S.l || 0) };
 }
 let tmClasif = null;
 function avisarClasificacion() {   // se junta: si varios cambian a la vez, un solo aviso
