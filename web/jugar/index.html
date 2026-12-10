@@ -2536,7 +2536,18 @@ function rankCard(r){
 /* ---------- Top 10 de una liga y ventana de divisiones ---------- */
 // puntos de liga de los jugadores de relleno (fijos por jugador, sin servidor)
 const ptsBot=j=>{let h=7;for(const c of j.id)h=(h*31+c.charCodeAt(0))%9973;return h%100};
+/* PERSONAS REALES en la Clasificación y el Mapa de Reyes (10 dic 2026): el servidor guarda la liga y los puntos de cada uno
+   (lo que sube el juego en el progreso) y, cuando alguien sube o baja, avisa a todos («clasif») para que lo vean al instante.
+   Aquí se mezclan con los jugadores de prueba. Sin cuenta también se ven (la ruta es libre). */
+let REALES=[],realesT=0;
+function cargarReales(){if(typeof SERVIDOR==='undefined')return;realesT=Date.now();
+  fetch(SERVIDOR+'/api/clasificacion').then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.lista))return;
+    const mio=CUENTA.yo?Number(CUENTA.yo.id):-1;REALES=d.lista.filter(x=>x&&x.id!==mio);
+    if(!$('mapa').hidden){try{drawTabla();ligaCard()}catch(_){}}}).catch(()=>{})}
+setInterval(()=>{if(!$('mapa').hidden&&Date.now()-realesT>30000)cargarReales()},5000);
+const realJ=x=>({id:'real:'+x.id,n:x.n,foto:x.foto||'',pm:x.pm||'',prov:x.prov||'',xp:x.xp||0,w:x.w||0,l:x.l2||0,esc:x.fase==='liga'?x.l*3+(x.e-1):undefined,real:true});
 function topLiga(l){const L=JUGADORES_PRUEBA.filter(j=>typeof j.esc==='number'&&Math.floor(j.esc/3)===l).map(j=>({id:j.id,j,e:j.esc%3+1,pts:ptsBot(j)}));
+  for(const x of REALES)if(x.fase==='liga'&&x.l===l)L.push({id:'real:'+x.id,j:realJ(x),e:x.e,pts:x.pts,real:true});
   if(LIGA.fase==='liga'&&LIGA.l===l)L.push({id:'yo',j:yo(),e:LIGA.e,pts:LIGA.pts,yo:true});
   return L.sort((a,b)=>b.e-a.e||b.pts-a.pts)}
 function topLigaHTML(l){const L=topLiga(l),top=L.slice(0,10),mio=L.findIndex(x=>x.yo);
@@ -2573,12 +2584,12 @@ function drawTabla(){
   if(LIGA.l<0)h+=`<p class="fnone">Todavía no tienes liga: juega tus ${LIGA_CAL} partidas de clasificación con «Buscar partida».</p>`;
   $('tview').innerHTML=h;
 }
-function openMap(){ligaCard();$('mapa').hidden=false;$('home').hidden=true;$('mcard').hidden=true;{const mp=getProv();if(mp)selP=mp}setTab('map');drawMap();drawTabla();requestAnimationFrame(fitMap)}
+function openMap(){cargarReales();ligaCard();$('mapa').hidden=false;$('home').hidden=true;$('mcard').hidden=true;{const mp=getProv();if(mp)selP=mp}setTab('map');drawMap();drawTabla();requestAnimationFrame(fitMap)}
 function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('mview').hidden=t!=='map';$('tview').hidden=t!=='tab';$('mrank').textContent=t==='tab'?'Ver el mapa':'Clasificación';if(t==='map')fitMap()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 // tocar el círculo de un Rey abre su perfil; tocar el escudo de una provincia sin rey abre su tarjeta
 $('mimg').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(!g)return;if(g.classList.contains('me')){callout(g.dataset.p);verPerfil(yo())}else if(g.classList.contains('rey')){callout(g.dataset.p);verPerfil(perfilRey(reyDe(g.dataset.p)))}else{$('mcard').hidden=true;callout(g.dataset.p)}});  // regla del dueño: tocar un Rey abre su perfil; una provincia sin Rey solo muestra el cuadrito de arriba. Al Guardián solo se le juega en la serie de Diamante ★★★
-$('tview').addEventListener('click',e=>{if(e.target.closest('#vdiv')){verDivisiones();return}const g=e.target.closest('[data-rp]');if(g){const x=eliteDe(g.dataset.rp);if(x)verPerfil(perfilRey(x));return}const t=e.target.closest('[data-tj]');if(t)verPerfil(t.dataset.tj==='yo'?yo():jugador(t.dataset.tj))});
+$('tview').addEventListener('click',e=>{if(e.target.closest('#vdiv')){verDivisiones();return}const g=e.target.closest('[data-rp]');if(g){const x=eliteDe(g.dataset.rp);if(x)verPerfil(perfilRey(x));return}const t=e.target.closest('[data-tj]');if(t){const id=t.dataset.tj;if(id.startsWith('real:')){const x=REALES.find(z=>'real:'+z.id===id);if(x)verPerfil(realJ(x));return}verPerfil(id==='yo'?yo():jugador(id))}});
 $('mrank').onclick=()=>setTab($('tview').hidden?'tab':'map');
 // la tarjeta de la provincia va en el panel de los botones
 $('mapa').querySelector('.mf').prepend($('mcard'));
@@ -2727,7 +2738,7 @@ function buscarLiga(){
   setTimeout(()=>{$('lspin').className='lspin ok';const ei=rival.t!=null&&rival.t<=ESC_TOPE?Math.floor(rival.t/3):-1;if(ESCUDO[ei]){$('lesc').src=ESCUDO[ei];$('lesc').hidden=false;$('lspin').className='lspin ok oculto'}$('lbt').textContent='¡Rival encontrado!';$('lbp').textContent=rival.n+' · '+rival.tit+((LIGA.racha||0)>=3?' · 🔔 Por tu racha te tocó alguien más fuerte':'');
     setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:MED.nivel>=10,rival};breaker=0;G.score=[0,0];newGame();
       setMsg((real?(soyRey()?'Rey':'Retador')+' · '+LIGA.rp+' puntos':LIGA.l<0?'Clasificación '+(LIGA.cal+1)+'/'+LIGA_CAL:ligaNombre())+' contra '+rival.n+'. ¡Tú rompes!')},1100)},1400)}
-function ligaOver(w){const a=rangoVis(),r=ligaOverIn(w),d=rangoVis();if(d.v>a.v)SUBIDA={de:a,a:d};return r}
+function ligaOver(w){const a=rangoVis(),r=ligaOverIn(w),d=rangoVis();if(d.v>a.v)SUBIDA={de:a,a:d};setTimeout(()=>{try{subirProgreso()}catch(_){}},300);return r}   // subir al momento: los demás lo ven enseguida
 function ligaOverIn(w){const gano=w===0;let t='',m='';
   LIGA.racha=gano?Math.max(0,LIGA.racha||0)+1:Math.min(0,LIGA.racha||0)-1;
   const rv=G.liga&&G.liga.rival||{},dif=(rv.t??miEscalon())-miEscalon();
@@ -2781,6 +2792,7 @@ const estRey=pts=>Math.min(5,Math.floor(pts/100));
 const estReyTxt=pts=>{const n=estRey(pts);return n?'★'.repeat(n):'sin estrellas'};
 // toda la élite (los que le ganaron al Guardián) ordenada por puntos; empate: el que llegó primero va arriba
 function eliteTodos(){return REINO.elite.map(e=>e.id==='yo'?{id:'yo',prov:MYPROV||e.prov,n:miNombre(),pts:LIGA.rp,t:e.t,yo:true}:{id:e.id,prov:e.prov,n:e.n,pts:e.pts,t:e.t})
+  .concat(REALES.filter(x=>x.fase==='rey'||x.fase==='retador').map(x=>({id:'real:'+x.id,prov:x.prov,n:x.n,pts:x.rp,t:x.t||Date.now(),real:x})))
   .sort((a,b)=>b.pts-a.pts||a.t-b.t)}
 function listaReyes(){return eliteTodos().slice(0,CORONAS)}
 function listaRetadores(){return eliteTodos().slice(CORONAS)}
@@ -2789,7 +2801,7 @@ function eliteDe(id){return eliteTodos().find(x=>x.id===id)||null}
 // para el mapa: el Rey mejor puesto de esa provincia (puede haber varios Reyes de la misma provincia)
 function reyDe(pv){return listaReyes().find(x=>x.prov===pv)||null}
 function rangoDe(pv){const k=reyDe(pv);return k?rangoId(k.id):0}
-function perfilRey(x){if(!x)return null;if(x.yo)return yo();const r=rangoId(x.id);return{id:'rey:'+x.id,foto:iconoDe(x.prov,x.n),n:x.n,prov:x.prov,xp:16000+x.pts*40,r,w:120+x.pts,l:60+Math.round(x.pts/4),pm:r&&r<=PMARCOS.length*2?pmMaquina(r):'',pts:x.pts,ret:!r}}
+function perfilRey(x){if(!x)return null;if(x.yo)return yo();if(x.real){const r=rangoId(x.id);return{...realJ(x.real),r,pts:x.pts,ret:!r}}const r=rangoId(x.id);return{id:'rey:'+x.id,foto:iconoDe(x.prov,x.n),n:x.n,prov:x.prov,xp:16000+x.pts*40,r,w:120+x.pts,l:60+Math.round(x.pts/4),pm:r&&r<=PMARCOS.length*2?pmMaquina(r):'',pts:x.pts,ret:!r}}
 // después de cada partida de Rey o Retador: ¿entraste a las coronas, cambiaste de corona o bajaste a Retador?
 function revisarCorona(antesR){if(!REINO.elite.some(e=>e.id==='yo'))return '';const r=rangoId('yo');let msg='';
   if(r&&!soyRey()){LIGA.fase='rey';msg='¡Entraste a las coronas! Ahora eres Rey '+romano(r)+'.'}
@@ -3215,7 +3227,9 @@ function aplicarCuenta(yo){CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;sav
 function servidorUsar(obj){if(CUENTA.yo)api('POST','/api/usar',{objeto:obj}).then(()=>{const[t,v]=obj.split(':');if(t==='marco')CUENTA.yo.marco=v;else CUENTA.yo[t]=+v;guardarYo()}).catch(()=>{})}
 // subir el progreso (cuando cambia), y al cerrar el juego
 let progUlt='';
-function datosProgreso(){const d={};for(const k of SYNC){const v=localStorage.getItem(k);if(v!==null)d[k]=v}return d}
+function datosProgreso(){const d={};for(const k of SYNC){const v=localStorage.getItem(k);if(v!==null)d[k]=v}
+  if(FOTO&&FOTO.startsWith('img/'))d.billar_foto=FOTO;   // el ícono del juego que escogiste (para que los demás lo vean en la Clasificación)
+  return d}
 function subirProgreso(ahora){if(!CUENTA.yo)return;const d=datosProgreso(),s=JSON.stringify(d);if(s===progUlt)return;progUlt=s;
   if(ahora){try{fetch(SERVIDOR+'/api/progreso',{method:'POST',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+CUENTA.pase},body:JSON.stringify({datos:d})})}catch(_){}return}
   api('POST','/api/progreso',{datos:d}).catch(()=>{progUlt=''})}
@@ -3305,6 +3319,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     if(d.t==='reto-rechazado'){cerrarEspera();sUI('error');toast(d.nombre+' no aceptó el reto');return}
     if(d.t==='reto-expiro'){cerrarEspera();toast('Tu amigo no contestó el reto');return}
     if(d.t==='reto-error'){cerrarEspera();sUI('error');toast(d.error);return}
+    if(d.t==='clasif')return cargarReales();
     if(d.t==='empieza')return empezar(d);
     if(d.t==='busqueda-cancelada')return aMaquina();
     if(d.t==='liquidado')return liquidado(d);

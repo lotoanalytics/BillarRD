@@ -327,11 +327,23 @@ const RUTAS = {
   'POST /api/progreso': async (req, c, j) => {
     const datos = c.datos && typeof c.datos === 'object' ? c.datos : {};
     if (JSON.stringify(datos).length > 32 * 1024) throw Object.assign(new Error('Progreso muy grande'), { codigo: 400 });
+    const antes = llaveRango(j.progreso);
     await db.query('update jugadores set progreso=$2, ultima_vez=now() where id=$1', [j.id, datos]);
+    if (llaveRango(datos) !== antes) avisarClasificacion();   // alguien subió o bajó: que los demás lo vean al instante
     return { ok: true };
+  },
+
+  // Clasificación de personas reales (10 dic 2026): liga, estrellas y puntos, y Reyes y Retadores, de todos los que jugaron en 60 días.
+  // El juego las mezcla con los jugadores de prueba en la Clasificación y en el Mapa de Reyes.
+  'GET /api/clasificacion': async () => {
+    const r = await db.query(`select id, nombre, foto, marco, progreso from jugadores
+      where progreso ? 'billar_liga' and ultima_vez > now() - interval '60 days' order by ultima_vez desc limit 1000`);
+    const lista = [];
+    for (const x of r.rows) { const f = filaRango(x); if (f) lista.push(f); }
+    return { lista, hora: Date.now() };
   }
 };
-const LIBRES = new Set(['GET /salud', 'GET /api/config', 'GET /api/tienda', 'POST /api/entrar']);
+const LIBRES = new Set(['GET /salud', 'GET /api/config', 'GET /api/tienda', 'POST /api/entrar', 'GET /api/clasificacion']);
 
 const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return enviar(res, 200, {});
@@ -367,6 +379,23 @@ let numReto = 0, numPartida = 0;
 // ojo: la base de datos devuelve los números de cuenta (bigint) como texto ("3"); aquí todo se pasa a número
 const enLinea = id => SOCK.has(Number(id));
 const jugando = id => { const w = SOCK.get(Number(id)); return !!(w && w.partida); };
+// lo que importa del progreso para la Clasificación
+function leer(p, k) { try { const v = p && p[k]; return typeof v === 'string' ? JSON.parse(v) : (v || null); } catch (e) { return null; } }
+function llaveRango(p) { const L = leer(p, 'billar_liga') || {}; return [L.fase, L.l, L.e, L.pts, L.rp].join('|'); }
+function filaRango(x) {
+  const p = x.progreso || {}, L = leer(p, 'billar_liga'), S = leer(p, 'billar_stats') || {}, R = leer(p, 'billar_reino') || {};
+  if (!L || (L.fase === 'liga' && !(L.l >= 0))) return null;    // sin liga todavía (clasificación)
+  const yoE = Array.isArray(R.elite) ? R.elite.find(e => e && e.id === 'yo') : null;
+  let prov = typeof p.billar_prov === 'string' ? p.billar_prov : ''; try { if (prov.startsWith('"')) prov = JSON.parse(prov); } catch (e) {}
+  const foto = typeof p.billar_foto === 'string' && p.billar_foto.startsWith('img/') ? p.billar_foto : (x.foto || '');
+  return { id: Number(x.id), n: x.nombre, foto, pm: x.marco || '', fase: L.fase || 'liga', l: L.l, e: L.e || 1, pts: Math.max(0, Math.round(L.pts || 0)),
+    rp: Math.round(L.rp || 0), t: yoE && yoE.t || 0, prov: String(prov || '').slice(0, 40), xp: Math.round(S.xp || 0), w: Math.round(S.w || S.ganadas || 0), l2: Math.round(S.l || S.perdidas || 0) };
+}
+let tmClasif = null;
+function avisarClasificacion() {   // se junta: si varios cambian a la vez, un solo aviso
+  if (tmClasif) return;
+  tmClasif = setTimeout(() => { tmClasif = null; const m = JSON.stringify({ t: 'clasif' }); for (const w of wss.clients) if (w.readyState === 1) w.send(m); }, 1500);
+}
 function avisar(id, msg) { const w = SOCK.get(Number(id)); if (w && w.readyState === 1) w.send(JSON.stringify(msg)); }
 async function sonAmigos(a, b) { return (await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [a, b])).rowCount > 0; }
 // paga la apuesta de una partida entre dos personas: el ganador se lleva las dos; si no se sabe quién ganó, se le devuelve a cada uno lo suyo
