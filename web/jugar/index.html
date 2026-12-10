@@ -629,6 +629,8 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .prgl{display:flex;flex-direction:column;gap:6px}.prgf{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;background:#0b1730;border-left:4px solid var(--lc)}
 .prgf b{flex:1;min-width:0;display:flex;align-items:center;gap:6px;color:var(--lc);text-align:left;font-size:15px}.prgf b img{width:28px;height:28px;object-fit:contain}
 #prango .prgb{width:auto;min-height:0;padding:8px 12px;border-radius:10px;border:1px solid #ffffff22;background:linear-gradient(180deg,#1d3566,#13254a);color:#ffd23f;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+#prango .prgt{margin:12px 0 6px;color:#cfe0ff;font-weight:800;font-size:13px}.prgv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#prango .prgvb{display:flex;align-items:center;gap:5px;color:var(--lc);padding:5px 10px}#prango .prgvb img{width:24px;height:24px;object-fit:contain}
 #prango .prgb.cal{width:100%;color:#cfe0ff}.prgrey{color:#ffd23f;font-weight:800}
 #subida{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
   background:radial-gradient(circle at 50% 42%,#1a2c55 0%,#070d1e 60%,#02050c 100%);animation:sbentra .3s ease-out}#subida[hidden]{display:none}
@@ -2193,7 +2195,7 @@ function startChallenge(r){
 const LIGAS=[{n:'Bronce',c:'#cd7f32'},{n:'Plata',c:'#c9d1dc'},{n:'Oro',c:'#ffcc33'},{n:'Platino',c:'#5fe0d0'},{n:'Diamante',c:'#7fb8ff'}];
 // escalones: Bronce ★ = 0 … Diamante ★★★ = ESC_TOPE, luego Retador y Rey
 // escudos de cada liga (hechos por la otra IA); los que faltan salen con la letra
-const ESCUDO={0:'img/liga_bronce.webp',1:'img/liga_plata.webp',2:'img/liga_oro.webp',3:'img/liga_platino.webp',4:'img/liga_diamante.webp'},ESCUDO_RET='img/liga_retador.webp';
+const ESCUDO={0:'img/liga_bronce_2.webp',1:'img/liga_plata_2.webp',2:'img/liga_oro_2.webp',3:'img/liga_platino_2.webp',4:'img/liga_diamante_2.webp'},ESCUDO_RET='img/liga_retador_2.webp';
 const escudoHTML=(i,cls)=>ESCUDO[i]?`<img class="${cls||'escu'}" alt="${LIGAS[i].n}" src="${ESCUDO[i]}">`:`<span class="lgem" style="--lc:${LIGAS[i].c}">${LIGAS[i].n[0]}</span>`;
 const ESC_TOPE=LIGAS.length*3-1,ESC_RET=ESC_TOPE+1,ESC_REY=ESC_TOPE+2,LIGA_ULT=LIGAS.length-1;
 const LIGA_CAL=10,LIGA_GANA=25,LIGA_PIERDE=10,LIGA_META=100,LIGA_VUELVE=70;
@@ -3025,8 +3027,13 @@ document.body.insertAdjacentHTML('beforeend',`<div id="prango" class="pcta" hidd
 function rangoPruebaHTML(){let h=`<button class="prgb cal" data-r="cal">Clasificación (sin liga)</button>`;
   LIGAS.forEach((L,l)=>{h+=`<div class="prgf" style="--lc:${L.c}"><b>${ESCUDO[l]?`<img src="${ESCUDO[l]}" alt="">`:''}${L.n}</b>${[1,2,3].map(e=>`<button class="prgb" data-r="l" data-l="${l}" data-e="${e}">${'★'.repeat(e)}</button>`).join('')}</div>`});
   h+=`<div class="prgf" style="--lc:#ff7a59"><b>${ESCUDO_RET?`<img src="${ESCUDO_RET}" alt="">`:''}Retador</b><button class="prgb" data-r="ret">Ponerme de Retador</button></div>
-    <div class="prgf" style="--lc:#ffd23f"><b>👑 Rey</b><span class="prgrey">#<input id="prgn" type="number" min="1" max="${CORONAS}" value="1" inputmode="numeric"></span><button class="prgb" data-r="rey">Ponerme de Rey</button></div>`;
+    <div class="prgf" style="--lc:#ffd23f"><b>👑 Rey</b><span class="prgrey">#<input id="prgn" type="number" min="1" max="${CORONAS}" value="1" inputmode="numeric"></span><button class="prgb" data-r="rey">Ponerme de Rey</button></div>
+    <p class="prgt">🎬 Ver la animación de subida (sin cambiar tu rango)</p><div class="prgv">${PASOS_SUBIDA().map((x,i)=>i?`<button class="prgb prgvb" data-v="${i}" style="--lc:${x.c}">${x.img?`<img src="${x.img}" alt="">`:''}${x.n}</button>`:'').join('')}</div>`;
   return h}
+// todas las divisiones en orden, para ver cada animación: Clasificación, las 5 ligas, Retador y los 5 grupos de corona
+function PASOS_SUBIDA(){const v=[{img:null,n:'Clasificación',c:'#9fb4d6',v:-1,tipo:'DIVISIÓN'}];
+  LIGAS.forEach((L,l)=>v.push({img:ESCUDO[l],n:L.n,c:L.c,v:l,tipo:'DIVISIÓN'}));v.push({img:ESCUDO_RET,n:'Retador',c:'#ff7a59',v:10,tipo:'DIVISIÓN'});
+  [32,16,8,3,1].forEach(r=>{const k=tIdx(r);v.push({img:CROWN[FRAME_OF[k]],n:'Rey #'+r,c:tier(r).c,v:20+(4-k),tipo:'CORONA'})});return v}
 function abrirRangoPrueba(){$('prgl').innerHTML=rangoPruebaHTML();$('prango').hidden=false;sUI('abrir')}
 function reyesDePrueba(cuantos,base){   // Reyes de relleno por encima de ti (más puntos)
   const js=JUGADORES_PRUEBA.filter(j=>/^b/.test(j.id));const out=[];
@@ -3047,7 +3054,9 @@ function ponerRangoPrueba(b){const antesV=rangoVis(),pts=Math.max(0,Math.floor(+
   if(typeof subirProgreso==='function')subirProgreso(true);
   $('prango').hidden=true;const despV=rangoVis();if(despV.v>antesV.v)mostrarSubida(antesV,despV);else{sUI('usar');toast('🧪 Ahora eres '+txt)}}
 $('prgx').onclick=()=>{$('prango').hidden=true;sUI('cerrar')};
-$('prango').onclick=e=>{if(e.target.id==='prango'){$('prango').hidden=true;return}const b=e.target.closest('.prgb');if(b)ponerRangoPrueba(b)};
+$('prango').onclick=e=>{if(e.target.id==='prango'){$('prango').hidden=true;return}const vb=e.target.closest('.prgvb');
+  if(vb){const P=PASOS_SUBIDA(),i=+vb.dataset.v;$('prango').hidden=true;mostrarSubida(P[i-1],P[i],()=>{$('prango').hidden=false});return}
+  const b=e.target.closest('.prgb');if(b)ponerRangoPrueba(b)};
 document.addEventListener('click',e=>{if(e.target.closest('#btnRango'))abrirRangoPrueba()});
 
 }
