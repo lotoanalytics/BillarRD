@@ -93,3 +93,4 @@ python3 herramientas/taco_redondo.py web/jugar/img/taco_tN.webp web/jugar/img/ta
 - Juego: agregar `N` a `TACO_ANIM` (cuadros y velocidad); `texTaco` escoge el cuadro por la hora.
 - Grosor: `CUE_HW × grosor del mango en la tira ≈ 970` (así queda igual que los demás tacos); `CUE_BW ≈ 2.9 × CUE_HW`.
 - Vista previa: el taco grande cambia sus cuadros (`pvAnimar`) y lleva detrás `taco_tN_brillo.webp` (solo el fuego, difuminado) con brillo que late, para que se vea prendido.
+- Tacos con brillos (no fuego): `python3 herramientas/taco_brillo.py imagen.jpg N` — destellos que titilan, brillo que corre por lo dorado y estrellitas. Si el taco trae brillo pegado al palo, las orillas se buscan con umbral 80 por tramos (ya lo hace la herramienta). Rastro de la blanca: poner el taco en `FUEGO_TACOS` con su estilo (`'fuego'` o `'amor'`).
