@@ -1200,6 +1200,22 @@ function buildTable(){needImgs(tableTheme);
         addQuad(corte,[...wp(p[0],p[1],15.2),0,0],[...wp(q[0],q[1],RT+.2),0,0],[...wp(q[0]-o[0],q[1]-o[1],RT+.2),0,0],[...wp(p[0]-o[0],p[1]-o[1],15.2),0,0])}
       tira(atras,bk[0],bk[1],1.4,RT+.15,RT+.15,-.7)}
     staticItem(luz,[1,1,1,.16],null,0);staticItem(corte,[0,0,0,.55],null,0);staticItem(atras,[0,0,0,.6],null,0)}
+  if(esForma(tableTheme)){
+    // (10 dic 2026) Bisel del corte de cada banda, como en 8 Ball Pool: desde arriba la cara del corte no se ve (es vertical),
+    // así que la punta de la banda hacia la tronera se marca con una orilla más oscura que se va aclarando hacia adentro;
+    // y una línea de luz a lo largo de la nariz de la banda.
+    const bis1=[],bis2=[],brillo=[];
+    for(const sq of CUSH){const n=sq.filter(isNose),bk=sq.filter(p=>!isNose(p));
+      // altura de la cara de arriba de la banda en un punto (15 en la nariz, RT atrás), un poquito por encima para que se vea
+      const[na,nb]=n,nl=Math.hypot(nb[0]-na[0],nb[1]-na[1]),hTop=(x,y)=>{const d=Math.abs((nb[0]-na[0])*(na[1]-y)-(na[0]-x)*(nb[1]-na[1]))/nl;return 15+(RT-15)*Math.min(1,d/CB)+.35};
+      for(const p of n){const o=n[0]===p?n[1]:n[0],q=bk.reduce((u,v)=>Math.hypot(u[0]-p[0],u[1]-p[1])<Math.hypot(v[0]-p[0],v[1]-p[1])?u:v);
+        const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy);let ux=-dy/l,uy=dx/l;if(ux*(o[0]-p[0])+uy*(o[1]-p[1])<0){ux=-ux;uy=-uy}
+        for(const[L,w]of[[bis1,5],[bis2,1.8]]){const P2=[p[0]+ux*w,p[1]+uy*w],Q2=[q[0]+ux*w,q[1]+uy*w];
+          addQuad(L,[...wp(p[0],p[1],hTop(p[0],p[1])),0,0],[...wp(q[0],q[1],hTop(q[0],q[1])),0,0],[...wp(Q2[0],Q2[1],hTop(Q2[0],Q2[1])),0,0],[...wp(P2[0],P2[1],hTop(P2[0],P2[1])),0,0])}}
+      // luz en la nariz (un poquito hacia atrás de la orilla)
+      const[a,b]=n,mx=(bk[0][0]+bk[1][0])/2-(a[0]+b[0])/2,my=(bk[0][1]+bk[1][1])/2-(a[1]+b[1])/2,ml=Math.hypot(mx,my),vx=mx/ml,vy=my/ml;
+      addQuad(brillo,[...wp(a[0]+vx*.6,a[1]+vy*.6,15.4),0,0],[...wp(b[0]+vx*.6,b[1]+vy*.6,15.4),0,0],[...wp(b[0]+vx*2.2,b[1]+vy*2.2,15.6),0,0],[...wp(a[0]+vx*2.2,a[1]+vy*2.2,15.6),0,0])}
+    staticItem(bis1,[0,0,0,.22],null,0);staticItem(bis2,[0,0,0,.38],null,0);staticItem(brillo,[1,1,1,.22],null,0)}
   if(tableTheme===1){const nl=[];for(const s of CUSH){const n=s.filter(isNose);if(n.length===2){const[a,b]=n,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),ox=-dy/l*.9,oy=dx/l*.9;
       const sgn=(a[0]+ox<0||a[0]+ox>W||a[1]+oy<0||a[1]+oy>H)?1:-1;
       addQuad(nl,[...wp(a[0],a[1],15.2),0,0],[...wp(b[0],b[1],15.2),0,0],[...wp(b[0]+ox*sgn*1.8,b[1]+oy*sgn*1.8,15.6),0,0],[...wp(a[0]+ox*sgn*1.8,a[1]+oy*sgn*1.8,15.6),0,0])}}
@@ -1303,6 +1319,10 @@ function adornosForma(c,met){let g;
   for(const[ex,ey]of[[0,0],[1,0],[0,1],[1,1]]){const x0=ex?W-JC:-M,x1=ex?W+M:JC,y0=ey?H-JC:-M,y1=ey?H+M:JC;
     g=c.createLinearGradient(ex?W+M:-M,ey?H+M:-M,ex?W-JC:JC,ey?H-JC:JC);g.addColorStop(0,met[0]);g.addColorStop(.45,met[1]);g.addColorStop(1,met[2]);
     c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0);
+    // reflejo de metal pulido: una franja de luz en diagonal
+    c.save();c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.clip();const mx=(x0+x1)/2,my=(y0+y1)/2;
+    g=c.createLinearGradient(mx-14,my+14,mx+14,my-14);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.42,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.55)');g.addColorStop(.58,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0);c.restore();
     c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=1;c.beginPath();const xe=ex?W-JC:JC,ye=ey?H-JC:JC;
     c.moveTo(xe,ey?H+M:-M);c.lineTo(xe,ey?H+CB:-CB);c.moveTo(ex?W+M:-M,ye);c.lineTo(ex?W+CB:-CB,ye);c.stroke();
     // brillo del metal en la orilla de afuera
@@ -1346,15 +1366,28 @@ function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a
   // madera
   c.save();rr(c,-M,-M,W+2*M,H+2*M,16);c.clip();
   c.fillStyle=P.made1;c.fillRect(-M,-M,W+2*M,H+2*M);
-  c.globalAlpha=.10;for(let i=0;i<90;i++){const v=Math.random();c.strokeStyle=Math.random()<.5?'#000':'#c27a45';c.lineWidth=.6+Math.random()*1.6;c.beginPath();
-    if(i%2){const y=-M+v*(H+2*M);c.moveTo(-M,y);c.bezierCurveTo(W*.3,y+6,W*.6,y-6,W+M,y+3)}else{const x=-M+v*(W+2*M);c.moveTo(x,-M);c.bezierCurveTo(x+6,H*.3,x-6,H*.6,x+3,H+M)}c.stroke()}
+  // vetas de madera: cada lado con la veta a lo largo, finas, de varios tonos, algunas onduladas
+  const veta=(horiz)=>{for(let i=0;i<260;i++){const v=Math.random(),a=Math.random();c.globalAlpha=.05+Math.random()*.12;
+      c.strokeStyle=a<.45?'#1a0a03':a<.8?'#8a4a22':'#b8703c';c.lineWidth=.25+Math.random()*1.1;c.beginPath();const amp=Math.random()<.2?4+Math.random()*5:Math.random()*1.5;
+      if(horiz){const y=-M+v*(H+2*M);c.moveTo(-M,y);for(let x=-M;x<=W+M;x+=40)c.lineTo(x,y+Math.sin(x/37+i)*amp)}else{const x=-M+v*(W+2*M);c.moveTo(x,-M);for(let y=-M;y<=H+M;y+=40)c.lineTo(x+Math.sin(y/37+i)*amp,y)}c.stroke()}
+    c.globalAlpha=1};
+  c.save();c.beginPath();c.rect(-M,-M,W+2*M,M-CB);c.rect(-M,H+CB,W+2*M,M-CB);c.clip();veta(true);c.restore();
+  c.save();c.beginPath();c.rect(-M,-CB,M-CB,H+2*CB);c.rect(W+CB,-CB,M-CB,H+2*CB);c.clip();veta(false);c.restore();
+  // poros de la madera
+  c.globalAlpha=.08;for(let i=0;i<2500;i++){c.fillStyle='#000';const u=Math.random();const x=u<.5?(Math.random()<.5?-M+Math.random()*(M-CB):W+CB+Math.random()*(M-CB)):-M+Math.random()*(W+2*M),y=u<.5?-M+Math.random()*(H+2*M):(Math.random()<.5?-M+Math.random()*(M-CB):H+CB+Math.random()*(M-CB));c.fillRect(x,y,.8,.5)}
   c.globalAlpha=1;
   // cada lado con su luz: orilla de afuera más oscura, el centro de la madera más claro y una línea oscura donde empieza la banda
   const lado=(pts,x0,y0,x1,y1)=>{g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(.18,'rgba(0,0,0,.05)');g.addColorStop(.55,'rgba(255,210,170,.13)');g.addColorStop(.9,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.5)');
     c.fillStyle=g;c.beginPath();c.moveTo(...pts[0]);for(const q of pts.slice(1))c.lineTo(...q);c.closePath();c.fill()};
   lado([[-M,-M],[W+M,-M],[W+CB,-CB],[-CB,-CB]],0,-M,0,-CB);lado([[-M,H+M],[W+M,H+M],[W+CB,H+CB],[-CB,H+CB]],0,H+M,0,H+CB);
   lado([[-M,-M],[-CB,-CB],[-CB,H+CB],[-M,H+M]],-M,0,-CB,0);lado([[W+M,-M],[W+CB,-CB],[W+CB,H+CB],[W+M,H+M]],W+M,0,W+CB,0);
+  // brillo del barniz: una franja de luz suave a lo largo de cada lado
+  const barniz=(x,y,w,h,horiz)=>{g=horiz?c.createLinearGradient(0,y,0,y+h):c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'rgba(255,235,210,0)');g.addColorStop(.5,'rgba(255,235,210,.13)');g.addColorStop(1,'rgba(255,235,210,0)');c.fillStyle=g;c.fillRect(x,y,w,h)};
+  barniz(-M,-M+8,W+2*M,12,true);barniz(-M,H+CB+4,W+2*M,12,true);barniz(-M+8,-M,12,H+2*M,false);barniz(W+CB+4,-M,12,H+2*M,false);
   c.restore();
+  // bisel de la madera donde empieza la banda: ranura oscura y filo de luz
+  c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=1.6;c.strokeRect(-CB-.8,-CB-.8,W+2*CB+1.6,H+2*CB+1.6);
+  c.strokeStyle='rgba(255,215,180,.25)';c.lineWidth=.8;c.strokeRect(-CB-2.6,-CB-2.6,W+2*CB+5.2,H+2*CB+5.2);
   c.strokeStyle='rgba(255,220,190,.22)';c.lineWidth=1.4;rr(c,-M+1.5,-M+1.5,W+2*M-3,H+2*M-3,14.5);c.stroke();
   c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=1;rr(c,-M+.5,-M+.5,W+2*M-1,H+2*M-1,15.5);c.stroke();
   // tapas de metal de las esquinas (solo en la madera)
@@ -1362,12 +1395,21 @@ function drawTablePro(c){const P={pano0:'#3cae64',pano1:'#25894a',pano2:'#17673a
   adornosForma(c,[P.met0,P.met1,P.met2]);
   c.restore();
   // diamantes
-  const dia=(x,y)=>{c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(x+.6,y+.8,2.6,0,7);c.fill();g=c.createRadialGradient(x-.8,y-.8,.3,x,y,2.6);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d8d0c0');c.fillStyle=g;c.beginPath();c.arc(x,y,2.4,0,7);c.fill()};
+  // diamantes de nácar (rombos con su borde), como los de una mesa de verdad
+  const dia=(x,y)=>{const r=3.6;c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.moveTo(x+.5,y-r+.7);c.lineTo(x+r*.62+.5,y+.7);c.lineTo(x+.5,y+r+.7);c.lineTo(x-r*.62+.5,y+.7);c.closePath();c.fill();
+    g=c.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,'#ffffff');g.addColorStop(.35,'#e9f2ff');g.addColorStop(.55,'#f7ead6');g.addColorStop(.8,'#dfe8f0');g.addColorStop(1,'#bfb8ac');
+    c.fillStyle=g;c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.62,y);c.lineTo(x,y+r);c.lineTo(x-r*.62,y);c.closePath();c.fill();c.strokeStyle='rgba(60,40,20,.6)';c.lineWidth=.4;c.stroke()};
   const dm=-(CB+M)/2;for(let i=1;i<4;i++){dia(W*i/4,dm);dia(W*i/4,H-dm)}for(let i=1;i<8;i++){if(i===4)continue;dia(dm,H*i/8);dia(W-dm,H*i/8)}
   // paño: liso, con la luz de la lámpara en el centro
   g=c.createRadialGradient(W/2,H/2,30,W/2,H/2,H*.6);g.addColorStop(0,P.pano0);g.addColorStop(.6,P.pano1);g.addColorStop(1,P.pano2);
   c.fillStyle=g;c.fillRect(-CB,-CB,W+2*CB,H+2*CB);   // el paño sigue por debajo de las bandas hasta el hueco: la boca se ve del mismo color
-  c.save();c.globalAlpha=.035;for(let i=0;i<6000;i++){c.fillStyle=Math.random()<.5?'#000':'#fff';c.fillRect(Math.random()*W,Math.random()*H,1.2,1.2)}c.restore();
+  // textura de tela: granito fino y fibras cortas, y la orilla un poco más oscura (viñeta)
+  c.save();c.beginPath();c.rect(-CB,-CB,W+2*CB,H+2*CB);c.clip();
+  c.globalAlpha=.05;for(let i=0;i<16000;i++){c.fillStyle=Math.random()<.5?'#000':'#fff';c.fillRect(-CB+Math.random()*(W+2*CB),-CB+Math.random()*(H+2*CB),.7,.7)}
+  c.globalAlpha=.04;c.lineWidth=.35;for(let i=0;i<2200;i++){const x=Math.random()*W,y=Math.random()*H,a=Math.random()*6.28;c.strokeStyle=Math.random()<.5?'#0a3a1c':'#7fe0a0';c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*2.5,y+Math.sin(a)*2.5);c.stroke()}
+  c.globalAlpha=1;g=c.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.22)');c.fillStyle=g;c.fillRect(-CB,-CB,W+2*CB,H+2*CB);
+  g=c.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.55);g.addColorStop(0,'rgba(255,255,230,.07)');g.addColorStop(1,'rgba(255,255,230,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.restore();
   c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1.2;c.beginPath();c.moveTo(0,KITCHEN);c.lineTo(W,KITCHEN);c.stroke();
   // sombra de las bandas sobre el paño, solo a lo largo de ellas
   const sm=(x0,y0,x1,y1)=>{g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,.38)');g.addColorStop(.4,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g},S2=10;
@@ -2123,7 +2165,7 @@ function drawGuide(){
 }
 function render(now){
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);
   for(const s of STAT){useBasic(s.col,s.tex,s.cut);gl.bindBuffer(gl.ARRAY_BUFFER,s.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,s.n)}
   const mine=G.state==='aim'&&G.turn===0,aiming=(mine||(G.state==='ai'&&G.aiAnim)||(G.state==='rival'&&G.online&&G.online.veo))&&!cue.in;
   gl.depthMask(false);
