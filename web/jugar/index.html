@@ -36,6 +36,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;
 #p1 .av{background:linear-gradient(#ff7a59,#d63a2a)}
 .pi{flex:1}
 .nm{font-weight:800;font-size:15px;display:flex;justify-content:space-between;gap:4px}
+.nm .gn{display:flex;align-items:center;gap:5px;min-width:0}.nm .gn>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rkp{height:1.45em;width:auto;flex:0 0 auto;object-fit:contain;filter:drop-shadow(0 0 3px #000c)}   /* rango (escudo o corona) en el marcador, pequeño, al lado del nombre (10 dic 2026) */
 .nm b{color:#ffd23f}
 .tray{display:flex;gap:2px;margin-top:3px}
 .mb{width:15px;height:15px;border-radius:50%;font-size:8px;font-weight:800;display:grid;place-items:center;color:#111;background:#0b1a2e;border:1px solid #ffffff30;flex:none}
@@ -782,9 +784,9 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 <div id="app">
   <div id="top">
     <button id="reyes"><svg viewBox="-22 -16 44 32"><use href="#crown" fill="#ffd23f"/></svg>Inicio</button>
-    <div class="pl" id="p0"><div class="av">TÚ</div><div class="pi"><div class="nm"><span id="g0">Tú</span><b id="s0">0</b></div><div class="tray" id="t0"></div></div></div>
+    <div class="pl" id="p0"><div class="av">TÚ</div><div class="pi"><div class="nm"><span class="gn"><img class="rkp" id="r0" alt="" hidden><span id="g0">Tú</span></span><b id="s0">0</b></div><div class="tray" id="t0"></div></div></div>
     <div id="turn">Tu turno</div>
-    <div class="pl" id="p1"><div class="av">IA</div><div class="pi"><div class="nm"><span id="g1">Máquina</span><b id="s1">0</b></div><div class="tray" id="t1"></div></div></div>
+    <div class="pl" id="p1"><div class="av">IA</div><div class="pi"><div class="nm"><span class="gn"><img class="rkp" id="r1" alt="" hidden><span id="g1">Máquina</span></span><b id="s1">0</b></div><div class="tray" id="t1"></div></div></div>
     <button id="view">Vista: 3D</button>
   </div>
   <div id="main">
@@ -2340,12 +2342,22 @@ function render(now){
 }
 
 /* ---------- marcador ---------- */
+// rango de cada jugador en el marcador (10 dic 2026): tú con tu división o tu corona; el rival en línea con el que manda al empezar;
+// los jugadores de relleno de Buscar partida con su liga o su corona; la máquina y los Guardianes sin rango
+function rangoMarcador(i){try{
+  if(i===0){const v=rangoVis();return v.img?{img:v.img,n:v.n}:null}
+  if(G.online)return G.online.rivalRango&&G.online.rivalRango.img?G.online.rivalRango:null;
+  if(G.liga&&!G.liga.guard){const rv=G.liga.rival;if(rv.rey){const r=rangoId(rv.rey);return r?{img:CROWN[FRAME_OF[tIdx(r)]],n:'Rey '+romano(r)}:{img:ESCUDO_RET,n:'Retador'}}
+    let t=typeof rv.t==='number'?rv.t:null;if(t===null&&rv.id){try{const j=jugador(rv.id);if(j&&typeof j.esc==='number')t=j.esc}catch(_){}}
+    if(t!==null){if(t>=ESC_RET)return{img:ESCUDO_RET,n:'Retador'};const l=Math.min(Math.floor(t/3),LIGAS.length-1);if(ESCUDO[l])return{img:ESCUDO[l],n:LIGAS[l].n}}}
+}catch(_){}return null}
 function hud(){window.updRival&&window.updRival();
   for(const i of[0,1]){
     $('p'+i).classList.toggle('on',G.turn===i&&G.state!=='over');
     const g=G.groups[i],name=i===0?(typeof myRank==='function'&&myRank()?'Tú · Rey '+romano(myRank()):'Tú'):G.online?G.online.rival.nombre:(G.challenge?'Guardián #'+G.challenge.rank:G.provGame?'Guardián de '+G.provGame.name:G.liga?G.liga.rival.n:'Máquina');
     $('g'+i).textContent=g?name+' · '+(g==='lisas'?'Lisas':'Rayadas'):name;
     $('s'+i).textContent=G.score[i];
+    {const rk=rangoMarcador(i),im=$('r'+i);if(rk&&rk.img){if(im.getAttribute('src')!==rk.img)im.src=rk.img;im.title=rk.n||'';im.hidden=false}else im.hidden=true}
     let h='';
     if(g){const ns=g==='lisas'?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15];
       for(const n of ns){const b=balls.find(x=>x.n===n),st=n>8?`background:linear-gradient(#fff 25%,${colOf(n)} 25% 75%,#fff 75%)`:`background:${colOf(n)};color:#fff`;
@@ -2868,7 +2880,7 @@ $('pdx').onclick=()=>{$('pdif').hidden=true};$('pdif').addEventListener('click',
 $('soonok').onclick=()=>{$('soon').hidden=true};
 // foto del rival: la máquina y los Guardianes son el robot; el Guardián lleva el marco de la corona que defiende
 function updRival(){const av=document.querySelector('#p1 .av');if(!av)return;
-  if(G.online){const k='on|'+G.online.rival.id;if(av.dataset.k===k)return;av.dataset.k=k;av.classList.add('pfon','rival');av.innerHTML=pfHTML(0,'',52,null,{n:G.online.rival.nombre,foto:G.online.rival.foto||''});return}
+  if(G.online){const rr=G.online.rivalRango,rey=rr&&rr.rey>0&&rr.rey<=CORONAS?rr.rey:0,k='on|'+G.online.rival.id+'|'+rey+'|'+(G.online.rival.foto||'').length;if(av.dataset.k===k)return;av.dataset.k=k;av.classList.add('pfon','rival');av.innerHTML=pfHTML(rey,'',52,null,{n:G.online.rival.nombre,foto:G.online.rival.foto||''});return}
   const r=G.challenge?G.challenge.rank:(G.provGame||(G.liga&&G.liga.guard))?32:0,key='r'+r+(G.liga?'|'+G.liga.rival.n:'');
   if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.classList.toggle('rival',!(G.liga&&!G.liga.guard));av.innerHTML=G.liga&&!G.liga.guard?pfHTML(G.liga.rival.rey?rangoId(G.liga.rival.rey):0,'',52,null,{n:G.liga.rival.n,foto:G.liga.rival.foto||'',col:G.liga.rival.col}):pfHTML(r,'',52,null,{n:r?'Guardián':'Máquina',foto:'img/modo_maquina.webp'})}
 window.updRival=updRival;
@@ -3329,7 +3341,10 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     window.updHA&&window.updHA();sUI('modo');const qu=d.modo==='casual'?'Partida contra '+d.rival.nombre+' (persona en línea'+(d.monto?' · apuesta '+fmtM(d.monto):'')+').':'¡Partida contra '+d.rival.nombre+'!';
     // mesa y taco (10 dic 2026): los dos juegan en la MISMA mesa; una partida en la tuya y la siguiente en la del otro (lo decide el servidor con tuMesa;
     // si el servidor es viejo, la del que rompe). Cada uno manda su mesa y su taco al otro.
-    G.online.miMesa=d.tuMesa!==undefined?!!d.tuMesa:!!d.rompes;p({k:'equipo',mesa:theme,taco:tacoSel});
+    G.online.miMesa=d.tuMesa!==undefined?!!d.tuMesa:!!d.rompes;
+    {let rg=null;try{const v=rangoVis();rg={img:v.img||'',n:v.n,rey:LIGA.fase==='rey'?(myRank()||0):0}}catch(_){}
+     const ft=FOTO&&(FOTO.startsWith('img/')||FOTO.length<24000)?FOTO:'';   // la foto o el ícono que escogiste en el juego (si es muy grande, la de Google)
+     p({k:'equipo',mesa:theme,taco:tacoSel,foto:ft,rango:rg})}
     setMsg(qu+(d.rompes?' Tú rompes.':' Rompe '+d.rival.nombre+'.')+(G.online.miMesa?' Se juega en tu mesa.':' Se juega en la mesa de '+d.rival.nombre+'.'))}
   function tiro(a,pw){p({k:'tiro',a,p:pw,sx:G.spin.x,sy:G.spin.y,cx:cue.x,cy:cue.y})}
   // 10 dic 2026: la mira se manda más seguido (cada 70 ms) y con lo que se jala el taco; el otro celular la mueve suave (ver suavizarMira)
@@ -3337,7 +3352,10 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   function estado(fin){p({k:'estado',b:balls.map(b=>[b.n,+b.x.toFixed(3),+b.y.toFixed(3),b.in?1:0,b.pidx??-1,b.pseq||0]),turn:G.turn,groups:G.groups,lp:G.lastPocket,
     bih:G.ballInHand,kit:G.kitchen,brk:G.isBreak,falta:G.ultFalta||'',ps:pocketSeq,fin})}
   function jugada(d){const O=G.online;
-    if(d.k==='equipo'){const tk=+d.taco,mk=+d.mesa;if(CSRC[tk]&&CIMG[tk]){O.rivalTaco=tk;needTaco(tk)}
+    if(d.k==='equipo'){const tk=+d.taco,mk=+d.mesa;
+      if(typeof d.foto==='string'&&d.foto&&(d.foto.startsWith('img/')||d.foto.startsWith('data:image/')))O.rival.foto=d.foto;
+      if(d.rango&&typeof d.rango==='object')O.rivalRango={img:typeof d.rango.img==='string'&&d.rango.img.startsWith('img/')?d.rango.img:'',n:String(d.rango.n||'').slice(0,30),rey:+d.rango.rey||0};
+      const av=document.querySelector('#p1 .av');if(av)av.dataset.k='';hud();if(CSRC[tk]&&CIMG[tk]){O.rivalTaco=tk;needTaco(tk)}
       if(!O.miMesa&&THEMES[mk]&&mk!==0&&mk!==15&&tableTheme!==mk){tableTheme=mk;needImgs(mk);buildTable()}return}
     if(d.k==='mira'){if(G.state!=='rival')return;if(!O.veo||!G.miraMeta){G.aim=d.a;if(G.ballInHand){cue.x=cue.px=d.cx;cue.y=cue.py=d.cy}G.aiPower=(d.j||0)*100}G.miraMeta={a:d.a,cx:d.cx,cy:d.cy,j:d.j||0};O.veo=true;return}
     if(d.k==='tiro'){O.veo=false;G.miraMeta=null;cue.x=cue.px=d.cx;cue.y=cue.py=d.cy;cue.in=false;O.spin={x:d.sx,y:d.sy};G.aim=d.a;G.turn=1;shoot(d.a,d.p);return}
