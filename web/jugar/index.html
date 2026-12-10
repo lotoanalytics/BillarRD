@@ -194,6 +194,9 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .tr.trme{border-color:#ffd23f;box-shadow:0 0 14px #ffd23f44}
 .tr{display:grid;grid-template-columns:44px 52px 1fr auto;align-items:center;gap:8px;background:#0f1f3a;border:1px solid #213c66;border-radius:12px;padding:8px;margin-bottom:6px}
 .tr .n{font-weight:900;font-size:17px;text-align:center;color:#ffd23f}
+.tr .n.tcor{display:flex;align-items:center;justify-content:center}.tr .n.tcor img{width:44px;height:auto;filter:drop-shadow(0 0 6px var(--tc)) drop-shadow(0 1px 2px #000)}
+.tr.off .n.tcor img{filter:grayscale(.6) brightness(.7);opacity:.75}
+.tlibre{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px dashed #ffffff26;color:#ffffff55;font:900 13px system-ui}
 .tr .p{font-weight:800;font-size:14px;line-height:1.25}
 .tr .p small{display:block;font-weight:600;color:#8fa7cc;font-size:12px}
 .tr .s{font-size:12px;font-weight:800;padding:4px 8px;border-radius:8px;background:#22385e;white-space:nowrap}
@@ -1514,7 +1517,7 @@ function over(w,why){
     }
   if(G.challenge){const n=G.challenge.name,was=owned(G.challenge.rank);challengeOver(w);
     $('ot').textContent=w===0?(was?'¡Defendiste tu corona!':'¡Ganaste la '+n+'!'):'El Guardián ganó';
-    $('op').textContent=why+' '+(w===0?(was?'':'Ahora eres Rey'+(getProv()?' de '+getProv():'')+' con la Corona #'+G.challenge.rank+'. '+(getProv()?'':'Escoge tu provincia en el menú para salir en el mapa. ')+'Ya puedes desafiar la #'+Math.max(1,G.challenge.rank-1)+'.'):'El Guardián defendió la '+n+'. Inténtalo otra vez.')}
+    $('op').textContent=why+' '+(w===0?(was?'':'Ahora eres Rey'+(getProv()?' de '+getProv():'')+' con la Corona '+romano(G.challenge.rank)+'. '+(getProv()?'':'Escoge tu provincia en el menú para salir en el mapa. ')+'Ya puedes desafiar la #'+Math.max(1,G.challenge.rank-1)+'.'):'El Guardián defendió la '+n+'. Inténtalo otra vez.')}
   if(typeof STATS!=='undefined'){const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas),ap=G.liga&&G.liga.casual?G.liga.apuesta||0:0,pago=ap?(w===0?2*ap:0):pagoPartida(w===0);STATS.monedas+=pago;if(w===0&&isGuard()){if(!STATS.elite)setTimeout(()=>toast('🏅 ¡Ahora eres Élite! Le ganaste a un Guardián'),600);STATS.elite=true;STATS.guardW=(STATS.guardW||0)+1}saveStats();if(G.liga)G.liga.apuesta=0;
     let ox=$('oxp');if(!ox){ox=document.createElement('p');ox.id='oxp';$('op').after(ox)}
     const antes=STATS.monedas-pago,neto=ap?(w===0?ap:-ap):pago;
@@ -1949,7 +1952,7 @@ function render(now){
 function hud(){window.updRival&&window.updRival();
   for(const i of[0,1]){
     $('p'+i).classList.toggle('on',G.turn===i&&G.state!=='over');
-    const g=G.groups[i],name=i===0?(typeof myRank==='function'&&myRank()?'Tú · Rey #'+myRank():'Tú'):G.online?G.online.rival.nombre:(G.challenge?'Guardián #'+G.challenge.rank:G.provGame?'Guardián de '+G.provGame.name:G.liga?G.liga.rival.n:'Máquina');
+    const g=G.groups[i],name=i===0?(typeof myRank==='function'&&myRank()?'Tú · Rey '+romano(myRank()):'Tú'):G.online?G.online.rival.nombre:(G.challenge?'Guardián #'+G.challenge.rank:G.provGame?'Guardián de '+G.provGame.name:G.liga?G.liga.rival.n:'Máquina');
     $('g'+i).textContent=g?name+' · '+(g==='lisas'?'Lisas':'Rayadas'):name;
     $('s'+i).textContent=G.score[i];
     let h='';
@@ -2069,7 +2072,9 @@ function pfHTML(r,cls,px,size,who){const k=r?tIdx(r):-1,nm=who?who.n:(typeof win
   st=`--s:${size||(px+'px')}`,ph=foto?`background-image:url(${foto})`:(who&&who.col?`background-color:${who.col}`:''),ini=foto?'':esc((nm[0]||'T').toUpperCase());
   if(k<0)return `<span class="pf pf-n ${cls||''}" style="${st}"><span class="pf-ph" style="${ph}">${ini}</span></span>`;
   const f=FRAME_OF[k];
-  return `<span class="pf t${f} ${cls||''}" style="${st}"><span class="pf-ph" style="${ph}">${ini}</span><span class="pf-rk"></span><img class="pf-fr" alt="" src="${MARCO[f]}"><span class="pf-rt">#${r}</span></span>`}
+  return `<span class="pf t${f} ${cls||''}" style="${st}"><span class="pf-ph" style="${ph}">${ini}</span><span class="pf-rk"></span><img class="pf-fr" alt="" src="${MARCO[f]}"><span class="pf-rt">${romano(r)}</span></span>`}
+// los puestos de Rey y de corona se escriben en números romanos (I, II, III, IV…), pedido del dueño
+function romano(n){n=Math.floor(+n||0);if(n<=0)return String(n);let o='';for(const[v,l]of[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){o+=l;n-=v}return o}
 const tIdx=r=>r===1?0:r<=3?1:r<=8?2:r<=16?3:4;
 const PR=[25,19,15,12,10];
 let REY={beaten:[],rec:{}};try{Object.assign(REY,JSON.parse(localStorage.getItem('billar_reyes')||'{}'))}catch(_){}
@@ -2094,24 +2099,24 @@ function drawMap(){
     else h+=`<button class="pin${name===mp?' mine0':''}" data-p="${esc(name)}" style="left:${pc(cx)};top:${py(cy)};width:${pc(rad*2)};--c:${name===mp?'#ffd23f':'#7fc8ff'}" aria-label="${esc(name)}: Guardián"><span class="ph">${ICONOS[name]?`<img alt="" src="${ICONOS[name]}">`:SHIELD(name===mp?'#ffd23f':'#7fc8ff')}</span></button>`});
   for(const[n,[x,y]]of Object.entries(XLBL))h+=`<span class="pin xl" style="left:${pc(x)};top:${py(y)}">${esc(n.toUpperCase())}</span>`;
   box.querySelectorAll('.pin').forEach(n=>n.remove());box.insertAdjacentHTML('beforeend',h);
-  $('mprog').textContent=r?'Corona #'+r:'Sin corona';$('mbar').style.width=(r?(33-r)/32*100:0)+'%';$('mprog').title=listaReyes().length+' Reyes';
+  $('mprog').textContent=r?'Corona '+romano(r):'Sin corona';$('mbar').style.width=(r?(33-r)/32*100:0)+'%';$('mprog').title=listaReyes().length+' Reyes';
   callout(selP);fitMap();
 }
 // el mapa entero cabe en su espacio (sin tener que moverlo), con un poquito de margen por la inclinación 3D
 function fitMap(){const sc=$('mscroll');if(!sc.clientWidth)return;const w=Math.min(sc.clientWidth*.96,(sc.clientHeight*.97)*IMW/IMH);const m=$('mimg');m.style.width=Math.max(120,w)+'px';m.style.fontSize=(m.clientWidth/IMW*16)+'px'}
 window.addEventListener('resize',()=>{if(!$('mapa').hidden)fitMap()});
 function callout(name){selP=name;const mp=getProv(),r=myRank(),mine=name===mp&&r>0,k=reyDe(name);
-  $('callout').innerHTML=mine?`<b>${esc(name.toUpperCase())} - Corona #${r}</b><span>▪ Rey: TÚ · ${LIGA.rp} puntos</span><span>▪ Si un Retador te pasa en puntos</span><span>▪ se queda con tu corona</span>`
-    :k?`<b>${esc(name.toUpperCase())} - Corona #${rangoDe(name)}</b><span>▪ Rey: ${esc(k.n)}</span><span>▪ ${k.pts} puntos · ${estReyTxt(k.pts)}</span><span>▪ Toca su círculo para ver su perfil</span>`
+  $('callout').innerHTML=mine?`<b>${esc(name.toUpperCase())} - Corona ${romano(r)}</b><span>▪ Rey: TÚ · ${LIGA.rp} puntos</span><span>▪ Si un Retador te pasa en puntos</span><span>▪ se queda con tu corona</span>`
+    :k?`<b>${esc(name.toUpperCase())} - Corona ${romano(rangoDe(name))}</b><span>▪ Rey: ${esc(k.n)}</span><span>▪ ${k.pts} puntos · ${estReyTxt(k.pts)}</span><span>▪ Toca su círculo para ver su perfil</span>`
     :`<b>${esc(name.toUpperCase())}</b><span>▪ ${name===mp?'Tu provincia, sin Rey':'Sin Rey todavía'}</span><span>▪ La defiende el Guardián</span><span>▪ Se gana llegando a Diamante ★★★</span>`}
 // (el dueño quitó la ventana de provincia con «Jugar contra el Guardián» y «Esta es mi provincia»: tocar una provincia solo muestra el cuadrito; al Guardián se le juega solo en la serie de Diamante ★★★)
 function rankCard(r){
   const mp=getProv(),me=owned(r),ok=canPlay(r),rec=REY.rec[r]||[0,0],stars=Math.max(1,Math.round((33-r)/32*5)),c=$('mcard');setTab('map');c.hidden=false;
-  c.innerHTML=`<h3>CORONA #${r}</h3><ul>
+  c.innerHTML=`<h3>CORONA ${romano(r)}</h3><ul>
     <li>La tiene: ${me?'<b style="color:#ffd23f">TÚ</b>'+(mp?' ('+esc(mp)+')':''):'el Guardián (máquina)'}</li>
     <li>Dificultad: <span style="color:#ffd23f">${'★'.repeat(stars)}${'☆'.repeat(5-stars)}</span></li>
     <li>Tu récord: ${rec[0]} ganadas · ${rec[1]} perdidas</li>
-    <li>${ok?(me?'Ya es tuya. Puedes volver a jugarla.':'¡Desafíalo!'):'Bloqueado: primero gana la Corona #'+unlockedRank()}</li>
+    <li>${ok?(me?'Ya es tuya. Puedes volver a jugarla.':'¡Desafíalo!'):'Bloqueado: primero gana la Corona '+romano(unlockedRank())}</li>
     ${me&&!mp?'<li style="color:#ffd23f">Escoge tu provincia en el menú para salir en el mapa.</li>':''}</ul>
     <div class="row"><button class="bno" id="cx">Cerrar</button>${ok?`<button class="bgo" id="cg">${me?'Revancha':'Desafiar'}</button>`:''}</div>
     <div class="row" style="margin-top:8px"><button class="bpr" id="cp">${me?'Quitarme este puesto':'Ponerme en este puesto'} (prueba)</button></div>`;
@@ -2131,12 +2136,12 @@ function topLigaHTML(l){const L=topLiga(l),top=L.slice(0,10),mio=L.findIndex(x=>
   return h}
 function verDivisiones(){let o=$('pdiv');if(!o){o=document.createElement('div');o.id='pdiv';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.pdvx'))o.hidden=true})}
   const r=(()=>{try{return myRank()}catch(_){return 0}})(),aqui=(c)=>c?'<span class="dyo">Tú</span>':'';
-  const reyes=[[1,'Corona #1','Rey de Reyes'],[2,'Coronas #2 y #3',''],[4,'Coronas #4 al #8',''],[9,'Coronas #9 al #16',''],[17,'Coronas #17 al #32','']];
+  const reyes=[[1,'Corona I','Rey de Reyes'],[2,'Coronas II y III',''],[4,'Coronas IV a la VIII',''],[9,'Coronas IX a la XVI',''],[17,'Coronas XVII a la XXXII','']];
   let h=`<div class="dbox"><button class="pdvx" aria-label="Cerrar">✕</button><small class="pdk">DE ABAJO HACIA ARRIBA SE SUBE</small><h2>Divisiones</h2>
   <div class="dsec">REYES · por puntos, el que más tiene es el #1</div>`;
   h+=reyes.map(([k,n,s2],i)=>{const hasta=[1,3,8,16,32][i],yo2=soyRey()&&r>=k&&r<=hasta;return `<div class="drow${yo2?' me':''}" style="--dc:#ffd23f"><img alt="" src="${CROWN[FRAME_OF[tIdx(k)]]}"><div><b>${n}</b><em>${s2||'Corona, marco, mesa y taco de su nivel'}</em></div>${aqui(yo2)}</div>`}).join('');
   h+=`<div class="dnote">Estrellas de Rey: ★ 100 · ★★ 200 · ★★★ 300 · ★★★★ 400 · ★★★★★ 500 puntos</div>`;
-  h+=`<div class="dsec">RETADOR</div><div class="drow${soyRetador()?' me':''}" style="--dc:#ff7a59"><img alt="" src="${ESCUDO_RET}"><div><b>Retador</b><em>+10 si gana, −15 si pierde. Si pasa en puntos al Rey #32, entra a las coronas y ese Rey baja a Retador.</em></div>${aqui(soyRetador())}</div>`;
+  h+=`<div class="dsec">RETADOR</div><div class="drow${soyRetador()?' me':''}" style="--dc:#ff7a59"><img alt="" src="${ESCUDO_RET}"><div><b>Retador</b><em>+10 si gana, −15 si pierde. Si pasa en puntos al Rey XXXII, entra a las coronas y ese Rey baja a Retador.</em></div>${aqui(soyRetador())}</div>`;
   h+=`<div class="dsec">GUARDIÁN DE TU PROVINCIA</div><div class="drow" style="--dc:#7fc8ff"><span class="dsh">🛡️</span><div><b>Serie contra el Guardián</b><em>Desde Diamante ★★★ con 100 puntos: gánale 2 de 3 y tomas la próxima corona libre (si las 32 están ocupadas, quedas de Retador). Después ya no juegas contra el Guardián.</em></div></div>`;
   h+=`<div class="dsec">LIGAS · cada una tiene 3 estrellas</div>`;
   for(let i=LIGA_ULT;i>=0;i--){const yo2=LIGA.fase==='liga'&&LIGA.l===i;h+=`<div class="drow${yo2?' me':''}" style="--dc:${LIGAS[i].c}">${ESCUDO[i]?`<img alt="" src="${ESCUDO[i]}">`:'<span class="dsh">'+LIGAS[i].n[0]+'</span>'}<div><b>${LIGAS[i].n} <span class="dst"><i>★</i><i>★★</i><i>★★★</i></span></b><em>${i===0?'Donde empieza todo el mundo. ':''}100 puntos y gana la serie de 2 de 3 para subir.</em></div>${yo2?`<span class="dyo">Tú: ${estrellas(LIGA.e)}</span>`:''}</div>`}
@@ -2144,13 +2149,13 @@ function verDivisiones(){let o=$('pdiv');if(!o){o=document.createElement('div');
   o.innerHTML=h;o.hidden=false}
 function drawTabla(){
   const mp=getProv();let h='';const L=listaReyes();
-  L.forEach((x,i)=>{const r=i+1;h+=`<div class="tr${x.yo?' trme':''}" data-rp="${esc(x.id)}"><div class="n">#${r}</div>${pfHTML(r,'',50,null,x.yo?null:{n:x.n,foto:iconoDe(x.prov,x.n)})}
-      <div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small style="color:#ffd23f">Rey #${r} · de ${esc(x.prov)}</small><small>${x.pts} puntos · ${estReyTxt(x.pts)}</small></div>
+  L.forEach((x,i)=>{const r=i+1;h+=`<div class="tr${x.yo?' trme':''}" data-rp="${esc(x.id)}"><div class="n tcor" style="--tc:${tier(r).c}"><img alt="Corona ${romano(r)}" src="${CROWN[FRAME_OF[tIdx(r)]]}"></div>${pfHTML(r,'',50,null,x.yo?null:{n:x.n,foto:iconoDe(x.prov,x.n)})}
+      <div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small style="color:#ffd23f">Rey ${romano(r)} · de ${esc(x.prov)}</small><small>${x.pts} puntos · ${estReyTxt(x.pts)}</small></div>
       <div class="s ${x.yo?'y':'a'}">${x.yo?'Tú':'Rey'}</div></div>`});
-  for(let r=L.length+1;r<=32;r++)h+=`<div class="tr off"><div class="n">#${r}</div><img alt="" src="${CROWN[FRAME_OF[tIdx(r)]]}" style="width:44px"><div class="p">Sin Rey todavía<small>Corona libre: la toma el próximo que le gane a un Guardián</small></div></div>`;
+  for(let r=L.length+1;r<=32;r++)h+=`<div class="tr off"><div class="n tcor" style="--tc:${tier(r).c}"><img alt="Corona ${romano(r)}" src="${CROWN[FRAME_OF[tIdx(r)]]}"></div><span class="tlibre">${romano(r)}</span><div class="p">Sin Rey todavía<small style="color:#ffd23f99">Corona ${romano(r)} libre: la toma el próximo que le gane a un Guardián</small></div></div>`;
   h+='<div class="tsep">RETADORES</div>';
   const rets=listaRetadores();
-  h+=rets.length?rets.map(x=>`<div class="tr${x.yo?' trme':''}"${x.yo?'':` data-rp="${esc(x.id)}"`}><div class="n"></div><img class="escu" alt="Retador" src="${ESCUDO_RET}"><div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small>Retador · de ${esc(x.prov)} · ${x.pts} puntos</small></div>${x.yo?'<div class="s y">Tú</div>':''}</div>`).join(''):'<p class="fnone">Nadie todavía. Cuando las '+CORONAS+' coronas tengan Rey, el que le gane al Guardián queda aquí hasta que pase en puntos al Rey #'+CORONAS+'.</p>';
+  h+=rets.length?rets.map(x=>`<div class="tr${x.yo?' trme':''}"${x.yo?'':` data-rp="${esc(x.id)}"`}><div class="n"></div><img class="escu" alt="Retador" src="${ESCUDO_RET}"><div class="p">${x.yo?esc(NAME)+' (tú)':esc(x.n)}<small>Retador · de ${esc(x.prov)} · ${x.pts} puntos</small></div>${x.yo?'<div class="s y">Tú</div>':''}</div>`).join(''):'<p class="fnone">Nadie todavía. Cuando las '+CORONAS+' coronas tengan Rey, el que le gane al Guardián queda aquí hasta que pase en puntos al Rey '+romano(CORONAS)+'.</p>';
   // los 10 mejores de tu liga (por estrellas y puntos): los que están por subir. Tocar abre su perfil.
   const li=LIGA.fase==='liga'&&LIGA.l>=0?LIGA.l:LIGA_ULT,LL=LIGAS[li];
   h+=`<div class="tsep tsepb"><span>${LIGA.fase==='liga'&&LIGA.l>=0?'TU LIGA':'LOS QUE VIENEN SUBIENDO'} · ${LL.n.toUpperCase()} · LOS 10 MEJORES</span><button class="vdiv" id="vdiv">Ver divisiones</button></div>`;
@@ -2182,8 +2187,8 @@ avatar();
 
 function startChallenge(r){
   G.provGame=null;G.liga=null;
-  G.challenge={rank:r,name:'Corona #'+r};$('mapa').hidden=true;breaker=0;G.score=[0,0];newGame();
-  setMsg('Desafío por la Corona #'+r+' contra el Guardián. ¡Tú rompes!');
+  G.challenge={rank:r,name:'Corona '+romano(r)};$('mapa').hidden=true;breaker=0;G.score=[0,0];newGame();
+  setMsg('Desafío por la Corona '+romano(r)+' contra el Guardián. ¡Tú rompes!');
 }
 /* ---------- Ligas del Mapa de Reyes ----------
    Debajo de los 32 Reyes están las ligas: Bronce, Plata, Oro, Platino y Diamante, cada una con 1, 2 y 3 estrellas.
@@ -2207,13 +2212,13 @@ const ligaDeCal=w=>w>=9?4:w>=7?3:w>=5?2:w>=3?1:0;  // de 10: 0-2 Bronce, 3-4 Pla
 // «1 ganada», «2 ganadas»: pone la palabra en singular o plural según el número
 const plural=(n,uno,varios)=>n+' '+(n===1?uno:varios);
 const estrellas=n=>'★'.repeat(Math.max(1,Math.min(3,n)));  // solo 1, 2 o 3 estrellas (regla del dueño)
-const ligaNombre=()=>soyRey()?'Rey #'+myRank():soyRetador()?'Retador':LIGA.l<0?'Sin clasificar':LIGAS[LIGA.l].n+' '+estrellas(LIGA.e);
+const ligaNombre=()=>soyRey()?'Rey '+romano(myRank()):soyRetador()?'Retador':LIGA.l<0?'Sin clasificar':LIGAS[LIGA.l].n+' '+estrellas(LIGA.e);
 const ligaTope=()=>LIGA.l===LIGA_ULT&&LIGA.e===3;
 function ligaCard(){const c=$('lcard');if(!c)return;
   if(LIGA.fase!=='liga'){const LR=listaReyes(),k=LR.length>=CORONAS?LR[LR.length-1]:null;
     if(soyRey()){c.style.setProperty('--lc','#ffd23f');const n=estRey(LIGA.rp),sig=n<5?(n+1)*100:0;
-      c.innerHTML=`<b>Rey #${myRank()}</b><span class="est">${n?'★'.repeat(n):'Rey'}</span><div class="lb"><i style="width:${sig?(LIGA.rp%100):100}%"></i></div><small>${LIGA.rp} puntos${sig?' · '+sig+' para '+'★'.repeat(n+1):' · ¡Rey de 5 estrellas!'}</small><small>${myRank()===1?'Rey de Reyes':'Quien te pase en puntos te quita el puesto'}</small>`}
-    else{c.style.setProperty('--lc','#ff7a59');c.innerHTML=`<img class="lescu" alt="" src="${ESCUDO_RET}"><b>Retador</b><small>Tienes ${LIGA.rp} puntos</small><small>Rey #${CORONAS}: ${k?esc(k.n)+' con '+k.pts:'hay coronas libres'}</small><div class="lb"><i style="width:${k?Math.min(100,LIGA.rp/(k.pts+1)*100):100}%"></i></div><small>${k?'Te faltan '+Math.max(1,k.pts+1-LIGA.rp)+' para entrar a las coronas':'¡Juega y entras a las coronas!'}</small>`}
+      c.innerHTML=`<b>Rey ${romano(myRank())}</b><span class="est">${n?'★'.repeat(n):'Rey'}</span><div class="lb"><i style="width:${sig?(LIGA.rp%100):100}%"></i></div><small>${LIGA.rp} puntos${sig?' · '+sig+' para '+'★'.repeat(n+1):' · ¡Rey de 5 estrellas!'}</small><small>${myRank()===1?'Rey de Reyes':'Quien te pase en puntos te quita el puesto'}</small>`}
+    else{c.style.setProperty('--lc','#ff7a59');c.innerHTML=`<img class="lescu" alt="" src="${ESCUDO_RET}"><b>Retador</b><small>Tienes ${LIGA.rp} puntos</small><small>Rey ${romano(CORONAS)}: ${k?esc(k.n)+' con '+k.pts:'hay coronas libres'}</small><div class="lb"><i style="width:${k?Math.min(100,LIGA.rp/(k.pts+1)*100):100}%"></i></div><small>${k?'Te faltan '+Math.max(1,k.pts+1-LIGA.rp)+' para entrar a las coronas':'¡Juega y entras a las coronas!'}</small>`}
     $('mchal').textContent='Buscar partida';return}
   $('mchal').textContent=ligaTope()&&LIGA.serie?'Jugar contra el Guardián':'Buscar partida';
   if(LIGA.l<0){c.style.setProperty('--lc','#ffd23f');c.innerHTML=`<b>Clasificación</b><small>Juega ${LIGA_CAL} partidas para saber en qué liga empiezas</small><div class="lb"><i style="width:${LIGA.cal/LIGA_CAL*100}%"></i></div><small>${LIGA.cal} de ${LIGA_CAL} jugadas · ${plural(LIGA.calW,'ganada','ganadas')}</small>`+(!BLOQUEOS?`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`:'');if($('lprueba'))$('lprueba').onclick=()=>abrirRangoPrueba();return}
@@ -2303,11 +2308,11 @@ function buscarLiga(){
   else if(real){// Reyes y Retadores: contra otros Reyes, Retadores y Diamante ★★★
     const L=eliteTodos().filter(x=>!x.yo),yoP=LIGA.rp,arriba=L.filter(x=>x.pts>yoP),cerca=L.filter(x=>Math.abs(x.pts-yoP)<=120);
     const pool=(LIGA.racha||0)>=3&&arriba.length?arriba.slice(-3):cerca.length?cerca:L;const pick=pool.length&&Math.random()<.6?pool[Math.random()*pool.length|0]:null;
-    if(pick){const rr=rangoId(pick.id);rival={n:pick.n,prov:pick.prov,rey:pick.id,foto:iconoDe(pick.prov,pick.n),tit:rr?'Rey #'+rr:'Retador',fuerte:pick.pts>yoP}}
+    if(pick){const rr=rangoId(pick.id);rival={n:pick.n,prov:pick.prov,rey:pick.id,foto:iconoDe(pick.prov,pick.n),tit:rr?'Rey '+romano(rr):'Retador',fuerte:pick.pts>yoP}}
     else rival={id:rival.id,n:rival.n,prov:rival.prov,col:rival.col,foto:rival.foto,t:ESC_TOPE,tit:'Diamante ★★★',fuerte:false}}
   if(guard){$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:2,exp:true,rival,guard:true};breaker=0;G.score=[0,0];newGame();
     setMsg('Serie contra el Guardián de '+MYPROV+' ('+LIGA.serie.w+'-'+LIGA.serie.l+'). Gana 2 de 3. ¡Tú rompes!');return}
-  const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent=real?(soyRey()?'Rey #'+myRank():'Retador')+' · contra Reyes, Retadores y Diamante ★★★':LIGA.l<0?'Partida de clasificación '+(LIGA.cal+1)+' de '+LIGA_CAL:ligaNombre()+(LIGA.serie?' · Serie para subir':'');o.hidden=false;
+  const o=$('lbusca');$('lspin').className='lspin';$('lbt').textContent='Buscando rival…';$('lbp').textContent=real?(soyRey()?'Rey '+romano(myRank()):'Retador')+' · contra Reyes, Retadores y Diamante ★★★':LIGA.l<0?'Partida de clasificación '+(LIGA.cal+1)+' de '+LIGA_CAL:ligaNombre()+(LIGA.serie?' · Serie para subir':'');o.hidden=false;
   $('lesc').hidden=true;
   setTimeout(()=>{$('lspin').className='lspin ok';const ei=rival.t!=null&&rival.t<=ESC_TOPE?Math.floor(rival.t/3):-1;if(ESCUDO[ei]){$('lesc').src=ESCUDO[ei];$('lesc').hidden=false;$('lspin').className='lspin ok oculto'}$('lbt').textContent='¡Rival encontrado!';$('lbp').textContent=rival.n+' · '+rival.tit+((LIGA.racha||0)>=3?' · 🔔 Por tu racha te tocó alguien más fuerte':'');
     setTimeout(()=>{o.hidden=true;$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:MED.nivel>=10,rival};breaker=0;G.score=[0,0];newGame();
@@ -2320,12 +2325,12 @@ function ligaOverIn(w){const gano=w===0;let t='',m='';
     m=(gano?'+'+gana+' puntos'+(rv.fuerte?' (rival más fuerte)':''):'-'+REY_PIERDE+' puntos')+' · tienes '+LIGA.rp+'.'+(LIGA.racha>=3?' 🔥 Racha de '+LIGA.racha+'.':'');
     if(soyRey()&&estRey(LIGA.rp)>estRey(antes)){t='¡Rey '+estReyTxt(LIGA.rp)+'!'}
     const c=revisarCorona(antesR);if(c){t=t||(soyRey()?(antesR?'¡Cambiaste de corona!':'¡Eres Rey!'):'Perdiste la corona');m+=' '+c}
-    if(soyRetador()&&!c){const L=listaReyes(),u=L[L.length-1];if(u&&L.length>=CORONAS)m+=' El Rey #'+CORONAS+' ('+u.n+') tiene '+u.pts+'. Pásale para entrar.'}
+    if(soyRetador()&&!c){const L=listaReyes(),u=L[L.length-1];if(u&&L.length>=CORONAS)m+=' El Rey '+romano(CORONAS)+' ('+u.n+') tiene '+u.pts+'. Pásale para entrar.'}
     saveLiga();ligaCard();return[t,m]}
   if(ligaTope()&&LIGA.serie){LIGA.serie[gano?'w':'l']++;
     if(LIGA.serie.w>=2){LIGA.serie=null;LIGA.pts=0;LIGA.rp=REY_INICIO;if(!REINO.elite.some(e=>e.id==='yo'))REINO.elite.push({id:'yo',prov:MYPROV,t:Date.now()});saveReino();const r=rangoId('yo');
-      if(!r){LIGA.fase='retador';const L=listaReyes(),u=L[L.length-1];t='¡Eres Retador!';m='Le ganaste al Guardián, pero las '+CORONAS+' coronas tienen Rey. El Rey #'+CORONAS+' ('+u.n+') tiene '+u.pts+' puntos: pásale y la corona es tuya. Empiezas con '+REY_INICIO+'.'}
-      else{LIGA.fase='rey';setMyTable(r);t='¡Eres Rey #'+r+'!';m='Le ganaste al Guardián y te quedaste con la Corona #'+r+'. Empiezas con '+REY_INICIO+' puntos. Ya no juegas contra el Guardián: ahora contra Reyes, Retadores y Diamante ★★★. Quien te pase en puntos te quita el puesto.'}}
+      if(!r){LIGA.fase='retador';const L=listaReyes(),u=L[L.length-1];t='¡Eres Retador!';m='Le ganaste al Guardián, pero las '+CORONAS+' coronas tienen Rey. El Rey '+romano(CORONAS)+' ('+u.n+') tiene '+u.pts+' puntos: pásale y la corona es tuya. Empiezas con '+REY_INICIO+'.'}
+      else{LIGA.fase='rey';setMyTable(r);t='¡Eres Rey '+romano(r)+'!';m='Le ganaste al Guardián y te quedaste con la Corona '+romano(r)+'. Empiezas con '+REY_INICIO+' puntos. Ya no juegas contra el Guardián: ahora contra Reyes, Retadores y Diamante ★★★. Quien te pase en puntos te quita el puesto.'}}
     else if(LIGA.serie.l>=2){LIGA.serie=null;LIGA.pts=LIGA_VUELVE;t='Ganó el Guardián';m='Vuelves a '+LIGA_VUELVE+' puntos en Diamante ★★★. Llega a 100 y tienes otra oportunidad.'}
     else m='Serie contra el Guardián: '+LIGA.serie.w+'-'+LIGA.serie.l+'.';
     saveLiga();ligaCard();return[t,m]}
@@ -2345,7 +2350,7 @@ function ligaOverIn(w){const gano=w===0;let t='',m='';
    - Diamante ★★★ con 100 puntos → serie de 3 contra el Guardián de tu provincia (ganas 2 de 3).
    - El que le gana entra a la lista de la élite con 20 puntos. Los 32 con más puntos de esa lista son los REYES
      (#1 el que más tiene); los demás son RETADORES. Si hay coronas libres, el que entra toma la que le toca.
-   - Si un Retador pasa en puntos al Rey #32, entra a las coronas y ese Rey baja a Retador. Igual entre Reyes:
+   - Si un Retador pasa en puntos al Rey XXXII, entra a las coronas y ese Rey baja a Retador. Igual entre Reyes:
      si el #3 pasa al #1, el #3 pasa a ser el #1. Empate: se queda arriba el que llegó primero.
    - Reyes y Retadores ya no juegan contra el Guardián: juegan contra Reyes, Retadores y Diamante ★★★.
      +10 si ganan (+13 si le ganan a alguien con más puntos), −15 si pierden. Los Retadores siguen sumando y perdiendo.
@@ -2377,9 +2382,9 @@ function rangoDe(pv){const k=reyDe(pv);return k?rangoId(k.id):0}
 function perfilRey(x){if(!x)return null;if(x.yo)return yo();const r=rangoId(x.id);return{id:'rey:'+x.id,foto:iconoDe(x.prov,x.n),n:x.n,prov:x.prov,xp:16000+x.pts*40,r,w:120+x.pts,l:60+Math.round(x.pts/4),pm:r&&r<=3?'dragon':'',pts:x.pts,ret:!r}}
 // después de cada partida de Rey o Retador: ¿entraste a las coronas, cambiaste de corona o bajaste a Retador?
 function revisarCorona(antesR){if(!REINO.elite.some(e=>e.id==='yo'))return '';const r=rangoId('yo');let msg='';
-  if(r&&!soyRey()){LIGA.fase='rey';msg='¡Entraste a las coronas! Ahora eres Rey #'+r+'.'}
-  else if(!r&&soyRey()){const L=listaReyes(),u=L[L.length-1];LIGA.fase='retador';msg='Bajaste a Retador: '+(u?u.n+' tiene '+u.pts+' puntos en la Corona #'+CORONAS:'te pasaron en puntos')+'. Suma puntos para volver.'}
-  else if(r&&antesR&&r!==antesR)msg=r<antesR?'¡Subiste a la Corona #'+r+'!':'Bajaste a la Corona #'+r+'.';
+  if(r&&!soyRey()){LIGA.fase='rey';msg='¡Entraste a las coronas! Ahora eres Rey '+romano(r)+'.'}
+  else if(!r&&soyRey()){const L=listaReyes(),u=L[L.length-1];LIGA.fase='retador';msg='Bajaste a Retador: '+(u?u.n+' tiene '+u.pts+' puntos en la Corona '+romano(CORONAS):'te pasaron en puntos')+'. Suma puntos para volver.'}
+  else if(r&&antesR&&r!==antesR)msg=r<antesR?'¡Subiste a la Corona '+romano(r)+'!':'Bajaste a la Corona '+romano(r)+'.';
   saveReino();if(soyRey()){const rr=myRank();if(rr)setMyTable(rr)}return msg}
 const tableForRank=r=>r===1?2:r<=3?3:r<=8?4:r<=16?5:6;
 const myRank=()=>{if(!soyRey())return 0;try{return rangoId('yo')}catch(_){return 0}};
@@ -2421,7 +2426,7 @@ function drawHome(){window.__name=NAME;
   const nv=nivelDe(STATS.xp);$('hlvl').textContent='Nivel '+nv.n;$('hxp').style.width=(nv.resto/nv.falta*100)+'%';$('hxp').parentNode.title=nv.resto+' / '+nv.falta+' XP';$('hw').textContent=STATS.w;$('hw').nextElementSibling.textContent=STATS.w===1?'ganada':'ganadas';$('hcoin').textContent=fmtM(STATS.monedas);
   hcards.forEach(c=>{const m=c.dataset.m,need=nivelNec(m),lk=c.querySelector('.hlock');c.classList.toggle('lock',bloqueado(m));
     if(lk)lk.textContent=need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
-  const r=myRank();$('hking').hidden=!r&&!soyRetador();if(r)$('hking').textContent='Rey #'+r+(r===1?' · Rey de Reyes':'');else if(soyRetador())$('hking').textContent='Retador · '+LIGA.rp+' pts';
+  const r=myRank();$('hking').hidden=!r&&!soyRetador();if(r)$('hking').textContent='Rey '+romano(r)+(r===1?' · Rey de Reyes':'');else if(soyRetador())$('hking').textContent='Retador · '+LIGA.rp+' pts';
   $('hpf').innerHTML=pfHTML(r,'',110);updHA();requestAnimationFrame(applyPMarco);
   {const hf=$('hfrom'),mp=typeof MYPROV==='string'?MYPROV:'';hf.hidden=!mp;if(mp)hf.textContent='De '+mp;const tp=$('htprov');if(tp)tp.textContent=mp||'Escoge la tuya'}
   const d=+$('diff').value;document.querySelectorAll('#hdiff button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));
@@ -2502,7 +2507,7 @@ const PANELS={
     <h4>Faltas</h4><p>Es falta meter la blanca, no tocar ninguna bola o tocar primero una bola que no es tuya. El otro jugador recibe bola en mano: pone la blanca donde quiera.</p>
     <h4>La bola 8</h4><p>Cuando metes tu última bola, esa tronera queda parpadeando: ahí tienes que meter la 8. Pierdes si la metes en otra tronera, si haces falta al meterla, o si la metes antes de tiempo.</p>
     <h4>Controles</h4><p>Toca o arrastra en la mesa para apuntar. La rueda de la derecha afina la puntería. Jala la barra de la izquierda y suelta para tirar. El círculo de efecto escoge dónde le pega el taco a la blanca: arriba para seguir, abajo para que se devuelva, a los lados para que gire.</p>
-    <h4>Mapa de Reyes</h4><p>Se abre en el nivel 20. Juegas 10 partidas de clasificación y el juego te pone en Bronce, Plata, Oro, Platino o Diamante. Cada liga tiene de una a tres estrellas: al llegar a 100 puntos juegas una serie de 3 y, si ganas 2, subes.</p><p>En Diamante ★★★ con 100 puntos te toca la serie contra el Guardián de tu provincia. Si le ganas 2 de 3 tomas la próxima corona libre (las 32 coronas son de todo el país y van por puntos: el que más tiene es el #1). Si las 32 ya tienen Rey, quedas de Retador hasta que pases en puntos al Rey #32; ese Rey baja a Retador. Reyes y Retadores juegan contra Reyes, Retadores y Diamante ★★★: +10 si ganan y −15 si pierden.</p>`],
+    <h4>Mapa de Reyes</h4><p>Se abre en el nivel 20. Juegas 10 partidas de clasificación y el juego te pone en Bronce, Plata, Oro, Platino o Diamante. Cada liga tiene de una a tres estrellas: al llegar a 100 puntos juegas una serie de 3 y, si ganas 2, subes.</p><p>En Diamante ★★★ con 100 puntos te toca la serie contra el Guardián de tu provincia. Si le ganas 2 de 3 tomas la próxima corona libre (las 32 coronas son de todo el país y van por puntos: el que más tiene es el #1). Si las 32 ya tienen Rey, quedas de Retador hasta que pases en puntos al Rey XXXII; ese Rey baja a Retador. Reyes y Retadores juegan contra Reyes, Retadores y Diamante ★★★: +10 si ganan y −15 si pierden.</p>`],
   ajustes:['Ajustes',()=>`<div class="trow">Sonido<button class="tg ${OPT.sonido?'on':''}" data-o="sonido" aria-label="Sonido"></button></div>
     <div class="vrow"><span>Volumen de efectos</span><input type="range" min="0" max="100" step="5" value="${OPT.volEfectos}" data-v="volEfectos" aria-label="Volumen de efectos"><b>${OPT.volEfectos}%</b></div>
     <div class="trow">Música<button class="tg ${OPT.musica?'on':''}" data-o="musica" aria-label="Música"></button></div>
@@ -2570,7 +2575,7 @@ function yo(){let r=0;try{r=myRank()}catch(_){}return{id:'yo',n:NAME,prov:MYPROV
 // títulos que se ganan en el juego (se irán agregando más)
 function titulos(j){const t=[],nv=nivelDe(j.xp).n;
   if(j.r===1)t.push(['👑','Rey de Reyes']);
-  if(j.r)t.push(['🏆','Corona #'+j.r]);
+  if(j.r)t.push(['🏆','Corona '+romano(j.r)]);
   if(j.r&&j.pts>=100)t.push(['⭐','Rey '+'★'.repeat(Math.min(5,Math.floor(j.pts/100)))]);
   if(j.ret)t.push(['⚔️','Retador']);
   // Élite: solo quien le ha ganado a un Guardián (los de relleno de Diamante ★★ en adelante cuentan como que ya lo hicieron)
@@ -2612,7 +2617,7 @@ function abrirSeccion(p){openMenu();document.querySelector('#mlist [data-p="'+p+
 // botones de arriba: abren la sección directo; «Volver» cierra y regresa al inicio
 document.querySelectorAll('#htop button').forEach(b=>b.onclick=()=>{abrirSeccion(b.dataset.p);$('menu').dataset.directo='1'});
 function amigoRow(j){const st=AMIGOS[j.id],nv=nivelDe(j.xp).n;
-  return `<button class="frow" data-j="${j.id}">${pfHTML(j.r,'',44,null,j)}<span class="fi"><b>${esc(j.n)}</b><small>Nivel ${nv}${j.r?' · Rey #'+j.r:j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):''}${j.prov?' · '+esc(j.prov):''}</small></span><em class="${st||''}">${st==='amigo'?'Amigo':st==='enviada'?'Enviada':'Ver'}</em></button>`}
+  return `<button class="frow" data-j="${j.id}">${pfHTML(j.r,'',44,null,j)}<span class="fi"><b>${esc(j.n)}</b><small>Nivel ${nv}${j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):''}${j.prov?' · '+esc(j.prov):''}</small></span><em class="${st||''}">${st==='amigo'?'Amigo':st==='enviada'?'Enviada':'Ver'}</em></button>`}
 function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
   let js=JUGADORES_PRUEBA.filter(j=>!q||j.n.toLowerCase().includes(q)||j.prov.toLowerCase().includes(q));
   if(tab==='m')js=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]);
@@ -2625,7 +2630,7 @@ function clanDePerfil(j){
   if(!c)return `<div class="fclan vacio"><span class="ftag">—</span><div><small>CLAN</small><b>Sin clan</b><em>${j.yo?'Crea o únete a uno en Clanes':'Todavía no está en ningún clan'}</em></div></div>`;
   return `<div class="fclan"><span class="ftag">${esc(c.tag||'')}</span><div><small>CLAN</small><b>${esc(c.n||'')}</b>${c.lema?`<em>«${esc(c.lema)}»</em>`:''}<span class="fcd">${c.m?`<i>👥 ${c.m} miembros</i>`:''}${c.copas?`<i>🏆 ${fmtM(c.copas)} copas</i>`:''}${c.prov?`<i>📍 ${esc(c.prov)}</i>`:''}</span></div></div>`}
 function rangoDePerfil(j){
-  if(j.r)return{img:CROWN[FRAME_OF[tIdx(j.r)]],n:'Rey #'+j.r,s:j.prov?'Rey de '+j.prov:'Corona',c:'#ffd23f'};
+  if(j.r)return{img:CROWN[FRAME_OF[tIdx(j.r)]],n:'Rey '+romano(j.r),s:j.prov?'Rey de '+j.prov:'Corona',c:'#ffd23f'};
   if(j.ret)return{img:ESCUDO_RET,n:'Retador',s:j.prov?'de '+j.prov:'',c:'#ff7a59'};
   let t=null;if(j.yo){if(LIGA.fase==='liga'&&LIGA.l>=0)t=LIGA.l*3+LIGA.e-1}else if(typeof j.esc==='number')t=j.esc;
   if(t===null)return{img:null,n:'Sin liga',s:'Todavía no juega en el Mapa de Reyes',c:'#9fb4d6'};
@@ -2958,7 +2963,7 @@ if(CUENTA.pase)enLinea.conectar();
    y el nuevo aparece encima brillando, con rayos de luz, chispas y sonido de victoria.
    Las estrellas (★ → ★★) no la activan: solo las divisiones. */
 function rangoVis(){
-  if(LIGA.fase==='rey'){const r=(typeof myRank==='function'&&myRank())||rangoId('yo')||CORONAS,k=tIdx(r);return{img:CROWN[FRAME_OF[k]],n:'Rey #'+r,c:tier(r).c,v:20+(4-k),tipo:'CORONA'}}
+  if(LIGA.fase==='rey'){const r=(typeof myRank==='function'&&myRank())||rangoId('yo')||CORONAS,k=tIdx(r);return{img:CROWN[FRAME_OF[k]],n:'Rey '+romano(r),c:tier(r).c,v:20+(4-k),tipo:'CORONA'}}
   if(LIGA.fase==='retador')return{img:ESCUDO_RET,n:'Retador',c:'#ff7a59',v:10,tipo:'DIVISIÓN'};
   if(LIGA.l>=0)return{img:ESCUDO[LIGA.l],n:LIGAS[LIGA.l].n,c:LIGAS[LIGA.l].c,v:LIGA.l,tipo:'DIVISIÓN'};
   return{img:null,n:'Clasificación',c:'#9fb4d6',v:-1,tipo:'DIVISIÓN'}}
@@ -3033,7 +3038,7 @@ function rangoPruebaHTML(){let h=`<button class="prgb cal" data-r="cal">Clasific
 // todas las divisiones en orden, para ver cada animación: Clasificación, las 5 ligas, Retador y los 5 grupos de corona
 function PASOS_SUBIDA(){const v=[{img:null,n:'Clasificación',c:'#9fb4d6',v:-1,tipo:'DIVISIÓN'}];
   LIGAS.forEach((L,l)=>v.push({img:ESCUDO[l],n:L.n,c:L.c,v:l,tipo:'DIVISIÓN'}));v.push({img:ESCUDO_RET,n:'Retador',c:'#ff7a59',v:10,tipo:'DIVISIÓN'});
-  [32,16,8,3,1].forEach(r=>{const k=tIdx(r);v.push({img:CROWN[FRAME_OF[k]],n:'Rey #'+r,c:tier(r).c,v:20+(4-k),tipo:'CORONA'})});return v}
+  [32,16,8,3,1].forEach(r=>{const k=tIdx(r);v.push({img:CROWN[FRAME_OF[k]],n:'Rey '+romano(r),c:tier(r).c,v:20+(4-k),tipo:'CORONA'})});return v}
 function abrirRangoPrueba(){$('prgl').innerHTML=rangoPruebaHTML();$('prango').hidden=false;sUI('abrir')}
 function reyesDePrueba(cuantos,base){   // Reyes de relleno por encima de ti (más puntos)
   const js=JUGADORES_PRUEBA.filter(j=>/^b/.test(j.id));const out=[];
