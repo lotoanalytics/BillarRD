@@ -102,7 +102,24 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
     # y la tapa redondeada se recorta por su forma, sin cortes rectos a los lados
     solido_fin = ndimage.binary_fill_holes(ndimage.binary_closing(mx > 44, np.ones((3, 3)), iterations=2))
     solido_fin = ndimage.binary_opening(solido_fin, np.ones((5, 5)))
-    fin = (yy > ybot - FIN)[:, None] & (np.abs(X - (L[:, None] + R[:, None]) / 2) < (R[:, None] - L[:, None]) / 2 + (6 if FIN <= 70 else 14))
+    # en cada fila del final, lo permitido es el palo (+2) y solo se ensancha donde algo sobresale por LOS DOS lados
+    # (una corona, una tapa); si solo sobresale de un lado es polvo o una chispa pegada y no entra
+    Lf, Rf = L - 2, R + 2
+    for y in range(max(0, ybot - FIN), min(H, ybot + 3)):
+        f = mx[y] > 60; cc = int(round((L[y] + R[y]) / 2))
+        if not f[cc]:
+            continue
+        l = cc
+        while l > 0 and f[l - 1]:
+            l -= 1
+        r = cc
+        while r < W - 1 and f[r + 1]:
+            r += 1
+        if l < L[y] - 2 and r > R[y] + 2:
+            Lf[y], Rf[y] = min(l, L[y] - 2) - 1, max(r, R[y] + 2) + 1
+    if FIN <= 70:
+        Lf, Rf = L - 6, R + 6
+    fin = (yy > ybot - FIN)[:, None] & (X >= Lf[:, None]) & (X <= Rf[:, None])
     lab, nl = ndimage.label(solido_fin & fin)
     if nl:
         tam = ndimage.sum(np.ones_like(lab), lab, range(1, nl + 1))
@@ -118,16 +135,21 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
     a_fuera = np.where(metal, np.clip((mx - 25) / 45.0, 0, 1), a_fuera)
     humo = (sat < 0.25) & (mx <= 60)                    # humo gris: suave
     a_fuera = np.where(humo, a_fuera * 0.35, a_fuera)
+    cinta_cuerpo = np.zeros((H, W), bool)
     if modo == 'brillo':
         # la cinta de plata es metal: las piezas grandes de afuera van sólidas (rellenas, con orilla suave)
-        cinta = ndimage.binary_closing(mx > 75, np.ones((3, 3)), iterations=1) & ~(a_palo > 0.5)
+        # la cinta es una banda continua; el polvo de brillo son puntitos sueltos: primero se quitan los puntitos
+        # (abierto 3x3) y después se cierran los huecos chicos entre piedras. Sin rellenar, para que una nube de
+        # polvo no se vuelva una mancha.
+        cinta = ndimage.binary_closing(ndimage.binary_opening(mx > 75, np.ones((3, 3))), np.ones((3, 3)), iterations=2) & ~(a_palo > 0.5)
         lab_c, nc = ndimage.label(cinta)
         if nc:
             tam = ndimage.sum(np.ones_like(lab_c), lab_c, range(1, nc + 1))
             grande = np.isin(lab_c, np.where(tam > 1500)[0] + 1)
-            grande = ndimage.binary_fill_holes(ndimage.binary_opening(grande, np.ones((3, 3))))
+            grande = ndimage.binary_opening(grande, np.ones((3, 3)))
             # solo el cuerpo de la cinta (sin los rayos finos de las estrellas pegadas, que son luz) va sólido
             grande = ndimage.binary_dilation(ndimage.binary_erosion(grande, iterations=3), iterations=2)
+            cinta_cuerpo = grande
             a_cinta = ndimage.gaussian_filter(grande.astype(np.float32), 0.8)
             # lo suelto (destellos, polvo de brillo) es LUZ: transparencia según el brillo y color aclarado, así sobre
             # la mesa se ve como brillo blanco y no como mancha gris
@@ -166,7 +188,7 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
     Y, Xg = np.mgrid[0:H, 0:W].astype(np.float32)
     frames = []
     if modo == 'brillo':
-        frames = animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W)
+        frames = animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W, cinta_cuerpo)
     for k in (range(CUADROS) if modo == 'fuego' else []):
         fase = 2 * math.pi * k / CUADROS
         dy = 3.2 * np.sin(Y / 13.0 + fase) + 1.6 * np.sin(Y / 6.0 + Xg / 5.0 + 2 * fase)
@@ -223,7 +245,7 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
         fondo.convert('RGB').save(vista)
 
 
-def animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W):
+def animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W, cinta_cuerpo):
     # destellos (puntitos que brillan más que lo de alrededor): cada uno late a su ritmo
     lumi = mx.astype(np.float32)
     tope = lumi - ndimage.grey_opening(lumi, size=(9, 9))
@@ -237,8 +259,9 @@ def animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W):
     fase = rng.uniform(0, 2 * math.pi, nb + 1)
     vel = rng.choice([1, 2], nb + 1)
     # la cinta y los adornos de plata de afuera: por ahí corre la luz
-    plata = ((sat < 0.22) & (mx > 120) & ~dentro).astype(np.float32)
-    capa_luz = ndimage.gaussian_filter(plata, 1.0)
+    # (plata, oro o con piedras: la luz sigue el cuerpo de la cinta)
+    plata = ((sat < 0.22) & (mx > 120) & ~dentro) | cinta_cuerpo
+    capa_luz = ndimage.gaussian_filter(plata.astype(np.float32), 1.0)
     cand_y, cand_x = np.where((lejos > 8) & (lejos < 70) & (yy[:, None] > ytop + 60) & (yy[:, None] < ybot - 40))
     pick = rng.integers(0, len(cand_y), 70)
     estrellas = [(cand_x[i], cand_y[i], rng.uniform(0, 1), rng.uniform(3, 7)) for i in pick]
