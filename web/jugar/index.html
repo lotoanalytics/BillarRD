@@ -699,7 +699,10 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .tg::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
 .tg.on{background:#1fae5a}.tg.on::after{left:28px}
 /* menú a pantalla completa */
-.mdraw{left:0;width:auto;border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));animation:mup .22s ease-out}
+.mdraw{left:0;width:auto;border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));animation:none}
+/* 11 dic 2026: la ventana sale sólida desde el primer instante (antes entraba transparente y se veía el fondo del inicio
+   moviéndose detrás: un parpadeo feo); solo su contenido hace la entrada */
+.mdraw>*{animation:mup .22s ease-out}
 @keyframes mup{from{opacity:0;transform:translateY(16px)}}
 .mdraw>*{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
 #mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-content:start}
