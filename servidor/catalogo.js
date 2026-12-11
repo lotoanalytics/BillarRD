@@ -29,6 +29,10 @@ for (const x of MESAS) CATALOGO['mesa:' + x.t] = { tipo: 'mesa', n: x.n, precio:
 for (const x of TACOS) CATALOGO['taco:' + x.t] = { tipo: 'taco', n: x.n, precio: x.p };
 for (const x of MARCOS) CATALOGO['marco:' + x.id] = { tipo: 'marco', n: x.n, precio: x.p };
 
+// 11 dic 2026: premios del evento «Invita y gana» (no se venden). META = amigos que hacen falta para cada casilla (igual que en el juego).
+const META_INV = [1, 2, 3, 5, 7, 10, 15, 20];
+const PREMIOS_INV = { 5: 'marco:amistad' };   // casilla 6 (10 amigos): Marco de Amistad
+
 // gratis para todos
 const GRATIS = new Set(['mesa:0', 'mesa:22', 'taco:0', 'marco:']);   // 22 = Clásica Pro (10 dic 2026)
 
@@ -37,4 +41,4 @@ const GRATIS = new Set(['mesa:0', 'mesa:22', 'taco:0', 'marco:']);   // 22 = Cl�
 const PAGO_MAQUINA = [50, 200, 1000], PAGO_LIGA = [50, 100, 200], PAGO_GUARDIAN = 300;
 const MONEDAS_INICIO = 500;
 
-module.exports = { CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, NORMAL, ESPECIAL, MEJOR };
+module.exports = { META_INV, PREMIOS_INV, CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, NORMAL, ESPECIAL, MEJOR };

@@ -548,6 +548,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .ivc em{font:700 9px system-ui;color:#5f7398;font-style:normal}
 .ivc.ok .cj{border-color:#ff9ad8;background:linear-gradient(180deg,#3a1d6e,#14244e);box-shadow:inset 0 0 12px #ff5ab877;animation:evlate 1.8s ease-in-out infinite}
 .ivc.ok .cj img{filter:drop-shadow(0 0 6px #ff5ab8)}
+.ivc.conimg .cj img{width:100%;height:100%;object-fit:cover;filter:none}.ivc.conimg:not(.ok) .cj img{filter:grayscale(.6) brightness(.6)}
 .ivc.ok small{color:#ffd0ee}.ivc.ok em{color:#ffd23f}
 .ivcont{margin:8px 0 4px;display:flex;align-items:baseline;justify-content:center;gap:8px;color:#b9c8e6;font-size:13px}
 .ivcont b{font:900 28px system-ui;color:#fff;text-shadow:0 0 10px #3fd0ff}
@@ -3183,7 +3184,9 @@ const PANELS={
 // así cada marco nuevo que se agrega sale enseguida puesto en máquinas (Reyes de prueba, amigos de prueba y relleno)
 function pmMaquina(k){const L=PMARCOS.length;return L?PMARCOS[(L-1-(Math.abs(k|0)%L))].id:''}
 const PMARCOS=[{id:'dragon',n:'Dragón',img:'img/pmarco_dragon.jpg',mini:'img/mini_pmarco_dragon.jpg',sl:[235,320,325,290],bg:'img/fondo_pm_dragon.jpg',pano:'#1d0606'},
-  {id:'real',n:'Billar Real',img:'img/pmarco_real_2.jpg',mini:'img/mini_pmarco_real.jpg',sl:[220,450,260,450],bg:'img/fondo_pm_real.jpg',pano:'#2e402c',centro:'img/centro_pm_real.webp',slf:[66,68,66,68]}];
+  {id:'real',n:'Billar Real',img:'img/pmarco_real_2.jpg',mini:'img/mini_pmarco_real.jpg',sl:[220,450,260,450],bg:'img/fondo_pm_real.jpg',pano:'#2e402c',centro:'img/centro_pm_real.webp',slf:[66,68,66,68]},
+  // 11 dic 2026: Marco de Amistad (dominicano: diablo cojuelo, perico ripiao, bandera, hibisco). No se vende: es el premio 6 de «Invita y gana» (premio:5 = casilla 6)
+  {id:'amistad',n:'Amistad',img:'img/pmarco_amistad.jpg',mini:'img/mini_pmarco_amistad.jpg',sl:[360,345,262,330],pano:'#1c1424',slf:[80,80,80,80],premio:5}];
 let PMARCO='';try{PMARCO=localStorage.getItem('billar_pmarco')||''}catch(_){}
 function applyPMarco(){const hp=document.querySelector('#home .hp');if(!hp)return;const pm=PMARCOS.find(x=>x.id===PMARCO),hm=$('home');
   hm.classList.remove('pmbg');paintPM(hp,PMARCO)}   // 11 dic 2026: el marco es solo marco; el fondo del inicio es fijo (#hfondo)
@@ -3409,13 +3412,13 @@ $('pvuse').onclick=()=>{const k=prevK,ac=$('pvuse').dataset.accion;if(ac==='entr
 function tiendaGrid(t){const g=$('tgrid'),n=$('tnote');
   if(t==='m'){g.innerHTML=STORE.map(x=>tableSlot(x.t,etiTienda('mesa:'+x.t))).join('')+Array(Math.max(0,6-STORE.length)).fill(0).map(itProx).join('');
     n.textContent='Las mesas se compran con las monedas que ganas jugando y apostando. Se venden sin taco: el taco va aparte. Toca una para verla en el juego y, si te gusta, cómprala.'}
-  else if(t==='f'){g.innerHTML=PMARCOS.map(x=>pmSlot(x,etiTienda('marco:'+x.id))).join('')+Array(Math.max(0,6-PMARCOS.length)).fill(0).map(itProx).join('');
-    n.textContent='Cada marco trae el diseño completo: la tarjeta de tu perfil y el fondo de la pantalla de inicio. Se compra con monedas. La corona alrededor de tu foto la da tu puesto en el Mapa de Reyes.'}
+  else if(t==='f'){g.innerHTML=PMARCOS.map(x=>pmSlot(x,x.premio!=null&&!esMio('marco:'+x.id)?'🎁 Premio de «Invita y gana»':etiTienda('marco:'+x.id))).join('')+Array(Math.max(0,6-PMARCOS.length)).fill(0).map(itProx).join('');
+    n.textContent='Cada marco viste la tarjeta de tu perfil y tu fila en Amigos, Clan y el Mapa de Reyes. Se compran con monedas; algunos son premios de eventos. La corona alrededor de tu foto la da tu puesto en el Mapa de Reyes.'}
   else{g.innerHTML=STORE_T.map(x=>tacoSlot(x.t,etiTienda('taco:'+x.t))).join('')+Array(Math.max(0,6-STORE_T.length)).fill(0).map(itProx).join('');
     n.textContent='Los tacos se venden aparte de las mesas y se compran con monedas. Puedes usar cualquier taco tuyo con cualquier mesa tuya. Toca uno para verlo en la mesa.'}
-  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){const id=y.dataset.pm,ob='marco:'+id;if(esMio(ob)){usePMarco(id);tiendaGrid(t)}else comprar(ob,()=>{usePMarco(id);tiendaGrid(t)});return}const c=e.target.closest('[data-c]');if(c){verTaco(+c.dataset.c,()=>tiendaGrid(t));return}const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>tiendaGrid(t))}}
+  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){const id=y.dataset.pm,ob='marco:'+id,pm=PMARCOS.find(x=>x.id===id);if(esMio(ob)){usePMarco(id);tiendaGrid(t)}else if(pm&&pm.premio!=null){closeMenu();abrirInvita()}else comprar(ob,()=>{usePMarco(id);tiendaGrid(t)});return}const c=e.target.closest('[data-c]');if(c){verTaco(+c.dataset.c,()=>tiendaGrid(t));return}const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>tiendaGrid(t))}}
 function cosasGrid(c){
-  if(c==='f'){$('cgrid').innerHTML=[{id:'',n:'Sencillo'},...PMARCOS.filter(x=>esMio('marco:'+x.id))].map(x=>pmSlot(x,x.id?'De la tienda · toca para usar':'De todos · toca para usar')).join('');$('cgrid').onclick=e=>{const y=e.target.closest('[data-pm]');if(!y)return;usePMarco(y.dataset.pm);cosasGrid('f')};return}
+  if(c==='f'){$('cgrid').innerHTML=[{id:'',n:'Sencillo'},...PMARCOS.filter(x=>esMio('marco:'+x.id))].map(x=>pmSlot(x,!x.id?'De todos · toca para usar':x.premio!=null?'Premio · toca para usar':'De la tienda · toca para usar')).join('');$('cgrid').onclick=e=>{const y=e.target.closest('[data-pm]');if(!y)return;usePMarco(y.dataset.pm);cosasGrid('f')};return}
   const ks=allowedThemes();
   if(c==='t'){$('cgrid').innerHTML=allowedTacos().map(k=>tacoSlot(k,k===0?'De todos · toca para usar':STORE_T.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
     $('cgrid').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;verTaco(+x.dataset.c,()=>cosasGrid('t'))};return}
@@ -3466,6 +3469,7 @@ const precioDe=obj=>PRECIOS[obj]?PRECIOS[obj].precio:0;
 function esDueno(){try{return !!(CUENTA.yo&&CUENTA.yo.dueno)}catch(_){return false}}   // cuenta del dueño (10 dic 2026): todo abierto, lo dice el servidor
 function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
   if((t==='mesa'||t==='taco')&&+v>=2&&+v<=6){let r=0;try{r=myRank()}catch(_){}return r>0&&tableForRank(r)===+v}
+  if(t==='marco'){const pm=PMARCOS.find(x=>x.id===v);if(pm&&pm.premio!=null&&CUENTA.yo&&(CUENTA.yo.invitados||0)>=META_INV[pm.premio])return true}
   return !!(CUENTA.yo&&CUENTA.yo.cosas.includes(obj))}
 const etiTienda=obj=>esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:'Precio cargando…';
 // lo que te toca: pasa los datos del servidor al juego
@@ -3512,7 +3516,7 @@ function cargarGoogle(){if(gisListo)return gisListo;gisListo=new Promise(async(o
    en el servidor (POST /api/invitacion: un celular y una conexión por jugador; el dueño del enlace no cuenta). La barra tiene
    8 casillas (META = cuántos amigos hacen falta para cada una); los premios los dice el dueño después (PREMIO_INV). */
 const SITIO_JUEGO='https://billarrd.baseballanalytics.workers.dev';
-const META_INV=[1,2,3,5,7,10,15,20],PREMIO_INV=['','','','','','','',''];
+const META_INV=[1,2,3,5,7,10,15,20],PREMIO_INV=['','','','','','Marco Amistad','',''],IMG_INV=['','','','','','img/inv_premio_amistad.jpg','',''];
 // Código QR (11 dic 2026): genera el QR de un texto, modo bytes, corrección M, versiones 1 a 6 (hasta ~106 letras).
 // Hecho a mano (sin librería) siguiendo la norma ISO 18004; se revisa leyendo el QR con un lector real (OpenCV).
 function qrMatriz(texto){
@@ -3569,7 +3573,7 @@ function pintarPase(n){n=Number(n)||0;$('ivn').textContent=n;$('ivnt').textConte
   const antes=llenas?META_INV[llenas-1]:0,sig=META_INV[Math.min(7,llenas)],trozo=llenas>=8?1:(n-antes)/(sig-antes);
   // la pista va del centro de la casilla 1 al de la 8: se llena hasta la última casilla ganada y un trozo hacia la siguiente
   $('ivfill').style.width=(llenas===0?0:Math.min(1,(llenas-1+(llenas>=8?0:trozo))/7))*100+'%';
-  $('ivcas').innerHTML=META_INV.map((m,i)=>`<div class="ivc${n>=m?' ok':''}"><span class="cj"><img alt="" src="img/ev_regalo.svg"></span><small>${m} ${m===1?'amigo':'amigos'}</small><em>${PREMIO_INV[i]||'Premio'}</em></div>`).join('')}
+  $('ivcas').innerHTML=META_INV.map((m,i)=>`<div class="ivc${n>=m?' ok':''}${IMG_INV[i]?' conimg':''}"><span class="cj"><img alt="" src="${IMG_INV[i]||'img/ev_regalo.svg'}"></span><small>${m} ${m===1?'amigo':'amigos'}</small><em>${PREMIO_INV[i]||'Premio'}</em></div>`).join('')}
 function dibujarQR(txt){const c=$('ivqrc'),x=c.getContext('2d'),M=qrMatriz(txt),n=M.length,t=Math.floor(c.width/(n+2)),o=Math.floor((c.width-t*n)/2);
   x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#0a1430';for(let y=0;y<n;y++)for(let i=0;i<n;i++)if(M[y][i])x.fillRect(o+i*t,o+y*t,t,t)}
 function abrirInvita(){const L=enlaceInv();$('ivqrbox').hidden=true;$('ivsin').hidden=!!L;$('pinv').querySelector('.ivcomp').hidden=!L;

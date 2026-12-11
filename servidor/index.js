@@ -5,7 +5,7 @@ const http = require('http');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const { Pool } = require('pg');
-const { CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO } = require('./catalogo');
+const { CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, META_INV, PREMIOS_INV } = require('./catalogo');
 
 const PUERTO = process.env.PUERTO || 3000;
 const GOOGLE_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
@@ -13,7 +13,7 @@ const GOOGLE_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
 // Esas cuentas tienen todo abierto: todas las mesas, tacos y marcos sin pagar, y el modo prueba de rango.
 const DUENOS = new Set((process.env.DUENOS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean));
 const esDueno = j => !!(j && j.correo && DUENOS.has(String(j.correo).toLowerCase()));
-const TODO = () => [...Object.keys(CATALOGO), ...[2, 3, 4, 5, 6].flatMap(n => ['mesa:' + n, 'taco:' + n])];
+const TODO = () => [...Object.keys(CATALOGO), ...[2, 3, 4, 5, 6].flatMap(n => ['mesa:' + n, 'taco:' + n]), ...Object.values(PREMIOS_INV)];
 const db = new Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
 let dbOk = false;
 
@@ -151,12 +151,18 @@ async function quienEs(req) {
     where s.llave=$1 and s.creado > now() - interval '60 days'`, [huella(t)]);
   return r.rows[0] || null;
 }
+// premios de «Invita y gana»: al llegar a los amigos de una casilla, la cosa de premio pasa a ser suya (se da una sola vez)
+async function darPremiosInv(id, n) {
+  for (const [i, obj] of Object.entries(PREMIOS_INV)) if (n >= META_INV[i]) await db.query('insert into cosas(jugador,objeto,precio) values($1,$2,0) on conflict do nothing', [id, obj]);
+}
 async function contarInvitados(id) { return (await db.query('select count(*)::int n from invitaciones where jugador=$1', [id])).rows[0].n; }
 async function yoDe(j) {
+  const inv = await contarInvitados(j.id);
+  await darPremiosInv(j.id, inv);   // por si llegó a una casilla antes de que existiera el premio
   const c = await db.query('select objeto from cosas where jugador=$1', [j.id]);
   const dueno = esDueno(j);
   return {
-    id: j.id, nombre: j.nombre, foto: j.foto, codigo: j.codigo, monedas: Number(j.monedas), dueno, invitados: await contarInvitados(j.id),
+    id: j.id, nombre: j.nombre, foto: j.foto, codigo: j.codigo, monedas: Number(j.monedas), dueno, invitados: inv,
     cosas: dueno ? [...new Set([...c.rows.map(x => x.objeto), ...TODO()])] : c.rows.map(x => x.objeto), mesa: j.mesa, taco: j.taco, marco: j.marco, progreso: j.progreso
   };
 }
@@ -197,6 +203,7 @@ const RUTAS = {
     if (ya.rows.length) return { ok: false, motivo: 'ya contado' };
     await db.query('insert into invitaciones(jugador,huella,ip) values($1,$2,$3) on conflict do nothing', [ref.id, disp, ip]);
     const n = await contarInvitados(ref.id);
+    await darPremiosInv(ref.id, n);
     avisar(ref.id, { t: 'invitado', n });   // si el que invitó está conectado, su barra sube al momento
     return { ok: true, contado: true };
   },
