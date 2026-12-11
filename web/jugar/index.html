@@ -124,6 +124,7 @@ body.plat{background:#070b14}body.plat::before{opacity:0}
 body.plat #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#3a4a66 0%,#141c2c 55%,#05080f 100%)}
 body.diam{background:#030303}body.diam::before{opacity:0}body.diam #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#4a4e58 0%,#15161a 55%,#030303 100%)}
 body.pira{background:#04070f}body.pira::before{opacity:0}body.pira #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#3a3020 0%,#141a2a 55%,#04070f 100%)}
+body.lava{background:#120404}body.lava::before{opacity:0}body.lava #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#5a1408 0%,#2a0806 55%,#120404 100%)}
 body.rosa{background:#1a0a10}body.rosa::before{opacity:0}body.rosa #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#7a3a4c 0%,#3a1622 55%,#1a0a10 100%)}
 body.amis{background:#04100a}body.amis::before{opacity:0}body.amis #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#1f5a3a 0%,#0c2a1a 55%,#04100a 100%)}
 body.gala{background:#05030c}body.gala::before{opacity:0}body.gala #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#3a2a6e 0%,#140e30 55%,#05030c 100%)}
@@ -912,7 +913,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 #prev[hidden]{display:none}
 #prev .pvt{text-align:center;padding:6px 18px;border-radius:14px;background:#0a1428cc;border:1px solid #ffd23f77}
 #prev .pvt small{display:block;font:800 11px system-ui;color:#9fb4d6;letter-spacing:1px}
-#prev .pvt b{font:italic 900 20px system-ui;color:#ffd23f}
+#prev .pvt b{font:italic 900 20px system-ui;color:#ffd23f}#prev .pvt.largo b{font-size:15px}#prev .pvt.largo{padding:6px 12px}@media (max-width:920px){#prev .pvb button{padding:0 12px!important;font-size:14px!important;min-height:42px!important}#prev .pvb{gap:6px!important}}
 #prev .pvb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #prev .pvbr{flex-basis:100%;height:0}
 #pvcue{flex:0 0 auto;width:min(calc(100% - 130px),900px);max-width:none;height:auto;margin:2vh auto 0;filter:drop-shadow(0 6px 10px #000c);pointer-events:none}#pvcue[hidden]{display:none}#pvcue.efecto{background:var(--brillo) center/100% 100% no-repeat;animation:pvEfecto 1.4s ease-in-out infinite}@keyframes pvEfecto{0%,100%{filter:drop-shadow(0 6px 10px #000c) brightness(1.1) saturate(1.2)}50%{filter:drop-shadow(0 6px 10px #000c) brightness(1.24) saturate(1.35)}}   /* 10 dic 2026: taco con fuego prendido en la vista previa */
@@ -1084,11 +1085,11 @@ const SEG=(()=>{const L=[],add=(a,b)=>L.push([a[0],a[1],b[0],b[1]]),mx=p=>[W-p[0
   return L.map(([ax,ay,bx,by])=>{const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;return{ax,ay,dx,dy,l2}})})();
 const KITCHEN=H*.75;
 const cv=$('c');
-let theme=22;try{const v=localStorage.getItem('billar_mesa');theme=v===null?22:(+v||0)%38;if(theme===0)theme=22}catch(_){}   // 10 dic 2026: la Clásica vieja (0) se quitó; la Clásica Pro (22) es ahora «Clásica» y la de todos
+let theme=22;try{const v=localStorage.getItem('billar_mesa');theme=v===null?22:(+v||0)%39;if(theme===0)theme=22}catch(_){}   // 10 dic 2026: la Clásica vieja (0) se quitó; la Clásica Pro (22) es ahora «Clásica» y la de todos
 let tableTheme=theme;
 // el taco se escoge aparte de la mesa (cualquier taco con cualquier mesa)
 let tacoSel=theme>=22?0:theme;try{const v=localStorage.getItem('billar_taco');if(v!==null)tacoSel=(+v||0)%38}catch(_){}
-const TIMG={37:new Image(),27:new Image(),22:new Image(),1:new Image(),23:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},CIMG={37:new Image(),36:new Image(),35:new Image(),34:new Image(),33:new Image(),32:new Image(),31:new Image(),30:new Image(),29:new Image(),28:new Image(),26:new Image(),25:new Image(),24:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},VCUE={};
+const TIMG={38:new Image(),37:new Image(),27:new Image(),22:new Image(),1:new Image(),23:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},CIMG={37:new Image(),36:new Image(),35:new Image(),34:new Image(),33:new Image(),32:new Image(),31:new Image(),30:new Image(),29:new Image(),28:new Image(),26:new Image(),25:new Image(),24:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},VCUE={};
 const TSRC={},CSRC={};
 TSRC[0]='img/mesa_t0_b.jpg';
 TSRC[1]='img/mesa_t1_grok.jpg';
@@ -1096,6 +1097,7 @@ TSRC[22]='img/mesa_t22_grok.jpg';   // Clásica (antes Clásica Pro) con la imag
 CSRC[0]='img/taco_t0_r.webp';
 TSRC[7]='img/mesa_t7_grok.jpg';   // Dragón Rojo nueva, hecha sobre la base de la Clásica Pro (10 dic 2026)
 TSRC[21]='img/mesa_t21_grok.jpg';CSRC[21]='img/taco_t21_r.webp';   // Jaguar nueva, hecha sobre la base de la Clásica Pro (10 dic 2026)
+TSRC[38]='img/mesa_t38_grok.jpg';   // Mesa Cadenas de Fuego: piedra con grietas de lava y cadenas, la lava se mueve (mesa_t38_lava_f0..7, herramientas/mesa_lava.py) (11 dic 2026)
 TSRC[37]='img/mesa_t37_grok.jpg';   // Mesa Rosa: hecha sobre la base (11 dic 2026)
 TSRC[27]='img/mesa_t27_grok.jpg';   // Mesa Amistad: premio 8 de «Invita y gana» (20 amigos), no se vende; hecha sobre la base (11 dic 2026)
 TSRC[23]='img/mesa_t23.jpg';   // Galaxia (sin taco propio), hecha sobre la base de la Clásica Pro (10 dic 2026)
@@ -1157,7 +1159,8 @@ const TSLICE={21:{completa:1,ox:[1,72,646,718],oy:[1,77,1194,1278],ring:['#fff0c
   1:{completa:1,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#ffffff','#c9ced6','#6d737d'],rim:'#06101c'},
   23:{completa:1,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#ffffff','#c9ced6','#6d737d'],rim:'#0a0618'},
   27:{completa:1,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#ffffff','#c3cad6','#5b6472'],rim:'#06140c'},
-  37:{completa:1,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#fff0f3','#e6b0bc','#9a5a68'],rim:'#2a0a14'}};
+  37:{completa:1,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#fff0f3','#e6b0bc','#9a5a68'],rim:'#2a0a14'},
+  38:{completa:1,lava:8,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#d8d8d8','#8a8a8a','#3a3a3a'],rim:'#140404'}};   // lava: N cuadros de lava encima de la madera
 let balls=[],cue=null,shot=null,apex=null,breaker=0;
 let land=false,scale=1,dpr=1,VW=0,VH=0,tableCv=null,spriteD=0;
 const G={spin:{x:0,y:0},lastPocket:[null,null],challenge:null,turn:0,groups:[null,null],state:'aim',aim:-Math.PI/2,isBreak:true,ballInHand:false,kitchen:false,score:[0,0],aiAnim:null,aiPower:0,pull:0};
@@ -1282,7 +1285,7 @@ const hexC=(h,a)=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,p
 
 // texturas
 const TX=1024,TY=2048;
-let tableTex=null,railTex=null;const cueTex={};
+let tableTex=null,railTex=null;const cueTex={};const LAVA={v:null,k:0,tex:{}};   // capa de lava de las mesas con lava (11 dic 2026)
 const shadowTex=texFrom(cvs(64,64,(c)=>{const g=c.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}),false);
 const forbidTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='#ff3b3b';c.lineWidth=12;c.beginPath();c.arc(64,64,52,0,7);c.stroke();c.beginPath();c.moveTo(28,100);c.lineTo(100,28);c.stroke()}),false);
 const gomaTex=texFrom(cvs(4,64,(c)=>{const g=c.createLinearGradient(0,0,0,64);g.addColorStop(0,'#c8c8c8');g.addColorStop(.55,'#f0f0f0');g.addColorStop(.86,'#ffffff');g.addColorStop(1,'#b0b0b0');c.fillStyle=g;c.fillRect(0,0,4,64)}),false);
@@ -1326,7 +1329,8 @@ const THEMES=[{n:'Clásica vieja',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top
   {n:'de la Corona III',wall:'#0c0614',sk0:'#3a1e52',sk1:'#26143a',top:'#5a3280',face:'#44265f',jaw:'#301a44'},   // 34: Taco de la Corona III, regalo de la Temporada 1 (11 dic 2026)
   {n:'de la Corona II',wall:'#060a18',sk0:'#1a2a5a',sk1:'#101c40',top:'#24408a',face:'#1a3068',jaw:'#12224c'},   // 35: Taco de la Corona II, regalo de la Temporada 1 (11 dic 2026)
   {n:'del Rey I',wall:'#0e0a04',sk0:'#4a3810',sk1:'#32260a',top:'#6a5218',face:'#523f12',jaw:'#3a2c0c'},
-  {n:'Rosa',wall:'#1a0a10',sk0:'#c98a98',sk1:'#a86c7a',top:'#dc8999',face:'#c27484',jaw:'#a65f6e',guia:[.45,.06,.2]}];   // 37: mesa y taco Rosa (11 dic 2026)   // 36: Taco del Rey I (Corona I), regalo de la Temporada 1 (11 dic 2026)   // 23: hecha sobre la base de la Clásica Pro (10 dic 2026)
+  {n:'Rosa',wall:'#1a0a10',sk0:'#c98a98',sk1:'#a86c7a',top:'#dc8999',face:'#c27484',jaw:'#a65f6e',guia:[.45,.06,.2]},
+  {n:'Cadenas de Fuego',wall:'#140404',sk0:'#1c1412',sk1:'#120c0a',top:'#57100f',face:'#420c0b',jaw:'#300908'}];   // 38: mesa Cadenas de Fuego (11 dic 2026)   // 37: mesa y taco Rosa (11 dic 2026)   // 36: Taco del Rey I (Corona I), regalo de la Temporada 1 (11 dic 2026)   // 23: hecha sobre la base de la Clásica Pro (10 dic 2026)
 function buildTable(){needImgs(tableTheme);
   for(const s of STAT)gl.deleteBuffer(s.b);STAT.length=0;if(tableTex)gl.deleteTexture(tableTex);
   // TRONERAS DE VERDAD: el paño lleva el hueco abierto (transparente) y debajo hay un tubo con profundidad;
@@ -1342,6 +1346,10 @@ function buildTable(){needImgs(tableTheme);
   if(railTex)gl.deleteTexture(railTex);
   railTex=texFrom(cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c);c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle='#000';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}),true);
   staticItem(rail,[1,1,1,1],railTex,.5);
+  // 11 dic 2026: mesas con lava que se mueve (TSLICE[k].lava = cuadros): la misma madera, un pelo más arriba, para sumarle la luz
+  LAVA.v=null;{const L=TSLICE[tableTheme]&&TSLICE[tableTheme].lava;if(L){const lv=[],bd=(x0,y0,x1,y1)=>addQuad(lv,tv5(x0,y0,RT+.3),tv5(x1,y0,RT+.3),tv5(x1,y1,RT+.3),tv5(x0,y1,RT+.3));
+    bd(-M,-M,W+M,-CB);bd(-M,H+CB,W+M,H+M);bd(-M,-CB,-CB,H+CB);bd(W+CB,-CB,W+M,H+CB);LAVA.v=lv;LAVA.k=tableTheme;
+    if(!LAVA.tex[tableTheme]){const k=tableTheme,arr=LAVA.tex[k]=[];for(let i=0;i<L;i++){const im=new Image();im.onload=()=>{arr[i]=texFrom(im,true)};im.src='img/mesa_t'+k+'_lava_f'+i+'.webp'}}}}
   // la bolsa de cada tronera: pared que baja desde la madera (solo por detrás de las gomas) y desde el paño hasta el fondo,
   // con un degradado (cuero oscuro arriba → negro abajo) y un fondo negro
   const tubo=[],fondo=[],vh=h=>(RT-h)/(RT-HONDO),r2=x=>esForma(tableTheme)?x+.4:x-.5;   // en la Clásica Pro la bolsa tapa la orilla del corte (sin rayita de luz)
@@ -1444,7 +1452,7 @@ function buildTable(){needImgs(tableTheme);
       const sgn=(a[0]+ox<0||a[0]+ox>W||a[1]+oy<0||a[1]+oy>H)?1:-1;
       addQuad(nl,[...wp(a[0],a[1],15.2),0,0],[...wp(b[0],b[1],15.2),0,0],[...wp(b[0]+ox*sgn*1.8,b[1]+oy*sgn*1.8,15.6),0,0],[...wp(a[0]+ox*sgn*1.8,a[1]+oy*sgn*1.8,15.6),0,0])}}
     staticItem(nl,hexC('#7fe9ff'),null,0)}
-  document.body.classList.toggle('fut',tableTheme===1);document.body.classList.toggle('drag',tableTheme===7);document.body.classList.toggle('king',tableTheme===2);document.body.classList.toggle('plat',tableTheme===3);document.body.classList.toggle('bron',tableTheme===4);document.body.classList.toggle('neon',tableTheme===5);document.body.classList.toggle('guard',tableTheme===6);document.body.classList.toggle('quis',tableTheme===8);document.body.classList.toggle('carn',tableTheme===9);document.body.classList.toggle('coco',tableTheme===10);document.body.classList.toggle('agui',tableTheme===11);document.body.classList.toggle('tibu',tableTheme===12);document.body.classList.toggle('volc',tableTheme===13);document.body.classList.toggle('hiel',tableTheme===14);document.body.classList.toggle('cobr',tableTheme===16);document.body.classList.toggle('neou',tableTheme===17);document.body.classList.toggle('play',tableTheme===18);document.body.classList.toggle('diam',tableTheme===19);document.body.classList.toggle('pira',tableTheme===20);document.body.classList.toggle('jagu',tableTheme===21);document.body.classList.toggle('gala',tableTheme===23);document.body.classList.toggle('amis',tableTheme===27);document.body.classList.toggle('rosa',tableTheme===37);barCue();
+  document.body.classList.toggle('fut',tableTheme===1);document.body.classList.toggle('drag',tableTheme===7);document.body.classList.toggle('king',tableTheme===2);document.body.classList.toggle('plat',tableTheme===3);document.body.classList.toggle('bron',tableTheme===4);document.body.classList.toggle('neon',tableTheme===5);document.body.classList.toggle('guard',tableTheme===6);document.body.classList.toggle('quis',tableTheme===8);document.body.classList.toggle('carn',tableTheme===9);document.body.classList.toggle('coco',tableTheme===10);document.body.classList.toggle('agui',tableTheme===11);document.body.classList.toggle('tibu',tableTheme===12);document.body.classList.toggle('volc',tableTheme===13);document.body.classList.toggle('hiel',tableTheme===14);document.body.classList.toggle('cobr',tableTheme===16);document.body.classList.toggle('neou',tableTheme===17);document.body.classList.toggle('play',tableTheme===18);document.body.classList.toggle('diam',tableTheme===19);document.body.classList.toggle('pira',tableTheme===20);document.body.classList.toggle('jagu',tableTheme===21);document.body.classList.toggle('gala',tableTheme===23);document.body.classList.toggle('amis',tableTheme===27);document.body.classList.toggle('rosa',tableTheme===37);document.body.classList.toggle('lava',tableTheme===38);barCue();
 }
 buildTable();
 
@@ -2582,6 +2590,9 @@ function tiraFuego(now,ancho,alto,cubetas,flick,est){   // tira continua a lo la
     const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w1=ancho*(flick?(.8+.3*Math.sin(now/60+a.s)):1)*(flick?Math.sqrt(v):1),w2=ancho*(flick?(.8+.3*Math.sin(now/60+b.s)):1)*(flick?Math.sqrt(fuegoNivel(b,now)):1);
     const vv=(a.n%16)/16,vw=vv+1/16,c=cubetas[Math.min(cubetas.length-1,Math.floor(v*cubetas.length))];
     addQuad(c,[...wp(a.x+nx*w1,a.y+ny*w1,alto),0,vv],[...wp(b.x+nx*w2,b.y+ny*w2,alto),0,vw],[...wp(b.x-nx*w2,b.y-ny*w2,alto),1,vw],[...wp(a.x-nx*w1,a.y-ny*w1,alto),1,vv])}}
+// la lava de la madera: cambia de cuadro cada 110 ms y se suma como luz (brilla); si un cuadro no ha llegado, no se dibuja nada
+function drawLava(now){if(!LAVA.v||LAVA.k!==tableTheme)return;const T=LAVA.tex[LAVA.k],n=TSLICE[LAVA.k].lava;if(!T)return;const t=T[Math.floor(now/110)%n];if(!t)return;
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE);tris(LAVA.v,[1,1,1,1],t);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
 function drawFuegoPiso(now){FUEGO.p=FUEGO.p.filter(q=>now-q.t<FUEGO.vida);if(FUEGO.p.length<2)return;
   const Q=[[],[],[],[],[]];tiraFuego(now,R*1.05,.35,Q,false,'fuego');Q.forEach((c,i)=>{if(c.length)tris(c,[1,1,1,.25+.6*(i+.5)/5],FUEGO.quema)});   // marca quemada, como de goma
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE);   // la luz del fuego se suma (brilla) sobre el paño
@@ -2626,7 +2637,7 @@ function render(now){if(GL_PERDIDO||gl.isContextLost())return;
   const sh=[];for(const b of balls)if(!b.in){const x=b.x+3,y=b.y+4,s=R*1.25;
     addQuad(sh,[...wp(x-s,y-s,.3),0,0],[...wp(x+s,y-s,.3),1,0],[...wp(x+s,y+s,.3),1,1],[...wp(x-s,y+s,.3),0,1])}
   tris(sh,[1,1,1,1],shadowTex);
-  fuegoGrabar(now);drawFuegoPiso(now);
+  drawLava(now);fuegoGrabar(now);drawFuegoPiso(now);
   drawPocketBlink(now);
   if(aiming)drawGuide();
   gl.depthMask(true);
@@ -2727,7 +2738,7 @@ function texTaco(k){const A=TACO_ANIM[k];if(A&&A.ok===A.n)return A.tex[Math.floo
 for(const k of[0,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]){TIMG[k].onload=()=>{if(tableTheme===k)buildTable()};CIMG[k].onload=()=>{const I=CIMG[k],pot=v=>(v&(v-1))===0;cueTex[k]=texFrom(I,pot(I.width)&&pot(I.height));barCue()}}
 CIMG[24].onload=()=>{cueTex[24]=texFrom(CIMG[24],true);barCue()};
 CIMG[25].onload=()=>{cueTex[25]=texFrom(CIMG[25],true);barCue()};CIMG[26].onload=()=>{cueTex[26]=texFrom(CIMG[26],true);barCue()};CIMG[28].onload=()=>{cueTex[28]=texFrom(CIMG[28],true);barCue()};CIMG[29].onload=()=>{cueTex[29]=texFrom(CIMG[29],true);barCue()};CIMG[30].onload=()=>{cueTex[30]=texFrom(CIMG[30],true);barCue()};CIMG[31].onload=()=>{cueTex[31]=texFrom(CIMG[31],true);barCue()};CIMG[32].onload=()=>{cueTex[32]=texFrom(CIMG[32],true);barCue()};CIMG[33].onload=()=>{cueTex[33]=texFrom(CIMG[33],true);barCue()};CIMG[34].onload=()=>{cueTex[34]=texFrom(CIMG[34],true);barCue()};CIMG[35].onload=()=>{cueTex[35]=texFrom(CIMG[35],true);barCue()};CIMG[36].onload=()=>{cueTex[36]=texFrom(CIMG[36],true);barCue()};CIMG[37].onload=()=>{cueTex[37]=texFrom(CIMG[37],true);barCue()};   // Amistad (premio)   // Cupido (solo taco)   // Calavera de Fuego (solo taco)
-TIMG[23].onload=()=>{if(tableTheme===23)buildTable()};TIMG[27].onload=()=>{if(tableTheme===27)buildTable()};TIMG[37].onload=()=>{if(tableTheme===37)buildTable()};TIMG[1].onload=()=>{if(tableTheme===1)buildTable()};TIMG[22].onload=()=>{if(tableTheme===22)buildTable()};   // Galaxia: mesa sin taco propio
+TIMG[23].onload=()=>{if(tableTheme===23)buildTable()};TIMG[27].onload=()=>{if(tableTheme===27)buildTable()};TIMG[37].onload=()=>{if(tableTheme===37)buildTable()};TIMG[38].onload=()=>{if(tableTheme===38)buildTable()};TIMG[1].onload=()=>{if(tableTheme===1)buildTable()};TIMG[22].onload=()=>{if(tableTheme===22)buildTable()};   // Galaxia: mesa sin taco propio
 $('reset').addEventListener('click',()=>{if(G.online){toast('En una partida con un amigo no se puede empezar de nuevo');return}breaker=0;G.score=[0,0];newGame()});
 $('again').addEventListener('click',()=>{if(G.online){enLinea.revancha();return}if(G.liga){$('over').hidden=true;G.liga.casual?buscarCasual():buscarLiga();return}breaker=G.challenge?0:1-breaker;newGame()});
 $('tomap').addEventListener('click',()=>{$('over').hidden=true;G.liga=null;openMap()});
@@ -3449,7 +3460,7 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
 function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),2600)}
 // Tienda: mesas de diseño (cada una trae su taco). Por ahora gratis y abiertas.
 const MESA_PREMIO={27:7};   // mesa → casilla de «Invita y gana» (7 = casilla 8, 20 amigos). También se vende (50,000).
-const STORE=[{t:37,n:'Rosa'},{t:27,n:'Amistad'},{t:23,n:'Galaxia'},{t:21,n:'Jaguar'},{t:20,n:'Pirata'},{t:19,n:'Diamante'},{t:18,n:'Playa Caribe'},{t:17,n:'Neón Urbano'},{t:16,n:'Cobra'},{t:14,n:'Hielo'},{t:13,n:'Volcán'},{t:12,n:'Tiburón'},{t:11,n:'Águila Real'},{t:10,n:'Cocodrilo'},{t:9,n:'Carnaval'},{t:8,n:'Quisqueya'},{t:7,n:'Dragón Rojo'},{t:1,n:'Futurista'}];
+const STORE=[{t:38,n:'Cadenas de Fuego'},{t:37,n:'Rosa'},{t:27,n:'Amistad'},{t:23,n:'Galaxia'},{t:21,n:'Jaguar'},{t:20,n:'Pirata'},{t:19,n:'Diamante'},{t:18,n:'Playa Caribe'},{t:17,n:'Neón Urbano'},{t:16,n:'Cobra'},{t:14,n:'Hielo'},{t:13,n:'Volcán'},{t:12,n:'Tiburón'},{t:11,n:'Águila Real'},{t:10,n:'Cocodrilo'},{t:9,n:'Carnaval'},{t:8,n:'Quisqueya'},{t:7,n:'Dragón Rojo'},{t:1,n:'Futurista'}];
 // Tienda de tacos: cada taco se vende aparte de su mesa
 const TACO_PREMIO={26:6};   // taco → casilla (6 = casilla 7, 15 amigos). También se vende (50,000).
 // Regalos de la temporada (Mapa de Reyes → «Regalos de la temporada»): no se venden. Cómo se ganan lo decide el dueño; por ahora solo el dueño los puede usar.
@@ -3489,7 +3500,7 @@ function pvDevolver(){const P=PV_PARTIDA;if(!P)return;PV_PARTIDA=null;
   balls=P.balls;cue=P.cue;apex=P.apex;shot=P.shot;G.state=P.st;G.turn=P.turn;G.aim=P.aim;G.ballInHand=P.bih;G.kitchen=P.kit;G.pull=P.pull;G.spin=P.spin;G.aiAnim=P.aiAnim;GOLPE=P.golpe;
   if(P.fuego&&typeof FUEGO!=='undefined')FUEGO.p=P.fuego}
 function verMesa(k,volver){$('pvback').textContent='‹ Volver a la tienda';pvMuestra();prevTipo='m';prevK=k;prevVol=volver;prev3d=view3d;tableTheme=k;buildTable();
-  $('pvn').textContent=THEMES[k].n;pvBoton('mesa',k,theme===k);
+  $('pvn').textContent=THEMES[k].n;pvLargo();pvBoton('mesa',k,theme===k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
 // 10 dic 2026: en la vista previa el taco con efecto se ve prendido: sus cuadros se van cambiando y el fuego brilla
@@ -3502,9 +3513,10 @@ function cerrarVista(){if(prevK===null)return;pvAnimar(null);$('pvcue').hidden=t
   $('home').hidden=false;$('menu').hidden=false;if(prevVol)prevVol()}
 $('pvback').onclick=cerrarVista;
 $('pvview').onclick=()=>{$('view').click();$('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D'};
+function pvLargo(){const n=$('pvn');n.closest('.pvt').classList.toggle('largo',n.textContent.length>13)}   // nombre largo: letra más chica, así los botones no bajan a otra fila encima de la mesa
 function verTaco(k,volver){$('pvback').textContent='‹ Volver a la tienda';pvMuestra();prevTipo='t';prevK=k;prevVol=volver;prev3d=view3d;prevTaco=tacoSel;tacoSel=k;barCue();
   $('pvcue').src=CSRC[k];$('pvcue').hidden=false;pvAnimar(k);document.body.classList.add('prevtaco');
-  $('pvn').textContent=nombreTaco(k);pvBoton('taco',k,prevTaco===k);
+  $('pvn').textContent=nombreTaco(k);pvLargo();pvBoton('taco',k,prevTaco===k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
 $('pvuse').onclick=()=>{const k=prevK,ac=$('pvuse').dataset.accion;if(ac==='entrar'){cerrarVista();abrirEntrar();return}
