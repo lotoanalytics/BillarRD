@@ -3368,7 +3368,23 @@ const itProx=()=>`<div class="it prox"><div class="itv"><span class="itq">?</spa
 function tableSlot(k,label){return itCard(`data-k="${k}"`,theme===k,mesa3D(k),esc(THEMES[k].n),label,'Toca para verla en el juego','#3fd0ff')}
 // Vista previa: muestra la mesa de verdad, como se ve en el juego, sin cambiar la que usas
 let prevK=null,prevVol=null,prev3d=null,prevTaco=null,prevTipo='m';
-function verMesa(k,volver){prevTipo='m';prevK=k;prevVol=volver;prev3d=view3d;tableTheme=k;buildTable();
+// 11 dic 2026: la vista previa (mesa o taco) usaba las bolas de la última partida (si cerraste una partida a la mitad, salían
+// sus bolas regadas). Ahora se guarda la partida tal cual, se ponen bolas de muestra (triángulo armado y la blanca lista para
+// romper, siempre igual, sin tocar el azar de las partidas en línea) y al cerrar la vista previa se devuelve todo como estaba.
+let PV_PARTIDA=null;
+function pvMuestra(){if(PV_PARTIDA)return;
+  PV_PARTIDA={balls,cue,apex,shot,st:G.state,turn:G.turn,aim:G.aim,bih:G.ballInHand,kit:G.kitchen,pull:G.pull,spin:G.spin,aiAnim:G.aiAnim,
+    fuego:(typeof FUEGO!=='undefined')?FUEGO.p:null,golpe:GOLPE};
+  const ord=[1,11,3,6,8,14,2,15,9,5,10,4,13,7,12],ay=H*0.27,dy=2*R*0.866+0.6,dx=2*R+0.6,pos=[];
+  for(let i=0;i<5;i++)for(let j=0;j<=i;j++)pos.push([W/2+(j-i/2)*dx,ay-i*dy]);
+  const L=[{n:0,x:W/2,y:H*0.78,vx:0,vy:0,wx:0,wy:0,in:false}];pos.forEach((q,k)=>L.push({n:ord[k],x:q[0],y:q[1],vx:0,vy:0,wx:0,wy:0,in:false}));
+  for(const b of L){b.rot=randRot();b.px=b.x;b.py=b.y;b.sink=null}
+  balls=L;cue=L[0];apex={x:pos[0][0],y:pos[0][1]};shot=null;GOLPE=null;if(typeof FUEGO!=='undefined'){FUEGO.p=[];FUEGO.on=false}
+  G.state='aim';G.turn=0;G.aim=-Math.PI/2;G.ballInHand=false;G.kitchen=false;G.pull=0;G.spin={x:0,y:0};G.aiAnim=null}
+function pvDevolver(){const P=PV_PARTIDA;if(!P)return;PV_PARTIDA=null;
+  balls=P.balls;cue=P.cue;apex=P.apex;shot=P.shot;G.state=P.st;G.turn=P.turn;G.aim=P.aim;G.ballInHand=P.bih;G.kitchen=P.kit;G.pull=P.pull;G.spin=P.spin;G.aiAnim=P.aiAnim;GOLPE=P.golpe;
+  if(P.fuego&&typeof FUEGO!=='undefined')FUEGO.p=P.fuego}
+function verMesa(k,volver){pvMuestra();prevTipo='m';prevK=k;prevVol=volver;prev3d=view3d;tableTheme=k;buildTable();
   $('pvn').textContent=THEMES[k].n;pvBoton('mesa',k,theme===k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
@@ -3378,11 +3394,11 @@ function pvAnimar(k){const im=$('pvcue');if(PV_ANIM){clearInterval(PV_ANIM);PV_A
   im.classList.add('efecto');im.style.setProperty('--brillo',"url('img/taco_t"+k+"_brillo.webp')");const src=[];for(let i=0;i<A.n;i++){src.push('img/taco_t'+k+'_f'+i+'.webp');const I=new Image();I.src=src[i]}let i=0;PV_ANIM=setInterval(()=>{i=(i+1)%A.n;im.src=src[i]},A.ms)}
 function cerrarVista(){if(prevK===null)return;pvAnimar(null);$('pvcue').hidden=true;document.body.classList.remove('prevtaco');if(prevTipo==='t'){tacoSel=prevTaco;barCue()}$('prev').hidden=true;document.body.classList.remove('prevon');
   if(view3d!==prev3d)$('view').click();
-  prevK=null;if(!G.challenge){tableTheme=theme;buildTable()}
+  prevK=null;pvDevolver();if(!G.challenge){tableTheme=theme;buildTable()}
   $('home').hidden=false;$('menu').hidden=false;if(prevVol)prevVol()}
 $('pvback').onclick=cerrarVista;
 $('pvview').onclick=()=>{$('view').click();$('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D'};
-function verTaco(k,volver){prevTipo='t';prevK=k;prevVol=volver;prev3d=view3d;prevTaco=tacoSel;tacoSel=k;barCue();
+function verTaco(k,volver){pvMuestra();prevTipo='t';prevK=k;prevVol=volver;prev3d=view3d;prevTaco=tacoSel;tacoSel=k;barCue();
   $('pvcue').src=CSRC[k];$('pvcue').hidden=false;pvAnimar(k);document.body.classList.add('prevtaco');
   $('pvn').textContent='Taco '+THEMES[k].n;pvBoton('taco',k,prevTaco===k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
