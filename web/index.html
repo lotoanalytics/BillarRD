@@ -208,5 +208,11 @@ footer{padding:40px 0;color:#6d84aa;font-size:13px;text-align:center;border-top:
 // Si todavía no está lista la app de Android, el botón lleva al juego en el navegador.
 fetch('descargas/BillarRD.apk',{method:'HEAD'}).then(r=>{if(!r.ok||!/android|octet|zip/i.test(r.headers.get('content-type')||'')){const a=document.getElementById('apk');a.removeAttribute('download');a.href='jugar/';a.lastChild.textContent='Jugar (la app de Android sale muy pronto)'}}).catch(()=>{});
 </script>
+<script>
+// 11 dic 2026: evento «Invita y gana». Si alguien llega con el enlace de un amigo (…/?r=1234), se guarda el código para que el juego
+// lo cuente al abrirlo (misma página, mismo celular). Los botones de jugar también llevan el código.
+(function(){try{var r=new URLSearchParams(location.search).get('r');if(!r||!/^\d{4}$/.test(r))return;localStorage.setItem('billar_ref',r);
+  document.querySelectorAll('a[href*="jugar"]').forEach(function(a){var u=new URL(a.href,location.href);u.searchParams.set('r',r);a.href=u.href})}catch(e){}})();
+</script>
 </body>
 </html>

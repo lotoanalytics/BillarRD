@@ -69,6 +69,15 @@ async function prepararDB() {
         amigo bigint not null references jugadores(id) on delete cascade,
         creado timestamptz not null default now(),
         primary key (jugador, amigo))`);
+      // 11 dic 2026: evento «Invita y gana». Cada persona que entra por el enlace de un jugador (…/?r=CÓDIGO) cuenta una vez:
+      // un celular (huella al azar que guarda el celular) y una conexión (ip, guardada solo como huella) por cada jugador.
+      await db.query(`create table if not exists invitaciones(
+        id bigserial primary key,
+        jugador bigint not null references jugadores(id) on delete cascade,
+        huella text not null,
+        ip text not null,
+        creado timestamptz not null default now(),
+        unique(jugador, huella))`);
       for (const r of (await db.query('select id from jugadores where codigo is null')).rows) await darCodigo(db, r.id);
       dbOk = true;
       console.log('Base de datos lista');
@@ -142,11 +151,12 @@ async function quienEs(req) {
     where s.llave=$1 and s.creado > now() - interval '60 days'`, [huella(t)]);
   return r.rows[0] || null;
 }
+async function contarInvitados(id) { return (await db.query('select count(*)::int n from invitaciones where jugador=$1', [id])).rows[0].n; }
 async function yoDe(j) {
   const c = await db.query('select objeto from cosas where jugador=$1', [j.id]);
   const dueno = esDueno(j);
   return {
-    id: j.id, nombre: j.nombre, foto: j.foto, codigo: j.codigo, monedas: Number(j.monedas), dueno,
+    id: j.id, nombre: j.nombre, foto: j.foto, codigo: j.codigo, monedas: Number(j.monedas), dueno, invitados: await contarInvitados(j.id),
     cosas: dueno ? [...new Set([...c.rows.map(x => x.objeto), ...TODO()])] : c.rows.map(x => x.objeto), mesa: j.mesa, taco: j.taco, marco: j.marco, progreso: j.progreso
   };
 }
@@ -173,6 +183,24 @@ const RUTAS = {
       jugadoresRegistrados: registrados, googleListo: !!GOOGLE_ID, hora: new Date().toISOString() };
   },
   'GET /api/config': async () => ({ googleClientId: GOOGLE_ID || null }),
+  // evento «Invita y gana»: alguien entró por el enlace de un jugador (ruta libre, también sin cuenta)
+  'POST /api/invitacion': async (req, b) => {
+    const codigo = Number(b.codigo), disp = String(b.huella || '');
+    if (!(codigo >= 1000 && codigo <= 9999) || !/^[a-z0-9]{12,64}$/i.test(disp)) throw Object.assign(new Error('Enlace no válido'), { codigo: 400 });
+    const r = await db.query('select id from jugadores where codigo=$1', [codigo]);
+    const ref = r.rows[0];
+    if (!ref) return { ok: false, motivo: 'no existe' };
+    const yo = await quienEs(req);
+    if (yo && Number(yo.id) === Number(ref.id)) return { ok: false, motivo: 'es tu propio enlace' };
+    const ip = huella(String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim() + '|billar');
+    const ya = await db.query('select 1 from invitaciones where jugador=$1 and (huella=$2 or ip=$3) limit 1', [ref.id, disp, ip]);
+    if (ya.rows.length) return { ok: false, motivo: 'ya contado' };
+    await db.query('insert into invitaciones(jugador,huella,ip) values($1,$2,$3) on conflict do nothing', [ref.id, disp, ip]);
+    const n = await contarInvitados(ref.id);
+    avisar(ref.id, { t: 'invitado', n });   // si el que invitó está conectado, su barra sube al momento
+    return { ok: true, contado: true };
+  },
+  'GET /api/invitados': async (req, b, j) => ({ n: await contarInvitados(j.id) }),
   'GET /api/tienda': async () => ({ catalogo: CATALOGO }),
 
   // entrar con Google: crea la cuenta la primera vez (500 monedas) y da un pase para el celular
@@ -344,7 +372,7 @@ const RUTAS = {
     return { lista, hora: Date.now() };
   }
 };
-const LIBRES = new Set(['GET /salud', 'GET /api/config', 'GET /api/tienda', 'POST /api/entrar', 'GET /api/clasificacion']);
+const LIBRES = new Set(['GET /salud', 'GET /api/config', 'GET /api/tienda', 'POST /api/entrar', 'GET /api/clasificacion', 'POST /api/invitacion']);
 
 const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return enviar(res, 200, {});
