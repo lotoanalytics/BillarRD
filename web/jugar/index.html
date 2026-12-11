@@ -124,6 +124,7 @@ body.plat{background:#070b14}body.plat::before{opacity:0}
 body.plat #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#3a4a66 0%,#141c2c 55%,#05080f 100%)}
 body.diam{background:#030303}body.diam::before{opacity:0}body.diam #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#4a4e58 0%,#15161a 55%,#030303 100%)}
 body.pira{background:#04070f}body.pira::before{opacity:0}body.pira #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#3a3020 0%,#141a2a 55%,#04070f 100%)}
+body.amis{background:#04100a}body.amis::before{opacity:0}body.amis #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#1f5a3a 0%,#0c2a1a 55%,#04100a 100%)}
 body.gala{background:#05030c}body.gala::before{opacity:0}body.gala #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#3a2a6e 0%,#140e30 55%,#05030c 100%)}
 body.jagu{background:#030a04}body.jagu::before{opacity:0}body.jagu #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#2f6a2a 0%,#0e2a10 55%,#030a04 100%)}
 body.cobr{background:#020502}body.cobr::before{opacity:0}body.cobr #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#1f4a2a 0%,#0a1a0e 55%,#020502 100%)}
@@ -1051,11 +1052,11 @@ const SEG=(()=>{const L=[],add=(a,b)=>L.push([a[0],a[1],b[0],b[1]]),mx=p=>[W-p[0
   return L.map(([ax,ay,bx,by])=>{const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;return{ax,ay,dx,dy,l2}})})();
 const KITCHEN=H*.75;
 const cv=$('c');
-let theme=22;try{const v=localStorage.getItem('billar_mesa');theme=v===null?22:(+v||0)%24;if(theme===0)theme=22}catch(_){}   // 10 dic 2026: la Clásica vieja (0) se quitó; la Clásica Pro (22) es ahora «Clásica» y la de todos
+let theme=22;try{const v=localStorage.getItem('billar_mesa');theme=v===null?22:(+v||0)%28;if(theme===0)theme=22}catch(_){}   // 10 dic 2026: la Clásica vieja (0) se quitó; la Clásica Pro (22) es ahora «Clásica» y la de todos
 let tableTheme=theme;
 // el taco se escoge aparte de la mesa (cualquier taco con cualquier mesa)
 let tacoSel=theme>=22?0:theme;try{const v=localStorage.getItem('billar_taco');if(v!==null)tacoSel=(+v||0)%27}catch(_){}
-const TIMG={22:new Image(),1:new Image(),23:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},CIMG={26:new Image(),25:new Image(),24:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},VCUE={};
+const TIMG={27:new Image(),22:new Image(),1:new Image(),23:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},CIMG={26:new Image(),25:new Image(),24:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},VCUE={};
 const TSRC={},CSRC={};
 TSRC[0]='img/mesa_t0_b.jpg';
 TSRC[1]='img/mesa_t1_grok.jpg';
@@ -1063,6 +1064,7 @@ TSRC[22]='img/mesa_t22_grok.jpg';   // Clásica (antes Clásica Pro) con la imag
 CSRC[0]='img/taco_t0_r.webp';
 TSRC[7]='img/mesa_t7_grok.jpg';   // Dragón Rojo nueva, hecha sobre la base de la Clásica Pro (10 dic 2026)
 TSRC[21]='img/mesa_t21_grok.jpg';CSRC[21]='img/taco_t21_r.webp';   // Jaguar nueva, hecha sobre la base de la Clásica Pro (10 dic 2026)
+TSRC[27]='img/mesa_t27_grok.jpg';   // Mesa Amistad: premio 8 de «Invita y gana» (20 amigos), no se vende; hecha sobre la base (11 dic 2026)
 TSRC[23]='img/mesa_t23.jpg';   // Galaxia (sin taco propio), hecha sobre la base de la Clásica Pro (10 dic 2026)
 TSRC[20]='img/mesa_t20_grok.jpg';CSRC[20]='img/taco_t20_r.webp';   // Pirata hecho sobre la base, agrandado 1.5 % parejo (10 dic 2026)
 TSRC[19]='img/mesa_t19_grok.jpg';CSRC[19]='img/taco_t19_r.webp';   // Diamante nueva, hecha sobre la base de la Clásica Pro (10 dic 2026)
@@ -1110,7 +1112,8 @@ const TSLICE={21:{completa:1,ox:[1,72,646,718],oy:[1,77,1194,1278],ring:['#fff0c
   6:{completa:1,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#ffffff','#c9ced6','#6d737d'],rim:'#141a22'},
   22:{completa:1,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#ffffff','#c9ced6','#6d737d'],rim:'#0a1a10'},
   1:{completa:1,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#ffffff','#c9ced6','#6d737d'],rim:'#06101c'},
-  23:{completa:1,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#ffffff','#c9ced6','#6d737d'],rim:'#0a0618'}};
+  23:{completa:1,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#ffffff','#c9ced6','#6d737d'],rim:'#0a0618'},
+  27:{completa:1,ox:[2,63,656,717],oy:[2,65,1207,1267],ring:['#ffffff','#c3cad6','#5b6472'],rim:'#06140c'}};
 let balls=[],cue=null,shot=null,apex=null,breaker=0;
 let land=false,scale=1,dpr=1,VW=0,VH=0,tableCv=null,spriteD=0;
 const G={spin:{x:0,y:0},lastPocket:[null,null],challenge:null,turn:0,groups:[null,null],state:'aim',aim:-Math.PI/2,isBreak:true,ballInHand:false,kitchen:false,score:[0,0],aiAnim:null,aiPower:0,pull:0};
@@ -1268,7 +1271,8 @@ const THEMES=[{n:'Clásica vieja',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top
   {n:'Galaxia',wall:'#06040e',sk0:'#2a1e4a',sk1:'#1c1436',top:'#254a76',face:'#1c385a',jaw:'#142844'},
   {n:'Calavera de Fuego',wall:'#140402',sk0:'#3a1206',sk1:'#2a0d05',top:'#5a1a08',face:'#461406',jaw:'#330f04'},
   {n:'Cupido',wall:'#14040c',sk0:'#4a1028',sk1:'#320a1b',top:'#6a1838',face:'#52122c',jaw:'#3c0d20'},
-  {n:'Amistad',wall:'#0c0a12',sk0:'#3a2214',sk1:'#28170d',top:'#4a2c18',face:'#3a2213',jaw:'#2a180d'}];   // 26: taco Amistad (premio, 11 dic 2026)   // 23: hecha sobre la base de la Clásica Pro (10 dic 2026)
+  {n:'Amistad',wall:'#0c0a12',sk0:'#3a2214',sk1:'#28170d',top:'#4a2c18',face:'#3a2213',jaw:'#2a180d'},   // 26: taco Amistad (premio, 11 dic 2026)
+  {n:'Amistad',wall:'#06140c',sk0:'#4a1e12',sk1:'#32140b',top:'#0f4b31',face:'#0b3a26',jaw:'#082c1d'}];   // 27: mesa Amistad (premio, 11 dic 2026)   // 23: hecha sobre la base de la Clásica Pro (10 dic 2026)
 function buildTable(){needImgs(tableTheme);
   for(const s of STAT)gl.deleteBuffer(s.b);STAT.length=0;if(tableTex)gl.deleteTexture(tableTex);
   // TRONERAS DE VERDAD: el paño lleva el hueco abierto (transparente) y debajo hay un tubo con profundidad;
@@ -1386,7 +1390,7 @@ function buildTable(){needImgs(tableTheme);
       const sgn=(a[0]+ox<0||a[0]+ox>W||a[1]+oy<0||a[1]+oy>H)?1:-1;
       addQuad(nl,[...wp(a[0],a[1],15.2),0,0],[...wp(b[0],b[1],15.2),0,0],[...wp(b[0]+ox*sgn*1.8,b[1]+oy*sgn*1.8,15.6),0,0],[...wp(a[0]+ox*sgn*1.8,a[1]+oy*sgn*1.8,15.6),0,0])}}
     staticItem(nl,hexC('#7fe9ff'),null,0)}
-  document.body.classList.toggle('fut',tableTheme===1);document.body.classList.toggle('drag',tableTheme===7);document.body.classList.toggle('king',tableTheme===2);document.body.classList.toggle('plat',tableTheme===3);document.body.classList.toggle('bron',tableTheme===4);document.body.classList.toggle('neon',tableTheme===5);document.body.classList.toggle('guard',tableTheme===6);document.body.classList.toggle('quis',tableTheme===8);document.body.classList.toggle('carn',tableTheme===9);document.body.classList.toggle('coco',tableTheme===10);document.body.classList.toggle('agui',tableTheme===11);document.body.classList.toggle('tibu',tableTheme===12);document.body.classList.toggle('volc',tableTheme===13);document.body.classList.toggle('hiel',tableTheme===14);document.body.classList.toggle('cobr',tableTheme===16);document.body.classList.toggle('neou',tableTheme===17);document.body.classList.toggle('play',tableTheme===18);document.body.classList.toggle('diam',tableTheme===19);document.body.classList.toggle('pira',tableTheme===20);document.body.classList.toggle('jagu',tableTheme===21);document.body.classList.toggle('gala',tableTheme===23);barCue();
+  document.body.classList.toggle('fut',tableTheme===1);document.body.classList.toggle('drag',tableTheme===7);document.body.classList.toggle('king',tableTheme===2);document.body.classList.toggle('plat',tableTheme===3);document.body.classList.toggle('bron',tableTheme===4);document.body.classList.toggle('neon',tableTheme===5);document.body.classList.toggle('guard',tableTheme===6);document.body.classList.toggle('quis',tableTheme===8);document.body.classList.toggle('carn',tableTheme===9);document.body.classList.toggle('coco',tableTheme===10);document.body.classList.toggle('agui',tableTheme===11);document.body.classList.toggle('tibu',tableTheme===12);document.body.classList.toggle('volc',tableTheme===13);document.body.classList.toggle('hiel',tableTheme===14);document.body.classList.toggle('cobr',tableTheme===16);document.body.classList.toggle('neou',tableTheme===17);document.body.classList.toggle('play',tableTheme===18);document.body.classList.toggle('diam',tableTheme===19);document.body.classList.toggle('pira',tableTheme===20);document.body.classList.toggle('jagu',tableTheme===21);document.body.classList.toggle('gala',tableTheme===23);document.body.classList.toggle('amis',tableTheme===27);barCue();
 }
 buildTable();
 
@@ -2669,7 +2673,7 @@ function texTaco(k){const A=TACO_ANIM[k];if(A&&A.ok===A.n)return A.tex[Math.floo
 for(const k of[0,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]){TIMG[k].onload=()=>{if(tableTheme===k)buildTable()};CIMG[k].onload=()=>{const I=CIMG[k],pot=v=>(v&(v-1))===0;cueTex[k]=texFrom(I,pot(I.width)&&pot(I.height));barCue()}}
 CIMG[24].onload=()=>{cueTex[24]=texFrom(CIMG[24],true);barCue()};
 CIMG[25].onload=()=>{cueTex[25]=texFrom(CIMG[25],true);barCue()};CIMG[26].onload=()=>{cueTex[26]=texFrom(CIMG[26],true);barCue()};   // Amistad (premio)   // Cupido (solo taco)   // Calavera de Fuego (solo taco)
-TIMG[23].onload=()=>{if(tableTheme===23)buildTable()};TIMG[1].onload=()=>{if(tableTheme===1)buildTable()};TIMG[22].onload=()=>{if(tableTheme===22)buildTable()};   // Galaxia: mesa sin taco propio
+TIMG[23].onload=()=>{if(tableTheme===23)buildTable()};TIMG[27].onload=()=>{if(tableTheme===27)buildTable()};TIMG[1].onload=()=>{if(tableTheme===1)buildTable()};TIMG[22].onload=()=>{if(tableTheme===22)buildTable()};   // Galaxia: mesa sin taco propio
 $('reset').addEventListener('click',()=>{if(G.online){toast('En una partida con un amigo no se puede empezar de nuevo');return}breaker=0;G.score=[0,0];newGame()});
 $('again').addEventListener('click',()=>{if(G.online){enLinea.revancha();return}if(G.liga){$('over').hidden=true;G.liga.casual?buscarCasual():buscarLiga();return}breaker=G.challenge?0:1-breaker;newGame()});
 $('tomap').addEventListener('click',()=>{$('over').hidden=true;G.liga=null;openMap()});
@@ -3388,7 +3392,8 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
   if($('fdel'))$('fdel').onclick=()=>{delete AMIGOS[j.id];saveAmigos();verPerfil(j,alCerrar)}}
 function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),2600)}
 // Tienda: mesas de diseño (cada una trae su taco). Por ahora gratis y abiertas.
-const STORE=[{t:23,n:'Galaxia'},{t:21,n:'Jaguar'},{t:20,n:'Pirata'},{t:19,n:'Diamante'},{t:18,n:'Playa Caribe'},{t:17,n:'Neón Urbano'},{t:16,n:'Cobra'},{t:14,n:'Hielo'},{t:13,n:'Volcán'},{t:12,n:'Tiburón'},{t:11,n:'Águila Real'},{t:10,n:'Cocodrilo'},{t:9,n:'Carnaval'},{t:8,n:'Quisqueya'},{t:7,n:'Dragón Rojo'},{t:1,n:'Futurista'}];
+const MESA_PREMIO={27:7};   // mesa → casilla de «Invita y gana» (7 = casilla 8, 20 amigos). No se vende.
+const STORE=[{t:27,n:'Amistad'},{t:23,n:'Galaxia'},{t:21,n:'Jaguar'},{t:20,n:'Pirata'},{t:19,n:'Diamante'},{t:18,n:'Playa Caribe'},{t:17,n:'Neón Urbano'},{t:16,n:'Cobra'},{t:14,n:'Hielo'},{t:13,n:'Volcán'},{t:12,n:'Tiburón'},{t:11,n:'Águila Real'},{t:10,n:'Cocodrilo'},{t:9,n:'Carnaval'},{t:8,n:'Quisqueya'},{t:7,n:'Dragón Rojo'},{t:1,n:'Futurista'}];
 // Tienda de tacos: cada taco se vende aparte de su mesa
 const TACO_PREMIO={26:6};   // taco → casilla de «Invita y gana» (6 = casilla 7, 15 amigos). No se venden.
 const STORE_T=[{t:26},{t:25},{t:24},{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t:12},{t:11},{t:10},{t:9},{t:8},{t:7}];
@@ -3447,19 +3452,19 @@ $('pvuse').onclick=()=>{const k=prevK,ac=$('pvuse').dataset.accion;if(ac==='entr
   if(ac==='comprar'){comprar((prevTipo==='t'?'taco:':'mesa:')+k,()=>pvBoton(prevTipo==='t'?'taco':'mesa',k,false));return}
   if(prevTipo==='t'){prevTaco=k;useTaco(k);toast('Ahora juegas con el taco '+THEMES[k].n);cerrarVista();return}theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}servidorUsar('mesa:'+k);$('mesa').textContent=THEMES[theme].n;toast('Ahora juegas con la mesa '+THEMES[k].n);cerrarVista()};
 function tiendaGrid(t){const g=$('tgrid'),n=$('tnote');
-  if(t==='m'){g.innerHTML=STORE.map(x=>tableSlot(x.t,etiTienda('mesa:'+x.t))).join('')+Array(Math.max(0,6-STORE.length)).fill(0).map(itProx).join('');
+  if(t==='m'){g.innerHTML=STORE.map(x=>tableSlot(x.t,MESA_PREMIO[x.t]!=null&&!esMio('mesa:'+x.t)?'🎁 Premio de «Invita y gana»':etiTienda('mesa:'+x.t))).join('')+Array(Math.max(0,6-STORE.length)).fill(0).map(itProx).join('');
     n.textContent='Las mesas se compran con las monedas que ganas jugando y apostando. Se venden sin taco: el taco va aparte. Toca una para verla en el juego y, si te gusta, cómprala.'}
   else if(t==='f'){g.innerHTML=PMARCOS.map(x=>pmSlot(x,x.premio!=null&&!esMio('marco:'+x.id)?'🎁 Premio de «Invita y gana»':etiTienda('marco:'+x.id))).join('')+Array(Math.max(0,6-PMARCOS.length)).fill(0).map(itProx).join('');
     n.textContent='Cada marco viste la tarjeta de tu perfil y tu fila en Amigos, Clan y el Mapa de Reyes. Se compran con monedas; algunos son premios de eventos. La corona alrededor de tu foto la da tu puesto en el Mapa de Reyes.'}
   else{g.innerHTML=STORE_T.map(x=>tacoSlot(x.t,TACO_PREMIO[x.t]!=null&&!esMio('taco:'+x.t)?'🎁 Premio de «Invita y gana»':etiTienda('taco:'+x.t))).join('')+Array(Math.max(0,6-STORE_T.length)).fill(0).map(itProx).join('');
     n.textContent='Los tacos se venden aparte de las mesas y se compran con monedas. Puedes usar cualquier taco tuyo con cualquier mesa tuya. Toca uno para verlo en la mesa.'}
-  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){const id=y.dataset.pm,ob='marco:'+id,pm=PMARCOS.find(x=>x.id===id);if(esMio(ob)){usePMarco(id);tiendaGrid(t)}else if(pm&&pm.premio!=null){closeMenu();abrirInvita()}else comprar(ob,()=>{usePMarco(id);tiendaGrid(t)});return}const c=e.target.closest('[data-c]');if(c){const k=+c.dataset.c;if(TACO_PREMIO[k]!=null&&!esMio('taco:'+k)){closeMenu();abrirInvita();return}verTaco(k,()=>tiendaGrid(t));return}const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>tiendaGrid(t))}}
+  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){const id=y.dataset.pm,ob='marco:'+id,pm=PMARCOS.find(x=>x.id===id);if(esMio(ob)){usePMarco(id);tiendaGrid(t)}else if(pm&&pm.premio!=null){closeMenu();abrirInvita()}else comprar(ob,()=>{usePMarco(id);tiendaGrid(t)});return}const c=e.target.closest('[data-c]');if(c){const k=+c.dataset.c;if(TACO_PREMIO[k]!=null&&!esMio('taco:'+k)){closeMenu();abrirInvita();return}verTaco(k,()=>tiendaGrid(t));return}const x=e.target.closest('[data-k]');if(!x)return;const km=+x.dataset.k;if(MESA_PREMIO[km]!=null&&!esMio('mesa:'+km)){closeMenu();abrirInvita();return}verMesa(km,()=>tiendaGrid(t))}}
 function cosasGrid(c){
   if(c==='f'){$('cgrid').innerHTML=[{id:'',n:'Sencillo'},...PMARCOS.filter(x=>esMio('marco:'+x.id))].map(x=>pmSlot(x,!x.id?'De todos · toca para usar':x.premio!=null?'Premio · toca para usar':'De la tienda · toca para usar')).join('');$('cgrid').onclick=e=>{const y=e.target.closest('[data-pm]');if(!y)return;usePMarco(y.dataset.pm);cosasGrid('f')};return}
   const ks=allowedThemes();
   if(c==='t'){$('cgrid').innerHTML=allowedTacos().map(k=>tacoSlot(k,k===0?'De todos · toca para usar':TACO_PREMIO[k]!=null?'Premio · toca para usar':STORE_T.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
     $('cgrid').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;verTaco(+x.dataset.c,()=>cosasGrid('t'))};return}
-  $('cgrid').innerHTML=ks.map(k=>tableSlot(k,k===22?'De todos · toca para usar':STORE.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
+  $('cgrid').innerHTML=ks.map(k=>tableSlot(k,k===22?'De todos · toca para usar':MESA_PREMIO[k]!=null?'Premio · toca para usar':STORE.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
   $('cgrid').onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>cosasGrid('m'))}}
 document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PANELS[b.dataset.p];$('mlist').hidden=true;$('mpanel').hidden=false;$('mdraw').classList.add('enp');$('mptitle').textContent=t;$('mpbody').innerHTML=f();
   if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
@@ -3506,6 +3511,7 @@ const precioDe=obj=>PRECIOS[obj]?PRECIOS[obj].precio:0;
 function esDueno(){try{return !!(CUENTA.yo&&CUENTA.yo.dueno)}catch(_){return false}}   // cuenta del dueño (10 dic 2026): todo abierto, lo dice el servidor
 function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
   if((t==='mesa'||t==='taco')&&+v>=2&&+v<=6){let r=0;try{r=myRank()}catch(_){}return r>0&&tableForRank(r)===+v}
+  if(t==='mesa'&&MESA_PREMIO[+v]!=null&&CUENTA.yo&&(CUENTA.yo.invitados||0)>=META_INV[MESA_PREMIO[+v]])return true;
   if(t==='taco'&&TACO_PREMIO[+v]!=null&&CUENTA.yo&&(CUENTA.yo.invitados||0)>=META_INV[TACO_PREMIO[+v]])return true;
   if(t==='marco'){const pm=PMARCOS.find(x=>x.id===v);if(pm&&pm.premio!=null&&CUENTA.yo&&(CUENTA.yo.invitados||0)>=META_INV[pm.premio])return true}
   return !!(CUENTA.yo&&CUENTA.yo.cosas.includes(obj))}
@@ -3554,7 +3560,7 @@ function cargarGoogle(){if(gisListo)return gisListo;gisListo=new Promise(async(o
    en el servidor (POST /api/invitacion: un celular y una conexión por jugador; el dueño del enlace no cuenta). La barra tiene
    8 casillas (META = cuántos amigos hacen falta para cada una); los premios los dice el dueño después (PREMIO_INV). */
 const SITIO_JUEGO='https://billarrd.baseballanalytics.workers.dev';
-const META_INV=[1,2,3,5,7,10,15,20],PREMIO_INV=['','','','','','Marco Amistad','Taco Amistad',''],IMG_INV=['','','','','','img/inv_premio_amistad.jpg','img/inv_premio_taco_amistad.jpg',''];
+const META_INV=[1,2,3,5,7,10,15,20],PREMIO_INV=['','','','','','Marco Amistad','Taco Amistad','Mesa Amistad'],IMG_INV=['','','','','','img/inv_premio_amistad.jpg','img/inv_premio_taco_amistad.jpg','img/inv_premio_mesa_amistad.jpg'];
 // Código QR (11 dic 2026): genera el QR de un texto, modo bytes, corrección M, versiones 1 a 6 (hasta ~106 letras).
 // Hecho a mano (sin librería) siguiendo la norma ISO 18004; se revisa leyendo el QR con un lector real (OpenCV).
 function qrMatriz(texto){
@@ -3613,7 +3619,7 @@ function pintarPase(n){n=Number(n)||0;$('ivn').textContent=n;$('ivnt').textConte
   $('ivfill').style.width=(llenas===0?0:Math.min(1,(llenas-1+(llenas>=8?0:trozo))/7))*100+'%';
   const chis=k=>[[-7,6],[50,8],[50,34],[-7,32]].slice(0,k).map(([x,y],j)=>`<i class="chis" style="left:${x}px;top:${y}px;animation-delay:${j*.5}s"></i>`).join('');
   $('ivcas').innerHTML=META_INV.map((m,i)=>{const ok=n>=m,sig=i===llenas,esp=!!IMG_INV[i];
-    return `<div class="ivc${ok?' ok':''}${sig?' sig':''}${esp?' conimg esp':''}" style="--i:${i}"><span class="caja"><span class="cj"><img alt="" src="${IMG_INV[i]||'img/ev_regalo.svg'}"></span>${sig?'<b class="esb">¡SIGUIENTE!</b>':esp&&!ok?'<b class="esb">ESPECIAL</b>':''}${ok?'<b class="ok1">✓</b>':''}${chis(sig?4:esp?2:0)}</span><small>${m} ${m===1?'amigo':'amigos'}</small><em>${PREMIO_INV[i]||'Premio'}</em></div>`}).join('');
+    return `<div class="ivc${ok?' ok':''}${sig?' sig':''}${esp?' conimg esp':''}" style="--i:${i}"><span class="caja"><span class="cj"><img alt="" src="${IMG_INV[i]||'img/ev_regalo.svg'}"></span>${sig?'<b class="esb">¡SIGUIENTE!</b>':esp&&!ok?'<b class="esb">PERMANENTE</b>':''}${ok?'<b class="ok1">✓</b>':''}${chis(sig?4:esp?2:0)}</span><small>${m} ${m===1?'amigo':'amigos'}</small><em>${PREMIO_INV[i]||'Premio'}</em></div>`}).join('');
   const fal=llenas<8?META_INV[llenas]-n:0;$('ivanimo').textContent=llenas>=8?'¡Ganaste todos los premios!':n===0?'¡Invita a tu primer amigo y gana el primer premio!':`¡Te ${fal===1?'falta 1 amigo':'faltan '+fal+' amigos'} para el próximo premio!`}
 function dibujarQR(txt){const c=$('ivqrc'),x=c.getContext('2d'),M=qrMatriz(txt),n=M.length,t=Math.floor(c.width/(n+2)),o=Math.floor((c.width-t*n)/2);
   x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#0a1430';for(let y=0;y<n;y++)for(let i=0;i<n;i++)if(M[y][i])x.fillRect(o+i*t,o+y*t,t,t)}
