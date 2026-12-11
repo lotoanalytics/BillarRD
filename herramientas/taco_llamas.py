@@ -1,0 +1,205 @@
+# Taco con llamas y cadenas ALREDEDOR que se dejan tal como vienen, y fuego que se mueve (11 dic 2026, taco del Retador).
+# Regla del dueño desde este taco: «de aquí en adelante se quedan tal y como están» (no se le quitan las llamas ni las
+# cadenas, solo el fondo negro) y el fuego tiene que moverse y verse lo mejor posible. NO deja rastro en la blanca.
+#
+# Por qué no sirve taco_fuego.py con este taco: el fondo no es negro puro (humo y resplandor), y esa herramienta toma
+# como «palo» todo lo que no es negro, así que agarraba media imagen.
+#
+# Cómo recorta:
+#  - Las orillas del palo se buscan solo en las filas donde a la orilla le toca fondo negro (no llama): el último pixel
+#    negro antes de 4 pixeles de piedra, cerca de donde debería estar. Con esos puntos se ajusta una recta a cada lado
+#    (descartando lo que se sale más de 1.5 px). Dentro de las rectas, opaco.
+#  - La punta (casquillo y virola) y el final del mango (bola 8 y tapa) se recortan por su forma.
+#  - Todo lo de afuera (llamas, cadenas, chispas) sale del negro con «quitar el negro»: la transparencia sale del brillo
+#    y el color se aclara en la misma medida (sin borde negro). El humo gris se deja más suave (35 %) para que en la
+#    mesa no se vea como mancha. Lo que queda a más de LEJOS px del palo se borra.
+# Cómo anima (CUADROS cuadros que dan la vuelta sin salto):
+#  - Capa de fuego = lo naranja y amarillo. Esa capa se ondula hacia la punta (como llama de verdad) y late; dentro del
+#    palo las grietas de lava casi no se mueven (solo laten), para no deformar la piedra.
+#  - Chispas que salen del fuego, suben y se apagan.
+#  - Se guarda también el resplandor para la vista previa (taco_tN_brillo.webp).
+# Uso: python3 herramientas/taco_llamas.py imagen.jpg N [vista.png]
+import sys
+import math
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+CUADROS = 8
+LEJOS = 95
+
+
+def main(src, n, vista=None):
+    a = np.asarray(Image.open(src).convert('RGB')).astype(np.float32)
+    H, W = a.shape[:2]
+    mx = a.max(2); mn = a.min(2)
+    negro = mx < 14
+    yy = np.arange(H)
+
+    # --- dónde está el taco: punta arriba y final abajo ---
+    filas = np.where((mx[:, W // 2 - 4:W // 2 + 4] > 30).any(1))[0]
+    ytop = filas.min()
+    # el palo empieza donde la virola se ensancha (primer ancho >= 22 px alrededor del centro)
+    def ancho(y):
+        f = mx[y] > 30; c = W // 2
+        if not f[c]:
+            return 0
+        l = c
+        while l > 0 and f[l - 1]:
+            l -= 1
+        r = c
+        while r < W - 1 and f[r + 1]:
+            r += 1
+        return r - l
+    ypalo = next(y for y in range(ytop, ytop + 200) if ancho(y) >= 22 and ancho(y + 4) >= 22) + 30
+    ybot = max(y for y in range(H) if (mx[y, W // 2 - 30:W // 2 + 30] > 30).sum() > 10)
+
+    # --- orillas del palo con rectas (solo filas donde la orilla da al negro) ---
+    Lp, Rp = [], []
+    # primera guía: el ancho en la parte de arriba del palo, ensanchando ~1 px cada 100 filas
+    w0 = ancho(ypalo); c0 = W / 2
+    for y in range(ypalo, ybot - 60):
+        gl = c0 - w0 / 2 - (y - ypalo) / 110.0
+        gr = c0 + w0 / 2 + (y - ypalo) / 110.0
+        xl = None
+        for x in range(int(gl) - 12, int(gl) + 10):
+            if negro[y, x] and not negro[y, x + 1:x + 5].any():
+                xl = x + 1
+        xr = None
+        for x in range(int(gr) + 12, int(gr) - 10, -1):
+            if negro[y, x] and not negro[y, x - 4:x].any():
+                xr = x - 1
+        if xl is not None:
+            Lp.append((y, xl))
+        if xr is not None:
+            Rp.append((y, xr))
+
+    def recta(p):
+        p = np.array(p, float); ok = np.ones(len(p), bool)
+        for _ in range(10):
+            c = np.polyfit(p[ok, 0], p[ok, 1], 1)
+            ok = np.abs(p[:, 1] - np.polyval(c, p[:, 0])) < 1.5
+        print('  recta', np.round(c, 4), 'puntos buenos', int(ok.sum()), 'de', len(p))
+        return c
+    cl, cr = recta(Lp), recta(Rp)
+    L = np.polyval(cl, yy); R = np.polyval(cr, yy)
+
+    X = np.arange(W)[None, :].astype(np.float32)
+    borde = np.clip(np.minimum(X - (L[:, None] - 1.0), (R[:, None] + 1.0) - X), 0, 1)
+    palo = (yy >= ypalo)[:, None] & (yy <= ybot - 70)[:, None]
+    a_palo = np.where(palo, borde, 0.0)
+    dentro = palo & (borde >= 1)
+
+    # punta y final por su forma (lo que no es negro, cerrado y relleno), dentro de una franja cerca del palo
+    solido = ndimage.binary_fill_holes(ndimage.binary_closing(mx > 30, np.ones((3, 3)), iterations=2))
+    solido = ndimage.binary_opening(solido, np.ones((3, 3)))
+    franja_p = (yy < ypalo)[:, None] & (np.abs(X - c0) < w0 / 2 + 4)
+    # el final (bola 8 y tapa) está sobre un resplandor casi igual de oscuro (30–38): ahí se pide más brillo (44)
+    # y la tapa redondeada se recorta por su forma, sin cortes rectos a los lados
+    solido_fin = ndimage.binary_fill_holes(ndimage.binary_closing(mx > 44, np.ones((3, 3)), iterations=2))
+    solido_fin = ndimage.binary_opening(solido_fin, np.ones((5, 5)))
+    fin = (yy > ybot - 70)[:, None] & (np.abs(X - (L[:, None] + R[:, None]) / 2) < (R[:, None] - L[:, None]) / 2 + 6)
+    lab, nl = ndimage.label(solido_fin & fin)
+    if nl:
+        tam = ndimage.sum(np.ones_like(lab), lab, range(1, nl + 1))
+        solido_fin = lab == (int(np.argmax(tam)) + 1)        # solo la pieza grande (bola y tapa)
+    forma = ndimage.gaussian_filter(((solido & franja_p) | solido_fin).astype(np.float32), 0.8)
+    a_palo = np.maximum(a_palo, forma)
+    dentro = dentro | (solido & franja_p) | solido_fin
+
+    # --- afuera: quitar el negro ---
+    sat = (mx - mn) / np.maximum(mx, 1)
+    a_fuera = np.clip((mx - 10) / 70.0, 0, 1)
+    metal = (sat < 0.25) & (mx > 60)                    # cadena: bien opaca
+    a_fuera = np.where(metal, np.clip((mx - 25) / 45.0, 0, 1), a_fuera)
+    humo = (sat < 0.25) & (mx <= 60)                    # humo gris: suave
+    a_fuera = np.where(humo, a_fuera * 0.35, a_fuera)
+    lejos = ndimage.distance_transform_edt(~(a_palo > 0.5))
+    a_fuera *= np.clip((LEJOS - lejos) / 10.0, 0, 1)
+    alpha = np.maximum(a_palo, a_fuera)
+    col = np.where((alpha > 0.02)[..., None], a / np.maximum(alpha, 0.02)[..., None], 0)
+    col = np.where(dentro[..., None], a, np.clip(col, 0, 255))
+
+    # volumen suave en la piedra del palo (no en la lava)
+    c = (L + R) / 2; r = np.maximum((R - L) / 2 + 0.5, 1)
+    t = np.clip((X - c[:, None]) / r[:, None], -1, 1)
+    nz = np.sqrt(np.clip(1 - t * t, 0, 1))
+    luz = 0.72 + 0.36 * np.clip(-0.2 * t + 0.98 * nz, 0, 1)
+    lava = (a[..., 0] > 110) & (a[..., 0] > a[..., 1] * 1.15)
+    piedra = dentro & palo & ~lava
+    col = np.where(piedra[..., None], np.clip(col * luz[..., None], 0, 255), col)
+
+    # --- capa de fuego y movimiento ---
+    calor = np.clip((a[..., 0] - 90) / 140.0, 0, 1) * np.clip((a[..., 0] - a[..., 2]) / 120.0, 0, 1)
+    calor *= (a[..., 0] >= a[..., 1] * 1.02)
+    calor = ndimage.gaussian_filter(calor, 0.7)
+    mueve = ndimage.gaussian_filter(np.clip(calor * 1.6, 0, 1), 2.0)
+    mueve *= np.where(dentro, 0.12, 1.0)
+    mueve *= np.where(metal, 0.35, 1.0)                 # la cadena casi quieta
+    pre = np.dstack([col * alpha[..., None], alpha])
+
+    rng = np.random.default_rng(31)
+    ys_f, xs_f = np.where((calor > 0.4) & ~dentro)
+    pick = rng.integers(0, len(ys_f), 110)
+    ch = [(xs_f[i] + rng.uniform(-5, 5), ys_f[i], rng.uniform(0, 1), rng.uniform(20, 55)) for i in pick]
+
+    Y, Xg = np.mgrid[0:H, 0:W].astype(np.float32)
+    frames = []
+    for k in range(CUADROS):
+        fase = 2 * math.pi * k / CUADROS
+        dy = 3.2 * np.sin(Y / 13.0 + fase) + 1.6 * np.sin(Y / 6.0 + Xg / 5.0 + 2 * fase)
+        dx = 2.2 * np.sin(Y / 9.0 + Xg / 7.0 + fase) + 1.0 * np.sin(Y / 4.5 - 2 * fase)
+        cy, cx = Y + dy * mueve, Xg + dx * mueve
+        w = np.stack([ndimage.map_coordinates(pre[..., i], [cy, cx], order=1, mode='constant') for i in range(4)], -1)
+        # late: afuera la llama sube y baja de brillo; adentro las grietas de lava respiran como brasa
+        late = 1 + 0.24 * np.sin(Y / 41.0 + fase) * np.sin(Y / 17.0 - fase + 1.3) * np.clip(mueve * 3, 0, 1)
+        brasa = 1 + 0.18 * np.sin(fase + Y / 60.0) * (lava & dentro)
+        w[..., :3] *= (late * brasa)[..., None]
+        sp = np.zeros((H, W), np.float32)
+        for (x, y, f0, alto) in ch:
+            u = (f0 + k / CUADROS) % 1.0
+            px, py = x + 3 * math.sin(u * 6 + f0 * 9), y - u * alto
+            ix, iy = int(round(px)), int(round(py))
+            if 1 <= ix < W - 1 and 1 <= iy < H - 1:
+                sp[iy, ix] += (1 - u) ** 1.5
+        sp = np.clip(ndimage.gaussian_filter(sp, 0.9) * 9, 0, 1)
+        chispa = np.stack([sp * 255, sp * 185, sp * 70], -1)
+        out = np.clip(w[..., :3] + chispa * (1 - w[..., 3:4] * 0.5), 0, 255)
+        aout = np.clip(np.maximum(w[..., 3], sp), 0, 1)
+        outc = np.where((aout > 0.01)[..., None], out / np.maximum(aout, 0.01)[..., None], 0)
+        frames.append((np.clip(outc, 0, 255), aout))
+
+    # --- a la tira del juego: punta a la izquierda, 2048 x 256 ---
+    bx0 = int(max(0, np.floor(L[ypalo:ybot].min() - LEJOS))); bx1 = int(min(W, np.ceil(R[ypalo:ybot].max() + LEJOS)))
+    caja = (bx0, max(0, ytop - 10), bx1, min(H, ybot + 10))
+    paths = []
+    for k, (c3, al) in enumerate(frames):
+        img = Image.fromarray(np.dstack([c3, al * 255]).astype(np.uint8), 'RGBA').crop(caja).rotate(90, expand=True)
+        s = min(2040 / img.width, 252 / img.height)
+        img = img.resize((round(img.width * s), round(img.height * s)), Image.LANCZOS)
+        tira = Image.new('RGBA', (2048, 256), (0, 0, 0, 0))
+        tira.paste(img, ((2048 - img.width) // 2, (256 - img.height) // 2), img)
+        p = 'web/jugar/img/taco_t%d_f%d.webp' % (n, k)
+        tira.save(p, quality=90, method=6); paths.append(p)
+        if k == 0:
+            tira.save('web/jugar/img/taco_t%d_r.webp' % n, quality=90, method=6)
+            # resplandor para la vista previa: solo lo naranja, difuminado cerca y lejos
+            arr = np.asarray(tira).astype(np.float32)
+            fu = (arr[..., 0] > 120) & (arr[..., 0] > arr[..., 1] * 1.2) & (arr[..., 3] > 40)
+            g = np.zeros_like(arr); g[fu] = arr[fu]; g[..., 3] = fu * 255.0
+            cerca = ndimage.gaussian_filter(g, (6, 6, 0)); lejos2 = ndimage.gaussian_filter(g, (22, 22, 0))
+            b = np.clip(cerca * 0.9 + lejos2 * 1.6, 0, 255)
+            b[..., :3] = np.where(b[..., 3:] > 1, np.clip(b[..., :3] / np.maximum(b[..., 3:] / 255, .01), 0, 255), 0)
+            Image.fromarray(b.astype(np.uint8), 'RGBA').save('web/jugar/img/taco_t%d_brillo.webp' % n, quality=85, method=6)
+    grueso = (R[ybot - 120] - L[ybot - 120]) * s
+    print('escala', round(s, 3), 'grueso del palo cerca del mango en la tira', round(grueso, 1), 'px')
+    print('CUE_HW sugerido', round(970 / grueso, 1), ' CUE_BW sugerido', round(970 / grueso * 2.93, 1))
+    if vista:
+        fondo = Image.new('RGBA', (2048, 256 * CUADROS), (32, 100, 58, 255))
+        for k, p in enumerate(paths):
+            fondo.alpha_composite(Image.open(p).convert('RGBA'), (0, 256 * k))
+        fondo.convert('RGB').save(vista)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1], int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None)
