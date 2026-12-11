@@ -18,7 +18,7 @@
 #    palo las grietas de lava casi no se mueven (solo laten), para no deformar la piedra.
 #  - Chispas que salen del fuego, suben y se apagan.
 #  - Se guarda también el resplandor para la vista previa (taco_tN_brillo.webp).
-# Uso: python3 herramientas/taco_llamas.py imagen.jpg N [vista.png] [modo] [fin] [orilla] [lleno] [aura]
+# Uso: python3 herramientas/taco_llamas.py imagen.jpg N [vista.png] [modo] [fin] [orilla] [lleno] [aura] [bruma]
 #   modo = fuego (llamas que se mueven, taco del Retador) o brillo (cinta y destellos de plata que brillan, taco de
 #          la Corona V): los destellos titilan cada uno a su ritmo, una luz corre por la cinta de la cola a la punta y
 #          aparecen estrellitas de 4 puntas alrededor.
@@ -34,6 +34,7 @@ from scipy import ndimage
 
 CUADROS = 8
 LLENO = 0.8   # qué tan llena de brillo tiene que estar una pieza para ser cinta sólida (1.1 = ninguna)
+BRUMA = 28   # desde qué brillo se guarda lo suelto de afuera (más bajo = se conserva más el efecto de alrededor)
 AURA = None   # color del fuego radiante alrededor del taco (por ejemplo 'morado'); None = sin aura
 ORILLA = 'negro'   # 'negro': la orilla es donde termina el fondo negro; 'salto': el salto de brillo (fondo con bruma)
 LEJOS = 95   # (con aura el recorte de la tira se agranda solo)
@@ -167,6 +168,9 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
             tam = ndimage.sum(np.ones_like(lab_c), lab_c, range(1, nc + 1))
             # cinta de verdad: casi toda brillante; una nube de polvo tupida tiene muchos huecos oscuros entre puntitos
             lleno = ndimage.mean((mx > 75).astype(np.float32), lab_c, range(1, nc + 1))
+            # y además clara (metal): una banda de brillo de color oscuro (azul marino) es luz, no metal
+            claro = ndimage.mean(mx.astype(np.float32), lab_c, range(1, nc + 1))
+            lleno = np.where(claro > 120, lleno, 0)
             grande = np.isin(lab_c, np.where((tam > 1500) & (lleno > LLENO))[0] + 1)
             print('  cintas', int(((tam > 1500) & (lleno > LLENO)).sum()), ' nubes de polvo (quedan como luz)', int(((tam > 1500) & (lleno <= LLENO)).sum()))
             grande = ndimage.binary_opening(grande, np.ones((3, 3)))
@@ -177,7 +181,7 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
             # lo suelto (destellos, polvo de brillo) es LUZ: transparencia según el brillo y color aclarado, así sobre
             # la mesa se ve como brillo blanco y no como mancha gris
             # (la bruma muy tenue del fondo, brillo < 28, no se guarda: sobre el verde de la mesa se veía como mancha)
-            a_fuera = np.maximum(np.clip((mx - 28) / 160.0, 0, 1), a_cinta)
+            a_fuera = np.maximum(np.clip((mx - BRUMA) / 160.0, 0, 1), a_cinta)
     lejos = ndimage.distance_transform_edt(~(a_palo > 0.5))
     a_fuera *= np.clip((LEJOS - lejos) / 10.0, 0, 1)
     alpha = np.maximum(a_palo, a_fuera)
@@ -276,6 +280,7 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
 
 AURAS = {   # núcleo (pegado al taco), medio y orilla de afuera
     'morado': ((232, 170, 255), (165, 60, 255), (86, 12, 175)),
+    'azul': ((150, 205, 255), (40, 120, 255), (10, 35, 175)),
 }
 
 
@@ -385,5 +390,7 @@ if __name__ == '__main__':
         LLENO = float(sys.argv[7])
     if len(sys.argv) > 8 and sys.argv[8] != '-':
         AURA = sys.argv[8]
+    if len(sys.argv) > 9:
+        BRUMA = float(sys.argv[9])
     main(sys.argv[1], int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None,
          sys.argv[4] if len(sys.argv) > 4 else 'fuego', int(sys.argv[5]) if len(sys.argv) > 5 else 70)
