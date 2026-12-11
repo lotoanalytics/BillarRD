@@ -251,6 +251,20 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
   background:radial-gradient(ellipse at 50% 0%,#2a3f6e 0%,#0d1730 45%,#050913 100%)}
 #home[hidden],#soon[hidden],#pdif[hidden],.hdiff[hidden],.hplay[hidden],.hdots[hidden]{display:none}
 /* fondo que viene con el marco comprado */
+/* 11 dic 2026: fondo fijo del inicio (los marcos ya no cambian el fondo). Se mueve: la cámara se acerca y se aleja muy despacio,
+   las lucecitas de Navidad parpadean en tres grupos (capas con solo los bombillos) y las lámparas laten suave. */
+#hfondo{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#1a0f08}
+#hfondo .hfmov{position:absolute;left:50%;top:50%;width:max(100vw,233.3vh);aspect-ratio:1493/640;transform:translate(-50%,-50%);animation:hfcam 36s ease-in-out infinite alternate}
+#hfondo .hfmov>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hfondo .hfl{mix-blend-mode:screen;opacity:0}
+#hfondo .l0{animation:hfluz 1.6s ease-in-out infinite}#hfondo .l1{animation:hfluz 2.1s ease-in-out .5s infinite}#hfondo .l2{animation:hfluz 1.3s ease-in-out .9s infinite}
+#hfondo .hflam{position:absolute;width:var(--r);height:var(--r);margin:calc(var(--r)/-2) 0 0 calc(var(--r)/-2);border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(circle,#ffe7a8cc,#ffb34a55 35%,transparent 70%);animation:hflam var(--t) ease-in-out infinite alternate}
+#hfondo .hfosc{position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at 50% 55%,#0a0f22a6,#0a0f2266 70%),linear-gradient(180deg,#05081a99,#05081a33 30%,#05081a33 70%,#05081acc)}
+@keyframes hfcam{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-51.2%,-49.5%) scale(1.05)}100%{transform:translate(-49%,-50.6%) scale(1.08)}}
+@keyframes hfluz{0%,100%{opacity:0}45%,60%{opacity:1}}
+@keyframes hflam{0%{opacity:.25;transform:scale(.85)}100%{opacity:.75;transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){#hfondo .hfmov,#hfondo .hfl,#hfondo .hflam{animation:none}#hfondo .hfl{opacity:.6}}
 #home.pmbg{background:radial-gradient(ellipse 60% 55% at 50% 50%,#0008,#0000 70%),linear-gradient(#0000 60%,#0007),var(--hbg) center/cover no-repeat,#120303}
 #home.pmbg::before{display:none}
 #home::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
@@ -867,6 +881,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 </div>
 <div id="girar"><i></i><b>Gira tu celular</b><p>Billar RD se juega con el celular de lado, así la mesa se ve más grande.</p></div>
 <div id="home">
+  <div id="hfondo" aria-hidden="true"><div class="hfmov"><img alt="" src="img/fondo_inicio_navidad.webp"><img alt="" class="hfl l0" src="img/fondo_inicio_navidad_luz0.webp"><img alt="" class="hfl l1" src="img/fondo_inicio_navidad_luz1.webp"><img alt="" class="hfl l2" src="img/fondo_inicio_navidad_luz2.webp"><i class="hflam" style="left:41.5%;top:22%;--t:3.1s;--r:7vw"></i><i class="hflam" style="left:45.5%;top:26%;--t:2.6s;--r:5vw"></i><i class="hflam" style="left:12.3%;top:30%;--t:2.4s;--r:3.6vw"></i><i class="hflam" style="left:16.4%;top:30%;--t:2.8s;--r:3.6vw"></i><i class="hflam" style="left:20.4%;top:30%;--t:3.3s;--r:3.6vw"></i><i class="hflam" style="left:55.2%;top:18%;--t:2.2s;--r:4vw"></i><i class="hflam" style="left:61.5%;top:21%;--t:3.6s;--r:3.4vw"></i><i class="hflam" style="left:69.6%;top:27%;--t:2.9s;--r:3vw"></i><i class="hflam" style="left:78%;top:24%;--t:3.4s;--r:3vw"></i><i class="hflam" style="left:85.2%;top:23%;--t:2.7s;--r:3vw"></i><i class="hflam" style="left:94%;top:22%;--t:3.0s;--r:3vw"></i></div><div class="hfosc"></div></div>
   <div class="hp">
     <button id="hpf" aria-label="Cambiar tu foto" style="background:none;border:0;padding:0"></button>
     <div class="hinfo">
@@ -3168,7 +3183,7 @@ const PMARCOS=[{id:'dragon',n:'Dragón',img:'img/pmarco_dragon.jpg',mini:'img/mi
   {id:'real',n:'Billar Real',img:'img/pmarco_real_2.jpg',mini:'img/mini_pmarco_real.jpg',sl:[220,450,260,450],bg:'img/fondo_pm_real.jpg',pano:'#2e402c',centro:'img/centro_pm_real.webp',slf:[66,68,66,68]}];
 let PMARCO='';try{PMARCO=localStorage.getItem('billar_pmarco')||''}catch(_){}
 function applyPMarco(){const hp=document.querySelector('#home .hp');if(!hp)return;const pm=PMARCOS.find(x=>x.id===PMARCO),hm=$('home');
-  hm.classList.toggle('pmbg',!!(pm&&pm.bg));if(pm&&pm.bg)hm.style.setProperty('--hbg',"url('"+pm.bg+"')");paintPM(hp,PMARCO)}
+  hm.classList.remove('pmbg');paintPM(hp,PMARCO)}   // 11 dic 2026: el marco es solo marco; el fondo del inicio es fijo (#hfondo)
 function paintPM(hp,id){const pm=PMARCOS.find(x=>x.id===id);hp.classList.toggle('pm',!!pm);if(!pm)return;
   const[t,r,b,l]=pm.sl,k=Math.min(hp.offsetHeight/(t+b),hp.offsetWidth/(l+r))*.98||.25;
   hp.style.setProperty('--bi',"url('"+pm.img+"')");hp.style.setProperty('--sl',pm.sl.join(' '));
