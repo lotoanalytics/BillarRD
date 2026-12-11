@@ -18,7 +18,11 @@
 #    palo las grietas de lava casi no se mueven (solo laten), para no deformar la piedra.
 #  - Chispas que salen del fuego, suben y se apagan.
 #  - Se guarda también el resplandor para la vista previa (taco_tN_brillo.webp).
-# Uso: python3 herramientas/taco_llamas.py imagen.jpg N [vista.png]
+# Uso: python3 herramientas/taco_llamas.py imagen.jpg N [vista.png] [modo] [fin]
+#   modo = fuego (llamas que se mueven, taco del Retador) o brillo (cinta y destellos de plata que brillan, taco de
+#          la Corona V): los destellos titilan cada uno a su ritmo, una luz corre por la cinta de la cola a la punta y
+#          aparecen estrellitas de 4 puntas alrededor.
+#   fin  = cuántas filas del final se recortan por su forma (70 normal; 150 si el mango lleva una corona que sobresale)
 import sys
 import math
 import numpy as np
@@ -29,7 +33,7 @@ CUADROS = 8
 LEJOS = 95
 
 
-def main(src, n, vista=None):
+def main(src, n, vista=None, modo='fuego', FIN=70):
     a = np.asarray(Image.open(src).convert('RGB')).astype(np.float32)
     H, W = a.shape[:2]
     mx = a.max(2); mn = a.min(2)
@@ -86,7 +90,7 @@ def main(src, n, vista=None):
 
     X = np.arange(W)[None, :].astype(np.float32)
     borde = np.clip(np.minimum(X - (L[:, None] - 1.0), (R[:, None] + 1.0) - X), 0, 1)
-    palo = (yy >= ypalo)[:, None] & (yy <= ybot - 70)[:, None]
+    palo = (yy >= ypalo)[:, None] & (yy <= ybot - FIN)[:, None]
     a_palo = np.where(palo, borde, 0.0)
     dentro = palo & (borde >= 1)
 
@@ -98,7 +102,7 @@ def main(src, n, vista=None):
     # y la tapa redondeada se recorta por su forma, sin cortes rectos a los lados
     solido_fin = ndimage.binary_fill_holes(ndimage.binary_closing(mx > 44, np.ones((3, 3)), iterations=2))
     solido_fin = ndimage.binary_opening(solido_fin, np.ones((5, 5)))
-    fin = (yy > ybot - 70)[:, None] & (np.abs(X - (L[:, None] + R[:, None]) / 2) < (R[:, None] - L[:, None]) / 2 + 6)
+    fin = (yy > ybot - FIN)[:, None] & (np.abs(X - (L[:, None] + R[:, None]) / 2) < (R[:, None] - L[:, None]) / 2 + (6 if FIN <= 70 else 14))
     lab, nl = ndimage.label(solido_fin & fin)
     if nl:
         tam = ndimage.sum(np.ones_like(lab), lab, range(1, nl + 1))
@@ -114,6 +118,20 @@ def main(src, n, vista=None):
     a_fuera = np.where(metal, np.clip((mx - 25) / 45.0, 0, 1), a_fuera)
     humo = (sat < 0.25) & (mx <= 60)                    # humo gris: suave
     a_fuera = np.where(humo, a_fuera * 0.35, a_fuera)
+    if modo == 'brillo':
+        # la cinta de plata es metal: las piezas grandes de afuera van sólidas (rellenas, con orilla suave)
+        cinta = ndimage.binary_closing(mx > 75, np.ones((3, 3)), iterations=1) & ~(a_palo > 0.5)
+        lab_c, nc = ndimage.label(cinta)
+        if nc:
+            tam = ndimage.sum(np.ones_like(lab_c), lab_c, range(1, nc + 1))
+            grande = np.isin(lab_c, np.where(tam > 1500)[0] + 1)
+            grande = ndimage.binary_fill_holes(ndimage.binary_opening(grande, np.ones((3, 3))))
+            # solo el cuerpo de la cinta (sin los rayos finos de las estrellas pegadas, que son luz) va sólido
+            grande = ndimage.binary_dilation(ndimage.binary_erosion(grande, iterations=3), iterations=2)
+            a_cinta = ndimage.gaussian_filter(grande.astype(np.float32), 0.8)
+            # lo suelto (destellos, polvo de brillo) es LUZ: transparencia según el brillo y color aclarado, así sobre
+            # la mesa se ve como brillo blanco y no como mancha gris
+            a_fuera = np.maximum(np.clip(mx / 170.0, 0, 1), a_cinta)
     lejos = ndimage.distance_transform_edt(~(a_palo > 0.5))
     a_fuera *= np.clip((LEJOS - lejos) / 10.0, 0, 1)
     alpha = np.maximum(a_palo, a_fuera)
@@ -140,12 +158,16 @@ def main(src, n, vista=None):
 
     rng = np.random.default_rng(31)
     ys_f, xs_f = np.where((calor > 0.4) & ~dentro)
-    pick = rng.integers(0, len(ys_f), 110)
-    ch = [(xs_f[i] + rng.uniform(-5, 5), ys_f[i], rng.uniform(0, 1), rng.uniform(20, 55)) for i in pick]
+    ch = []
+    if modo == 'fuego' and len(ys_f):
+        pick = rng.integers(0, len(ys_f), 110)
+        ch = [(xs_f[i] + rng.uniform(-5, 5), ys_f[i], rng.uniform(0, 1), rng.uniform(20, 55)) for i in pick]
 
     Y, Xg = np.mgrid[0:H, 0:W].astype(np.float32)
     frames = []
-    for k in range(CUADROS):
+    if modo == 'brillo':
+        frames = animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W)
+    for k in (range(CUADROS) if modo == 'fuego' else []):
         fase = 2 * math.pi * k / CUADROS
         dy = 3.2 * np.sin(Y / 13.0 + fase) + 1.6 * np.sin(Y / 6.0 + Xg / 5.0 + 2 * fase)
         dx = 2.2 * np.sin(Y / 9.0 + Xg / 7.0 + fase) + 1.0 * np.sin(Y / 4.5 - 2 * fase)
@@ -185,7 +207,7 @@ def main(src, n, vista=None):
             tira.save('web/jugar/img/taco_t%d_r.webp' % n, quality=90, method=6)
             # resplandor para la vista previa: solo lo naranja, difuminado cerca y lejos
             arr = np.asarray(tira).astype(np.float32)
-            fu = (arr[..., 0] > 120) & (arr[..., 0] > arr[..., 1] * 1.2) & (arr[..., 3] > 40)
+            fu = ((arr[..., 0] > 120) & (arr[..., 0] > arr[..., 1] * 1.2) & (arr[..., 3] > 40)) if modo == 'fuego' else ((arr[..., :3].min(2) > 175) & (arr[..., 3] > 60))
             g = np.zeros_like(arr); g[fu] = arr[fu]; g[..., 3] = fu * 255.0
             cerca = ndimage.gaussian_filter(g, (6, 6, 0)); lejos2 = ndimage.gaussian_filter(g, (22, 22, 0))
             b = np.clip(cerca * 0.9 + lejos2 * 1.6, 0, 255)
@@ -201,5 +223,60 @@ def main(src, n, vista=None):
         fondo.convert('RGB').save(vista)
 
 
+def animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W):
+    # destellos (puntitos que brillan más que lo de alrededor): cada uno late a su ritmo
+    lumi = mx.astype(np.float32)
+    tope = lumi - ndimage.grey_opening(lumi, size=(9, 9))
+    tope = np.clip((tope - 35) / 120.0, 0, 1) * (alpha > 0.05)
+    lab, nb = ndimage.label(tope > 0.05)
+    # solo titilan los puntitos (no los reflejos largos del palo, que se veían como bloques)
+    tam = ndimage.sum(np.ones_like(lab), lab, range(1, nb + 1))
+    chico = np.concatenate([[False], tam <= 70])
+    lab = np.where(chico[lab], lab, 0); tope = tope * (lab > 0)
+    rng = np.random.default_rng(32)
+    fase = rng.uniform(0, 2 * math.pi, nb + 1)
+    vel = rng.choice([1, 2], nb + 1)
+    # la cinta y los adornos de plata de afuera: por ahí corre la luz
+    plata = ((sat < 0.22) & (mx > 120) & ~dentro).astype(np.float32)
+    capa_luz = ndimage.gaussian_filter(plata, 1.0)
+    cand_y, cand_x = np.where((lejos > 8) & (lejos < 70) & (yy[:, None] > ytop + 60) & (yy[:, None] < ybot - 40))
+    pick = rng.integers(0, len(cand_y), 70)
+    estrellas = [(cand_x[i], cand_y[i], rng.uniform(0, 1), rng.uniform(3, 7)) for i in pick]
+
+    def estrella(img, x, y, tam, fuerza):
+        r = int(tam * 3) + 2
+        ys0, ys1, xs0, xs1 = max(0, y - r), min(H, y + r + 1), max(0, x - r), min(W, x + r + 1)
+        yy2, xx2 = np.mgrid[ys0:ys1, xs0:xs1]
+        dx, dy = np.abs(xx2 - x) + 0.5, np.abs(yy2 - y) + 0.5
+        v = np.exp(-(dx * dy) / (tam * 0.6)) * np.exp(-(dx + dy) / (tam * 2.2)) + np.exp(-(dx ** 2 + dy ** 2) / (tam * 0.9))
+        img[ys0:ys1, xs0:xs1] = np.maximum(img[ys0:ys1, xs0:xs1], np.clip(v, 0, 1) * fuerza)
+    pre = np.dstack([col * alpha[..., None], alpha])
+    frames = []
+    largo = (ybot - ytop) + 400
+    for k in range(CUADROS):
+        t = k / CUADROS
+        f = 0.5 + 0.5 * np.sin(fase + vel * 2 * math.pi * t)
+        late = (0.15 + 1.35 * f ** 2)[lab] * (lab > 0)
+        out = pre[..., :3].copy()
+        sube = np.maximum(late - 1, 0) + np.minimum(late - 1, 0) * dentro   # afuera solo sube; si baja, baja la transparencia
+        out += sube[..., None] * (tope[..., None] * pre[..., :3]) * (lab > 0)[..., None]
+        py = ybot + 200 - t * largo                     # la luz corre por la cinta de la cola a la punta
+        ola = np.exp(-((yy - py) / 80.0) ** 2)[:, None]
+        out += capa_luz[..., None] * ola[..., None] * np.array([255, 250, 255]) * 0.55
+        st = np.zeros((H, W), np.float32)
+        for (x, y, f0, tam) in estrellas:
+            u = (f0 + t) % 1.0
+            if u < 0.45:
+                estrella(st, int(x), int(y), tam, math.sin(u / 0.45 * math.pi))
+        out += np.stack([st * 245, st * 245, st * 255], -1)
+        a_k = pre[..., 3] * np.clip(1 + np.minimum(late - 1, 0) * tope * (~dentro), 0, 1)
+        aout = np.clip(np.maximum(a_k, st), 0, 1)
+        out = np.clip(out, 0, 255)
+        outc = np.where((aout > 0.01)[..., None], out / np.maximum(aout, 0.01)[..., None], 0)
+        frames.append((np.clip(outc, 0, 255), aout))
+    return frames
+
+
 if __name__ == '__main__':
-    main(sys.argv[1], int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None)
+    main(sys.argv[1], int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None,
+         sys.argv[4] if len(sys.argv) > 4 else 'fuego', int(sys.argv[5]) if len(sys.argv) > 5 else 70)
