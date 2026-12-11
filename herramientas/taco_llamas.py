@@ -18,11 +18,13 @@
 #    palo las grietas de lava casi no se mueven (solo laten), para no deformar la piedra.
 #  - Chispas que salen del fuego, suben y se apagan.
 #  - Se guarda también el resplandor para la vista previa (taco_tN_brillo.webp).
-# Uso: python3 herramientas/taco_llamas.py imagen.jpg N [vista.png] [modo] [fin] [orilla]
+# Uso: python3 herramientas/taco_llamas.py imagen.jpg N [vista.png] [modo] [fin] [orilla] [lleno] [aura]
 #   modo = fuego (llamas que se mueven, taco del Retador) o brillo (cinta y destellos de plata que brillan, taco de
 #          la Corona V): los destellos titilan cada uno a su ritmo, una luz corre por la cinta de la cola a la punta y
 #          aparecen estrellitas de 4 puntas alrededor.
 #   orilla = negro (normal) o salto (cuando el fondo alrededor del taco no es negro sino bruma de color, Corona III)
+#   aura = (opcional, 8.º) color del fuego radiante que rodea el taco: morado (Corona III, pedido del dueño: «un fuego
+#          morado radiante que lo rodea que se note más»)
 #   fin  = cuántas filas del final se recortan por su forma (70 normal; 150 si el mango lleva una corona que sobresale)
 import sys
 import math
@@ -32,8 +34,9 @@ from scipy import ndimage
 
 CUADROS = 8
 LLENO = 0.8   # qué tan llena de brillo tiene que estar una pieza para ser cinta sólida (1.1 = ninguna)
+AURA = None   # color del fuego radiante alrededor del taco (por ejemplo 'morado'); None = sin aura
 ORILLA = 'negro'   # 'negro': la orilla es donde termina el fondo negro; 'salto': el salto de brillo (fondo con bruma)
-LEJOS = 95
+LEJOS = 95   # (con aura el recorte de la tira se agranda solo)
 
 
 def main(src, n, vista=None, modo='fuego', FIN=70):
@@ -234,6 +237,9 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
         outc = np.where((aout > 0.01)[..., None], out / np.maximum(aout, 0.01)[..., None], 0)
         frames.append((np.clip(outc, 0, 255), aout))
 
+    if AURA:
+        frames = poner_aura(frames, dentro, yy, ytop, ybot, H, W, AURA)
+
     # --- a la tira del juego: punta a la izquierda, 2048 x 256 ---
     bx0 = int(max(0, np.floor(L[ypalo:ybot].min() - LEJOS))); bx1 = int(min(W, np.ceil(R[ypalo:ybot].max() + LEJOS)))
     caja = (bx0, max(0, ytop - 10), bx1, min(H, ybot + 10))
@@ -251,6 +257,8 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
             # resplandor para la vista previa: solo lo naranja, difuminado cerca y lejos
             arr = np.asarray(tira).astype(np.float32)
             fu = ((arr[..., 0] > 120) & (arr[..., 0] > arr[..., 1] * 1.2) & (arr[..., 3] > 40)) if modo == 'fuego' else ((arr[..., :3].min(2) > 175) & (arr[..., 3] > 60))
+            if AURA:   # el resplandor de la vista previa también lleva el color del aura
+                fu = fu | ((arr[..., 3] > 50) & (arr[..., 2] > arr[..., 1] + 40) & (arr[..., 0] > arr[..., 1] + 20))
             g = np.zeros_like(arr); g[fu] = arr[fu]; g[..., 3] = fu * 255.0
             cerca = ndimage.gaussian_filter(g, (6, 6, 0)); lejos2 = ndimage.gaussian_filter(g, (22, 22, 0))
             b = np.clip(cerca * 0.9 + lejos2 * 1.6, 0, 255)
@@ -264,6 +272,55 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
         for k, p in enumerate(paths):
             fondo.alpha_composite(Image.open(p).convert('RGBA'), (0, 256 * k))
         fondo.convert('RGB').save(vista)
+
+
+AURAS = {   # núcleo (pegado al taco), medio y orilla de afuera
+    'morado': ((232, 170, 255), (165, 60, 255), (86, 12, 175)),
+}
+
+
+_r = np.random.default_rng(5)
+ONDAS = [(_r.uniform(4.5, 12), _r.choice([-1, 1]) * _r.uniform(10, 40), int(_r.integers(1, 4)), _r.uniform(0, 6.3), _r.uniform(0.5, 1.0)) for _ in range(5)] + \
+        [(_r.uniform(18, 30), _r.choice([-1, 1]) * _r.uniform(20, 40), 1, _r.uniform(0, 6.3), 0.8)]
+
+
+def poner_aura(frames, dentro, yy, ytop, ybot, H, W, color):
+    # Fuego radiante alrededor del taco, DETRÁS de él: lenguas que suben hacia la punta, laten y dan la vuelta sin salto.
+    nucleo, medio, fuera = [np.array(c, np.float32) for c in AURAS[color]]
+    cuerpo = ndimage.binary_closing(dentro, np.ones((5, 5)))
+    d = ndimage.distance_transform_edt(~cuerpo).astype(np.float32)
+    Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+    lejos_y = np.clip(np.minimum(yy - ytop, ybot - yy) / 40.0, 0, 1)[:, None]   # se apaga en la punta y en el final
+    out = []
+    for k, (c3, al) in enumerate(frames):
+        f = 2 * math.pi * k / len(frames)
+        # largo de las lenguas: cambia a lo largo del taco y con el tiempo (suben hacia la punta = y menor)
+        # la lengua se inclina hacia la punta: el ruido se lee más arriba mientras más lejos del taco (Y + 1.2·d)
+        Ys = Y + 1.2 * d
+        # suma de ondas con largos distintos (no se repite parejo como serrucho); en el tiempo, múltiplos enteros de la
+        # vuelta, así el último cuadro empalma con el primero
+        n = np.zeros_like(Y)
+        for (ly, lx, m, ph, w) in ONDAS:
+            n += w * np.sin(Ys / ly + X / lx + m * f + ph)
+        n = 0.5 + 0.5 * n / sum(o[4] for o in ONDAS)
+        largo = 8 + 72 * np.clip(n, 0, 1) ** 2.2
+        t = np.clip(1 - d / np.maximum(largo, 1), 0, 1)               # 1 pegado al taco, 0 en la punta de la lengua
+        t = ndimage.gaussian_filter(t, 1.3)                            # orillas suaves
+        glow = np.exp(-d / 26.0) * 0.5                                 # resplandor parejo cerca del taco
+        inten = np.clip(t ** 1.3 + glow * (0.8 + 0.2 * np.sin(f)), 0, 1) * lejos_y
+        inten[cuerpo] = 1.0
+        # color: blanco lila en el centro, morado vivo, morado oscuro en la orilla
+        u = np.clip(inten, 0, 1)[..., None]
+        # el color va del morado de afuera al núcleo claro; afuera NO se oscurece: se desvanece (transparencia)
+        colr = np.where(u > 0.7, medio + (nucleo - medio) * ((u - 0.7) / 0.3), fuera * 0.35 + medio * 0.65 + (medio - (fuera * 0.35 + medio * 0.65)) * (u / 0.7))
+        aa = np.clip(inten * 1.3, 0, 1) ** 1.25 * 0.95
+        aa[cuerpo] = 0.92
+        # el taco (lo que ya había) encima del aura
+        a1 = al[..., None]; a2 = aa[..., None]
+        ao = a1 + a2 * (1 - a1)
+        co = np.where(ao > 0.01, (c3 * a1 + colr * a2 * (1 - a1)) / np.maximum(ao, 0.01), 0)
+        out.append((np.clip(co, 0, 255), ao[..., 0]))
+    return out
 
 
 def animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W, cinta_cuerpo):
@@ -326,5 +383,7 @@ if __name__ == '__main__':
         ORILLA = sys.argv[6]
     if len(sys.argv) > 7:
         LLENO = float(sys.argv[7])
+    if len(sys.argv) > 8 and sys.argv[8] != '-':
+        AURA = sys.argv[8]
     main(sys.argv[1], int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None,
          sys.argv[4] if len(sys.argv) > 4 else 'fuego', int(sys.argv[5]) if len(sys.argv) > 5 else 70)
