@@ -13,7 +13,7 @@ const GOOGLE_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
 // Esas cuentas tienen todo abierto: todas las mesas, tacos y marcos sin pagar, y el modo prueba de rango.
 const DUENOS = new Set((process.env.DUENOS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean));
 const esDueno = j => !!(j && j.correo && DUENOS.has(String(j.correo).toLowerCase()));
-const TODO = () => [...Object.keys(CATALOGO), ...[2, 3, 4, 5, 6].flatMap(n => ['mesa:' + n, 'taco:' + n]), ...Object.values(PREMIOS_INV).filter(o => !o.startsWith('monedas:'))];
+const TODO = () => [...Object.keys(CATALOGO), ...[2, 3, 4, 5, 6].flatMap(n => ['mesa:' + n, 'taco:' + n]), ...Object.values(PREMIOS_INV).filter(o => !o.startsWith('monedas:') && !o.startsWith('tiempo:'))];
 const db = new Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
 let dbOk = false;
 
@@ -69,6 +69,8 @@ async function prepararDB() {
         amigo bigint not null references jugadores(id) on delete cascade,
         creado timestamptz not null default now(),
         primary key (jugador, amigo))`);
+      // 11 dic 2026: cosas por tiempo (premios de 10 días): vence = cuándo se acaba; null = para siempre
+      await db.query('alter table cosas add column if not exists vence timestamptz');
       // 11 dic 2026: evento «Invita y gana». Cada persona que entra por el enlace de un jugador (…/?r=CÓDIGO) cuenta una vez:
       // un celular (huella al azar que guarda el celular) y una conexión (ip, guardada solo como huella) por cada jugador.
       await db.query(`create table if not exists invitaciones(
@@ -164,6 +166,16 @@ async function darPremiosInv(id, n) {
         const r = await cx.query('insert into cosas(jugador,objeto,precio) values($1,$2,0) on conflict do nothing', [id, 'premio_inv:' + i]);
         if (r.rowCount) { saldo = await mover(cx, id, cant, 'premio invita y gana ' + (Number(i) + 1)); dadas += cant; }
       });
+    } else if (obj.startsWith('tiempo:')) {
+      // «tiempo:taco:24:10» = el taco 24 por 10 días, una sola vez (marca premio_inv:N). Si ya lo tenía para
+      // siempre (comprado) no se toca; si lo tenía vencido, vuelve a tenerlo 10 días.
+      const [, tipo, val, dias] = obj.split(':'), cosa = tipo + ':' + val;
+      await enTransaccion(async cx => {
+        const r = await cx.query('insert into cosas(jugador,objeto,precio) values($1,$2,0) on conflict do nothing', [id, 'premio_inv:' + i]);
+        if (!r.rowCount) return;
+        await cx.query(`insert into cosas(jugador,objeto,precio,vence) values($1,$2,0,now()+($3||' days')::interval)
+          on conflict (jugador,objeto) do update set vence=excluded.vence where cosas.vence is not null`, [id, cosa, String(Number(dias))]);
+      });
     } else await db.query('insert into cosas(jugador,objeto,precio) values($1,$2,0) on conflict do nothing', [id, obj]);
   }
   return { monedas: dadas, saldo };
@@ -173,11 +185,12 @@ async function yoDe(j) {
   const inv = await contarInvitados(j.id);
   const pr = await darPremiosInv(j.id, inv);   // por si llegó a una casilla antes de que existiera el premio
   if (pr.saldo !== null) j.monedas = pr.saldo;
-  const c = await db.query('select objeto from cosas where jugador=$1', [j.id]);
+  const c = await db.query('select objeto, vence from cosas where jugador=$1 and (vence is null or vence>now())', [j.id]);
+  const vence = {}; for (const x of c.rows) if (x.vence) vence[x.objeto] = new Date(x.vence).getTime();
   const dueno = esDueno(j);
   return {
     id: j.id, nombre: j.nombre, foto: j.foto, codigo: j.codigo, monedas: Number(j.monedas), dueno, invitados: inv,
-    cosas: dueno ? [...new Set([...c.rows.map(x => x.objeto), ...TODO()])] : c.rows.map(x => x.objeto), mesa: j.mesa, taco: j.taco, marco: j.marco, progreso: j.progreso
+    cosas: dueno ? [...new Set([...c.rows.map(x => x.objeto), ...TODO()])] : c.rows.map(x => x.objeto), mesa: j.mesa, taco: j.taco, marco: j.marco, progreso: j.progreso, vence
   };
 }
 // mueve monedas dentro de una transacción y lo anota en el cuaderno (movimientos)
@@ -271,10 +284,12 @@ const RUTAS = {
     if (esDueno(j)) return { monedas: Number(j.monedas), objeto: obj };   // el dueño ya lo tiene todo, sin pagar
     const r = await enTransaccion(async cx => {
       const yo = (await cx.query('select monedas from jugadores where id=$1 for update', [j.id])).rows[0];
+      // si la tenía por tiempo (premio) y se venció, se borra para poder comprarla; si todavía le queda, ya la tiene
+      await cx.query('delete from cosas where jugador=$1 and objeto=$2 and vence is not null and vence<=now()', [j.id, obj]);
       const ya = (await cx.query('select 1 from cosas where jugador=$1 and objeto=$2', [j.id, obj])).rowCount;
       if (ya) throw Object.assign(new Error('Ya lo tienes'), { codigo: 400 });
       if (Number(yo.monedas) < item.precio) throw Object.assign(new Error('No te alcanzan las monedas'), { codigo: 400 });
-      await cx.query('insert into cosas(jugador,objeto,precio) values($1,$2,$3)', [j.id, obj, item.precio]);
+      await cx.query('insert into cosas(jugador,objeto,precio) values($1,$2,$3) on conflict (jugador,objeto) do update set vence=null, precio=excluded.precio', [j.id, obj, item.precio]);
       return mover(cx, j.id, -item.precio, 'compra ' + obj);
     });
     return { monedas: r, objeto: obj };
@@ -286,7 +301,7 @@ const RUTAS = {
     const corona = (tipo === 'mesa' || tipo === 'taco') && +val >= 2 && +val <= 6;
     if (!['mesa', 'taco', 'marco'].includes(tipo)) throw Object.assign(new Error('Tipo desconocido'), { codigo: 400 });
     if (!GRATIS.has(obj) && !corona && !esDueno(j)) {
-      const tiene = (await db.query('select 1 from cosas where jugador=$1 and objeto=$2', [j.id, obj])).rowCount;
+      const tiene = (await db.query('select 1 from cosas where jugador=$1 and objeto=$2 and (vence is null or vence>now())', [j.id, obj])).rowCount;
       if (!tiene) throw Object.assign(new Error('Primero tienes que comprarlo'), { codigo: 403 });
     }
     const col = tipo === 'marco' ? 'marco' : tipo;

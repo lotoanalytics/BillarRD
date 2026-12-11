@@ -3510,9 +3510,9 @@ function tiendaGrid(t){const g=$('tgrid'),n=$('tnote');
 function cosasGrid(c){
   if(c==='f'){$('cgrid').innerHTML=[{id:'',n:'Sencillo'},...PMARCOS.filter(x=>esMio('marco:'+x.id))].map(x=>pmSlot(x,!x.id?'De todos · toca para usar':x.premio!=null?'Premio · toca para usar':'De la tienda · toca para usar')).join('');$('cgrid').onclick=e=>{const y=e.target.closest('[data-pm]');if(!y)return;usePMarco(y.dataset.pm);cosasGrid('f')};return}
   const ks=allowedThemes();
-  if(c==='t'){$('cgrid').innerHTML=allowedTacos().map(k=>tacoSlot(k,k===0?'De todos · toca para usar':TACO_TEMP.includes(k)?'Regalo de la temporada · toca para usar':TACO_PREMIO[k]!=null?'Premio · toca para usar':STORE_T.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
+  if(c==='t'){$('cgrid').innerHTML=allowedTacos().map(k=>tacoSlot(k,quedan('taco:'+k)||(k===0?'De todos · toca para usar':TACO_TEMP.includes(k)?'Regalo de la temporada · toca para usar':TACO_PREMIO[k]!=null?'Premio · toca para usar':STORE_T.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar'))).join('');
     $('cgrid').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;verTaco(+x.dataset.c,()=>cosasGrid('t'))};return}
-  $('cgrid').innerHTML=ks.map(k=>tableSlot(k,k===22?'De todos · toca para usar':MESA_PREMIO[k]!=null?'Premio · toca para usar':STORE.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar')).join('');
+  $('cgrid').innerHTML=ks.map(k=>tableSlot(k,quedan('mesa:'+k)||(k===22?'De todos · toca para usar':MESA_PREMIO[k]!=null?'Premio · toca para usar':STORE.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar'))).join('');
   $('cgrid').onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>cosasGrid('m'))}}
 document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PANELS[b.dataset.p];$('mlist').hidden=true;$('mpanel').hidden=false;$('mdraw').classList.add('enp');$('mptitle').textContent=t;$('mpbody').innerHTML=f();
   if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
@@ -3562,8 +3562,10 @@ function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'|
   if(t==='mesa'&&MESA_PREMIO[+v]!=null&&CUENTA.yo&&(CUENTA.yo.invitados||0)>=META_INV[MESA_PREMIO[+v]])return true;
   if(t==='taco'&&TACO_PREMIO[+v]!=null&&CUENTA.yo&&(CUENTA.yo.invitados||0)>=META_INV[TACO_PREMIO[+v]])return true;
   if(t==='marco'){const pm=PMARCOS.find(x=>x.id===v);if(pm&&pm.premio!=null&&CUENTA.yo&&(CUENTA.yo.invitados||0)>=META_INV[pm.premio])return true}
+  const vz=CUENTA.yo&&CUENTA.yo.vence&&CUENTA.yo.vence[obj];if(vz&&vz<Date.now())return false;   // premio por tiempo vencido
   return !!(CUENTA.yo&&CUENTA.yo.cosas.includes(obj))}
-const etiTienda=obj=>esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:'Precio cargando…';
+function quedan(obj){if(esDueno())return '';const vz=CUENTA.yo&&CUENTA.yo.vence&&CUENTA.yo.vence[obj];if(!vz)return '';const d=Math.ceil((vz-Date.now())/864e5);return d<=0?'':d===1?'Premio · te queda 1 día':'Premio · te quedan '+d+' días'}
+const etiTienda=obj=>quedan(obj)||(esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:'Precio cargando…');
 // lo que te toca: pasa los datos del servidor al juego
 function aplicarCuenta(yo){CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;saveStats();
   NAME=yo.nombre||NAME;try{localStorage.setItem('billar_nombre',NAME)}catch(_){}
@@ -3608,7 +3610,7 @@ function cargarGoogle(){if(gisListo)return gisListo;gisListo=new Promise(async(o
    en el servidor (POST /api/invitacion: un celular y una conexión por jugador; el dueño del enlace no cuenta). La barra tiene
    8 casillas (META = cuántos amigos hacen falta para cada una); los premios los dice el dueño después (PREMIO_INV). */
 const SITIO_JUEGO='https://billarrd.baseballanalytics.workers.dev';
-const META_INV=[1,2,3,5,7,10,15,20],PREMIO_INV=['500 monedas','','1000 monedas','','','Marco Amistad','Taco Amistad','Mesa Amistad'],IMG_INV=['img/inv_premio_500.svg','','img/inv_premio_1000.svg','','','img/inv_premio_amistad.jpg','img/inv_premio_taco_amistad.jpg','img/inv_premio_mesa_amistad.jpg'];
+const META_INV=[1,2,3,5,7,10,15,20],DIAS_INV=[0,0,0,10,10,0,0,0],PREMIO_INV=['500 monedas','','1000 monedas','Taco Calavera','Mesa Dragón','Marco Amistad','Taco Amistad','Mesa Amistad'],IMG_INV=['img/inv_premio_500.svg','','img/inv_premio_1000.svg','img/inv_premio_calavera.jpg','img/inv_premio_dragon.jpg','img/inv_premio_amistad.jpg','img/inv_premio_taco_amistad.jpg','img/inv_premio_mesa_amistad.jpg'];
 // Código QR (11 dic 2026): genera el QR de un texto, modo bytes, corrección M, versiones 1 a 6 (hasta ~106 letras).
 // Hecho a mano (sin librería) siguiendo la norma ISO 18004; se revisa leyendo el QR con un lector real (OpenCV).
 function qrMatriz(texto){
@@ -3667,7 +3669,7 @@ function pintarPase(n){n=Number(n)||0;$('ivn').textContent=n;$('ivnt').textConte
   $('ivfill').style.width=(llenas===0?0:Math.min(1,(llenas-1+(llenas>=8?0:trozo))/7))*100+'%';
   const chis=k=>[[-7,6],[50,8],[50,34],[-7,32]].slice(0,k).map(([x,y],j)=>`<i class="chis" style="left:${x}px;top:${y}px;animation-delay:${j*.5}s"></i>`).join('');
   $('ivcas').innerHTML=META_INV.map((m,i)=>{const ok=n>=m,sig=i===llenas,esp=/\.jpg$/.test(IMG_INV[i]||''),mon=/\.svg$/.test(IMG_INV[i]||'')&&!!IMG_INV[i];   // esp = premio permanente (imagen jpg); mon = monedas
-    return `<div class="ivc${ok?' ok':''}${sig?' sig':''}${esp?' conimg esp':''}${mon?' mon':''}" style="--i:${i}"><span class="caja"><span class="cj"><img alt="" src="${IMG_INV[i]||'img/ev_regalo.svg'}"></span>${sig?'<b class="esb">¡SIGUIENTE!</b>':esp&&!ok?'<b class="esb">PERMANENTE</b>':''}${ok?'<b class="ok1">✓</b>':''}${chis(sig?4:esp?2:0)}</span><small>${m} ${m===1?'amigo':'amigos'}</small><em>${PREMIO_INV[i]||'Premio'}</em></div>`}).join('');
+    return `<div class="ivc${ok?' ok':''}${sig?' sig':''}${esp?' conimg esp':''}${mon?' mon':''}" style="--i:${i}"><span class="caja"><span class="cj"><img alt="" src="${IMG_INV[i]||'img/ev_regalo.svg'}"></span>${sig?'<b class="esb">¡SIGUIENTE!</b>':esp&&!ok?'<b class="esb">'+(DIAS_INV[i]?DIAS_INV[i]+' DÍAS':'PERMANENTE')+'</b>':''}${ok?'<b class="ok1">✓</b>':''}${chis(sig?4:esp?2:0)}</span><small>${m} ${m===1?'amigo':'amigos'}</small><em>${PREMIO_INV[i]||'Premio'}</em></div>`}).join('');
   const fal=llenas<8?META_INV[llenas]-n:0;$('ivanimo').textContent=llenas>=8?'¡Ganaste todos los premios!':n===0?'¡Invita a tu primer amigo y gana '+(PREMIO_INV[0]||'el primer premio')+'!':`¡Te ${fal===1?'falta 1 amigo':'faltan '+fal+' amigos'} para el próximo premio!`}
 function dibujarQR(txt){const c=$('ivqrc'),x=c.getContext('2d'),M=qrMatriz(txt),n=M.length,t=Math.floor(c.width/(n+2)),o=Math.floor((c.width-t*n)/2);
   x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#0a1430';for(let y=0;y<n;y++)for(let i=0;i<n;i++)if(M[y][i])x.fillRect(o+i*t,o+y*t,t,t)}
