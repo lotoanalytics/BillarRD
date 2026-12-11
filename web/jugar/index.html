@@ -3608,7 +3608,7 @@ function cargarGoogle(){if(gisListo)return gisListo;gisListo=new Promise(async(o
    en el servidor (POST /api/invitacion: un celular y una conexión por jugador; el dueño del enlace no cuenta). La barra tiene
    8 casillas (META = cuántos amigos hacen falta para cada una); los premios los dice el dueño después (PREMIO_INV). */
 const SITIO_JUEGO='https://billarrd.baseballanalytics.workers.dev';
-const META_INV=[1,2,3,5,7,10,15,20],PREMIO_INV=['500 monedas','','','','','Marco Amistad','Taco Amistad','Mesa Amistad'],IMG_INV=['img/inv_premio_500.svg','','','','','img/inv_premio_amistad.jpg','img/inv_premio_taco_amistad.jpg','img/inv_premio_mesa_amistad.jpg'];
+const META_INV=[1,2,3,5,7,10,15,20],PREMIO_INV=['500 monedas','','1000 monedas','','','Marco Amistad','Taco Amistad','Mesa Amistad'],IMG_INV=['img/inv_premio_500.svg','','img/inv_premio_1000.svg','','','img/inv_premio_amistad.jpg','img/inv_premio_taco_amistad.jpg','img/inv_premio_mesa_amistad.jpg'];
 // Código QR (11 dic 2026): genera el QR de un texto, modo bytes, corrección M, versiones 1 a 6 (hasta ~106 letras).
 // Hecho a mano (sin librería) siguiendo la norma ISO 18004; se revisa leyendo el QR con un lector real (OpenCV).
 function qrMatriz(texto){
