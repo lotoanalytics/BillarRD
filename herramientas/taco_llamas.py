@@ -18,10 +18,11 @@
 #    palo las grietas de lava casi no se mueven (solo laten), para no deformar la piedra.
 #  - Chispas que salen del fuego, suben y se apagan.
 #  - Se guarda también el resplandor para la vista previa (taco_tN_brillo.webp).
-# Uso: python3 herramientas/taco_llamas.py imagen.jpg N [vista.png] [modo] [fin]
+# Uso: python3 herramientas/taco_llamas.py imagen.jpg N [vista.png] [modo] [fin] [orilla]
 #   modo = fuego (llamas que se mueven, taco del Retador) o brillo (cinta y destellos de plata que brillan, taco de
 #          la Corona V): los destellos titilan cada uno a su ritmo, una luz corre por la cinta de la cola a la punta y
 #          aparecen estrellitas de 4 puntas alrededor.
+#   orilla = negro (normal) o salto (cuando el fondo alrededor del taco no es negro sino bruma de color, Corona III)
 #   fin  = cuántas filas del final se recortan por su forma (70 normal; 150 si el mango lleva una corona que sobresale)
 import sys
 import math
@@ -30,6 +31,8 @@ from PIL import Image
 from scipy import ndimage
 
 CUADROS = 8
+LLENO = 0.8   # qué tan llena de brillo tiene que estar una pieza para ser cinta sólida (1.1 = ninguna)
+ORILLA = 'negro'   # 'negro': la orilla es donde termina el fondo negro; 'salto': el salto de brillo (fondo con bruma)
 LEJOS = 95
 
 
@@ -85,6 +88,20 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
             ok = np.abs(p[:, 1] - np.polyval(c, p[:, 0])) < 1.5
         print('  recta', np.round(c, 4), 'puntos buenos', int(ok.sum()), 'de', len(p))
         return c
+    if ORILLA == 'salto':
+        # fondo con bruma (no negro): la orilla es el salto de brillo más fuerte cerca de donde la pone el molde de los
+        # tacos de temporada (imagen de 512 de ancho: izquierda 242.3 − 0.0102·y, derecha 268.4 + 0.0102·y)
+        sm = ndimage.gaussian_filter1d(mx, 1.0, axis=1); gx = np.gradient(sm, axis=1)
+        Lp, Rp = [], []
+        for y in range(ypalo, ybot - 60):
+            k = W / 512.0
+            gl, gr = (242.3 - 0.0102 * y) * k, (268.4 + 0.0102 * y) * k
+            xs = np.arange(int(gl) - 6, int(gl) + 7); i = int(np.argmax(gx[y, xs]))
+            if gx[y, xs[i]] > 8:
+                Lp.append((y, xs[i]))
+            xs = np.arange(int(gr) - 6, int(gr) + 7); i = int(np.argmin(gx[y, xs]))
+            if gx[y, xs[i]] < -8:
+                Rp.append((y, xs[i]))
     cl, cr = recta(Lp), recta(Rp)
     L = np.polyval(cl, yy); R = np.polyval(cr, yy)
 
@@ -145,7 +162,10 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
         lab_c, nc = ndimage.label(cinta)
         if nc:
             tam = ndimage.sum(np.ones_like(lab_c), lab_c, range(1, nc + 1))
-            grande = np.isin(lab_c, np.where(tam > 1500)[0] + 1)
+            # cinta de verdad: casi toda brillante; una nube de polvo tupida tiene muchos huecos oscuros entre puntitos
+            lleno = ndimage.mean((mx > 75).astype(np.float32), lab_c, range(1, nc + 1))
+            grande = np.isin(lab_c, np.where((tam > 1500) & (lleno > LLENO))[0] + 1)
+            print('  cintas', int(((tam > 1500) & (lleno > LLENO)).sum()), ' nubes de polvo (quedan como luz)', int(((tam > 1500) & (lleno <= LLENO)).sum()))
             grande = ndimage.binary_opening(grande, np.ones((3, 3)))
             # solo el cuerpo de la cinta (sin los rayos finos de las estrellas pegadas, que son luz) va sólido
             grande = ndimage.binary_dilation(ndimage.binary_erosion(grande, iterations=3), iterations=2)
@@ -153,7 +173,8 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
             a_cinta = ndimage.gaussian_filter(grande.astype(np.float32), 0.8)
             # lo suelto (destellos, polvo de brillo) es LUZ: transparencia según el brillo y color aclarado, así sobre
             # la mesa se ve como brillo blanco y no como mancha gris
-            a_fuera = np.maximum(np.clip(mx / 170.0, 0, 1), a_cinta)
+            # (la bruma muy tenue del fondo, brillo < 28, no se guarda: sobre el verde de la mesa se veía como mancha)
+            a_fuera = np.maximum(np.clip((mx - 28) / 160.0, 0, 1), a_cinta)
     lejos = ndimage.distance_transform_edt(~(a_palo > 0.5))
     a_fuera *= np.clip((LEJOS - lejos) / 10.0, 0, 1)
     alpha = np.maximum(a_palo, a_fuera)
@@ -301,5 +322,9 @@ def animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W, c
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 6:
+        ORILLA = sys.argv[6]
+    if len(sys.argv) > 7:
+        LLENO = float(sys.argv[7])
     main(sys.argv[1], int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None,
          sys.argv[4] if len(sys.argv) > 4 else 'fuego', int(sys.argv[5]) if len(sys.argv) > 5 else 70)
