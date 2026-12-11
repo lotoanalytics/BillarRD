@@ -31,7 +31,7 @@ for (const x of MARCOS) CATALOGO['marco:' + x.id] = { tipo: 'marco', n: x.n, pre
 
 // 11 dic 2026: premios del evento «Invita y gana» (no se venden). META = amigos que hacen falta para cada casilla (igual que en el juego).
 const META_INV = [1, 2, 3, 5, 7, 10, 15, 20];
-const PREMIOS_INV = { 5: 'marco:amistad', 6: 'taco:26', 7: 'mesa:27' };   // casillas 6, 7 y 8 (10, 15 y 20 amigos): Marco, Taco y Mesa Amistad
+const PREMIOS_INV = { 0: 'monedas:500', 5: 'marco:amistad', 6: 'taco:26', 7: 'mesa:27' };   // casilla 1 (1 amigo): 500 monedas (11 dic 2026)   // casillas 6, 7 y 8 (10, 15 y 20 amigos): Marco, Taco y Mesa Amistad
 
 // gratis para todos
 const GRATIS = new Set(['mesa:0', 'mesa:22', 'taco:0', 'marco:']);   // 22 = Clásica Pro (10 dic 2026)
