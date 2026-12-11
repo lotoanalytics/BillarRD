@@ -466,6 +466,16 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .ht{position:absolute;left:0;right:0;bottom:0;padding:44px 14px 22px;text-align:center;background:linear-gradient(transparent,#000c 55%)}
 .ht b{display:block;font:900 clamp(17px,5vw,24px)/1.1 system-ui,sans-serif;color:var(--g);text-shadow:0 2px 6px #000,0 0 12px var(--g)}
 .ht small{display:block;margin-top:6px;font-size:13px;color:#dce6f5}
+/* 11 dic 2026: carrusel 3D de los modos (como el de Baseball Analytics): la del centro grande y al frente, las de los lados
+   más chicas, inclinadas hacia adentro y más oscuras; se desliza con el dedo y siempre da la vuelta. Las posiciones las pone pintarCarrusel. */
+#hcar{display:block!important;position:relative;perspective:1200px;perspective-origin:50% 45%;overflow:visible!important;touch-action:pan-y;scroll-snap-type:none!important;user-select:none;-webkit-user-select:none}
+#hcar .hcard{position:absolute;left:50%;top:2px;height:calc(100% - 20px);max-width:none;aspect-ratio:.56;transform-origin:50% 50%;transition:box-shadow .3s,opacity .2s;will-change:transform;backface-visibility:hidden}
+#hcar .hcard:not(.on){box-shadow:0 8px 24px #000c}
+#hcar .hcard.on{box-shadow:0 0 26px color-mix(in srgb,var(--g) 70%,transparent),0 10px 30px #000c}
+#hcar img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+.hcdots{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);display:flex;gap:7px;z-index:200}
+.hcdots i{width:8px;height:8px;border-radius:5px;background:#ffffff40;transition:width .3s,background .3s;cursor:pointer}
+.hcdots i.on{width:22px;background:#3fa8ff;box-shadow:0 0 8px #3fa8ff}
 .hdots{display:flex;gap:7px;margin:8px 0}
 .hdots i{width:8px;height:8px;border-radius:5px;background:#ffffff40;transition:width .3s,background .3s}
 .hdots i.on{width:22px;background:#ffd23f}
@@ -878,6 +888,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
     <button class="hcard" data-m="maquina" style="--g:#cfd8e6"><img alt="" src="img/modo_maquina.webp"><span class="ht"><b>JUGAR CON LA MÁQUINA</b><small>Práctica libre, escoge la dificultad</small></span></button>
     <button class="hcard" data-m="online" style="--g:#3fa8ff"><span class="hlock" data-need="online"></span><img alt="" src="img/modo_online.webp"><span class="ht"><b>BUSCAR PARTIDA</b><small>Juega en línea contra gente de tu nivel</small></span></button>
     <button class="hcard" data-m="reyes" style="--g:#ffcf4a"><span class="hlock" data-need="reyes"></span><img alt="" src="img/modo_reyes.webp"><span class="ht"><b>MAPA DE REYES</b><small>Reta a los Guardianes de las 32 provincias</small></span></button>
+    <div class="hcdots" id="hcdots"><i data-i="0"></i><i data-i="1"></i><i data-i="2"></i></div>
   </div>
   <div class="hside" id="hside">
     <div class="hsp" id="hsp"><div class="hstabs"><button data-t="a" class="on">AMIGOS</button><button data-t="c">CLAN</button></div>
@@ -3038,12 +3049,36 @@ function drawHome(){window.__name=NAME;try{drawRango()}catch(_){}
   {const hf=$('hfrom'),mp=typeof MYPROV==='string'?MYPROV:'';hf.hidden=!mp;if(mp)hf.textContent='De '+mp;const tp=$('htprov');if(tp)tp.textContent=mp||'Escoge la tuya'}
   const d=+$('diff').value;document.querySelectorAll('#hdiff button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));
 }
-function setHomeMode(i){homeMode=i;hcards.forEach((c,k)=>c.classList.toggle('on',k===i));document.querySelectorAll('#hdots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+function setHomeMode(i){homeMode=i;hcards.forEach((c,k)=>c.classList.toggle('on',k===i));document.querySelectorAll('#hdots i,#hcdots i').forEach((d,k)=>d.classList.toggle('on',k===i));
   $('hdiff').classList.toggle('off',hcards[i].dataset.m!=='maquina')}
-function goCard(i,smooth){i=clamp(i,0,2);const c=hcards[i];hcar.scrollTo({left:c.offsetLeft-(hcar.clientWidth-c.offsetWidth)/2,behavior:smooth?'smooth':'auto'});setHomeMode(i)}
-let hcT=null;hcar.addEventListener('scroll',()=>{const mid=hcar.scrollLeft+hcar.clientWidth/2;let best=0,bd=1e9;
-  hcards.forEach((c,k)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=k}});if(best!==homeMode)setHomeMode(best)},{passive:true});
-hcards.forEach((c,k)=>c.addEventListener('click',()=>{setHomeMode(k);homePlay()}));
+// carrusel 3D que da la vuelta (11 dic 2026). HPOS es la posición (puede ser decimal mientras se arrastra); cada tarjeta se pone
+// según su distancia al centro, entre -1.5 y 1.5 (así la que pasa de un lado al otro va por detrás, apagada).
+let HPOS=0,hAnim=0;const HN=hcards.length,hmod=(a,n)=>((a%n)+n)%n,hdist=k=>hmod(k-HPOS+HN/2,HN)-HN/2;
+function pintarCarrusel(){const w=hcards[0].offsetWidth||200,paso=w*.8;
+  hcards.forEach((c,k)=>{const d=hdist(k),a=Math.abs(d),sg=Math.sign(d),a1=Math.min(a,1),atras=Math.max(0,a-1);
+    const x=sg*paso*(a1-atras*1.6),z=-a1*w*.5-atras*w*.8,ry=-sg*a1*38,sc=1-a1*.17;
+    c.style.transform=`translateX(-50%) translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+    c.style.zIndex=String(100-Math.round(a*30));c.style.opacity=String(Math.max(0,1-atras*2.4));
+    c.style.filter=a>.02?`brightness(${(1-a1*.38).toFixed(2)}) saturate(${(1-a1*.25).toFixed(2)})`:'';c.style.pointerEvents=a>1.2?'none':''});
+  const cur=hmod(Math.round(HPOS),HN);if(cur!==homeMode||!hcards[cur].classList.contains('on'))setHomeMode(cur)}
+function animarCarrusel(dest){cancelAnimationFrame(hAnim);const ini=HPOS,t0=performance.now(),dur=460;
+  const f=now=>{const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,3);HPOS=ini+(dest-ini)*e;pintarCarrusel();if(t<1)hAnim=requestAnimationFrame(f);else{HPOS=dest;pintarCarrusel()}};hAnim=requestAnimationFrame(f)}
+function goCard(i,smooth){const dest=Math.round(HPOS+(hmod(i-HPOS+HN/2,HN)-HN/2));if(smooth)animarCarrusel(dest);else{cancelAnimationFrame(hAnim);HPOS=dest;pintarCarrusel()}}
+let hArr=null,hMovio=false;hcar.addEventListener('dragstart',e=>e.preventDefault());
+hcar.addEventListener('pointerdown',e=>{cancelAnimationFrame(hAnim);const t=performance.now();hArr={x:e.clientX,p:HPOS,id:e.pointerId,lx:e.clientX,lt:t,v:0};hMovio=false});
+hcar.addEventListener('pointermove',e=>{if(!hArr)return;const dx=e.clientX-hArr.x;
+  if(!hMovio){if(Math.abs(dx)<8)return;hMovio=true;try{hcar.setPointerCapture(hArr.id)}catch(_){}}
+  const t=performance.now();hArr.v=(e.clientX-hArr.lx)/Math.max(1,t-hArr.lt);hArr.lx=e.clientX;hArr.lt=t;
+  HPOS=hArr.p-dx/((hcards[0].offsetWidth||200)*.8);pintarCarrusel()});
+const hSoltar=()=>{if(!hArr)return;const v=hArr.v;hArr=null;if(!hMovio)return;
+  // si lo tiró rápido va a la siguiente en esa dirección; si no, a la más cercana
+  let dest=Math.round(HPOS);if(v<-.35)dest=Math.ceil(HPOS-.001);else if(v>.35)dest=Math.floor(HPOS+.001);
+  animarCarrusel(dest)};
+hcar.addEventListener('pointerup',hSoltar);hcar.addEventListener('pointercancel',hSoltar);
+hcards.forEach((c,k)=>c.addEventListener('click',e=>{if(hMovio){hMovio=false;e.preventDefault();return}
+  if(Math.abs(hdist(k))<.5){setHomeMode(k);homePlay()}else goCard(k,true)}));
+document.querySelectorAll('#hcdots i').forEach(d=>d.addEventListener('click',e=>{e.stopPropagation();goCard(+d.dataset.i,true)}));
+addEventListener('resize',()=>pintarCarrusel());requestAnimationFrame(()=>pintarCarrusel());
 document.addEventListener('keydown',e=>{if($('home').hidden)return;if(e.key==='ArrowRight')goCard(homeMode+1,true);if(e.key==='ArrowLeft')goCard(homeMode-1,true)});
 document.querySelectorAll('#hdiff button').forEach(b=>b.onclick=()=>{$('diff').value=b.dataset.d;drawHome()});
 $('hname').addEventListener('change',()=>{NAME=$('hname').value.trim().slice(0,18)||'Jugador';try{localStorage.setItem('billar_nombre',NAME)}catch(_){}drawHome();hud();
