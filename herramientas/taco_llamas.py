@@ -32,7 +32,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-CUADROS = 8
+CUADROS = 8   # (12 para el Rey I: más suave)
 LLENO = 0.8   # qué tan llena de brillo tiene que estar una pieza para ser cinta sólida (1.1 = ninguna)
 BRUMA = 28   # desde qué brillo se guarda lo suelto de afuera (más bajo = se conserva más el efecto de alrededor)
 AURA = None   # color del fuego radiante alrededor del taco (por ejemplo 'morado'); None = sin aura
@@ -281,6 +281,7 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
 AURAS = {   # núcleo (pegado al taco), medio y orilla de afuera
     'morado': ((232, 170, 255), (165, 60, 255), (86, 12, 175)),
     'azul': ((150, 205, 255), (40, 120, 255), (10, 35, 175)),
+    'dorado': ((255, 238, 180), (255, 165, 25), (225, 80, 0)),
 }
 
 
@@ -324,8 +325,58 @@ def poner_aura(frames, dentro, yy, ytop, ybot, H, W, color):
         a1 = al[..., None]; a2 = aa[..., None]
         ao = a1 + a2 * (1 - a1)
         co = np.where(ao > 0.01, (c3 * a1 + colr * a2 * (1 - a1)) / np.maximum(ao, 0.01), 0)
-        out.append((np.clip(co, 0, 255), ao[..., 0]))
+        res = (np.clip(co, 0, 255), ao[..., 0])
+        if color == 'dorado':
+            res = brasas_y_halo(res, frames[k], cuerpo, d, yy, ytop, ybot, H, W, k, len(frames))
+        out.append(res)
     return out
+
+
+_rb = np.random.default_rng(36)
+BRASAS = [(_rb.uniform(0, 1), _rb.uniform(-1, 1), _rb.uniform(0, 1), _rb.uniform(25, 75), _rb.uniform(0.7, 1.6)) for _ in range(170)]
+
+
+def brasas_y_halo(res, orig, cuerpo, d, yy, ytop, ybot, H, W, k, n):
+    # Rey I: (1) halo: la luz de las estelas brilla alrededor como luz de verdad (resplandor suave);
+    # (2) orilla: una línea de luz dorada pegada a la silueta del taco que late;
+    # (3) brasas doradas que salen de la orilla, suben hacia la punta y se apagan.
+    c3, al = res
+    oc, oa = orig
+    f = 2 * math.pi * k / n
+    luz = (oc.max(2) > 150) & (oa > 0.25) & ~cuerpo
+    halo = ndimage.gaussian_filter(luz.astype(np.float32), 5) * 1.6 + ndimage.gaussian_filter(luz.astype(np.float32), 14) * 1.4
+    halo = np.clip(halo, 0, 1) * (0.85 + 0.15 * np.sin(f + yy[:, None] / 90.0))
+    orilla = np.exp(-((d - 1.5) / 2.2) ** 2) * (d > 0) * (0.75 + 0.25 * np.sin(2 * f + yy[:, None] / 40.0))
+    lejos_y = np.clip(np.minimum(yy - ytop, ybot - yy) / 40.0, 0, 1)[:, None]
+    orilla = orilla * lejos_y
+    # brasas: nacen en la orilla (arriba o abajo del taco), suben hacia la punta y se alejan un poco
+    sp = np.zeros((H, W), np.float32)
+    filas = np.where(cuerpo.any(1))[0]
+    y0b, y1b = filas.min() + 30, filas.max() - 30
+    for (p0, lado, f0, alto, tam) in BRASAS:
+        u = (f0 + k / n) % 1.0
+        y = y0b + p0 * (y1b - y0b)
+        fila = cuerpo[int(y)]
+        xs = np.where(fila)[0]
+        if len(xs) == 0:
+            continue
+        x = (xs.max() + 2) if lado > 0 else (xs.min() - 2)
+        px = x + np.sign(lado) * (4 + u * 26 * abs(lado)) + 3 * math.sin(u * 9 + f0 * 7)
+        py = y - u * alto
+        ix, iy = int(round(px)), int(round(py))
+        if 2 <= ix < W - 2 and 2 <= iy < H - 2:
+            sp[iy, ix] += tam * (1 - u) ** 1.3 * min(1, u * 6)
+    sp = np.clip(ndimage.gaussian_filter(sp, 1.4) * 9, 0, 1)
+    sp_g = np.clip(ndimage.gaussian_filter(sp, 4.0) * 3.5, 0, 1)        # brillito alrededor de cada brasa
+    oro = np.array([255, 170, 40], np.float32); claro = np.array([255, 240, 190], np.float32)
+    capas = [(halo * 0.55, oro), (orilla * 0.9, claro), (sp_g * 0.6, oro), (sp, claro)]
+    for (aa, colr) in capas:
+        a2 = aa[..., None]; a1 = al[..., None]
+        # se suma como luz: encima de lo que hay
+        ao = a1 + a2 * (1 - a1)
+        c3 = np.where(ao > 0.01, (c3 * a1 * (1 - a2 * 0.6) + colr * a2) / np.maximum(ao, 0.01), 0)
+        al = ao[..., 0]
+    return (np.clip(c3, 0, 255), al)
 
 
 def animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W, cinta_cuerpo):
@@ -343,7 +394,7 @@ def animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W, c
     vel = rng.choice([1, 2], nb + 1)
     # la cinta y los adornos de plata de afuera: por ahí corre la luz
     # (plata, oro o con piedras: la luz sigue el cuerpo de la cinta)
-    plata = ((sat < 0.22) & (mx > 120) & ~dentro) | cinta_cuerpo
+    plata = ((sat < 0.22) & (mx > 120) & ~dentro) | cinta_cuerpo | ((mx > 140) & ~dentro & (alpha > 0.3))
     capa_luz = ndimage.gaussian_filter(plata.astype(np.float32), 1.0)
     cand_y, cand_x = np.where((lejos > 8) & (lejos < 70) & (yy[:, None] > ytop + 60) & (yy[:, None] < ybot - 40))
     pick = rng.integers(0, len(cand_y), 70)
@@ -392,5 +443,7 @@ if __name__ == '__main__':
         AURA = sys.argv[8]
     if len(sys.argv) > 9:
         BRUMA = float(sys.argv[9])
+    if len(sys.argv) > 10:
+        CUADROS = int(sys.argv[10])
     main(sys.argv[1], int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None,
          sys.argv[4] if len(sys.argv) > 4 else 'fuego', int(sys.argv[5]) if len(sys.argv) > 5 else 70)
