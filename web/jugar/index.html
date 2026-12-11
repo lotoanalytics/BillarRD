@@ -1660,7 +1660,7 @@ function spotNear(b,x,y){
 let pocketSeq=0;const OPP_POCKET=[5,4,3,2,1,0],POCK_NAME=['de arriba a la izquierda','de arriba a la derecha','del medio a la izquierda','del medio a la derecha','de abajo a la izquierda','de abajo a la derecha'];
 // 10 dic 2026 (pedido del dueño, comparado con un video de 8 Ball Pool): fuerza máxima 8 m/s (antes 12) y un freno suave que
 // crece con la velocidad (FRENO): las bolas rápidas bajan de velocidad pronto y las lentas ruedan suave hasta parar.
-const UNIT=.00254,GRAV=9.81/UNIT,MUS=.2,MUR=.012,EBALL=.94,STEPS=12,VMAX_MS=8,FRENO=1.0,CURVA=1.8;
+const UNIT=.00254,GRAV=9.81/UNIT,MUS=.2,MUR=.01,EBALL=.94,STEPS=12,VMAX_MS=8,FRENO=0,CURVA=1.8;   // 11 dic 2026: medido con un video de un torneo real (el lag): rozamiento parejo 0.01 y SIN freno extra (con FRENO 1 las bolas lentas se paraban mucho antes que en la vida real)
 const powerToSpeed=p=>(.15+(VMAX_MS-.15)*Math.pow(clamp(p,0,100)/100,CURVA))/UNIT;
 const speedToPower=v=>100*Math.pow(clamp((v*UNIT-.15)/(VMAX_MS-.15),0,1),1/CURVA);
 // velocidad que le queda a una bola después de recorrer d (desliza, luego rueda con rozamiento y freno) y la que hace falta
@@ -1850,7 +1850,20 @@ function sPocket(){if(!ac||(window.__opt&&!window.__opt.sonido))return;const t=a
   pulse(t+.09,.0007,.22);pulse(t+.16,.0009,.12)}
 
 /* ---------- reglas ---------- */
-function shoot(a,p){
+// 11 dic 2026: el golpe del taco como en un video real. El taco sale de donde estaba jalado, va rápido hacia la blanca
+// (más rápido mientras más fuerte), le pega y sigue de largo unos centímetros por donde estaba la bola (acompañamiento),
+// se queda quieto un momento y se desvanece. El tiro sale en el momento del contacto, igual que antes para la física.
+let GOLPE=null,PALO_AL=1;
+function shoot(a,p){if(GOLPE&&GOLPE.fase==='va')return;
+  const desde=G.turn===0?Math.max(p,(G.pullVisto||0)*100):(G.aiPower||p),dur=55+95*(1-clamp(p,0,100)/100);   // 55 ms el más fuerte, 150 ms el más suave
+  const turno=G.turn;GOLPE={fase:'va',a,p,desde,t0:performance.now(),dur,x:cue.x,y:cue.y,sigue:8+p*.5};G.state='golpe';
+  setTimeout(()=>{if(!GOLPE||GOLPE.a!==a||G.state!=='golpe'||G.turn!==turno)return;GOLPE.fase='sigue';GOLPE.t1=performance.now();shootReal(a,p)},dur)}
+function drawGolpe(now){const g=GOLPE;if(!g)return;let pp,al=1;
+  if(g.fase==='va'){const t=clamp((now-g.t0)/g.dur,0,1);pp=g.desde*(1-t*t)}   // acelera hacia la bola
+  else{const t=(now-g.t1)/1000;if(t>1.05){GOLPE=null;return}const e=1-Math.pow(1-clamp(t/.18,0,1),3);pp=-g.sigue*e/.9;al=t<.6?1:1-(t-.6)/.45}   // sigue de largo, se queda y se va
+  const ox=cue.x,oy=cue.y,oa=G.aim;cue.x=g.x;cue.y=g.y;G.aim=g.a;PALO_AL=clamp(al,0,1);
+  try{drawStick(pp)}finally{cue.x=ox;cue.y=oy;G.aim=oa;PALO_AL=1}}
+function shootReal(a,p){
   if(G.online&&G.turn===0)enLinea.tiro(a,p);
   const sp=powerToSpeed(p),sv=G.turn===0?G.spin:G.online?G.online.spin||{x:0,y:0}:{x:0,y:G.aiSpin||0},top=-sv.y*.5,side=sv.x*.5,k=2.5*top;
   cue.vx=Math.cos(a)*sp;cue.vy=Math.sin(a)*sp;cue.wx=k*cue.vy/R;cue.wy=-k*cue.vx/R;cue.wz=-2.5*side*sp/R;
@@ -1991,7 +2004,7 @@ function monedasVuelan(mo){const sal=$('ovsal'),wal=$('ovwal');if(!sal)return;au
     const dx=(Math.random()-.5)*90,dy=-40-Math.random()*50,an=c.animate([{left:x0+'px',top:y0+'px',transform:'scale(.6)',opacity:0},{left:(x0+dx)+'px',top:(y0+dy)+'px',transform:'scale(1.15)',opacity:1,offset:.35},{left:x1+'px',top:y1+'px',transform:'scale(.7)',opacity:1}],{duration:620,easing:'cubic-bezier(.5,0,.6,1)'});
     an.onfinish=()=>{c.remove();llegan++;sMoneda(llegan);sal.textContent=fmtM(mo.antes+mo.neto*llegan/N);wal.classList.remove('pum');void wal.offsetWidth;wal.classList.add('pum');
       if(llegan===N){sal.textContent=fmtM(mo.despues);sMonedaFin()}}},i*70)}}
-function newGame(){if(typeof FUEGO!=="undefined"){FUEGO.p=[];FUEGO.on=false}
+function newGame(){GOLPE=null;if(typeof FUEGO!=="undefined"){FUEGO.p=[];FUEGO.on=false}
   G.mst={tiros:0,bolas:0,faltas:0};
   window.updHA&&window.updHA();
   {const want=G.challenge?(G.challenge.rank===1?2:G.challenge.rank<=3?3:G.challenge.rank<=8?4:G.challenge.rank<=16?5:6):theme;if(want!==tableTheme&&typeof buildTable==='function'){tableTheme=want;buildTable()}}
@@ -2293,16 +2306,16 @@ function drawStick0(p){const tk=tacoVisto();
   if(cueTex[tk]){const A=pt(0),B=pt(L),side=V.norm(V.cross(V.sub(B,A),V.sub(C.eye,A))),hw=(CUE_HW[tk]||4.8)*(view3d?1.3:1.85),v=[];   // 10 dic 2026: más grueso en la misma medida que el largo (el diseño no se estira)   // 10 dic 2026: más grueso (desde arriba se perdía) y la tira con volumen (taco_redondo.py) para que se vea real
     {const sp=t=>wp(cue.x-ca*(s0+t)+3,cue.y-sa*(s0+t)+4,.6),SA=sp(0),SB=sp(L),sd=V.norm(V.cross(V.sub(SB,SA),V.sub(C.eye,SA))),u=[];   // sombra suave del taco sobre el paño (como la luz de la lámpara): lo despega de la mesa; dos pasadas, una ancha y clarita y otra justa, para que la orilla sea suave
       for(const[sw,al]of[[hw*1.35,.16],[hw*1.08,.24]]){u.length=0;addQuad(u,[...V.add(SA,V.mul(sd,sw)),0,0],[...V.add(SB,V.mul(sd,sw)),1,0],[...V.sub(SB,V.mul(sd,sw)),1,1],[...V.sub(SA,V.mul(sd,sw)),0,1]);
-        gl.depthMask(false);useBasic([0,0,0,al],cueTex[tk],0);bindVerts(pack(u));gl.drawArrays(gl.TRIANGLES,0,6)}}
+        gl.depthMask(false);useBasic([0,0,0,al*PALO_AL],cueTex[tk],0);bindVerts(pack(u));gl.drawArrays(gl.TRIANGLES,0,6)}}
     addQuad(v,[...V.add(A,V.mul(side,hw)),0,0],[...V.add(B,V.mul(side,hw)),1,0],[...V.sub(B,V.mul(side,hw)),1,1],[...V.sub(A,V.mul(side,hw)),0,1]);
     // 10 dic 2026: el taco con su transparencia de verdad (antes se cortaba: orillas duras y brillos/llamas opacos)
-    const tx=texTaco(tk);gl.depthMask(false);useBasic([1,1,1,1],tx,0);bindVerts(pack(v));gl.drawArrays(gl.TRIANGLES,0,6);
+    const tx=texTaco(tk);gl.depthMask(false);useBasic([1,1,1,PALO_AL],tx,0);bindVerts(pack(v));gl.drawArrays(gl.TRIANGLES,0,6);
     // brillo: los colores del taco un poco más vivos, y una franja de luz que le corre a lo largo cada 3.2 s (de la punta al mango)
-    gl.blendFunc(gl.SRC_ALPHA,gl.ONE);useBasic([.2,.2,.2,1],tx,0);gl.drawArrays(gl.TRIANGLES,0,6);
+    gl.blendFunc(gl.SRC_ALPHA,gl.ONE);useBasic([.2,.2,.2,PALO_AL],tx,0);gl.drawArrays(gl.TRIANGLES,0,6);
     const ciclo=(performance.now()%3200)/3200,u0=-.15+ciclo*1.6;
     if(u0<1.05){const tram=(a,b,k)=>{a=Math.max(0,a);b=Math.min(1,b);if(b<=a)return;const q=[],P=t=>pt(t*L);
         addQuad(q,[...V.add(P(a),V.mul(side,hw)),a,0],[...V.add(P(b),V.mul(side,hw)),b,0],[...V.sub(P(b),V.mul(side,hw)),b,1],[...V.sub(P(a),V.mul(side,hw)),a,1]);
-        useBasic([k,k,k,1],tx,0);bindVerts(pack(q));gl.drawArrays(gl.TRIANGLES,0,6)};
+        useBasic([k,k,k,PALO_AL],tx,0);bindVerts(pack(q));gl.drawArrays(gl.TRIANGLES,0,6)};
       tram(u0,u0+.03,.25);tram(u0+.03,u0+.06,.55);tram(u0+.06,u0+.09,.25)}
     gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);return}
   const segs=[[0,4,'#3a6fd8'],[4,14,'#f6f1e4'],[14,120,'#f0cf98'],[120,230,'#d9a866'],[230,236,'#e8c547'],[236,290,'#3a2618'],[290,294,'#e8c547'],[294,L-14,'#24160d'],[L-14,L,'#0a0a0a']];
@@ -2418,6 +2431,7 @@ function render(now){
   for(const[b]of vis)drawBall(b,b.x,b.y,R);
   gl.depthMask(false);drawFuegoLlamas(now);gl.depthMask(true);
   if(aiming)drawStick(mine?G.pull*100:G.aiPower);
+  else if(GOLPE)drawGolpe(now);
 }
 
 /* ---------- marcador ---------- */
@@ -2481,7 +2495,7 @@ pb.addEventListener('pointerdown',e=>{audio();if(!(G.state==='aim'&&G.turn===0)|
 pb.addEventListener('pointermove',e=>{if(!pd)return;setPull(clamp((e.clientY-pd.y)/(pb.clientHeight*.72),0,1))});
 const release=()=>{if(!pd)return;pd=null;
   {const r=castRay(cue.x,cue.y,G.aim);if(G.pull>.03&&r.hit&&!legalFirst(r.hit.n)){setPull(0);setMsg('Bola prohibida: no le puedes tirar primero a esa bola.');try{(!window.__opt||window.__opt.vibrar)&&navigator.vibrate&&navigator.vibrate([30,40,30])}catch(_){}return}}
-  const v=G.pull,ps=$('pstick');ps.classList.add('snap');setPull(0);setTimeout(()=>ps.classList.remove('snap'),120);
+  const v=G.pull,ps=$('pstick');ps.classList.add('snap');G.pullVisto=v;setPull(0);setTimeout(()=>ps.classList.remove('snap'),120);
   if(v>.03&&G.state==='aim'&&G.turn===0){try{(!window.__opt||window.__opt.vibrar)&&navigator.vibrate&&navigator.vibrate(18)}catch(_){}shoot(G.aim,Math.max(2,v*100))}};
 pb.addEventListener('pointerup',release);pb.addEventListener('pointercancel',()=>{pd=null;setPull(0)});
 
