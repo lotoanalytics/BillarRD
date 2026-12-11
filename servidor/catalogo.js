@@ -5,6 +5,7 @@
 const NORMAL = 15000, ESPECIAL = 20000, MEJOR = 25000, AMISTAD = 50000;   // Amistad: premios de «Invita y gana» que también se venden (11 dic 2026)
 
 const MESAS = [
+  { t: 37, n: 'Rosa', p: MEJOR },   // 11 dic 2026
   { t: 27, n: 'Amistad', p: AMISTAD },
   { t: 23, n: 'Galaxia', p: MEJOR },   // 10 dic 2026
   { t: 21, n: 'Jaguar', p: MEJOR }, { t: 20, n: 'Pirata', p: ESPECIAL }, { t: 19, n: 'Diamante', p: MEJOR },
@@ -14,6 +15,7 @@ const MESAS = [
   { t: 8, n: 'Quisqueya', p: NORMAL }, { t: 7, n: 'Dragón Rojo', p: MEJOR }, { t: 1, n: 'Futurista', p: NORMAL }
 ];
 const TACOS = [
+  { t: 37, n: 'Rosa', p: MEJOR },   // 11 dic 2026
   { t: 26, n: 'Amistad', p: AMISTAD },
   { t: 25, n: 'Cupido', p: MEJOR },   // 10 dic 2026: solo taco, con brillos que titilan
   { t: 24, n: 'Calavera de Fuego', p: MEJOR },   // 10 dic 2026: solo taco, con llamas que se mueven
@@ -23,7 +25,7 @@ const TACOS = [
   { t: 12, n: 'Tiburón', p: ESPECIAL }, { t: 11, n: 'Águila Real', p: ESPECIAL }, { t: 10, n: 'Cocodrilo', p: NORMAL },
   { t: 9, n: 'Carnaval', p: NORMAL }, { t: 8, n: 'Quisqueya', p: NORMAL }, { t: 7, n: 'Dragón Rojo', p: MEJOR }
 ];
-const MARCOS = [{ id: 'dragon', n: 'Dragón', p: MEJOR }, { id: 'real', n: 'Billar Real', p: ESPECIAL }, { id: 'amistad', n: 'Amistad', p: AMISTAD }];
+const MARCOS = [{ id: 'dragon', n: 'Dragón', p: MEJOR }, { id: 'real', n: 'Billar Real', p: ESPECIAL }, { id: 'amistad', n: 'Amistad', p: AMISTAD }, { id: 'rosa', n: 'Rosa', p: MEJOR }];
 
 // id de cada cosa: mesa:21, taco:21, marco:dragon
 const CATALOGO = {};
