@@ -618,6 +618,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .ivc.sig .caja{animation:ivsig 1.1s ease-in-out infinite,ivlat 1.1s ease-in-out infinite}
 .ivc.sig .esb{background:linear-gradient(180deg,#ff8ad3,#ff2e9a);color:#fff;box-shadow:0 0 10px #ff5ab8;top:-11px}
 .ivc.ok{--c:#ffd23f}.ivc.ok .caja{animation:ivlat 2.4s ease-in-out infinite}.ivc.ok .cj{animation:none;box-shadow:none}
+.ivc.listo{--c:#2fe08a;cursor:pointer}.ivc.listo .caja{animation:ivsig .8s ease-in-out infinite,ivlat .8s ease-in-out infinite}.ivc.listo .esb{background:linear-gradient(180deg,#5dffa8,#14b85a);color:#04210f;box-shadow:0 0 12px #2fe08a;top:-11px}
 .ivc.ok .ok1{position:absolute;right:-5px;bottom:-5px;z-index:3;width:18px;height:18px;border-radius:50%;background:#2fe08a;color:#06301a;font:900 12px/18px system-ui;box-shadow:0 0 8px #2fe08a}
 .ivc .chis{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--c);animation:ivtit 1.6s ease-in-out infinite;z-index:3;pointer-events:none}
 .ivpista{background:repeating-linear-gradient(90deg,#16306a 0 14px,#0b1836 14px 28px);animation:ivcorre 1.2s linear infinite;border-color:#3fd0ff66;box-shadow:0 0 10px #3fd0ff44}
@@ -3438,10 +3439,10 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
   if($('fdel'))$('fdel').onclick=()=>{delete AMIGOS[j.id];saveAmigos();verPerfil(j,alCerrar)}}
 function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),2600)}
 // Tienda: mesas de diseño (cada una trae su taco). Por ahora gratis y abiertas.
-const MESA_PREMIO={27:7};   // mesa → casilla de «Invita y gana» (7 = casilla 8, 20 amigos). No se vende.
+const MESA_PREMIO={27:7};   // mesa → casilla de «Invita y gana» (7 = casilla 8, 20 amigos). También se vende (50,000).
 const STORE=[{t:27,n:'Amistad'},{t:23,n:'Galaxia'},{t:21,n:'Jaguar'},{t:20,n:'Pirata'},{t:19,n:'Diamante'},{t:18,n:'Playa Caribe'},{t:17,n:'Neón Urbano'},{t:16,n:'Cobra'},{t:14,n:'Hielo'},{t:13,n:'Volcán'},{t:12,n:'Tiburón'},{t:11,n:'Águila Real'},{t:10,n:'Cocodrilo'},{t:9,n:'Carnaval'},{t:8,n:'Quisqueya'},{t:7,n:'Dragón Rojo'},{t:1,n:'Futurista'}];
 // Tienda de tacos: cada taco se vende aparte de su mesa
-const TACO_PREMIO={26:6};
+const TACO_PREMIO={26:6};   // taco → casilla (6 = casilla 7, 15 amigos). También se vende (50,000).
 // Regalos de la temporada (Mapa de Reyes → «Regalos de la temporada»): no se venden. Cómo se ganan lo decide el dueño; por ahora solo el dueño los puede usar.
 const TEMPORADA={n:1,regalos:[{t:'taco',k:28,n:'Taco de Oro',img:'img/taco_t28_r2.webp'},{t:'taco',k:29,n:'Taco de Platino',img:'img/taco_t29_r.webp'},{t:'taco',k:30,n:'Taco de Diamante',img:'img/taco_t30_r.webp'},{t:'taco',k:31,n:'Taco del Retador',img:'img/taco_t31_r.webp'},{t:'taco',k:32,n:'Taco de la Corona V',img:'img/taco_t32_r.webp'},{t:'taco',k:33,n:'Taco de la Corona IV',img:'img/taco_t33_r.webp'},{t:'taco',k:34,n:'Taco de la Corona III',img:'img/taco_t34_r.webp'},{t:'taco',k:35,n:'Taco de la Corona II',img:'img/taco_t35_r.webp'},{t:'taco',k:36,n:'Taco del Rey I',img:'img/taco_t36_r.webp',top:1}]},TACO_TEMP=TEMPORADA.regalos.filter(x=>x.t==='taco').map(x=>x.k);   // taco → casilla de «Invita y gana» (6 = casilla 7, 15 amigos). No se venden.
 const STORE_T=[{t:26},{t:25},{t:24},{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t:12},{t:11},{t:10},{t:9},{t:8},{t:7}];
@@ -3500,13 +3501,13 @@ $('pvuse').onclick=()=>{const k=prevK,ac=$('pvuse').dataset.accion;if(ac==='entr
   if(ac==='comprar'){comprar((prevTipo==='t'?'taco:':'mesa:')+k,()=>pvBoton(prevTipo==='t'?'taco':'mesa',k,false));return}
   if(prevTipo==='t'){prevTaco=k;useTaco(k);toast('Ahora juegas con el taco '+THEMES[k].n);cerrarVista();return}theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}servidorUsar('mesa:'+k);$('mesa').textContent=THEMES[theme].n;toast('Ahora juegas con la mesa '+THEMES[k].n);cerrarVista()};
 function tiendaGrid(t){const g=$('tgrid'),n=$('tnote');
-  if(t==='m'){g.innerHTML=STORE.map(x=>tableSlot(x.t,MESA_PREMIO[x.t]!=null&&!esMio('mesa:'+x.t)?'🎁 Premio de «Invita y gana»':etiTienda('mesa:'+x.t))).join('')+Array(Math.max(0,6-STORE.length)).fill(0).map(itProx).join('');
+  if(t==='m'){g.innerHTML=STORE.map(x=>tableSlot(x.t,etiTienda('mesa:'+x.t))).join('')+Array(Math.max(0,6-STORE.length)).fill(0).map(itProx).join('');
     n.textContent='Las mesas se compran con las monedas que ganas jugando y apostando. Se venden sin taco: el taco va aparte. Toca una para verla en el juego y, si te gusta, cómprala.'}
-  else if(t==='f'){g.innerHTML=PMARCOS.map(x=>pmSlot(x,x.premio!=null&&!esMio('marco:'+x.id)?'🎁 Premio de «Invita y gana»':etiTienda('marco:'+x.id))).join('')+Array(Math.max(0,6-PMARCOS.length)).fill(0).map(itProx).join('');
+  else if(t==='f'){g.innerHTML=PMARCOS.map(x=>pmSlot(x,etiTienda('marco:'+x.id))).join('')+Array(Math.max(0,6-PMARCOS.length)).fill(0).map(itProx).join('');
     n.textContent='Cada marco viste la tarjeta de tu perfil y tu fila en Amigos, Clan y el Mapa de Reyes. Se compran con monedas; algunos son premios de eventos. La corona alrededor de tu foto la da tu puesto en el Mapa de Reyes.'}
-  else{g.innerHTML=STORE_T.map(x=>tacoSlot(x.t,TACO_PREMIO[x.t]!=null&&!esMio('taco:'+x.t)?'🎁 Premio de «Invita y gana»':etiTienda('taco:'+x.t))).join('')+Array(Math.max(0,6-STORE_T.length)).fill(0).map(itProx).join('');
+  else{g.innerHTML=STORE_T.map(x=>tacoSlot(x.t,etiTienda('taco:'+x.t))).join('')+Array(Math.max(0,6-STORE_T.length)).fill(0).map(itProx).join('');
     n.textContent='Los tacos se venden aparte de las mesas y se compran con monedas. Puedes usar cualquier taco tuyo con cualquier mesa tuya. Toca uno para verlo en la mesa.'}
-  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){const id=y.dataset.pm,ob='marco:'+id,pm=PMARCOS.find(x=>x.id===id);if(esMio(ob)){usePMarco(id);tiendaGrid(t)}else if(pm&&pm.premio!=null){closeMenu();abrirInvita()}else comprar(ob,()=>{usePMarco(id);tiendaGrid(t)});return}const c=e.target.closest('[data-c]');if(c){const k=+c.dataset.c;if(TACO_PREMIO[k]!=null&&!esMio('taco:'+k)){closeMenu();abrirInvita();return}verTaco(k,()=>tiendaGrid(t));return}const x=e.target.closest('[data-k]');if(!x)return;const km=+x.dataset.k;if(MESA_PREMIO[km]!=null&&!esMio('mesa:'+km)){closeMenu();abrirInvita();return}verMesa(km,()=>tiendaGrid(t))}}
+  g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){const id=y.dataset.pm,ob='marco:'+id,pm=PMARCOS.find(x=>x.id===id);if(esMio(ob)){usePMarco(id);tiendaGrid(t)}else comprar(ob,()=>{usePMarco(id);tiendaGrid(t)});return}const c=e.target.closest('[data-c]');if(c){const k=+c.dataset.c;verTaco(k,()=>tiendaGrid(t));return}const x=e.target.closest('[data-k]');if(!x)return;const km=+x.dataset.k;verMesa(km,()=>tiendaGrid(t))}}
 function cosasGrid(c){
   if(c==='f'){$('cgrid').innerHTML=[{id:'',n:'Sencillo'},...PMARCOS.filter(x=>esMio('marco:'+x.id))].map(x=>pmSlot(x,!x.id?'De todos · toca para usar':quedan('marco:'+x.id)?quedan('marco:'+x.id):x.premio!=null?'Premio · toca para usar':'De la tienda · toca para usar')).join('');$('cgrid').onclick=e=>{const y=e.target.closest('[data-pm]');if(!y)return;usePMarco(y.dataset.pm);cosasGrid('f')};return}
   const ks=allowedThemes();
@@ -3559,9 +3560,6 @@ const precioDe=obj=>PRECIOS[obj]?PRECIOS[obj].precio:0;
 function esDueno(){try{return !!(CUENTA.yo&&CUENTA.yo.dueno)}catch(_){return false}}   // cuenta del dueño (10 dic 2026): todo abierto, lo dice el servidor
 function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
   if((t==='mesa'||t==='taco')&&+v>=2&&+v<=6){let r=0;try{r=myRank()}catch(_){}return r>0&&tableForRank(r)===+v}
-  if(t==='mesa'&&MESA_PREMIO[+v]!=null&&CUENTA.yo&&(CUENTA.yo.invitados||0)>=META_INV[MESA_PREMIO[+v]])return true;
-  if(t==='taco'&&TACO_PREMIO[+v]!=null&&CUENTA.yo&&(CUENTA.yo.invitados||0)>=META_INV[TACO_PREMIO[+v]])return true;
-  if(t==='marco'){const pm=PMARCOS.find(x=>x.id===v);if(pm&&pm.premio!=null&&CUENTA.yo&&(CUENTA.yo.invitados||0)>=META_INV[pm.premio])return true}
   const vz=CUENTA.yo&&CUENTA.yo.vence&&CUENTA.yo.vence[obj];if(vz&&vz<Date.now())return false;   // premio por tiempo vencido
   return !!(CUENTA.yo&&CUENTA.yo.cosas.includes(obj))}
 function quedan(obj){if(esDueno())return '';const vz=CUENTA.yo&&CUENTA.yo.vence&&CUENTA.yo.vence[obj];if(!vz)return '';const d=Math.ceil((vz-Date.now())/864e5);return d<=0?'':d===1?'Premio · te queda 1 día':'Premio · te quedan '+d+' días'}
@@ -3662,15 +3660,15 @@ function qrMatriz(texto){
   aplica(mejor);formato(mejor);return M}
 
 function enlaceInv(){const c=CUENTA.yo&&CUENTA.yo.codigo;return c?SITIO_JUEGO+'/?r='+c:''}
-function pintarPase(n){n=Number(n)||0;$('ivn').textContent=n;$('ivnt').textContent=n===1?'amigo ha entrado con tu enlace':'amigos han entrado con tu enlace';
+function pintarPase(n){n=Number(n)||0;const rec=(CUENTA.yo&&CUENTA.yo.recogidos)||[];$('ivn').textContent=n;$('ivnt').textContent=n===1?'amigo ha entrado con tu enlace':'amigos han entrado con tu enlace';
   let llenas=0;while(llenas<8&&n>=META_INV[llenas])llenas++;
   const antes=llenas?META_INV[llenas-1]:0,sig=META_INV[Math.min(7,llenas)],trozo=llenas>=8?1:(n-antes)/(sig-antes);
   // la pista va del centro de la casilla 1 al de la 8: se llena hasta la última casilla ganada y un trozo hacia la siguiente
   $('ivfill').style.width=(llenas===0?0:Math.min(1,(llenas-1+(llenas>=8?0:trozo))/7))*100+'%';
   const chis=k=>[[-7,6],[50,8],[50,34],[-7,32]].slice(0,k).map(([x,y],j)=>`<i class="chis" style="left:${x}px;top:${y}px;animation-delay:${j*.5}s"></i>`).join('');
-  $('ivcas').innerHTML=META_INV.map((m,i)=>{const ok=n>=m,sig=i===llenas,esp=/\.jpg$/.test(IMG_INV[i]||''),mon=/\.svg$/.test(IMG_INV[i]||'')&&!!IMG_INV[i];   // esp = premio permanente (imagen jpg); mon = monedas
-    return `<div class="ivc${ok?' ok':''}${sig?' sig':''}${esp?' conimg esp':''}${mon?' mon':''}" style="--i:${i}"><span class="caja"><span class="cj"><img alt="" src="${IMG_INV[i]||'img/ev_regalo.svg'}"></span>${sig?'<b class="esb">¡SIGUIENTE!</b>':esp&&!ok?'<b class="esb">'+(DIAS_INV[i]?DIAS_INV[i]+' DÍAS':'PERMANENTE')+'</b>':''}${ok?'<b class="ok1">✓</b>':''}${chis(sig?4:esp?2:0)}</span><small>${m} ${m===1?'amigo':'amigos'}</small><em>${PREMIO_INV[i]||'Premio'}</em></div>`}).join('');
-  const fal=llenas<8?META_INV[llenas]-n:0;$('ivanimo').textContent=llenas>=8?'¡Ganaste todos los premios!':n===0?'¡Invita a tu primer amigo y gana '+(PREMIO_INV[0]||'el primer premio')+'!':`¡Te ${fal===1?'falta 1 amigo':'faltan '+fal+' amigos'} para el próximo premio!`}
+  $('ivcas').innerHTML=META_INV.map((m,i)=>{const llego=n>=m,ok=llego&&rec.includes(i),listo=llego&&!ok,sig=i===llenas,esp=/\.jpg$/.test(IMG_INV[i]||''),mon=/\.svg$/.test(IMG_INV[i]||'')&&!!IMG_INV[i];   // esp = premio permanente (imagen jpg); mon = monedas
+    return `<div class="ivc${ok?' ok':''}${listo?' listo':''}${sig?' sig':''}${esp?' conimg esp':''}${mon?' mon':''}" style="--i:${i}" data-cas="${i}"><span class="caja"><span class="cj"><img alt="" src="${IMG_INV[i]||'img/ev_regalo.svg'}"></span>${listo?'<b class="esb">¡RECOGER!</b>':sig?'<b class="esb">¡SIGUIENTE!</b>':esp&&!ok?'<b class="esb">'+(DIAS_INV[i]?DIAS_INV[i]+' DÍAS':'PERMANENTE')+'</b>':''}${ok?'<b class="ok1">✓</b>':''}${chis(listo||sig?4:esp?2:0)}</span><small>${m} ${m===1?'amigo':'amigos'}</small><em>${PREMIO_INV[i]||'Premio'}</em></div>`}).join('');
+  const nl=META_INV.filter((m,i)=>n>=m&&!rec.includes(i)).length;const fal=llenas<8?META_INV[llenas]-n:0;$('ivanimo').textContent=nl?(nl===1?'🎁 ¡Tienes 1 premio para recoger! Toca la casilla.':'🎁 ¡Tienes '+nl+' premios para recoger! Toca las casillas.'):llenas>=8?'¡Ganaste todos los premios!':n===0?'¡Invita a tu primer amigo y gana '+(PREMIO_INV[0]||'el primer premio')+'!':`¡Te ${fal===1?'falta 1 amigo':'faltan '+fal+' amigos'} para el próximo premio!`}
 function dibujarQR(txt){const c=$('ivqrc'),x=c.getContext('2d'),M=qrMatriz(txt),n=M.length,t=Math.floor(c.width/(n+2)),o=Math.floor((c.width-t*n)/2);
   x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#0a1430';for(let y=0;y<n;y++)for(let i=0;i<n;i++)if(M[y][i])x.fillRect(o+i*t,o+y*t,t,t)}
 // ===== Regalos de la temporada (11 dic 2026) =====
@@ -3684,6 +3682,14 @@ $('ptempx').onclick=()=>{$('ptemp').hidden=true};
 $('ptemp').onclick=e=>{if(e.target.id==='ptemp'){$('ptemp').hidden=true;return}
   const x=e.target.closest('[data-r]');if(!x)return;const[t,k]=x.dataset.r.split(':');
   if(t==='taco'&&esMio('taco:'+k)){$('ptemp').hidden=true;$('mapa').hidden=true;verTaco(+k,()=>{openMap();abrirTemporada()});$('pvback').textContent='‹ Volver a los regalos'}};
+async function recogerPremio(i){if(!CUENTA.yo)return;
+  try{const r=await api('POST','/api/recoger',{casilla:i});const yo=CUENTA.yo;yo.recogidos=[...(yo.recogidos||[]),i];
+    if(r.monedas!=null){STATS.monedas=r.monedas;yo.monedas=r.monedas;saveStats()}
+    if(r.cosa&&!yo.cosas.includes(r.cosa))yo.cosas.push(r.cosa);if(r.cosa){yo.vence=yo.vence||{};if(r.vence)yo.vence[r.cosa]=r.vence;else delete yo.vence[r.cosa]}
+    guardarYo();drawHome&&drawHome();try{sMonedaFin()}catch(_){}pintarPase(yo.invitados||0);
+    const t='🎉 ¡Recogiste '+PREMIO_INV[i]+'!'+(DIAS_INV[i]?' Te dura '+DIAS_INV[i]+' días desde hoy.':'');$('ivanimo').textContent=t;setMsg(t)}
+  catch(e){$('ivanimo').textContent=e.message||'No se pudo recoger el premio'}}
+$('ivcas').addEventListener('click',e=>{const c=e.target.closest('.ivc.listo');if(c)recogerPremio(+c.dataset.cas)});
 function abrirInvita(){const L=enlaceInv();$('ivqrbox').hidden=true;$('ivsin').hidden=!!L;$('pinv').querySelector('.ivcomp').hidden=!L;
   $('ivlink').textContent=L||'';pintarPase(CUENTA.yo&&CUENTA.yo.invitados||0);$('pinv').hidden=false;
   if(L)api('GET','/api/invitados').then(r=>{CUENTA.yo.invitados=r.n;guardarYo();pintarPase(r.n)}).catch(()=>{})}
