@@ -331,11 +331,14 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .au-platino .cfx>i{background-image:url(img/clan_fx_platino.webp)}.au-platino .cbr{background-image:url(img/clan_fx_platino_borde.webp)}
 .au-diamante .cfx>i{background-image:url(img/clan_fx_diamante.webp)}.au-diamante .cbr{background-image:url(img/clan_fx_diamante_borde.webp)}
 .au-fuego .cfx>i{background-image:url(img/clan_fx_fuego.webp)}.au-fuego .cbr{background-image:url(img/clan_fx_fuego_borde.webp)}
+.au-rayo .cfx>i{background-image:url(img/clan_fx_rayo.webp)}.au-rayo .cbr{background-image:url(img/clan_fx_rayo_borde.webp)}
+.cfx.cfx2{z-index:2;mix-blend-mode:screen}.au-rayo .cfx2>i{background-image:url(img/clan_fx_rayo_frente.webp)}   /* relámpagos: también por delante del escudo */
 @media (prefers-reduced-motion:reduce){.cfx>i,.cbr{animation:none}}
 .clau{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
 .clau button{width:auto;flex:0 0 auto;display:inline-block;margin:0;min-height:0;padding:4px 9px;border-radius:999px;border:1px solid #ffffff2a;background:#0b1730;color:#cfe0ff;font:800 11px system-ui;cursor:pointer}
 .clau button.on{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f,0 0 10px #ffd23f88}
 .clau .au-plata{background:linear-gradient(135deg,#8593a8,#e4ebf4);color:#0b1730}.clau .au-oro{background:linear-gradient(135deg,#8a5a00,#ffcf3a);color:#1a1000}.clau .au-platino{background:linear-gradient(135deg,#4f74ad,#dce9ff);color:#0b1730}
+.clau .au-rayo{background:linear-gradient(135deg,#14245e,#3f8cff,#d8eeff);color:#fff}
 .clau .au-diamante{background:linear-gradient(135deg,#7ae6ff,#d2a6ff,#9dffcb);color:#0b1730}.clau .au-fuego{background:linear-gradient(135deg,#7a0d02,#ff5a00,#ffc000);color:#fff}
 /* escudo del clan (11 dic 2026) */
 .cesc{display:block;flex:none;object-fit:contain;filter:drop-shadow(0 3px 6px #000a)}
@@ -3457,15 +3460,15 @@ const saveClan=()=>{try{localStorage.setItem('billar_clan',JSON.stringify(CLAN))
    verde = cuánto es lo rojo, azul = la sombra de la tela (128 = normal). Se pinta en un lienzo una vez por
    siglas + colores y se guarda (ESC.cache). */
 // efecto alrededor del borde del escudo (12 dic 2026). Por ahora se escoge libre en la ventana del escudo; después lo dará el nivel del clan.
-const AURAS_CLAN={plata:'Plata',oro:'Oro',platino:'Platino',diamante:'Diamante',fuego:'Fuego infernal'};
+const AURAS_CLAN={plata:'Plata',oro:'Oro',platino:'Platino',diamante:'Diamante',fuego:'Fuego infernal',rayo:'Relámpagos'};
 const BAND_COL=[['Azul','#2f55b5'],['Rojo','#c41f2b'],['Verde','#1f8a3c'],['Morado','#6b2fb0'],['Negro','#232329'],['Blanco','#ecebe4'],['Dorado','#d4a12a'],['Naranja','#e06a14'],['Rosado','#e04a95'],['Celeste','#3fa9e6']];
 const ESC={img:null,mk:null,listo:null,base:{},cache:{},esp:{}};
 function escCargar(){if(ESC.listo)return ESC.listo;
   const ld=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
   return ESC.listo=Promise.all([ld('img/clan_escudo.webp'),ld('img/clan_escudo_mascara.webp'),ld('img/clan_escudo_mascara2.webp')]).then(([a,b,c])=>{ESC.img=a;ESC.mk=b;ESC.mk2=c})}
 // colores: [bandera 1, bandera 2, escudo, tacos]; −1 = como viene la imagen (escudo de latón, tacos de madera)
-const colClan=c=>{const v=Array.isArray(c&&c.col)?c.col:[],n=BAND_COL.length,g=(i,d)=>{const x=v[i];return typeof x==='number'&&x>=-1&&x<n?x|0:d};return[Math.max(0,g(0,0)),Math.max(0,g(1,1)),g(2,-1),g(3,-1)]};
-function escBase(col){const k=col.join(',');if(ESC.base[k])return ESC.base[k];
+const colClan=c=>{const v=Array.isArray(c&&c.col)?c.col:[],n=BAND_COL.length,g=(i,d)=>{const x=v[i];return typeof x==='number'&&x>=-1&&x<n?x|0:d};return[Math.max(0,g(0,0)),Math.max(0,g(1,1)),g(2,-1),g(3,-1),g(4,-1)]};   // 4 = siglas (−1 = oro)
+function escBase(col){col=col.slice(0,4);const k=col.join(',');if(ESC.base[k])return ESC.base[k];
   const I=ESC.img,w=I.width,h=I.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(I,0,0);
   if(k!=='0,1,-1,-1'&&ESC.mk){try{const d=x.getImageData(0,0,w,h),lee=im=>{const m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d');mx.drawImage(im,0,0,w,h);return mx.getImageData(0,0,w,h).data};
     const M=lee(ESC.mk),M2=ESC.mk2&&(col[2]>=0||col[3]>=0)?lee(ESC.mk2):null,D=d.data,hx=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)),cc=i=>col[i]>=0?hx(BAND_COL[col[i]][1]):null,c1=cc(0),c2=cc(1),c3=cc(2),c4=cc(3);
@@ -3483,7 +3486,10 @@ function escPintar(tag,col){const b=escBase(col),cv=document.createElement('canv
     x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
     x.save();x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=10;x.shadowOffsetY=5;x.fillStyle='#2a1804';x.fillText(tag,cx,cy+3);x.restore();   // sombra
     x.lineWidth=Math.max(3,fs/16);x.strokeStyle='#3d2306';x.strokeText(tag,cx,cy);
-    const g=x.createLinearGradient(0,cy-fs*.45,0,cy+fs*.45);g.addColorStop(0,'#fff7d6');g.addColorStop(.42,'#f5cf62');g.addColorStop(.58,'#d9a232');g.addColorStop(1,'#8d5a14');
+    const g=x.createLinearGradient(0,cy-fs*.45,0,cy+fs*.45),sc=col[4]>=0?BAND_COL[col[4]][1]:null;
+    if(sc){const v=[1,3,5].map(i=>parseInt(sc.substr(i,2),16)),mez=(t,o)=>'rgb('+v.map(c=>Math.round(c+(o-c)*t)).join(',')+')';   // siglas del color escogido, con brillo arriba y sombra abajo
+      g.addColorStop(0,mez(.75,255));g.addColorStop(.42,mez(.25,255));g.addColorStop(.58,mez(0,0));g.addColorStop(1,mez(.5,0))}
+    else{g.addColorStop(0,'#fff7d6');g.addColorStop(.42,'#f5cf62');g.addColorStop(.58,'#d9a232');g.addColorStop(1,'#8d5a14')}
     x.fillStyle=g;x.fillText(tag,cx,cy);
     x.save();x.globalCompositeOperation='source-atop';x.globalAlpha=.35;x.lineWidth=1.5;x.strokeStyle='#fffbe8';x.strokeText(tag,cx,cy-1.5);x.restore()}   // filo de luz
   try{return cv.toDataURL('image/webp',.9)}catch(_){return cv.toDataURL()}}
@@ -3493,12 +3499,12 @@ function clanEscHTML(c,cls){const col=colClan(c),tag=(c&&c.tag||'').toUpperCase(
     document.querySelectorAll('img.cesc').forEach(i=>{if(i.dataset.ek===k)i.src=ESC.cache[k]})})}
   const im=`<img class="cesc${cls&&!AURAS_CLAN[c&&c.aura]?' '+cls:''}" data-ek="${esc(k)}" src="${ESC.cache[k]||'img/clan_escudo.webp'}" alt="${esc(tag)}">`;
   const au=c&&AURAS_CLAN[c.aura]?c.aura:'';if(!au)return im;
-  return `<span class="cescw au-${au}${cls?' '+cls:''}"><span class="cfx"><i></i></span>${im}<i class="cbr"></i></span>`}
+  return `<span class="cescw au-${au}${cls?' '+cls:''}"><span class="cfx"><i></i></span>${im}<i class="cbr"></i>${au==='rayo'?'<span class="cfx cfx2"><i></i></span>':''}</span>`}
 // ventana para crear el clan (o cambiar el escudo del tuyo)
 function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan(CLAN):[0,1],aura=editar&&CLAN&&AURAS_CLAN[CLAN.aura]?CLAN.aura:'';
   $('clnom').value=editar&&CLAN?CLAN.n:'';$('cltag').value=editar&&CLAN?CLAN.tag:'';$('clnom').disabled=!!editar;
   $('clk').textContent=editar?'TU CLAN':'NUEVO CLAN';$('clh').textContent=editar?'Cambiar el escudo':'Crear clan';$('clgo').textContent=editar?'Guardar':'Crear clan';
-  let parte=0;const PARTES=['Bandera 1','Bandera 2','Escudo','Tacos'],ORIG=['','','linear-gradient(135deg,#6b4a1c,#e2c27a,#8a6424)','linear-gradient(135deg,#4a2a14,#a8693c,#5a3418)'];
+  let parte=0;const PARTES=['Bandera 1','Bandera 2','Escudo','Tacos','Siglas'],ORIG=['','','linear-gradient(135deg,#6b4a1c,#e2c27a,#8a6424)','linear-gradient(135deg,#4a2a14,#a8693c,#5a3418)','linear-gradient(180deg,#fff7d6,#f5cf62,#8d5a14)'];
   const nomCol=i=>col[i]<0?'Original':BAND_COL[col[i]][0],fondoCol=i=>col[i]<0?ORIG[i]:BAND_COL[col[i]][1];
   const sw=(i)=>(i>=2?`<button data-c="${i}" data-j="-1" title="Original" style="--b:${ORIG[i]}" class="orig${col[i]<0?' on':''}"></button>`:'')+BAND_COL.map((b,j)=>`<button data-c="${i}" data-j="${j}" title="${b[0]}" style="--b:${b[1]}" class="${col[i]===j?'on':''}"></button>`).join('');
   const ver=()=>{const t=$('cltag').value.replace(/[^0-9A-Za-zÑñ]/g,'').toUpperCase().slice(0,4);if($('cltag').value!==t)$('cltag').value=t;
