@@ -317,29 +317,21 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .hsclan{display:flex;align-items:center;justify-content:center;min-width:52px;height:44px;padding:0 10px;border-radius:12px;background:#2a1450;border:1px solid #c06bff88;font:900 18px system-ui;color:#f0d9ff}
 
 
-/* efecto del borde del escudo del clan (12 dic 2026) */
-@property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
+/* efecto del borde del escudo del clan (12 dic 2026): llamas de luz cuadro por cuadro (herramientas/clan/escudo_llamas.py).
+   Cada cuadro tiene margen alrededor del escudo: 70 px a los lados, 140 arriba y 45 abajo (el escudo mide 504 × 426). */
 .cescw{position:relative;display:block;flex:none;isolation:isolate}.cescw>img.cesc{width:100%;height:100%;margin:0}
 .clver .cescw{width:100%;aspect-ratio:504/426;max-height:70vh}
-.cau,.cbr{position:absolute;inset:-7.04% -5.95%;pointer-events:none;-webkit-mask:url(img/clan_aura.webp) center/100% 100% no-repeat;mask:url(img/clan_aura.webp) center/100% 100% no-repeat}
-.cau{z-index:-1;animation:cgira 3.6s linear infinite,clate 1.8s ease-in-out infinite}
-.cbr{-webkit-mask-image:url(img/clan_aura_borde.webp);mask-image:url(img/clan_aura_borde.webp);mix-blend-mode:screen;animation:cgira 2.4s linear infinite reverse}
-@keyframes cgira{to{--ga:360deg}}@keyframes clate{0%,100%{opacity:.78;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
-.au-plata .cau,.au-plata .cbr{background:conic-gradient(from var(--ga) at 50% 55%,#fff,#8e9fb6,#f4f8ff,#c8d3e2,#7f8ea3,#fff)}
-.au-oro .cau,.au-oro .cbr{background:conic-gradient(from var(--ga) at 50% 55%,#fff6c2,#ffc21a,#a86b00,#ffe680,#ff9d00,#fff6c2)}
-.au-platino .cau,.au-platino .cbr{background:conic-gradient(from var(--ga) at 50% 55%,#f4f9ff,#a9c8ff,#ffffff,#6f9de0,#dce9ff,#f4f9ff)}
-.au-diamante .cau,.au-diamante .cbr{background:conic-gradient(from var(--ga) at 50% 55%,#fff,#8ff0ff,#d2a6ff,#fff,#9dffcb,#fff3a0,#ffaee3,#fff)}
-.au-diamante::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
-  background:radial-gradient(circle,#fff 0 1.2%,transparent 2.6%) 23% 27%/100% 100% no-repeat,radial-gradient(circle,#fff 0 1%,transparent 2.4%) 50% 13%/100% 100% no-repeat,
-  radial-gradient(circle,#fff 0 1.2%,transparent 2.6%) 77% 30%/100% 100% no-repeat,radial-gradient(circle,#fff 0 1%,transparent 2.4%) 26% 66%/100% 100% no-repeat,
-  radial-gradient(circle,#fff 0 1.2%,transparent 2.6%) 74% 62%/100% 100% no-repeat,radial-gradient(circle,#fff 0 1%,transparent 2.4%) 50% 96%/100% 100% no-repeat;
-  filter:drop-shadow(0 0 3px #bff6ff);animation:cbrilla 1.6s ease-in-out infinite}
-@keyframes cbrilla{0%,100%{opacity:.15}50%{opacity:1}}
-.au-fuego .cau{-webkit-mask-image:url(img/clan_aura_fuego.webp);mask-image:url(img/clan_aura_fuego.webp);
-  background:url(img/clan_fuego_tex.webp) 0 0/62% 70% repeat,url(img/clan_fuego_tex.webp) 30% 0/41% 46% repeat,radial-gradient(ellipse at 50% 58%,#ffb020 20%,#e2380a 55%,#7a0c02 80%);background-blend-mode:screen,screen,normal;animation:cfuego 1.1s linear infinite,cparpa .18s steps(2) infinite alternate}
-.au-fuego .cbr{background:linear-gradient(0deg,#ff3d00,#ffb000,#fff1a8,#ffb000,#ff3d00);background-size:100% 300%;animation:cfborde 1.2s linear infinite}
-@keyframes cfuego{to{background-position:0 -233%,30% -217%,0 0}}@keyframes cparpa{to{opacity:.85;filter:brightness(1.25)}}@keyframes cfborde{to{background-position:0 300%}}
-@media (prefers-reduced-motion:reduce){.cau,.cbr,.au-diamante::after{animation:none}}
+.cfx,.cbr{position:absolute;inset:-32.864% -13.889% -10.563%;pointer-events:none}
+.cfx{z-index:-1;overflow:hidden}.cfx>i{position:absolute;top:0;left:0;width:1200%;height:100%;background:0 0/100% 100% no-repeat;animation:cfxa 1.08s steps(12) infinite}
+@keyframes cfxa{to{transform:translateX(-100%)}}
+.cbr{background:center/100% 100% no-repeat;mix-blend-mode:screen;animation:cbrl 1.5s ease-in-out infinite}
+@keyframes cbrl{0%,100%{opacity:.7}50%{opacity:1}}
+.au-plata .cfx>i{background-image:url(img/clan_fx_plata.webp)}.au-plata .cbr{background-image:url(img/clan_fx_plata_borde.webp)}
+.au-oro .cfx>i{background-image:url(img/clan_fx_oro.webp)}.au-oro .cbr{background-image:url(img/clan_fx_oro_borde.webp)}
+.au-platino .cfx>i{background-image:url(img/clan_fx_platino.webp)}.au-platino .cbr{background-image:url(img/clan_fx_platino_borde.webp)}
+.au-diamante .cfx>i{background-image:url(img/clan_fx_diamante.webp)}.au-diamante .cbr{background-image:url(img/clan_fx_diamante_borde.webp)}
+.au-fuego .cfx>i{background-image:url(img/clan_fx_fuego.webp)}.au-fuego .cbr{background-image:url(img/clan_fx_fuego_borde.webp)}
+@media (prefers-reduced-motion:reduce){.cfx>i,.cbr{animation:none}}
 .clau{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
 .clau button{width:auto;flex:0 0 auto;display:inline-block;margin:0;min-height:0;padding:4px 9px;border-radius:999px;border:1px solid #ffffff2a;background:#0b1730;color:#cfe0ff;font:800 11px system-ui;cursor:pointer}
 .clau button.on{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f,0 0 10px #ffd23f88}
@@ -3493,7 +3485,7 @@ function clanEscHTML(c,cls){const col=colClan(c),tag=(c&&c.tag||'').toUpperCase(
     document.querySelectorAll('img.cesc').forEach(i=>{if(i.dataset.ek===k)i.src=ESC.cache[k]})})}
   const im=`<img class="cesc${cls&&!AURAS_CLAN[c&&c.aura]?' '+cls:''}" data-ek="${esc(k)}" src="${ESC.cache[k]||'img/clan_escudo.webp'}" alt="${esc(tag)}">`;
   const au=c&&AURAS_CLAN[c.aura]?c.aura:'';if(!au)return im;
-  return `<span class="cescw au-${au}${cls?' '+cls:''}"><i class="cau"></i>${im}<i class="cbr"></i></span>`}
+  return `<span class="cescw au-${au}${cls?' '+cls:''}"><span class="cfx"><i></i></span>${im}<i class="cbr"></i></span>`}
 // ventana para crear el clan (o cambiar el escudo del tuyo)
 function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan(CLAN):[0,1],aura=editar&&CLAN&&AURAS_CLAN[CLAN.aura]?CLAN.aura:'';
   $('clnom').value=editar&&CLAN?CLAN.n:'';$('cltag').value=editar&&CLAN?CLAN.tag:'';$('clnom').disabled=!!editar;
