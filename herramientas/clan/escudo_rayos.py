@@ -6,7 +6,7 @@ Escribe en web/jugar/img/:
   clan_fx_rayo.webp         tira de N cuadros DETRÁS del escudo (rayos que salen de la orilla + chispazo eléctrico)
   clan_fx_rayo_frente.webp  tira de N cuadros DELANTE del escudo (rayos que lo cruzan de orilla a orilla)
   clan_fx_rayo_borde.webp   filo de luz eléctrica en la orilla
-Mismos cuadros que escudo_llamas.py (margen 70/140/45, ESC 0.62, 24 cuadros de 100 ms).
+Mismo margen y tamaño que escudo_llamas.py (70/140/45, ESC 0.62), pero 40 cuadros de 120 ms (4.8 s): un relámpago cada segundo más o menos.
 """
 import math, numpy as np, cv2
 from PIL import Image
@@ -26,87 +26,103 @@ cx, cy = P[:, 0].mean(), P[:, 1].mean()
 tg = np.roll(P, -4, 0) - np.roll(P, 4, 0); nrm = np.stack([tg[:, 1], -tg[:, 0]], 1); nrm /= np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-6
 nrm *= np.sign(((P - [cx, cy]) * nrm).sum(1))[:, None]
 SS = 3                                                        # se dibuja 3 veces más grande y se achica (rayos finos y suaves)
+N = 40                                                        # relámpagos: 40 cuadros de 120 ms = 4.8 s por vuelta (más lento que las llamas)
 
-def rayo(a, bb, rough, prof=0):
+def rayo(a, bb, rough, it=7):
     """puntos de un rayo de a a bb (desplazamiento del punto medio)"""
     pts = [np.array(a, np.float32), np.array(bb, np.float32)]
     d = rough
-    for _ in range(6):
+    for _ in range(it):
         nuevo = [pts[0]]
         for p0, p1 in zip(pts, pts[1:]):
             m = (p0 + p1) / 2; v = p1 - p0; n = np.array([-v[1], v[0]]) / (np.linalg.norm(v) + 1e-6)
             nuevo += [m + n * rng.normal(0, d), p1]
-        pts = nuevo; d *= .55
+        pts = nuevo; d *= .52
     return np.array(pts)
 
-def ramas(pts, n, largo):
-    out = []
-    for _ in range(n):
-        i = rng.integers(len(pts) // 5, len(pts) * 4 // 5); p = pts[i]; v = pts[min(i + 3, len(pts) - 1)] - pts[max(i - 3, 0)]
-        ang = math.atan2(v[1], v[0]) + rng.choice([-1, 1]) * rng.uniform(.4, .9)
-        L = largo * rng.uniform(.3, .6); q = p + np.array([math.cos(ang), math.sin(ang)]) * L
-        out.append(rayo(p, q, L * .18))
+def arbol(a, bb, rough, nivel=0):
+    """rayo con ramas, y ramas de las ramas; devuelve [(puntos, grosor, brillo)]"""
+    pts = rayo(a, bb, rough); out = [(pts, [1.0, .55, .35][nivel], [1.0, .7, .45][nivel])]
+    if nivel < 2:
+        L = np.linalg.norm(np.array(bb) - np.array(a))
+        for _ in range(rng.integers(2, 5) if nivel == 0 else rng.integers(0, 3)):
+            i = rng.integers(len(pts) // 6, len(pts) * 5 // 6); p = pts[i]
+            v = pts[min(i + 4, len(pts) - 1)] - pts[max(i - 4, 0)]
+            ang = math.atan2(v[1], v[0]) + rng.choice([-1, 1]) * rng.uniform(.35, .85)
+            Lr = L * rng.uniform(.25, .55); q = p + np.array([math.cos(ang), math.sin(ang)]) * Lr
+            out += arbol(p, q, Lr * .2, nivel + 1)
     return out
 
-def dibujar(capa, lineas, inten):
-    """capa: (glow, medio, núcleo) a tamaño SS"""
-    for pts in lineas:
-        q = (pts * SS).astype(np.int32).reshape(-1, 1, 2)
-        cv2.polylines(capa[0], [q], False, inten, int(10 * SS), cv2.LINE_AA)
-        cv2.polylines(capa[1], [q], False, inten, int(3.2 * SS), cv2.LINE_AA)
-        cv2.polylines(capa[2], [q], False, inten, max(1, int(1.0 * SS)), cv2.LINE_AA)
+def dibujar(capa, ramas_, inten):
+    for pts, gros, br in ramas_:
+        q = (pts * SS).astype(np.int32).reshape(-1, 1, 2); a = inten * br
+        cv2.polylines(capa[0], [q], False, a, max(1, int(16 * SS * gros)), cv2.LINE_AA)
+        cv2.polylines(capa[1], [q], False, a, max(1, int(4.2 * SS * gros)), cv2.LINE_AA)
+        cv2.polylines(capa[2], [q], False, a, max(1, int(1.7 * SS * gros)), cv2.LINE_AA)
 
-def color(capa, intensidad_halo=None):
-    g = cv2.resize(cv2.GaussianBlur(capa[0], (0, 0), 6 * SS), (w, h), interpolation=cv2.INTER_AREA)
-    m = cv2.resize(cv2.GaussianBlur(capa[1], (0, 0), 1.2 * SS), (w, h), interpolation=cv2.INTER_AREA)
+def color(capa, halo=None, luz_escudo=0):
+    g = cv2.resize(cv2.GaussianBlur(capa[0], (0, 0), 9 * SS), (w, h), interpolation=cv2.INTER_AREA)
+    m = cv2.resize(cv2.GaussianBlur(capa[1], (0, 0), 1.4 * SS), (w, h), interpolation=cv2.INTER_AREA)
     c = cv2.resize(capa[2], (w, h), interpolation=cv2.INTER_AREA)
-    glow = np.clip(g * 2.0, 0, 1); mid = np.clip(m * 1.3, 0, 1); core = np.clip(c * 1.5, 0, 1)
-    if intensidad_halo is not None: glow = np.maximum(glow, intensidad_halo)
-    rgb = (np.array([40, 110, 255])[None, None] * glow[..., None] + np.array([130, 200, 255])[None, None] * mid[..., None])
-    rgb = rgb * (1 - core[..., None]) + np.array([245, 250, 255])[None, None] * core[..., None]
-    al = np.clip(np.maximum.reduce([glow * .75, mid, core]), 0, 1)
+    glow = np.clip(g * 2.3, 0, 1); mid = np.clip(m * 1.4, 0, 1); core = np.clip(c * 1.8, 0, 1)
+    if halo is not None: glow = np.maximum(glow, halo)
+    # resplandor violeta-azul ancho, cuerpo blanco azulado, centro blanco puro
+    rgb = np.array([95, 105, 255])[None, None] * glow[..., None] * (1 - mid[..., None]) + np.array([200, 222, 255])[None, None] * mid[..., None]
+    rgb = rgb * (1 - core[..., None]) + np.array([255, 255, 255])[None, None] * core[..., None]
+    al = np.clip(np.maximum.reduce([glow * .7, mid, core]), 0, 1)
+    if luz_escudo:            # el escudo se ilumina con el destello
+        al2 = luz_escudo * cv2.GaussianBlur(b.astype(np.float32), (0, 0), 3)
+        rgb = rgb * al[..., None] + np.array([225, 235, 255])[None, None] * al2[..., None] * (1 - al[..., None]); al = np.clip(al + al2 * (1 - al), 0, 1)
     rgbn = np.where(al[..., None] > 1e-3, np.clip(rgb / np.maximum(al[..., None], 1e-3), 0, 255), 0)
     return np.dstack([rgbn, al * 255])
 
-# ---- eventos: cada rayo aparece en un cuadro y se apaga en 2-3 ----
-atras = []; frente = []
-for f0 in range(N):
-    for _ in range(rng.integers(2, 5)):                          # 2 a 4 rayos detrás por cuadro
-        i = rng.integers(len(P)); p = P[i]; n = nrm[i]
-        if n[1] > .5 and rng.random() < .5: continue              # pocos por abajo
-        ang = math.atan2(n[1], n[0]) + rng.uniform(-.6, .6); L = rng.uniform(55, 130) * ESC
-        q = p + np.array([math.cos(ang), math.sin(ang)]) * L
-        atras.append((f0, rng.integers(2, 4), rayo(p, q, L * .22), rng.uniform(.7, 1)))
-for f0 in rng.choice(N, 15, replace=False):                      # 15 rayos que cruzan por delante en la vuelta
-    i = rng.integers(len(P)); j = (i + rng.integers(len(P) // 4, len(P) * 3 // 4)) % len(P)
-    frente.append((int(f0), rng.integers(2, 4), rayo(P[i], P[j], 22), 1.0))
-gran = set(int(x) for x in rng.choice(N, 4, replace=False))     # cuadros con un gran chispazo
+# ---- ritmo: un relámpago más o menos cada segundo, con pausas; cada uno destella, baja, vuelve a destellar y se apaga ----
+DESTELLO = [1.0, .35, .9, .45, .18, .06]            # brillo de cada cuadro de un relámpago (120 ms cada uno)
+golpes = [0, 8, 17, 24, 33]                          # cuadros donde cae un relámpago (4.8 s / 5 ≈ uno por segundo, irregular)
+def punto_orilla(arriba=False):
+    while True:
+        i = rng.integers(len(P))
+        if not arriba or nrm[i][1] < -.2 or rng.random() < .25: return i
+atras = []; frente = []; destello_f = np.zeros(N)
+for k, f0 in enumerate(golpes):
+    for _ in range(rng.integers(3, 5)):                          # 3 o 4 rayos grandes que salen de la orilla
+        i = punto_orilla(True); p = P[i]; n = nrm[i]
+        ang = math.atan2(n[1], n[0]) + rng.uniform(-.5, .5); L = rng.uniform(110, 190) * ESC
+        atras.append((f0, arbol(p, p + np.array([math.cos(ang), math.sin(ang)]) * L, L * .2)))
+    if k % 2 == 0 or k == 3:                                     # en 3 de los 5 golpes, uno cruza el escudo por delante
+        i = punto_orilla(); j = (i + rng.integers(len(P) // 3, len(P) * 2 // 3)) % len(P)
+        frente.append((f0, arbol(P[i], P[j], 20)))
+    for d_, v in enumerate(DESTELLO): destello_f[(f0 + d_) % N] = max(destello_f[(f0 + d_) % N], v)
+chispas = [(f, rng.integers(len(P))) for f in range(N) if rng.random() < .35]   # chisporroteo chiquito en la orilla entre golpes
 
-def tira(eventos, halo):
+def tira(eventos, atras_):
     T = np.zeros((h, w * N, 4), np.float32)
     for f in range(N):
         capa = [np.zeros((h * SS, w * SS), np.float32) for _ in range(3)]
-        for (f0, dur, pts, inten) in eventos:
+        for (f0, ramas_) in eventos:
             k = (f - f0) % N
-            if k < dur:
-                a = inten * [1, .55, .25][k]
-                dibujar(capa, [pts] + (ramas(pts, 2, np.linalg.norm(pts[-1] - pts[0])) if k == 0 else []), a)
-        hl = None
-        if halo:
-            fl = .45 + .3 * rng.random() + (.5 if f in gran else 0)
-            hl = np.exp(-Dout / (7 * ESC / .62)) * fl * (1 - b)
-        T[:, f * w:(f + 1) * w] = color(capa, hl)
+            if k < len(DESTELLO): dibujar(capa, ramas_, DESTELLO[k])
+        hl = None; luz = 0
+        if atras_:
+            for (fc, i) in chispas:
+                if fc == f:
+                    p = P[i]; n = nrm[i]; L = rng.uniform(10, 22) * ESC / .62
+                    dibujar(capa, [(rayo(p, p + n * L + rng.normal(0, 4, 2), L * .25, 4), .45, .55)], .7)
+            hl = np.exp(-Dout / (8 * ESC / .62)) * (.18 + .7 * destello_f[f]) * (1 - b)
+        else:
+            luz = .12 * destello_f[f]
+        T[:, f * w:(f + 1) * w] = color(capa, hl, luz)
     return T
 
-for nombre, ev, halo in (('clan_fx_rayo.webp', atras, True), ('clan_fx_rayo_frente.webp', frente, False)):
-    T = tira(ev, halo)
+for nombre, ev, atras_ in (('clan_fx_rayo.webp', atras, True), ('clan_fx_rayo_frente.webp', frente, False)):
+    T = tira(ev, atras_)
     yy_, xx_ = np.mgrid[0:h, 0:w]; orilla = np.clip(np.minimum.reduce([yy_, h - 1 - yy_, xx_, w - 1 - xx_]) / 14, 0, 1)   # nada cortado en la orilla del cuadro
     T[..., 3] *= np.tile(orilla, (1, N))
     if nombre.endswith('frente.webp'):     # delante: solo sobre el escudo y su orilla
         msk = cv2.dilate(b, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))).astype(np.float32)
         T[..., 3] *= np.tile(cv2.GaussianBlur(msk, (0, 0), 2), (1, N))
     Image.fromarray(np.clip(T, 0, 255).astype(np.uint8), 'RGBA').save(D + nombre, quality=85, method=6)
-    print(nombre, os.path.getsize(D + nombre) // 1024, 'KB')
+    print(nombre, os.path.getsize(D + nombre) // 1024, 'KB', T.shape)
 # filo de luz eléctrica
 Sb = (S > .5).astype(np.uint8); E = lambda k: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
 rim = cv2.GaussianBlur((cv2.dilate(Sb, E(5)) - cv2.erode(Sb, E(7))).astype(np.float32), (0, 0), 1.2)
