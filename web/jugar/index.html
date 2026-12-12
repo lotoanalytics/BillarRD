@@ -880,6 +880,10 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .it:active{transform:scale(.97)}
 .it.on{box-shadow:inset 0 0 0 2px var(--g),0 0 22px color-mix(in srgb,var(--g) 40%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--g) 30%,#0c1a36) 0%,#0a1430 60%)}
 .itc{position:absolute;width:12px;height:12px;border:2px solid var(--g);opacity:.8;z-index:2}.itc.a{right:6px;top:6px;border-left:0;border-bottom:0}.itc.b{left:6px;bottom:6px;border-right:0;border-top:0}
+.tsec{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:4px 2px -2px;color:#9fb4d8;font:900 13px system-ui;letter-spacing:2.5px}.tsec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#9fb4d866,transparent)}
+.tsec.epi{color:#e3a8ff;text-shadow:0 0 10px #c45cffaa}.tsec.epi::after{background:linear-gradient(90deg,#c45cff,transparent)}
+.it[data-epico]{box-shadow:0 0 0 1px #c45cff88,0 0 18px #c45cff55}.it[data-epico] .itv{background:radial-gradient(ellipse at 50% 55%,#6a2a9a66,transparent 70%)}
+.itepi{position:absolute;top:8px;right:22px;z-index:3;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,#8a3dff,#e04bff);color:#fff;font:900 10px system-ui;letter-spacing:1.5px;box-shadow:0 0 12px #c45cff;animation:epil 2.2s ease-in-out infinite}@keyframes epil{50%{box-shadow:0 0 20px #e04bff}}@media (prefers-reduced-motion:reduce){.itepi{animation:none}}
 .itok{position:absolute;top:8px;left:18px;z-index:3;padding:2px 8px;border-radius:999px;background:var(--g);color:#061020;font:900 10px system-ui;letter-spacing:1px;box-shadow:0 0 12px var(--g)}
 .itv{position:relative;height:126px;display:flex;align-items:center;justify-content:center;overflow:hidden;
   background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--g) 22%,transparent),transparent 65%)}
@@ -3486,10 +3490,12 @@ const STORE=[{t:37,n:'Rosa'},{t:27,n:'Amistad'},{t:23,n:'Galaxia'},{t:21,n:'Jagu
 const TACO_PREMIO={26:6};   // taco → casilla (6 = casilla 7, 15 amigos). También se vende (50,000).
 // Regalos de la temporada (Mapa de Reyes → «Regalos de la temporada»): no se venden. Cómo se ganan lo decide el dueño; por ahora solo el dueño los puede usar.
 const TEMPORADA={n:1,regalos:[{t:'taco',k:28,n:'Taco de Oro',img:'img/taco_t28_r2.webp'},{t:'taco',k:29,n:'Taco de Platino',img:'img/taco_t29_r.webp'},{t:'taco',k:30,n:'Taco de Diamante',img:'img/taco_t30_r.webp'},{t:'taco',k:31,n:'Taco del Retador',img:'img/taco_t31_r.webp'},{t:'taco',k:32,n:'Taco de la Corona V',img:'img/taco_t32_r.webp'},{t:'taco',k:33,n:'Taco de la Corona IV',img:'img/taco_t33_r.webp'},{t:'taco',k:34,n:'Taco de la Corona III',img:'img/taco_t34_r.webp'},{t:'taco',k:35,n:'Taco de la Corona II',img:'img/taco_t35_r.webp'},{t:'taco',k:36,n:'Taco del Rey I',img:'img/taco_t36_r.webp',top:1}]},TACO_TEMP=TEMPORADA.regalos.filter(x=>x.t==='taco').map(x=>x.k);   // taco → casilla de «Invita y gana» (6 = casilla 7, 15 amigos). No se venden.
+const TACO_EPICO=[25,39,24];   // 11 dic 2026: tacos épicos, van en su propia sección arriba en Tienda → Tacos (Cupido, Láser, Calavera de Fuego)
 const STORE_T=[{t:39},{t:37},{t:26},{t:25},{t:24},{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t:12},{t:11},{t:10},{t:9},{t:8},{t:7}];
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
 function nombreTaco(k){return k===0?'Taco Clásico':'Taco '+THEMES[k].n}   // la mesa 0 se llama «Clásica vieja» por dentro, pero su taco es el Clásico de todos
-function tacoSlot(k,label){return itCard(`data-c="${k}"`,tacoSel===k,`<div class="itcue" style="${tacoThumb(k)}"></div>`,esc(nombreTaco(k)),label,'Toca para verlo en la mesa','#ffd23f')}
+function tacoSlot(k,label){const ep=TACO_EPICO.includes(k);return itCard(`data-c="${k}"`+(ep?' data-epico="1"':''),tacoSel===k,(ep?'<span class="itepi">ÉPICO</span>':'')+`<div class="itcue" style="${tacoThumb(k)}"></div>`,esc(nombreTaco(k)),label,'Toca para verlo en la mesa',ep?'#c45cff':'#ffd23f')}
+function secTienda(t,txt){return `<div class="tsec${t?' '+t:''}">${txt}</div>`}
 function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue();if(typeof servidorUsar==='function')servidorUsar('taco:'+k)}
 function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_grok':k===3?'_grok3':k===4||k===5||k===6||k===10||k===1||k===7||k===8||k===22||k===9||k===11||k===12||k===13||k===14||k===16||k===17||k===18||k===19||k===20||k===21?'_grok':'')+".jpg')":'background:#2d4a7a'}
 function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
@@ -3548,7 +3554,7 @@ function tiendaGrid(t){const g=$('tgrid'),n=$('tnote');
     n.textContent='Las mesas se compran con las monedas que ganas jugando y apostando. Se venden sin taco: el taco va aparte. Toca una para verla en el juego y, si te gusta, cómprala.'}
   else if(t==='f'){g.innerHTML=PMARCOS.map(x=>pmSlot(x,etiTienda('marco:'+x.id))).join('')+Array(Math.max(0,6-PMARCOS.length)).fill(0).map(itProx).join('');
     n.textContent='Cada marco viste la tarjeta de tu perfil y tu fila en Amigos, Clan y el Mapa de Reyes. Se compran con monedas; algunos son premios de eventos. La corona alrededor de tu foto la da tu puesto en el Mapa de Reyes.'}
-  else{g.innerHTML=STORE_T.map(x=>tacoSlot(x.t,etiTienda('taco:'+x.t))).join('')+Array(Math.max(0,6-STORE_T.length)).fill(0).map(itProx).join('');
+  else{const nor=STORE_T.filter(x=>!TACO_EPICO.includes(x.t));g.innerHTML=secTienda('epi','✦ ÉPICOS')+TACO_EPICO.map(k=>tacoSlot(k,etiTienda('taco:'+k))).join('')+secTienda('','TACOS')+nor.map(x=>tacoSlot(x.t,etiTienda('taco:'+x.t))).join('');
     n.textContent='Los tacos se venden aparte de las mesas y se compran con monedas. Puedes usar cualquier taco tuyo con cualquier mesa tuya. Toca uno para verlo en la mesa.'}
   g.onclick=e=>{const y=e.target.closest('[data-pm]');if(y){const id=y.dataset.pm,ob='marco:'+id,pm=PMARCOS.find(x=>x.id===id);if(esMio(ob)){usePMarco(id);tiendaGrid(t)}else comprar(ob,()=>{usePMarco(id);tiendaGrid(t)});return}const c=e.target.closest('[data-c]');if(c){const k=+c.dataset.c;verTaco(k,()=>tiendaGrid(t));return}const x=e.target.closest('[data-k]');if(!x)return;const km=+x.dataset.k;verMesa(km,()=>tiendaGrid(t))}}
 function cosasGrid(c){
