@@ -322,7 +322,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .cescw{position:relative;display:block;flex:none;isolation:isolate}.cescw>img.cesc{width:100%;height:100%;margin:0}
 .clver .cescw{width:100%;aspect-ratio:504/426;max-height:70vh}
 .cfx,.cbr{position:absolute;inset:-32.864% -13.889% -10.563%;pointer-events:none}
-.cfx{z-index:-1;overflow:hidden}.cfx>i{position:absolute;top:0;left:0;width:1200%;height:100%;background:0 0/100% 100% no-repeat;animation:cfxa 1.08s steps(12) infinite}
+.cfx{z-index:-1;overflow:hidden}.cfx>i{position:absolute;top:0;left:0;width:2400%;height:100%;background:0 0/100% 100% no-repeat;animation:cfxa 2.4s steps(24) infinite}
 @keyframes cfxa{to{transform:translateX(-100%)}}
 .cbr{background:center/100% 100% no-repeat;mix-blend-mode:screen;animation:cbrl 1.5s ease-in-out infinite}
 @keyframes cbrl{0%,100%{opacity:.7}50%{opacity:1}}
@@ -358,9 +358,12 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .clcols{display:flex;flex-direction:column;gap:6px}.clcols small{font:800 11px system-ui;color:#9fb4d6}.clcols b{color:#fff}
 .clsw{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
 .clsw button{width:26px;height:26px;min-height:0;min-width:0;flex:0 0 auto;margin:0;border-radius:50%;border:2px solid #ffffff33;background:var(--b);cursor:pointer;padding:0}
+.clsw button.orig{background:var(--b)}
+.clpt{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 4px}.clpt button{width:auto;flex:0 0 auto;margin:0;min-height:0;display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 5px;border-radius:999px;border:1px solid #ffffff2a;background:#0b1730;color:#cfe0ff;font:800 11px system-ui;cursor:pointer}
+.clpt button i{width:14px;height:14px;border-radius:50%;border:1px solid #ffffff55;flex:none}.clpt button.on{border-color:#ffd23f;color:#fff;box-shadow:0 0 0 1px #ffd23f}
 .clsw button.on{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f88,0 0 10px #ffd23f}
 .clgo{margin-top:2px;min-height:46px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 17px system-ui;box-shadow:0 6px 18px #ffc21a44;cursor:pointer}
-@media (max-height:420px){.clau button{padding:3px 8px;font-size:10px}#pclanv .card{padding:8px 14px}#clk{display:none}.clform h2{font-size:20px}.clform{gap:4px}.clform label{gap:2px}.clform input{padding:6px 10px;font-size:15px}.clcols{gap:3px}.clsw{gap:5px;margin-top:2px}.clsw button{width:21px;height:21px;min-height:0}.clgo{min-height:38px;font-size:16px}}
+@media (max-height:420px){.clpt button{padding:3px 8px 3px 4px;font-size:10px}.clpt{margin:2px 0 3px}.clau button{padding:3px 8px;font-size:10px}#pclanv .card{padding:8px 14px}#clk{display:none}.clform h2{font-size:20px}.clform{gap:4px}.clform label{gap:2px}.clform input{padding:6px 10px;font-size:15px}.clcols{gap:3px}.clsw{gap:5px;margin-top:2px}.clsw button{width:21px;height:21px;min-height:0}.clgo{min-height:38px;font-size:16px}}
 .cform{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;margin-bottom:10px}
 .cform input{padding:11px 12px;border-radius:12px;border:1px solid #2d4a7a;background:#0b1730;color:#fff;font:inherit;font-size:15px}
 .cform button{padding:0 16px;border-radius:12px;border:0;background:#ffd23f;color:#1a1400;font:900 15px system-ui}
@@ -1081,7 +1084,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div class="clform"><span class="pdk" id="clk">NUEVO CLAN</span><h2 id="clh">Crear clan</h2>
     <label>Nombre del clan<input id="clnom" maxlength="22" autocomplete="off" placeholder="Ej.: Los Reyes del Cibao"></label>
     <label>Siglas · van en el escudo<input id="cltag" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Ej.: RDC"></label>
-    <div class="clcols"><div><small>Bandera · color 1: <b id="cln0"></b></small><div class="clsw" id="cls0"></div></div><div><small>Bandera · color 2: <b id="cln1"></b></small><div class="clsw" id="cls1"></div></div><div><small>Efecto del escudo</small><div class="clau" id="clau"></div></div></div>
+    <div class="clcols"><div><small>Color · <b id="cln0"></b></small><div class="clpt" id="clpt"></div><div class="clsw" id="cls0"></div></div><div><small>Efecto del escudo</small><div class="clau" id="clau"></div></div></div>
     <button class="clgo" id="clgo">Crear clan</button></div></div></div>
 <div id="lbusca" hidden><div class="card"><div class="lspin" id="lspin"></div><img id="lesc" alt="" hidden><h2 id="lbt">Buscando rival…</h2><p id="lbp"></p></div></div>
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o subir en el Mapa de Reyes.</p><button id="soonok">Entendido</button></div></div>
@@ -3459,14 +3462,19 @@ const BAND_COL=[['Azul','#2f55b5'],['Rojo','#c41f2b'],['Verde','#1f8a3c'],['Mora
 const ESC={img:null,mk:null,listo:null,base:{},cache:{},esp:{}};
 function escCargar(){if(ESC.listo)return ESC.listo;
   const ld=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
-  return ESC.listo=Promise.all([ld('img/clan_escudo.webp'),ld('img/clan_escudo_mascara.webp')]).then(([a,b])=>{ESC.img=a;ESC.mk=b})}
-const colClan=c=>Array.isArray(c&&c.col)?[(c.col[0]|0)%BAND_COL.length,(c.col[1]|0)%BAND_COL.length]:[0,1];
+  return ESC.listo=Promise.all([ld('img/clan_escudo.webp'),ld('img/clan_escudo_mascara.webp'),ld('img/clan_escudo_mascara2.webp')]).then(([a,b,c])=>{ESC.img=a;ESC.mk=b;ESC.mk2=c})}
+// colores: [bandera 1, bandera 2, escudo, tacos]; −1 = como viene la imagen (escudo de latón, tacos de madera)
+const colClan=c=>{const v=Array.isArray(c&&c.col)?c.col:[],n=BAND_COL.length,g=(i,d)=>{const x=v[i];return typeof x==='number'&&x>=-1&&x<n?x|0:d};return[Math.max(0,g(0,0)),Math.max(0,g(1,1)),g(2,-1),g(3,-1)]};
 function escBase(col){const k=col.join(',');if(ESC.base[k])return ESC.base[k];
   const I=ESC.img,w=I.width,h=I.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(I,0,0);
-  if(k!=='0,1'&&ESC.mk){try{const d=x.getImageData(0,0,w,h),m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d');mx.drawImage(ESC.mk,0,0,w,h);
-    const M=mx.getImageData(0,0,w,h).data,D=d.data,hx=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)),c1=hx(BAND_COL[col[0]][1]),c2=hx(BAND_COL[col[1]][1]);
-    for(let i=0;i<D.length;i+=4){const a=M[i]/255,b=M[i+1]/255;if(a+b<.004)continue;const sh=M[i+2]/128,t=a+b>1?1:a+b,c=a>=b?c1:c2;
-      for(let j=0;j<3;j++){let v=c[j]*sh;if(sh>1)v+= (255-c[j])*(sh-1)*.35;D[i+j]=D[i+j]*(1-t)+Math.min(255,v)*t}}
+  if(k!=='0,1,-1,-1'&&ESC.mk){try{const d=x.getImageData(0,0,w,h),lee=im=>{const m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d');mx.drawImage(im,0,0,w,h);return mx.getImageData(0,0,w,h).data};
+    const M=lee(ESC.mk),M2=ESC.mk2&&(col[2]>=0||col[3]>=0)?lee(ESC.mk2):null,D=d.data,hx=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)),cc=i=>col[i]>=0?hx(BAND_COL[col[i]][1]):null,c1=cc(0),c2=cc(1),c3=cc(2),c4=cc(3);
+    const pinta=(i,c,t,sh,luz)=>{for(let j=0;j<3;j++){let v=c[j]*sh;if(sh>1)v+=(255-c[j])*(sh-1)*luz;D[i+j]=D[i+j]*(1-t)+Math.min(255,v)*t}};
+    for(let i=0;i<D.length;i+=4){const a=M[i]/255,b=M[i+1]/255;
+      if(a+b>=.004&&(col[0]!==0||col[1]!==1)){const t=a+b>1?1:a+b;pinta(i,a>=b?c1:c2,t,M[i+2]/128,.35)}
+      if(M2){const e=M2[i]/255,m=M2[i+1]/255,sh=M2[i+2]/128;
+        if(e>.004&&c3)pinta(i,c3,e,sh,.55);       // escudo: metal del color escogido (con su brillo)
+        if(m>.004&&c4)pinta(i,c4,m,sh,.4)}}         // tacos: la madera del color escogido
     x.putImageData(d,0,0)}catch(_){}}
   return ESC.base[k]=cv}
 function escPintar(tag,col){const b=escBase(col),cv=document.createElement('canvas');cv.width=b.width;cv.height=b.height;const x=cv.getContext('2d');x.drawImage(b,0,0);
@@ -3490,12 +3498,15 @@ function clanEscHTML(c,cls){const col=colClan(c),tag=(c&&c.tag||'').toUpperCase(
 function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan(CLAN):[0,1],aura=editar&&CLAN&&AURAS_CLAN[CLAN.aura]?CLAN.aura:'';
   $('clnom').value=editar&&CLAN?CLAN.n:'';$('cltag').value=editar&&CLAN?CLAN.tag:'';$('clnom').disabled=!!editar;
   $('clk').textContent=editar?'TU CLAN':'NUEVO CLAN';$('clh').textContent=editar?'Cambiar el escudo':'Crear clan';$('clgo').textContent=editar?'Guardar':'Crear clan';
-  const sw=(i)=>BAND_COL.map((b,j)=>`<button data-c="${i}" data-j="${j}" title="${b[0]}" style="--b:${b[1]}" class="${col[i]===j?'on':''}"></button>`).join('');
+  let parte=0;const PARTES=['Bandera 1','Bandera 2','Escudo','Tacos'],ORIG=['','','linear-gradient(135deg,#6b4a1c,#e2c27a,#8a6424)','linear-gradient(135deg,#4a2a14,#a8693c,#5a3418)'];
+  const nomCol=i=>col[i]<0?'Original':BAND_COL[col[i]][0],fondoCol=i=>col[i]<0?ORIG[i]:BAND_COL[col[i]][1];
+  const sw=(i)=>(i>=2?`<button data-c="${i}" data-j="-1" title="Original" style="--b:${ORIG[i]}" class="orig${col[i]<0?' on':''}"></button>`:'')+BAND_COL.map((b,j)=>`<button data-c="${i}" data-j="${j}" title="${b[0]}" style="--b:${b[1]}" class="${col[i]===j?'on':''}"></button>`).join('');
   const ver=()=>{const t=$('cltag').value.replace(/[^0-9A-Za-zÑñ]/g,'').toUpperCase().slice(0,4);if($('cltag').value!==t)$('cltag').value=t;
-    $('clesc').innerHTML=clanEscHTML({tag:t,col,aura});$('clau').innerHTML=[['','Ninguno'],...Object.entries(AURAS_CLAN)].map(([k,n])=>`<button data-au="${k}" class="${k?'au-'+k:''}${k===aura?' on':''}">${n}</button>`).join('');$('cls0').innerHTML=sw(0);$('cls1').innerHTML=sw(1);
-    $('cln0').textContent=BAND_COL[col[0]][0];$('cln1').textContent=BAND_COL[col[1]][0]};
+    $('clesc').innerHTML=clanEscHTML({tag:t,col,aura});$('clau').innerHTML=[['','Ninguno'],...Object.entries(AURAS_CLAN)].map(([k,n])=>`<button data-au="${k}" class="${k?'au-'+k:''}${k===aura?' on':''}">${n}</button>`).join('');$('cls0').innerHTML=sw(parte);
+    $('clpt').innerHTML=PARTES.map((n,i)=>`<button data-pt="${i}" class="${i===parte?'on':''}"><i style="background:${fondoCol(i)}"></i>${n}</button>`).join('');
+    $('cln0').textContent=PARTES[parte]+': '+nomCol(parte)};
   ver();$('cltag').oninput=ver;
-  o.querySelector('.clcols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;col[+b.dataset.c]=+b.dataset.j;ver()};
+  o.querySelector('.clcols').onclick=e=>{const p=e.target.closest('[data-pt]');if(p){parte=+p.dataset.pt;ver();return}const b=e.target.closest('[data-c]');if(!b)return;col[+b.dataset.c]=+b.dataset.j;ver()};
   $('clau').onclick=e=>{const b=e.target.closest('[data-au]');if(!b)return;aura=b.dataset.au;ver()};
   $('clx').onclick=()=>{o.hidden=true};o.onclick=e=>{if(e.target===o)o.hidden=true};
   $('clgo').onclick=()=>{const n=$('clnom').value.trim(),t=$('cltag').value.trim().toUpperCase();

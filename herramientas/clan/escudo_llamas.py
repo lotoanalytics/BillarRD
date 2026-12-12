@@ -13,8 +13,8 @@ from PIL import Image
 D = '/home/claude/billarrd/web/jugar/img/'
 W0, H0 = 504, 426
 M_IZQ, M_ARR, M_ABA = 70, 140, 45           # margen alrededor del escudo (px del escudo)
-ESC = 0.75                                  # tamaño de los cuadros de llamas
-N = 12                                      # cuadros (90 ms cada uno)
+ESC = 0.62                                  # tamaño de los cuadros de llamas
+N = 24                                      # cuadros (100 ms cada uno: 2.4 s por vuelta)
 
 # ---------- silueta del escudo (solo el escudo) ----------
 def silueta():
