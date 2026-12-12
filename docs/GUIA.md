@@ -484,10 +484,11 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
-- **Clanes de verdad** (v168): `git pull` y reiniciar solo el `servidor`. Las tablas nuevas se crean solas al arrancar. Hasta pasarlo, con cuenta no se puede crear clan (sale un error) y la lista de clanes de verdad sale vacía.
+- (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m.)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.
 
 **Hechos:**
+- 12 dic 2026, 6:27 p. m.: clanes de verdad (v168). `git pull` y `docker compose up -d --build servidor` (la base de datos siguió encendida). Comprobado: «Base de datos lista» y `/api/clanes` responde `{"clanes":[]}`.
 - 8 dic 2026: servidor instalado, Google, cuentas y tienda (v57–v58).
 - 9 dic 2026: amigos por código y retos (v59) y el arreglo de «fuera de línea» (v60).
 - 12 dic 2026, 5:40 p. m.: `git pull` y reinicio solo del `servidor` (el servidor estaba en v117). Entró todo lo pendiente: Buscar partida contra personas, Billar Real, Clásica gratis, Galaxia, mesa turnada en línea, Clasificación al momento, amigos con marco y rango, tacos Calavera/Cupido/Láser, Rosa (mesa, taco y marco), «Invita y gana» (invitaciones, premios que se recogen, columna `vence`), los tres Amistad a 50,000 y la mesa Cadenas de Fuego fuera de la tienda. `DUENOS` ya estaba en el `.env` (la cuenta del dueño tiene todo abierto). Comprobado: `/salud` ok, base de datos bien, 4 jugadores registrados, Google listo; el arranque dice «Base de datos lista» sin errores. Revisión del servidor: carga 0.01, memoria usada 588 MB de 3.7 GB (3.2 GB libres), swap casi sin usar, disco 21 %; el juego gasta 12.6 + 21.9 + 26.8 MB con 0 % de procesador. La gráfica de 24 h de Hetzner: casi todo en reposo, picos cortos de 50–150 % (de 200 %) cuando corre el robot de LotoAnalytics.
