@@ -351,6 +351,18 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .cmine.confondo h4,.cmine.confondo p{text-shadow:0 2px 6px #000,0 0 14px #000}
 .cbots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:4px}.cbots .cedit{margin:0}
 .cmed{position:absolute;top:8px;right:8px;z-index:3;margin:0;width:auto;min-height:0;padding:3px 9px;border-radius:999px;border:1px solid #ffffff33;background:#000a;color:#ffe9a8;font:800 11px system-ui;cursor:pointer}
+.crol{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font:900 10px system-ui;vertical-align:middle;background:#ffffff1a;color:#cfe0ff}
+.crol.lider{background:linear-gradient(90deg,#ffd23f,#e09a00);color:#2a1800}.crol.admin{background:#7c4dff55;color:#e9dcff;border:1px solid #a98bff88}
+.cfila{cursor:pointer}.cbtns{display:flex;gap:6px;flex:none;margin-left:auto}
+.cbtns button{width:auto;margin:0;min-height:0;padding:6px 12px;border-radius:999px;font:800 12px system-ui;cursor:pointer;border:1px solid #ffffff2a;background:#10203f;color:#fff}
+.cbtns .cacc{background:linear-gradient(180deg,#3ddc84,#16a35a);border-color:#3ddc84;color:#04220f}.cbtns .crech{background:#3a1420;border-color:#ff6b7a66;color:#ff9aa5}
+.cbtns .cadm{background:#2a1450;border-color:#a98bff66;color:#e9dcff}
+.csolt{color:#7dffb0!important}
+.cvolver{display:inline-block;width:auto;margin:0 0 8px;min-height:0;padding:6px 14px;border-radius:999px;border:1px solid #2d4a7a;background:#10203f;color:#ffd23f;font:800 13px system-ui;cursor:pointer}
+.csolic{display:block;width:min(320px,100%);margin:8px auto 0;min-height:44px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 16px system-ui;box-shadow:0 6px 18px #ffc21a44;cursor:pointer}
+.csolic:disabled{filter:grayscale(1);opacity:.5}
+.cest{display:inline-block;margin:8px auto 4px;padding:6px 14px;border-radius:12px;background:#0007;border:1px solid #ffd23f55;color:#ffe9a8;font:800 13px system-ui}.cest.ok{border-color:#3ddc8488;color:#7dffb0}
+.cnota{display:block;margin-top:4px;color:#9fb4d6;font-size:12px}
 .cnuevo{display:block;width:100%;margin:0 0 10px;min-height:46px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 16px system-ui;box-shadow:0 6px 18px #ffc21a33;cursor:pointer}
 .cedit{display:inline-block;margin:0 0 6px;padding:5px 12px;border-radius:999px;border:1px solid #c06bff88;background:#2a145088;color:#f0d9ff;font:800 12px system-ui;cursor:pointer}
 #pclanv{position:fixed;inset:0;z-index:15;background:#000b;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#pclanv[hidden]{display:none}
@@ -3619,27 +3631,73 @@ function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan
   $('clgo').onclick=()=>{const n=$('clnom').value.trim(),t=$('cltag').value.trim().toUpperCase();
     if(!editar&&n.length<3){toast('Ponle un nombre de 3 letras o más');return}if(t.length<2){toast('Ponle siglas de 2 a 4 letras');return}
     if(editar){CLAN={...CLAN,tag:t,col:[...col],aura};saveClan();toast('Guardaste el escudo de '+CLAN.n)}
-    else{CLAN={id:'mio',n,tag:t,prov:MYPROV,m:1,copas:0,lema:'',col:[...col],aura};saveClan();toast('Creaste el clan '+n)}
+    else{CLAN={id:'mio',n,tag:t,prov:MYPROV,m:1,copas:0,lema:'',col:[...col],aura,miembros:[],admins:[],sols:[]};SOLIC=null;saveSol();saveClan();toast('Creaste el clan '+n)}
     o.hidden=true;if(abrirCrearClan.listo)abrirCrearClan.listo()};
   o.hidden=false;if(!editar)setTimeout(()=>$('clnom').focus(),50)}
-function clanRow(c){const mio=CLAN&&CLAN.id===c.id;return `<button class="frow crow" data-cl="${c.id}">${clanEscHTML(c,'cesc-f')}<span class="fi"><b>${esc(c.n)}</b><small>${c.m} miembros · ${fmtM(c.copas)} copas · ${esc(c.prov)}</small></span><em class="${mio?'amigo':''}">${mio?'Tu clan':'Unirme'}</em></button>`}
-function clanesView(tab,q){const L=$('clist');q=(q||'').trim().toLowerCase();
+function clanRow(c){const mio=CLAN&&CLAN.id===c.id,sol=SOLIC&&SOLIC.id===c.id;return `<button class="frow crow" data-cl="${c.id}">${clanEscHTML(c,'cesc-f')}<span class="fi"><b>${esc(c.n)}</b><small>${c.m} miembros · ${fmtM(c.copas)} copas · ${esc(c.prov)}</small></span><em class="${mio?'amigo':sol?'enviada':''}">${mio?'Tu clan':sol?'Enviada':'Ver'}</em></button>`}
+/* ---------- Clanes por dentro (12 dic 2026) ----------
+   En «Buscar clanes» cada clan dice «Ver»: se entra al clan (escudo, datos y sus jugadores con su rol) y ahí está
+   «Solicitar unirse». Las solicitudes las aceptan el líder del clan y los que él ponga de administradores.
+   OJO: los clanes todavía viven en el celular (no en el servidor). Los clanes y las solicitudes son de prueba:
+   al pedir entrar a un clan de prueba, el líder te acepta solo a los pocos segundos; y a tu clan le llegan
+   solicitudes de jugadores de relleno. Cuando los clanes pasen al servidor, todo esto será entre personas. */
+let SOLIC=null;try{SOLIC=JSON.parse(localStorage.getItem('billar_clan_sol')||'null')}catch(_){}
+const saveSol=()=>{try{localStorage.setItem('billar_clan_sol',JSON.stringify(SOLIC))}catch(_){}};
+const ROL_TXT={lider:'👑 Líder',admin:'⭐ Admin',miembro:'Miembro'};
+const jugPorId=id=>id==='yo'?yo():JUGADORES_PRUEBA.find(j=>j.id===id);
+function miembrosPrueba(c){if(c._mb)return c._mb;let h=7;for(const ch of c.id)h=(h*31+ch.charCodeAt(0))>>>0;
+  const rnd=()=>{h=(h*1103515245+12345)>>>0;return h/4294967296};
+  const propios=JUGADORES_PRUEBA.filter(j=>j.clan===c.tag),otros=JUGADORES_PRUEBA.filter(j=>!j.clan&&j.id[0]==='b');
+  for(let i=otros.length-1;i>0;i--){const k=rnd()*(i+1)|0;[otros[i],otros[k]]=[otros[k],otros[i]]}
+  return c._mb=[...propios,...otros].slice(0,c.m).map(j=>j.id)}
+function miembrosDe(c){if(!c)return[];
+  if(c.id==='mio')return[{id:'yo',rol:'lider'},...(c.miembros||[]).map(id=>({id,rol:(c.admins||[]).includes(id)?'admin':'miembro'}))];
+  const b=CLANES_PRUEBA.find(x=>x.id===c.id)||c,ids=miembrosPrueba(b).slice(0,CLAN&&CLAN.id===c.id?b.m:b.m);
+  const L=ids.map((id,i)=>({id,rol:i===0?'lider':i<3?'admin':'miembro'}));if(CLAN&&CLAN.id===c.id)L.push({id:'yo',rol:'miembro'});return L}
+function filaClan(m,bots){const j=jugPorId(m.id);if(!j)return'';const nv=nivelDe(j.xp||0).n,pf=pmFila(j.pm);
+  return `<div class="frow cfila${pf.c}" data-j="${m.id}"${pf.st}>${pfHTML(j.r,'',44,null,m.id==='yo'?null:j)}<span class="fi"><b>${esc(j.n)}${m.id==='yo'?' (tú)':''}${rangoChico(j)}${m.rol?`<span class="crol ${m.rol}">${ROL_TXT[m.rol]}</span>`:''}</b><small>Nivel ${nv}${j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):''}${j.prov?' · '+esc(j.prov):''}</small></span><span class="cbtns">${bots||''}</span></div>`}
+// solicitud a un clan de prueba: el líder te acepta solo a los pocos segundos
+function revisarSolicitud(){if(!SOLIC||CLAN||Date.now()<SOLIC.acepta)return;const c=CLANES_PRUEBA.find(x=>x.id===SOLIC.id);SOLIC=null;saveSol();if(!c)return;
+  CLAN={...c,m:c.m+1};saveClan();sUI('usar');toast('🎉 ¡Te aceptaron en '+c.n+'!');const L=$('clist');if(L&&!$('menu').hidden&&L.dataset.v)clanesView(L.dataset.v==='m'?'m':'v',L.dataset.v==='m'?'':L.dataset.id)}
+setInterval(revisarSolicitud,3000);
+// a tu clan le llegan solicitudes de prueba (2 al crearlo y 1 más cada 10 minutos, hasta 5)
+function solsPrueba(){if(!CLAN||CLAN.id!=='mio')return;CLAN.sols=CLAN.sols||[];CLAN.miembros=CLAN.miembros||[];CLAN.admins=CLAN.admins||[];
+  const ahora=Date.now(),nuevo=()=>{const ya=new Set([...CLAN.sols,...CLAN.miembros]),ps=JUGADORES_PRUEBA.filter(j=>j.id[0]==='b'&&!j.clan&&!ya.has(j.id));if(ps.length)CLAN.sols.push(ps[Math.random()*ps.length|0].id)};
+  if(!CLAN.solT){CLAN.solT=ahora;nuevo();nuevo();saveClan()}else if(ahora-CLAN.solT>6e5&&CLAN.sols.length<5){CLAN.solT=ahora;nuevo();saveClan()}}
+let CLAN_ULT={tab:'b',q:''};
+function verClan(id){const L=$('clist'),c=CLANES_PRUEBA.find(x=>x.id===id);if(!c)return;L.dataset.v='v';L.dataset.id=id;if($('cq'))$('cq').hidden=true;
+  const mbs=miembrosDe(CLAN&&CLAN.id===c.id?CLAN:c),mio=CLAN&&CLAN.id===c.id,sol=SOLIC&&SOLIC.id===c.id;
+  const acc=mio?'<div class="cest ok">✓ Eres de este clan</div>':sol?'<div class="cest">⏳ Solicitud enviada · el líder o un administrador te tiene que aceptar</div><button class="cedit" id="csolx">Cancelar solicitud</button>':
+    CLAN?'<button class="csolic" disabled>📩 Solicitar unirse</button><small class="cnota">Ya estás en un clan. Sal de tu clan para pedir entrar a otro.</small>':'<button class="csolic" id="csolic">📩 Solicitar unirse</button>';
+  L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><div class="cmine">${clanEscHTML(c,'cesc-m')}<h4>${esc(c.n)}</h4><p>${mbs.length} miembros · ${fmtM(c.copas)} copas · ${esc(c.prov)}${c.lema?' · «'+esc(c.lema)+'»':''}</p>${acc}</div>
+    <p class="fsub">JUGADORES DEL CLAN (${mbs.length})</p>${mbs.map(m=>filaClan(m)).join('')}`;
+  L.onclick=e=>{if(e.target.closest('#cvolver')){clanesView(CLAN_ULT.tab,CLAN_ULT.q);return}
+    if(e.target.closest('#csolic')){SOLIC={id:c.id,t:Date.now(),acepta:Date.now()+8000+Math.random()*7000};saveSol();sUI('usar');toast('📩 Le enviaste tu solicitud a '+c.n);verClan(id);return}
+    if(e.target.closest('#csolx')){SOLIC=null;saveSol();toast('Cancelaste la solicitud');verClan(id);return}
+    const x=e.target.closest('[data-j]');if(x)verPerfil(jugPorId(x.dataset.j),()=>verClan(id))};
+  L.scrollTop=0}
+function clanesView(tab,q){const L=$('clist');q=(q||'').trim().toLowerCase();if(tab==='v')return verClan(q);L.dataset.v=tab;delete L.dataset.id;
   if(tab==='m'){
-    if(!CLAN){L.innerHTML=`<p class="fnone">Todavía no tienes clan. Crea el tuyo o únete a uno en «Buscar clanes».</p><button class="cnuevo" id="cnuevo2">🛡️ Crear clan</button>`;L.onclick=e=>{if(e.target.closest('#cnuevo2'))abrirCrearClan()};return}
-    const ams=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]==='amigo').slice(0,4);
+    if(!CLAN){L.innerHTML=`<p class="fnone">Todavía no tienes clan. Crea el tuyo o únete a uno en «Buscar clanes».</p>${SOLIC?`<div class="cest">⏳ Tienes una solicitud enviada a ${esc((CLANES_PRUEBA.find(c=>c.id===SOLIC.id)||{}).n||'un clan')}</div>`:''}<button class="cnuevo" id="cnuevo2">🛡️ Crear clan</button>`;L.onclick=e=>{if(e.target.closest('#cnuevo2'))abrirCrearClan()};return}
+    solsPrueba();
+    const lider=CLAN.id==='mio',mbs=miembrosDe(CLAN),sols=lider?CLAN.sols||[]:[];if(lider)CLAN.m=mbs.length;
     const fondo=fondoClan();
-    L.innerHTML=`<div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${CLAN.id==='mio'?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}${CLAN.id==='mio'?`<div class="cbots"><button class="cedit" id="cedit">✏️ Cambiar escudo</button><button class="cedit" id="cfondo">🖼️ ${fondo?'Cambiar fondo':'Poner fondo'}</button>${fondo?'<button class="cedit" id="cfquita">✕ Quitar fondo</button>':''}</div>`:''}<h4>${esc(CLAN.n)}</h4><p>${CLAN.m} ${CLAN.m===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p></div>
-      ${amigoRow(yo())}${ams.map(amigoRow).join('')}
+    L.innerHTML=`<div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${lider?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}${lider?`<div class="cbots"><button class="cedit" id="cedit">✏️ Cambiar escudo</button><button class="cedit" id="cfondo">🖼️ ${fondo?'Cambiar fondo':'Poner fondo'}</button>${fondo?'<button class="cedit" id="cfquita">✕ Quitar fondo</button>':''}</div>`:''}<h4>${esc(CLAN.n)}</h4><p>${CLAN.m} ${CLAN.m===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''} · tú: ${ROL_TXT[lider?'lider':'miembro']}</p></div>
+      ${sols.length?`<p class="fsub csolt">📩 SOLICITUDES PARA ENTRAR (${sols.length})</p>`+sols.map(id=>filaClan({id},`<button class="cacc" data-acc="${id}">✓ Aceptar</button><button class="crech" data-rech="${id}">✕</button>`)).join(''):''}
+      <p class="fsub">MIEMBROS (${mbs.length})</p>${mbs.map(m=>filaClan(m,lider&&m.id!=='yo'?`<button class="cadm" data-adm="${m.id}">${m.rol==='admin'?'Quitar admin':'⭐ Hacer admin'}</button>`:'')).join('')}
       <button class="cleave" id="cleave">Salir del clan</button>`;
     L.onclick=e=>{if(e.target.closest('#cedit')){abrirCrearClan(true);return}
       if(e.target.closest('#cfondo')){elegirFondoClan(()=>clanesView('m'));return}
       if(e.target.closest('#cfquita')){try{localStorage.removeItem('billar_clan_fondo')}catch(_){}toast('Quitaste el fondo');clanesView('m');return}
       if(e.target.closest('#cmed')){copiarTexto(MEDIDAS_FONDO_CLAN);toast('Medidas copiadas: 2400 × 720');return}if(e.target.closest('#cleave')){toast('Saliste de '+CLAN.n);CLAN=null;saveClan();clanesView('m');return}
-      const x=e.target.closest('[data-j]');if(x)verPerfil(x.dataset.j==='yo'?yo():JUGADORES_PRUEBA.find(j=>j.id===x.dataset.j),()=>clanesView('m'))};return}
+      const ac=e.target.closest('[data-acc]');if(ac){const id=ac.dataset.acc,j=jugPorId(id);CLAN.sols=CLAN.sols.filter(x=>x!==id);if(!CLAN.miembros.includes(id))CLAN.miembros.push(id);CLAN.m=1+CLAN.miembros.length;saveClan();sUI('usar');toast('Aceptaste a '+(j?j.n:'')+' en tu clan');clanesView('m');return}
+      const re=e.target.closest('[data-rech]');if(re){const id=re.dataset.rech,j=jugPorId(id);CLAN.sols=CLAN.sols.filter(x=>x!==id);saveClan();toast('Rechazaste la solicitud de '+(j?j.n:''));clanesView('m');return}
+      const ad=e.target.closest('[data-adm]');if(ad){const id=ad.dataset.adm,j=jugPorId(id),es=CLAN.admins.includes(id);CLAN.admins=es?CLAN.admins.filter(x=>x!==id):[...CLAN.admins,id];saveClan();toast(es?(j?j.n:'')+' ya no es administrador':'⭐ '+(j?j.n:'')+' ahora es administrador: puede aceptar solicitudes');clanesView('m');return}
+      const x=e.target.closest('[data-j]');if(x)verPerfil(jugPorId(x.dataset.j),()=>clanesView('m'))};return}
+  CLAN_ULT={tab,q};if($('cq'))$('cq').hidden=false;
   const cs=CLANES_PRUEBA.filter(c=>!q||c.n.toLowerCase().includes(q)||c.tag.toLowerCase().includes(q)||c.prov.toLowerCase().includes(q));
   L.innerHTML=`<button class="cnuevo" id="cnuevo">🛡️ Crear clan</button>`+(cs.length?cs.map(clanRow).join(''):`<p class="fnone">No sale ningún clan con ese nombre.</p>`);
-  L.onclick=e=>{if(e.target.closest('#cnuevo')){abrirCrearClan();return}const x=e.target.closest('[data-cl]');if(!x)return;const c=CLANES_PRUEBA.find(y=>y.id===x.dataset.cl);if(CLAN&&CLAN.id===c.id)return;
-    CLAN={...c,m:c.m+1};saveClan();toast('Ahora eres del clan '+c.n);clanesView(tab,q)}}
+  L.onclick=e=>{if(e.target.closest('#cnuevo')){abrirCrearClan();return}const x=e.target.closest('[data-cl]');if(x)verClan(x.dataset.cl)}}
 // columna de la derecha del inicio: Amigos y Clanes
 // columna derecha del inicio: un solo cuadro con dos pestañas (Amigos / Clan), estilo lista de amigos de los juegos
 let AMR=[],HSTAB='a';   // AMR = amigos de verdad (del servidor); HSTAB = pestaña escogida
@@ -3656,7 +3714,7 @@ function drawSide(){const L=$('hslist');if(!L)return;let conCuenta=false;try{con
   else{
     if(!CLAN){L.innerHTML='<p class="hsvac">Todavía no tienes clan.</p>';$('hsmas').textContent='🛡️ Crear o buscar clan';return}
     const mi=yo();L.innerHTML=`<div class="hscl">${clanEscHTML(CLAN,'cesc-h')}<b>${esc(CLAN.n)}</b><small>${CLAN.m} ${CLAN.m===1?'miembro':'miembros'}</small></div>`+
-      [{n:mi.n,yo:1},...prueba.slice(0,4).map(j=>({n:j.n,id:j.id}))].map(m=>`<div class="hsf${m.yo?' hsyo':''}" ${m.id?`data-j="${m.id}"`:'data-j="yo"'}><i class="fdot ${m.yo?'on':''}"></i><span class="hsn">${esc(m.n)}${m.yo?' (tú)':''}</span></div>`).join('');
+      (()=>{const ms=miembrosDe(CLAN);const yoM=ms.find(m=>m.id==='yo');return[yoM,...ms.filter(m=>m.id!=='yo')].filter(Boolean).slice(0,6)})().map(m=>{const j=jugPorId(m.id)||{n:''},y=m.id==='yo';return `<div class="hsf${y?' hsyo':''}" data-j="${m.id}"><i class="fdot ${y?'on':''}"></i><span class="hsn">${esc(y?mi.n:j.n)}${y?' (tú)':''}<small>${ROL_TXT[m.rol]}</small></span></div>`}).join('');
     $('hsmas').textContent='🛡️ Ver mi clan'}}
 function abrirSeccion(p){openMenu();document.querySelector('#mlist [data-p="'+p+'"]').click()}
 // botones de arriba: abren la sección directo; «Volver» cierra y regresa al inicio
