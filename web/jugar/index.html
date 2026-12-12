@@ -1088,8 +1088,8 @@ const cv=$('c');
 let theme=22;try{const v=localStorage.getItem('billar_mesa');theme=v===null?22:(+v||0)%39;if(theme===0)theme=22}catch(_){}   // 10 dic 2026: la Clásica vieja (0) se quitó; la Clásica Pro (22) es ahora «Clásica» y la de todos
 let tableTheme=theme;
 // el taco se escoge aparte de la mesa (cualquier taco con cualquier mesa)
-let tacoSel=theme>=22?0:theme;try{const v=localStorage.getItem('billar_taco');if(v!==null)tacoSel=(+v||0)%38}catch(_){}
-const TIMG={38:new Image(),37:new Image(),27:new Image(),22:new Image(),1:new Image(),23:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},CIMG={37:new Image(),36:new Image(),35:new Image(),34:new Image(),33:new Image(),32:new Image(),31:new Image(),30:new Image(),29:new Image(),28:new Image(),26:new Image(),25:new Image(),24:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},VCUE={};
+let tacoSel=theme>=22?0:theme;try{const v=localStorage.getItem('billar_taco');if(v!==null)tacoSel=(+v||0)%40}catch(_){}
+const TIMG={38:new Image(),37:new Image(),27:new Image(),22:new Image(),1:new Image(),23:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},CIMG={39:new Image(),37:new Image(),36:new Image(),35:new Image(),34:new Image(),33:new Image(),32:new Image(),31:new Image(),30:new Image(),29:new Image(),28:new Image(),26:new Image(),25:new Image(),24:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},VCUE={};
 const TSRC={},CSRC={};
 TSRC[0]='img/mesa_t0_b.jpg';
 TSRC[1]='img/mesa_t1_grok.jpg';
@@ -1106,6 +1106,7 @@ TSRC[19]='img/mesa_t19_grok.jpg';CSRC[19]='img/taco_t19_r.webp';   // Diamante n
 TSRC[18]='img/mesa_t18_grok.jpg';CSRC[18]='img/taco_t18_r.webp';   // Playa Caribe nueva, hecha sobre la base de la Clásica Pro (10 dic 2026)
 TSRC[17]='img/mesa_t17_grok.jpg';CSRC[17]='img/taco_t17_r.webp';   // Neón Urbano nueva, hecha sobre la base de la Clásica Pro (10 dic 2026)
 TSRC[16]='img/mesa_t16_grok.jpg';CSRC[16]='img/taco_t16_r.webp';   // Cobra nueva, hecha sobre la base de la Clásica Pro (10 dic 2026)
+CSRC[39]='img/taco_t39_r.webp';   // Taco Láser: neón azul que corre y late, luces que giran en el círculo de atrás (taco_llamas.py neon 150 negro 1.1 - 12 12); al tirar DISPARA un láser (LASER_TACOS) (11 dic 2026)
 CSRC[37]='img/taco_t37_r.webp';   // Taco Rosa: pétalos, corazones y estelas tal como vienen, brillos animados (taco_llamas.py brillo 120 negro 1.1 - 12); sin rastro en la blanca (11 dic 2026)
 CSRC[36]='img/taco_t36_r.webp';   // Taco del Rey I (Corona I): regalo de la Temporada 1, oro con estelas de luz dorada, halo, fuego dorado radiante, orilla de luz y brasas (taco_llamas.py brillo 120 negro 1.1 dorado 12 12); sin rastro en la blanca (11 dic 2026)
 CSRC[35]='img/taco_t35_r.webp';   // Taco de la Corona II: regalo de la Temporada 1, azul y oro con zafiros, cintas y polvo de brillo casi completos, brillos animados y fuego azul radiante alrededor (taco_llamas.py brillo 120 negro 0.8 azul 12); sin rastro en la blanca (11 dic 2026)
@@ -1166,7 +1167,7 @@ let land=false,scale=1,dpr=1,VW=0,VH=0,tableCv=null,spriteD=0;
 const G={spin:{x:0,y:0},lastPocket:[null,null],challenge:null,turn:0,groups:[null,null],state:'aim',aim:-Math.PI/2,isBreak:true,ballInHand:false,kitchen:false,score:[0,0],aiAnim:null,aiPower:0,pull:0};
 
 // grosor de cada taco nuevo (tira 2048x256): medio ancho en la mesa y ancho en la barra JALA
-const CUE_HW={37:16.2,36:15.2,35:15.6,34:15.2,33:15.2,32:15.4,31:14.2,30:14,29:14.7,28:14.7,26:16,25:17.6,24:16.4,21:15.2,20:8.3,19:12.5,18:13.2,17:12,16:12.1,15:10.2,14:9.1,13:10.7,12:10.6,11:11.6,10:11.5,9:11.9,8:13.4,7:12.1,0:13.9,2:8,3:9.2,4:16.7,5:10.6,6:12.8},CUE_BW={37:47,36:45,35:46,34:45,33:45,32:45,31:42,30:42,29:43,28:43,26:46,25:51,24:47,21:44,20:24,19:36,18:38,17:35,16:35,15:29,14:26,13:31,12:31,11:34,10:33,9:34,8:38,7:35,0:40,2:24,3:26,4:48,5:30,6:37};
+const CUE_HW={39:14.7,37:16.2,36:15.2,35:15.6,34:15.2,33:15.2,32:15.4,31:14.2,30:14,29:14.7,28:14.7,26:16,25:17.6,24:16.4,21:15.2,20:8.3,19:12.5,18:13.2,17:12,16:12.1,15:10.2,14:9.1,13:10.7,12:10.6,11:11.6,10:11.5,9:11.9,8:13.4,7:12.1,0:13.9,2:8,3:9.2,4:16.7,5:10.6,6:12.8},CUE_BW={39:43,37:47,36:45,35:46,34:45,33:45,32:45,31:42,30:42,29:43,28:43,26:46,25:51,24:47,21:44,20:24,19:36,18:38,17:35,16:35,15:29,14:26,13:31,12:31,11:34,10:33,9:34,8:38,7:35,0:40,2:24,3:26,4:48,5:30,6:37};
 function isGuard(){return !!(G.challenge||G.provGame||(G.liga&&G.liga.guard))}
 // nombre del rival en los mensajes: en Buscar partida es la persona, no «la máquina»
 function OPP(){if(G.online)return G.online.rival.nombre;return isGuard()?'El Guardián':G.liga&&G.liga.rival?G.liga.rival.n:'La máquina'}
@@ -1330,7 +1331,8 @@ const THEMES=[{n:'Clásica vieja',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top
   {n:'de la Corona II',wall:'#060a18',sk0:'#1a2a5a',sk1:'#101c40',top:'#24408a',face:'#1a3068',jaw:'#12224c'},   // 35: Taco de la Corona II, regalo de la Temporada 1 (11 dic 2026)
   {n:'del Rey I',wall:'#0e0a04',sk0:'#4a3810',sk1:'#32260a',top:'#6a5218',face:'#523f12',jaw:'#3a2c0c'},
   {n:'Rosa',wall:'#1a0a10',sk0:'#c98a98',sk1:'#a86c7a',top:'#dc8999',face:'#c27484',jaw:'#a65f6e',guia:[.45,.06,.2]},
-  {n:'Cadenas de Fuego',wall:'#140404',sk0:'#1c1412',sk1:'#120c0a',top:'#57100f',face:'#420c0b',jaw:'#300908'}];   // 38: mesa Cadenas de Fuego (11 dic 2026)   // 37: mesa y taco Rosa (11 dic 2026)   // 36: Taco del Rey I (Corona I), regalo de la Temporada 1 (11 dic 2026)   // 23: hecha sobre la base de la Clásica Pro (10 dic 2026)
+  {n:'Cadenas de Fuego',wall:'#140404',sk0:'#1c1412',sk1:'#120c0a',top:'#57100f',face:'#420c0b',jaw:'#300908'},   // 38: mesa Cadenas de Fuego (11 dic 2026)
+  {n:'Láser',wall:'#04101c',sk0:'#1a2a3a',sk1:'#101c28',top:'#1c3a5a',face:'#142c46',jaw:'#0e2034'}];   // 39: Taco Láser (11 dic 2026)   // 37: mesa y taco Rosa (11 dic 2026)   // 36: Taco del Rey I (Corona I), regalo de la Temporada 1 (11 dic 2026)   // 23: hecha sobre la base de la Clásica Pro (10 dic 2026)
 function buildTable(){needImgs(tableTheme);
   for(const s of STAT)gl.deleteBuffer(s.b);STAT.length=0;if(tableTex)gl.deleteTexture(tableTex);
   // TRONERAS DE VERDAD: el paño lleva el hueco abierto (transparente) y debajo hay un tubo con profundidad;
@@ -2067,11 +2069,40 @@ function sPocket(){if(!ac||(window.__opt&&!window.__opt.sonido))return;const t=a
 // (más rápido mientras más fuerte), le pega y sigue de largo unos centímetros por donde estaba la bola (acompañamiento),
 // se queda quieto un momento y se desvanece. El tiro sale en el momento del contacto, igual que antes para la física.
 let GOLPE=null,PALO_AL=1;
-function shoot(a,p){if(GOLPE&&GOLPE.fase==='va')return;
+// 11 dic 2026: tacos que DISPARAN (taco Láser): al soltar, el taco no avanza: se queda atrás, dispara un rayo azul radiante
+// a la blanca (fogonazo en la punta, el rayo llega en 60 ms, destello en el impacto) y retrocede un poco. Solo se ve y se oye:
+// la física del tiro es exactamente la misma (sale en el impacto con shootReal). La blanca no lleva ningún efecto.
+const LASER_TACOS={39:1},LASER={tex:null,flash:null};
+function laserTexturas(){if(LASER.tex)return;const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return texFrom(c,false)};
+  LASER.tex=mk(8,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);[[0,'#1a6dff00'],[.22,'#1f86ff55'],[.38,'#3fb6ffcc'],[.46,'#c8f4ffff'],[.5,'#ffffffff'],[.54,'#c8f4ffff'],[.62,'#3fb6ffcc'],[.78,'#1f86ff55'],[1,'#1a6dff00']].forEach(([o,c])=>g.addColorStop(o,c));x.fillStyle=g;x.fillRect(0,0,w,h)});
+  LASER.flash=mk(128,128,(x,w,h)=>{const g=x.createRadialGradient(64,64,0,64,64,64);[[0,'#ffffffff'],[.12,'#d8f8ffff'],[.3,'#4fc3ffaa'],[.6,'#1a7dff33'],[1,'#1a7dff00']].forEach(([o,c])=>g.addColorStop(o,c));x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.globalCompositeOperation='lighter';for(let k=0;k<4;k++){x.save();x.translate(64,64);x.rotate(k*Math.PI/4);const r=x.createLinearGradient(-64,0,64,0);r.addColorStop(0,'#7fd8ff00');r.addColorStop(.5,'#e8fbffcc');r.addColorStop(1,'#7fd8ff00');x.fillStyle=r;x.fillRect(-64,-(k%2?1.2:2.2),128,k%2?2.4:4.4);x.restore()}})}
+function sLaser(v){if(!ac||(window.__opt&&!window.__opt.sonido))return;const t=ac.currentTime+.003,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
+  o.type='sawtooth';o2.type='square';o.frequency.setValueAtTime(2400,t);o.frequency.exponentialRampToValueAtTime(180,t+.28);o2.frequency.setValueAtTime(1600,t);o2.frequency.exponentialRampToValueAtTime(120,t+.3);
+  f.type='lowpass';f.frequency.setValueAtTime(5000,t);f.frequency.exponentialRampToValueAtTime(700,t+.3);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16+.14*v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.32);
+  o.connect(f);o2.connect(f);f.connect(g).connect(dry);o.start(t);o2.start(t);o.stop(t+.34);o2.stop(t+.34);hiss(t+.055,.09,.12+.1*v,'bandpass',3200,.7)}   // «piuuu» que baja + chasquido del impacto
+function drawLaser(now){const g=GOLPE,t=now-g.t0,ca=Math.cos(g.a),sa=Math.sin(g.a);
+  if(t>1100){GOLPE=null;return}
+  // el taco: se queda atrás y retrocede un poco con el disparo, después se desvanece
+  const rec=t<60?0:7*Math.min(1,(t-60)/90),ox=cue.x,oy=cue.y,oa=G.aim;cue.x=g.x;cue.y=g.y;G.aim=g.a;PALO_AL=t<600?1:Math.max(0,1-(t-600)/500);
+  try{drawStick(g.desde+rec/.9)}finally{cue.x=ox;cue.y=oy;G.aim=oa;PALO_AL=1}
+  const s0=R+3+g.desde*.9+rec,A=wp(g.x-ca*s0,g.y-sa*s0,R+1),B=wp(g.x-ca*R*.85,g.y-sa*R*.85,R),lleg=Math.min(1,t/60),E=V.add(A,V.mul(V.sub(B,A),lleg));
+  const vida=t<170?1:Math.max(0,1-(t-170)/260),fw=V.norm(V.sub(C.at,C.eye));let cr=V.cross(fw,C.up);if(Math.hypot(...cr)<1e-6)cr=[1,0,0];cr=V.norm(cr);const cu=V.norm(V.cross(cr,fw));
+  gl.depthMask(false);gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+  if(vida>0){const side=V.norm(V.cross(V.sub(E,A),V.sub(C.eye,A))),late=1+.18*Math.sin(now/18);
+    for(const[w,al]of[[34,.35],[16,.7],[7,1],[3,1]]){const q=[],hw=w*late*(t<60?1:.6+.4*vida);addQuad(q,[...V.add(A,V.mul(side,hw)),0,0],[...V.add(E,V.mul(side,hw)),1,0],[...V.sub(E,V.mul(side,hw)),1,1],[...V.sub(A,V.mul(side,hw)),0,1]);tris(q,[1,1,1,al*vida],LASER.tex)}}
+  const brillo=(P,tam,al)=>{if(al<=0)return;const q=[],ax=V.mul(cr,tam),ay=V.mul(cu,tam);addQuad(q,[...V.sub(V.sub(P,ax),ay),0,1],[...V.sub(V.add(P,ax),ay),1,1],[...V.add(V.add(P,ax),ay),1,0],[...V.add(V.sub(P,ax),ay),0,0]);tris(q,[1,1,1,al],LASER.flash)};
+  brillo(A,R*(1.8+1.6*Math.min(1,t/50)),t<260?1-t/260:0);                                   // fogonazo en la punta
+  if(t>=60){brillo(B,R*(2+3*Math.min(1,(t-60)/120)),Math.max(0,1-(t-60)/340));brillo(B,R*(5+5*Math.min(1,(t-60)/200)),.45*Math.max(0,1-(t-60)/300))}           // destello en el impacto
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.depthMask(true)}
+function shoot(a,p){if(GOLPE&&(GOLPE.fase==='va'||GOLPE.fase==='laser'&&!GOLPE.tiro))return;
+  if(LASER_TACOS[tacoVisto()]){const desde=G.turn===0?Math.max(p,(G.pullVisto||0)*100):(G.aiPower||p),turno=G.turn;laserTexturas();
+    GOLPE={fase:'laser',a,p,desde,t0:performance.now(),x:cue.x,y:cue.y};G.state='golpe';sLaser(p/100);
+    setTimeout(()=>{if(!GOLPE||GOLPE.a!==a||G.state!=='golpe'||G.turn!==turno)return;GOLPE.tiro=1;shootReal(a,p)},60);return}
   const desde=G.turn===0?Math.max(p,(G.pullVisto||0)*100):(G.aiPower||p),dur=55+95*(1-clamp(p,0,100)/100);   // 55 ms el más fuerte, 150 ms el más suave
   const turno=G.turn;GOLPE={fase:'va',a,p,desde,t0:performance.now(),dur,x:cue.x,y:cue.y,sigue:8+p*.5};G.state='golpe';
   setTimeout(()=>{if(!GOLPE||GOLPE.a!==a||G.state!=='golpe'||G.turn!==turno)return;GOLPE.fase='sigue';GOLPE.t1=performance.now();shootReal(a,p)},dur)}
-function drawGolpe(now){const g=GOLPE;if(!g)return;let pp,al=1;
+function drawGolpe(now){const g=GOLPE;if(!g)return;if(g.fase==='laser'){drawLaser(now);return}let pp,al=1;
   if(g.fase==='va'){const t=clamp((now-g.t0)/g.dur,0,1);pp=g.desde*(1-t*t)}   // acelera hacia la bola
   else{const t=(now-g.t1)/1000;if(t>1.05){GOLPE=null;return}const e=1-Math.pow(1-clamp(t/.18,0,1),3);pp=-g.sigue*e/.9;al=t<.6?1:1-(t-.6)/.45}   // sigue de largo, se queda y se va
   const ox=cue.x,oy=cue.y,oa=G.aim;cue.x=g.x;cue.y=g.y;G.aim=g.a;PALO_AL=clamp(al,0,1);
@@ -2082,7 +2113,7 @@ function shootReal(a,p){
   cue.vx=Math.cos(a)*sp;cue.vy=Math.sin(a)*sp;cue.wx=k*cue.vy/R;cue.wy=-k*cue.vx/R;cue.wz=-2.5*side*sp/R;
   const g=G.groups[G.turn];
   shot={shooter:G.turn,firstHit:null,pocketed:[],isBreak:G.isBreak,onEight:!!g&&remaining(g).length===0};
-  G.state='moving';G.ballInHand=false;G.kitchen=false;G.aiAnim=null;sCue(p/100);fuegoTiro();if(G.turn===0){G.spin={x:0,y:0};if(typeof spinDot==='function')spinDot()}hud();
+  G.state='moving';G.ballInHand=false;G.kitchen=false;G.aiAnim=null;if(!LASER_TACOS[tacoVisto()])sCue(p/100);fuegoTiro();if(G.turn===0){G.spin={x:0,y:0};if(typeof spinDot==='function')spinDot()}hud();
 }
 function endShot(){
   const s=shot,me=s.shooter,ot=1-me,g=G.groups[me],who=me===0?'Tú':OPP()+'';
@@ -2732,12 +2763,12 @@ function needImgs(k){if(TSRC[k]&&!TIMG[k].getAttribute('src'))TIMG[k].src=TSRC[k
 function needTaco(k){if(CSRC[k]&&!CIMG[k].getAttribute('src'))CIMG[k].src=CSRC[k];if(TACO_ANIM&&TACO_ANIM[k]&&!TACO_ANIM[k].tex)cargarAnim(k)}
 // 10 dic 2026: tacos con efecto (llamas que se mueven): varios cuadros que se van cambiando mientras se ve el taco.
 // Los cuadros solo se bajan cuando alguien usa ese taco (o le toca al rival que lo usa).
-var TACO_ANIM={37:{n:8,ms:100,tex:null,ok:0},36:{n:12,ms:80,tex:null,ok:0},35:{n:8,ms:100,tex:null,ok:0},34:{n:8,ms:100,tex:null,ok:0},33:{n:8,ms:100,tex:null,ok:0},32:{n:8,ms:100,tex:null,ok:0},31:{n:8,ms:85,tex:null,ok:0},24:{n:8,ms:85,tex:null,ok:0},25:{n:10,ms:100,tex:null,ok:0}};
+var TACO_ANIM={39:{n:12,ms:85,tex:null,ok:0},37:{n:8,ms:100,tex:null,ok:0},36:{n:12,ms:80,tex:null,ok:0},35:{n:8,ms:100,tex:null,ok:0},34:{n:8,ms:100,tex:null,ok:0},33:{n:8,ms:100,tex:null,ok:0},32:{n:8,ms:100,tex:null,ok:0},31:{n:8,ms:85,tex:null,ok:0},24:{n:8,ms:85,tex:null,ok:0},25:{n:10,ms:100,tex:null,ok:0}};
 function cargarAnim(k){const A=TACO_ANIM[k];A.tex=[];for(let i=0;i<A.n;i++){const I=new Image();I.onload=()=>{A.tex[i]=texFrom(I,true);A.ok++};I.src='img/taco_t'+k+'_f'+i+'.webp'}}
 function texTaco(k){const A=TACO_ANIM[k];if(A&&A.ok===A.n)return A.tex[Math.floor(performance.now()/A.ms)%A.n];return cueTex[k]}
 for(const k of[0,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]){TIMG[k].onload=()=>{if(tableTheme===k)buildTable()};CIMG[k].onload=()=>{const I=CIMG[k],pot=v=>(v&(v-1))===0;cueTex[k]=texFrom(I,pot(I.width)&&pot(I.height));barCue()}}
 CIMG[24].onload=()=>{cueTex[24]=texFrom(CIMG[24],true);barCue()};
-CIMG[25].onload=()=>{cueTex[25]=texFrom(CIMG[25],true);barCue()};CIMG[26].onload=()=>{cueTex[26]=texFrom(CIMG[26],true);barCue()};CIMG[28].onload=()=>{cueTex[28]=texFrom(CIMG[28],true);barCue()};CIMG[29].onload=()=>{cueTex[29]=texFrom(CIMG[29],true);barCue()};CIMG[30].onload=()=>{cueTex[30]=texFrom(CIMG[30],true);barCue()};CIMG[31].onload=()=>{cueTex[31]=texFrom(CIMG[31],true);barCue()};CIMG[32].onload=()=>{cueTex[32]=texFrom(CIMG[32],true);barCue()};CIMG[33].onload=()=>{cueTex[33]=texFrom(CIMG[33],true);barCue()};CIMG[34].onload=()=>{cueTex[34]=texFrom(CIMG[34],true);barCue()};CIMG[35].onload=()=>{cueTex[35]=texFrom(CIMG[35],true);barCue()};CIMG[36].onload=()=>{cueTex[36]=texFrom(CIMG[36],true);barCue()};CIMG[37].onload=()=>{cueTex[37]=texFrom(CIMG[37],true);barCue()};   // Amistad (premio)   // Cupido (solo taco)   // Calavera de Fuego (solo taco)
+CIMG[25].onload=()=>{cueTex[25]=texFrom(CIMG[25],true);barCue()};CIMG[26].onload=()=>{cueTex[26]=texFrom(CIMG[26],true);barCue()};CIMG[28].onload=()=>{cueTex[28]=texFrom(CIMG[28],true);barCue()};CIMG[29].onload=()=>{cueTex[29]=texFrom(CIMG[29],true);barCue()};CIMG[30].onload=()=>{cueTex[30]=texFrom(CIMG[30],true);barCue()};CIMG[31].onload=()=>{cueTex[31]=texFrom(CIMG[31],true);barCue()};CIMG[32].onload=()=>{cueTex[32]=texFrom(CIMG[32],true);barCue()};CIMG[33].onload=()=>{cueTex[33]=texFrom(CIMG[33],true);barCue()};CIMG[34].onload=()=>{cueTex[34]=texFrom(CIMG[34],true);barCue()};CIMG[35].onload=()=>{cueTex[35]=texFrom(CIMG[35],true);barCue()};CIMG[36].onload=()=>{cueTex[36]=texFrom(CIMG[36],true);barCue()};CIMG[37].onload=()=>{cueTex[37]=texFrom(CIMG[37],true);barCue()};CIMG[39].onload=()=>{cueTex[39]=texFrom(CIMG[39],true);barCue()};   // Amistad (premio)   // Cupido (solo taco)   // Calavera de Fuego (solo taco)
 TIMG[23].onload=()=>{if(tableTheme===23)buildTable()};TIMG[27].onload=()=>{if(tableTheme===27)buildTable()};TIMG[37].onload=()=>{if(tableTheme===37)buildTable()};TIMG[38].onload=()=>{if(tableTheme===38)buildTable()};TIMG[1].onload=()=>{if(tableTheme===1)buildTable()};TIMG[22].onload=()=>{if(tableTheme===22)buildTable()};   // Galaxia: mesa sin taco propio
 $('reset').addEventListener('click',()=>{if(G.online){toast('En una partida con un amigo no se puede empezar de nuevo');return}breaker=0;G.score=[0,0];newGame()});
 $('again').addEventListener('click',()=>{if(G.online){enLinea.revancha();return}if(G.liga){$('over').hidden=true;G.liga.casual?buscarCasual():buscarLiga();return}breaker=G.challenge?0:1-breaker;newGame()});
@@ -3465,7 +3496,7 @@ const STORE=[{t:38,n:'Cadenas de Fuego'},{t:37,n:'Rosa'},{t:27,n:'Amistad'},{t:2
 const TACO_PREMIO={26:6};   // taco → casilla (6 = casilla 7, 15 amigos). También se vende (50,000).
 // Regalos de la temporada (Mapa de Reyes → «Regalos de la temporada»): no se venden. Cómo se ganan lo decide el dueño; por ahora solo el dueño los puede usar.
 const TEMPORADA={n:1,regalos:[{t:'taco',k:28,n:'Taco de Oro',img:'img/taco_t28_r2.webp'},{t:'taco',k:29,n:'Taco de Platino',img:'img/taco_t29_r.webp'},{t:'taco',k:30,n:'Taco de Diamante',img:'img/taco_t30_r.webp'},{t:'taco',k:31,n:'Taco del Retador',img:'img/taco_t31_r.webp'},{t:'taco',k:32,n:'Taco de la Corona V',img:'img/taco_t32_r.webp'},{t:'taco',k:33,n:'Taco de la Corona IV',img:'img/taco_t33_r.webp'},{t:'taco',k:34,n:'Taco de la Corona III',img:'img/taco_t34_r.webp'},{t:'taco',k:35,n:'Taco de la Corona II',img:'img/taco_t35_r.webp'},{t:'taco',k:36,n:'Taco del Rey I',img:'img/taco_t36_r.webp',top:1}]},TACO_TEMP=TEMPORADA.regalos.filter(x=>x.t==='taco').map(x=>x.k);   // taco → casilla de «Invita y gana» (6 = casilla 7, 15 amigos). No se venden.
-const STORE_T=[{t:37},{t:26},{t:25},{t:24},{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t:12},{t:11},{t:10},{t:9},{t:8},{t:7}];
+const STORE_T=[{t:39},{t:37},{t:26},{t:25},{t:24},{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t:12},{t:11},{t:10},{t:9},{t:8},{t:7}];
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
 function nombreTaco(k){return k===0?'Taco Clásico':'Taco '+THEMES[k].n}   // la mesa 0 se llama «Clásica vieja» por dentro, pero su taco es el Clásico de todos
 function tacoSlot(k,label){return itCard(`data-c="${k}"`,tacoSel===k,`<div class="itcue" style="${tacoThumb(k)}"></div>`,esc(nombreTaco(k)),label,'Toca para verlo en la mesa','#ffd23f')}

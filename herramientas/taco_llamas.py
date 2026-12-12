@@ -157,7 +157,7 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
     humo = (sat < 0.25) & (mx <= 60)                    # humo gris: suave
     a_fuera = np.where(humo, a_fuera * 0.35, a_fuera)
     cinta_cuerpo = np.zeros((H, W), bool)
-    if modo == 'brillo':
+    if modo in ('brillo', 'neon'):
         # la cinta de plata es metal: las piezas grandes de afuera van sólidas (rellenas, con orilla suave)
         # la cinta es una banda continua; el polvo de brillo son puntitos sueltos: primero se quitan los puntitos
         # (abierto 3x3) y después se cierran los huecos chicos entre piedras. Sin rellenar, para que una nube de
@@ -215,9 +215,11 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
 
     Y, Xg = np.mgrid[0:H, 0:W].astype(np.float32)
     frames = []
-    if modo == 'brillo':
+    if modo == 'neon':
+        frames = animar_neon(a, col, alpha, dentro, yy, ytop, ybot, H, W)
+    elif modo == 'brillo':
         frames = animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W, cinta_cuerpo)
-    for k in (range(CUADROS) if modo == 'fuego' else []):
+    for k in (range(CUADROS) if modo == 'fuego' else []):   # (brillo y neon ya hicieron sus cuadros)
         fase = 2 * math.pi * k / CUADROS
         dy = 3.2 * np.sin(Y / 13.0 + fase) + 1.6 * np.sin(Y / 6.0 + Xg / 5.0 + 2 * fase)
         dx = 2.2 * np.sin(Y / 9.0 + Xg / 7.0 + fase) + 1.0 * np.sin(Y / 4.5 - 2 * fase)
@@ -260,7 +262,7 @@ def main(src, n, vista=None, modo='fuego', FIN=70):
             tira.save('web/jugar/img/taco_t%d_r.webp' % n, quality=90, method=6)
             # resplandor para la vista previa: solo lo naranja, difuminado cerca y lejos
             arr = np.asarray(tira).astype(np.float32)
-            fu = ((arr[..., 0] > 120) & (arr[..., 0] > arr[..., 1] * 1.2) & (arr[..., 3] > 40)) if modo == 'fuego' else ((arr[..., :3].min(2) > 175) & (arr[..., 3] > 60))
+            fu = ((arr[..., 2] > 170) & (arr[..., 2] > arr[..., 0] + 50) & (arr[..., 3] > 60)) if modo == 'neon' else ((arr[..., 0] > 120) & (arr[..., 0] > arr[..., 1] * 1.2) & (arr[..., 3] > 40)) if modo == 'fuego' else ((arr[..., :3].min(2) > 175) & (arr[..., 3] > 60))
             if AURA:   # el resplandor de la vista previa también lleva el color del aura
                 fu = fu | ((arr[..., 3] > 50) & (arr[..., 2] > arr[..., 1] + 40) & (arr[..., 0] > arr[..., 1] + 20))
             g = np.zeros_like(arr); g[fu] = arr[fu]; g[..., 3] = fu * 255.0
@@ -377,6 +379,63 @@ def brasas_y_halo(res, orig, cuerpo, d, yy, ytop, ybot, H, W, k, n):
         c3 = np.where(ao > 0.01, (c3 * a1 * (1 - a2 * 0.6) + colr * a2) / np.maximum(ao, 0.01), 0)
         al = ao[..., 0]
     return (np.clip(c3, 0, 255), al)
+
+
+def animar_neon(a, col, alpha, dentro, yy, ytop, ybot, H, W):
+    # Taco Láser (11 dic 2026): todo lo azul es luz de neón. (1) Una onda de luz corre por las líneas azules del mango
+    # a la punta y todo el azul late; (2) resplandor azul alrededor (dos difuminados) que sale del taco; (3) el núcleo del
+    # círculo de atrás late fuerte y tres luces con estela GIRAN por su anillo (se ve que el círculo se mueve).
+    R_, G_, B_ = a[..., 0], a[..., 1], a[..., 2]
+    azul = np.clip((B_ - 130) / 100, 0, 1) * np.clip((B_ - R_ - 40) / 60, 0, 1) * (alpha > 0.2)
+    Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+    # núcleo del círculo de atrás: la mancha azul más clara en el último 18 % del taco
+    # (el punto donde se junta más luz azul y blanca en un círculo de ~12 px; las rayas de la tapa del final son finas)
+    blanco = azul * np.clip((a.min(2) - 150) / 80, 0, 1)
+    junta = ndimage.gaussian_filter(blanco, 10) * (yy[:, None] > ybot - (ybot - ytop) * 0.18)
+    cy, cx = [float(v) for v in np.unravel_index(int(np.argmax(junta)), junta.shape)]
+    anillo = (azul > 0.3) & (np.abs(Y - cy) < 60) & ~dentro
+    xs = np.where(anillo)[1]
+    rx = (float(np.percentile(np.abs(xs - cx), 98)) if len(xs) > 50 else 55.0) - 5
+    ry = 21.0
+    print('  círculo de atrás en', round(cx), round(cy), 'anillo', round(rx), 'x', ry)
+    pre = np.dstack([col * alpha[..., None], alpha])
+    frames = []
+    n = CUADROS
+    for k in range(n):
+        f = 2 * math.pi * k / n
+        # onda que corre del mango (abajo) a la punta (arriba): sube con el tiempo
+        onda = 0.5 + 0.5 * np.sin((Y - ybot) / 70.0 + f * 2)
+        late = 0.75 + 0.25 * math.sin(f)
+        luz = azul * (0.35 + 0.9 * onda) * late
+        out = pre[..., :3] + luz[..., None] * np.array([90, 200, 255], np.float32) * 0.9 * alpha[..., None]
+        al = pre[..., 3].copy()
+        # resplandor alrededor
+        halo = np.clip(ndimage.gaussian_filter(luz, 4) * 1.4 + ndimage.gaussian_filter(luz, 13) * 1.6, 0, 1) * 0.85
+        # núcleo del círculo: late fuerte
+        d2 = ((X - cx) / 16) ** 2 + ((Y - cy) / 16) ** 2
+        nucleo = np.exp(-d2) * (0.55 + 0.45 * math.sin(2 * f)) * 1.2
+        # tres luces con estela que giran por el anillo
+        orb = np.zeros((H, W), np.float32)
+        for j in range(3):
+            for c in range(16):   # estela
+                ang = f + j * 2 * math.pi / 3 - c * 0.07
+                px, py = cx + rx * math.cos(ang), cy + ry * math.sin(ang)
+                ix, iy = int(round(px)), int(round(py))
+                if 0 <= ix < W and 0 <= iy < H:
+                    orb[iy, ix] += (1 - c / 16) ** 1.3 * (1.0 if math.sin(ang) > -0.2 else 0.6)
+        orb = np.clip(ndimage.gaussian_filter(orb, 4.0) * 40, 0, 1)
+        orbg = np.clip(ndimage.gaussian_filter(orb, 9) * 3, 0, 1)
+        # el anillo por donde giran, encendido suave
+        el = np.abs(((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2 - 1)
+        traza = np.exp(-(el / 0.12) ** 2) * 0.35
+        capa = np.clip(np.maximum.reduce([halo, nucleo, orb, orbg * 0.9, traza]), 0, 1)
+        colc = np.where((orb + nucleo > 0.5)[..., None], np.array([225, 248, 255], np.float32), np.array([60, 170, 255], np.float32))
+        # se suma como luz encima
+        ao = al + capa * (1 - al)
+        out = (out + colc * capa[..., None]) 
+        outc = np.where((ao > 0.01)[..., None], out / np.maximum(ao, 0.01)[..., None], 0)
+        frames.append((np.clip(outc, 0, 255), np.clip(ao, 0, 1)))
+    return frames
 
 
 def animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W, cinta_cuerpo):

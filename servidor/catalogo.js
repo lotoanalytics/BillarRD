@@ -16,6 +16,7 @@ const MESAS = [
   { t: 8, n: 'Quisqueya', p: NORMAL }, { t: 7, n: 'Dragón Rojo', p: MEJOR }, { t: 1, n: 'Futurista', p: NORMAL }
 ];
 const TACOS = [
+  { t: 39, n: 'Láser', p: MEJOR },   // 11 dic 2026: dispara un láser
   { t: 37, n: 'Rosa', p: MEJOR },   // 11 dic 2026
   { t: 26, n: 'Amistad', p: AMISTAD },
   { t: 25, n: 'Cupido', p: MEJOR },   // 10 dic 2026: solo taco, con brillos que titilan
