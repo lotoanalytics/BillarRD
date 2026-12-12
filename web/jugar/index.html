@@ -305,7 +305,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .hsn small{display:block;color:#7f93b8;font:600 9.5px system-ui}
 .hsf .hsret{flex:none;width:28px;height:24px;padding:0;border-radius:8px;font-size:13px;line-height:24px}
 .hsvac{margin:auto 4px;color:#9fb4d6;font:600 11.5px system-ui;text-align:center}
-.hscl{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 6px}.hscl .ctag{font-size:12px;padding:3px 8px}.hscl b{color:#e8c8ff;font:800 12px system-ui}.hscl small{color:#9fb4d6;font-size:10px}
+.hscl{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 0 6px}.hscl .ctag{font-size:12px;padding:3px 8px}.hscl b{color:#e8c8ff;font:800 12px system-ui}.hscl small{color:#9fb4d6;font-size:10px}
 .hsmas{flex:none;margin:5px;padding:7px 4px;border-radius:10px;border:1px solid #3fa8ff66;background:#3fa8ff1f;color:#bfe0ff;font:800 11px system-ui;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hsb{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:18px;border:1.5px solid var(--g);
  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--g) 30%,transparent),#0b1428 70%);color:#fff;font:inherit;cursor:pointer;box-shadow:0 0 14px color-mix(in srgb,var(--g) 45%,transparent)}
@@ -315,6 +315,31 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .hsav{display:flex;justify-content:center;min-height:40px}.hsav img,.hsav i{width:40px;height:40px;border-radius:50%;border:2px solid #0b1428;margin-left:-12px;object-fit:cover;background:#22385e;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:16px;color:#cfe0ff}
 .hsav :first-child{margin-left:0}
 .hsclan{display:flex;align-items:center;justify-content:center;min-width:52px;height:44px;padding:0 10px;border-radius:12px;background:#2a1450;border:1px solid #c06bff88;font:900 18px system-ui;color:#f0d9ff}
+
+/* escudo del clan (11 dic 2026) */
+.cesc{display:block;flex:none;object-fit:contain;filter:drop-shadow(0 3px 6px #000a)}
+.cesc-f{width:58px;height:50px;margin:-4px 0}
+.cesc-m{width:150px;height:127px;margin:0 auto 4px}
+.cesc-p{width:74px;height:63px}
+.cesc-h{width:56px;height:47px;margin-bottom:2px}
+.cnuevo{display:block;width:100%;margin:0 0 10px;min-height:46px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 16px system-ui;box-shadow:0 6px 18px #ffc21a33;cursor:pointer}
+.cedit{display:inline-block;margin:0 0 6px;padding:5px 12px;border-radius:999px;border:1px solid #c06bff88;background:#2a145088;color:#f0d9ff;font:800 12px system-ui;cursor:pointer}
+#pclanv{position:fixed;inset:0;z-index:15;background:#000b;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#pclanv[hidden]{display:none}
+#pclanv .card{position:relative;display:flex;gap:14px;align-items:center;width:min(760px,96vw);max-height:96vh;overflow:auto;padding:14px 18px;border-radius:24px;border:1px solid #c06bff55;
+  background:radial-gradient(ellipse at 25% 40%,#3a1a66,#10203f 60%,#0a1428);box-shadow:0 20px 60px #000c}
+#pclanv .pdc{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff33;background:#0008;color:#cfe0ff;font:900 16px system-ui;cursor:pointer}
+.clver{flex:0 0 44%;display:flex;align-items:center;justify-content:center}.clver .cesc{width:100%;height:auto;max-height:70vh;filter:drop-shadow(0 8px 18px #000c)}
+.clform{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;text-align:left}
+.clform .pdk{font:900 11px system-ui;letter-spacing:2px;color:#d9a6ff}.clform h2{margin:0;font:900 clamp(20px,4.5vw,26px) system-ui;color:#fff}
+.clform label{display:flex;flex-direction:column;gap:3px;font:800 11px system-ui;color:#9fb4d6;letter-spacing:.5px}
+.clform input{padding:9px 12px;border-radius:12px;border:1px solid #2d4a7a;background:#0b1730;color:#fff;font:700 16px system-ui}
+#cltag{text-transform:uppercase;letter-spacing:3px;font-weight:900}
+.clcols{display:flex;flex-direction:column;gap:6px}.clcols small{font:800 11px system-ui;color:#9fb4d6}.clcols b{color:#fff}
+.clsw{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.clsw button{width:26px;height:26px;min-height:0;min-width:0;flex:0 0 auto;margin:0;border-radius:50%;border:2px solid #ffffff33;background:var(--b);cursor:pointer;padding:0}
+.clsw button.on{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f88,0 0 10px #ffd23f}
+.clgo{margin-top:2px;min-height:46px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 17px system-ui;box-shadow:0 6px 18px #ffc21a44;cursor:pointer}
+@media (max-height:420px){#pclanv .card{padding:8px 14px}#clk{display:none}.clform h2{font-size:20px}.clform{gap:4px}.clform label{gap:2px}.clform input{padding:6px 10px;font-size:15px}.clcols{gap:3px}.clsw{gap:5px;margin-top:2px}.clsw button{width:21px;height:21px;min-height:0}.clgo{min-height:38px;font-size:16px}}
 .cform{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;margin-bottom:10px}
 .cform input{padding:11px 12px;border-radius:12px;border:1px solid #2d4a7a;background:#0b1730;color:#fff;font:inherit;font-size:15px}
 .cform button{padding:0 16px;border-radius:12px;border:0;background:#ffd23f;color:#1a1400;font:900 15px system-ui}
@@ -1030,6 +1055,13 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div class="apchips"><button data-a="50">50</button><button data-a="100">100</button><button data-a="500">500</button><button data-a="1000">1000</button><button data-a="todo">Todo</button></div>
   <div class="apres" id="apres"></div>
   <button class="apgo" id="apgo">Buscar partida</button></div></div>
+<div id="pclanv" hidden><div class="card"><button class="pdc" id="clx" aria-label="Cerrar">✕</button>
+  <div class="clver" id="clesc"></div>
+  <div class="clform"><span class="pdk" id="clk">NUEVO CLAN</span><h2 id="clh">Crear clan</h2>
+    <label>Nombre del clan<input id="clnom" maxlength="22" autocomplete="off" placeholder="Ej.: Los Reyes del Cibao"></label>
+    <label>Siglas · van en el escudo<input id="cltag" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Ej.: RDC"></label>
+    <div class="clcols"><div><small>Bandera · color 1: <b id="cln0"></b></small><div class="clsw" id="cls0"></div></div><div><small>Bandera · color 2: <b id="cln1"></b></small><div class="clsw" id="cls1"></div></div></div>
+    <button class="clgo" id="clgo">Crear clan</button></div></div></div>
 <div id="lbusca" hidden><div class="card"><div class="lspin" id="lspin"></div><img id="lesc" alt="" hidden><h2 id="lbt">Buscando rival…</h2><p id="lbp"></p></div></div>
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o subir en el Mapa de Reyes.</p><button id="soonok">Entendido</button></div></div>
 
@@ -3288,8 +3320,7 @@ const PANELS={
     <div class="mtabs" id="ftabs"><button class="on" data-f="b">Buscar</button><button data-f="m">Mis amigos</button></div>
     <button class="fme" id="fme">Ver cómo me ven los demás</button>
     <div id="flist"></div>`],
-  clanes:['Clanes',()=>`<div class="cform"><input id="cnom" maxlength="22" placeholder="Nombre de tu clan" autocomplete="off"><input id="ctag" maxlength="4" placeholder="Siglas" autocomplete="off"><button id="cnew">Crear</button></div>
-    <div class="mtabs" id="cltabs"><button class="on" data-f="b">Buscar clanes</button><button data-f="m">Mi clan</button></div>
+  clanes:['Clanes',()=>`<div class="mtabs" id="cltabs"><button class="on" data-f="b">Buscar clanes</button><button data-f="m">Mi clan</button></div>
     <input id="cq" class="fq" placeholder="Busca por nombre, siglas o provincia" autocomplete="off">
     <div id="clist"></div><p style="margin-top:8px;color:#9fb4d6;font-size:12px">Por ahora los clanes son de prueba: te aceptan solos y tu clan se guarda en este celular. Con el servidor serán de verdad.</p>`],
   cosas:['Colección',()=>`<div class="mtabs" id="ctabs"><button class="on" data-c="m">Mesas</button><button data-c="t">Tacos</button><button data-c="f">Marcos</button></div><div class="mgrid" id="cgrid"></div>`],
@@ -3388,26 +3419,78 @@ function titulos(j){const t=[],nv=nivelDe(j.xp).n;
    Grupos de jugadores con nombre y siglas. Sin servidor todavía: los clanes son de PRUEBA
    y te aceptan solos; el clan que crees se guarda solo en tu celular. */
 const CLANES_PRUEBA=[
-  {id:'c1',n:'Los Reyes del Cibao',tag:'RDC',prov:'Santiago',m:24,copas:8120,lema:'El Cibao no se rinde'},
-  {id:'c2',n:'Capitaleños 8',tag:'CAP8',prov:'Distrito Nacional',m:31,copas:9650,lema:'Bola 8, bola nuestra'},
-  {id:'c3',n:'Banda Este',tag:'BES',prov:'La Romana',m:12,copas:4310,lema:'Del Este pa\' to\' el país'},
-  {id:'c4',n:'Tacos de Oro',tag:'ORO',prov:'Puerto Plata',m:18,copas:6020,lema:'Puro efecto'},
-  {id:'c5',n:'Sur Bravo',tag:'SUR',prov:'Barahona',m:9,copas:2875,lema:'Del Sur con fuerza'}];
+  {id:'c1',n:'Los Reyes del Cibao',tag:'RDC',prov:'Santiago',m:24,copas:8120,lema:'El Cibao no se rinde',col:[2,6]},
+  {id:'c2',n:'Capitaleños 8',tag:'CAP8',prov:'Distrito Nacional',m:31,copas:9650,lema:'Bola 8, bola nuestra',col:[0,1]},
+  {id:'c3',n:'Banda Este',tag:'BES',prov:'La Romana',m:12,copas:4310,lema:'Del Este pa\' to\' el país',col:[7,4]},
+  {id:'c4',n:'Tacos de Oro',tag:'ORO',prov:'Puerto Plata',m:18,copas:6020,lema:'Puro efecto',col:[6,4]},
+  {id:'c5',n:'Sur Bravo',tag:'SUR',prov:'Barahona',m:9,copas:2875,lema:'Del Sur con fuerza',col:[3,9]}];
 let CLAN=null;try{CLAN=JSON.parse(localStorage.getItem('billar_clan')||'null')}catch(_){}
 const saveClan=()=>{try{localStorage.setItem('billar_clan',JSON.stringify(CLAN))}catch(_){}drawSide()};
-function clanRow(c){const mio=CLAN&&CLAN.id===c.id;return `<button class="frow crow" data-cl="${c.id}"><span class="ctag">${esc(c.tag)}</span><span class="fi"><b>${esc(c.n)}</b><small>${c.m} miembros · ${fmtM(c.copas)} copas · ${esc(c.prov)}</small></span><em class="${mio?'amigo':''}">${mio?'Tu clan':'Unirme'}</em></button>`}
+/* ---------- Escudo del clan (11 dic 2026) ----------
+   Imagen del dueño: escudo de metal con dos tacos cruzados y dos banderas. Las siglas van en el centro del escudo
+   y cada clan escoge los colores de sus banderas (lo azul = color 1, lo rojo = color 2).
+   img/clan_escudo.webp (504×426, sin fondo) y img/clan_escudo_mascara.webp: rojo = cuánto es lo azul de la bandera,
+   verde = cuánto es lo rojo, azul = la sombra de la tela (128 = normal). Se pinta en un lienzo una vez por
+   siglas + colores y se guarda (ESC.cache). */
+const BAND_COL=[['Azul','#2f55b5'],['Rojo','#c41f2b'],['Verde','#1f8a3c'],['Morado','#6b2fb0'],['Negro','#232329'],['Blanco','#ecebe4'],['Dorado','#d4a12a'],['Naranja','#e06a14'],['Rosado','#e04a95'],['Celeste','#3fa9e6']];
+const ESC={img:null,mk:null,listo:null,base:{},cache:{},esp:{}};
+function escCargar(){if(ESC.listo)return ESC.listo;
+  const ld=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+  return ESC.listo=Promise.all([ld('img/clan_escudo.webp'),ld('img/clan_escudo_mascara.webp')]).then(([a,b])=>{ESC.img=a;ESC.mk=b})}
+const colClan=c=>Array.isArray(c&&c.col)?[(c.col[0]|0)%BAND_COL.length,(c.col[1]|0)%BAND_COL.length]:[0,1];
+function escBase(col){const k=col.join(',');if(ESC.base[k])return ESC.base[k];
+  const I=ESC.img,w=I.width,h=I.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(I,0,0);
+  if(k!=='0,1'&&ESC.mk){try{const d=x.getImageData(0,0,w,h),m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d');mx.drawImage(ESC.mk,0,0,w,h);
+    const M=mx.getImageData(0,0,w,h).data,D=d.data,hx=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)),c1=hx(BAND_COL[col[0]][1]),c2=hx(BAND_COL[col[1]][1]);
+    for(let i=0;i<D.length;i+=4){const a=M[i]/255,b=M[i+1]/255;if(a+b<.004)continue;const sh=M[i+2]/128,t=a+b>1?1:a+b,c=a>=b?c1:c2;
+      for(let j=0;j<3;j++){let v=c[j]*sh;if(sh>1)v+= (255-c[j])*(sh-1)*.35;D[i+j]=D[i+j]*(1-t)+Math.min(255,v)*t}}
+    x.putImageData(d,0,0)}catch(_){}}
+  return ESC.base[k]=cv}
+function escPintar(tag,col){const b=escBase(col),cv=document.createElement('canvas');cv.width=b.width;cv.height=b.height;const x=cv.getContext('2d');x.drawImage(b,0,0);
+  tag=(tag||'').toUpperCase().slice(0,4);if(tag){const cx=252,cy=206;let fs=118;const fnt=n=>`900 ${n}px Georgia,'Times New Roman',serif`;x.font=fnt(fs);
+    while(fs>30&&x.measureText(tag).width>178){fs-=4;x.font=fnt(fs)}
+    x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+    x.save();x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=10;x.shadowOffsetY=5;x.fillStyle='#2a1804';x.fillText(tag,cx,cy+3);x.restore();   // sombra
+    x.lineWidth=Math.max(3,fs/16);x.strokeStyle='#3d2306';x.strokeText(tag,cx,cy);
+    const g=x.createLinearGradient(0,cy-fs*.45,0,cy+fs*.45);g.addColorStop(0,'#fff7d6');g.addColorStop(.42,'#f5cf62');g.addColorStop(.58,'#d9a232');g.addColorStop(1,'#8d5a14');
+    x.fillStyle=g;x.fillText(tag,cx,cy);
+    x.save();x.globalCompositeOperation='source-atop';x.globalAlpha=.35;x.lineWidth=1.5;x.strokeStyle='#fffbe8';x.strokeText(tag,cx,cy-1.5);x.restore()}   // filo de luz
+  try{return cv.toDataURL('image/webp',.9)}catch(_){return cv.toDataURL()}}
+// <img> del escudo de un clan; si todavía no está pintado sale el escudo solo y se cambia cuando esté
+function clanEscHTML(c,cls){const col=colClan(c),tag=(c&&c.tag||'').toUpperCase(),k=tag+'|'+col.join(',');
+  if(!ESC.cache[k]&&!ESC.esp[k]){ESC.esp[k]=1;escCargar().then(()=>{if(!ESC.img)return;ESC.cache[k]=escPintar(tag,col);delete ESC.esp[k];
+    document.querySelectorAll('img.cesc').forEach(i=>{if(i.dataset.ek===k)i.src=ESC.cache[k]})})}
+  return `<img class="cesc${cls?' '+cls:''}" data-ek="${esc(k)}" src="${ESC.cache[k]||'img/clan_escudo.webp'}" alt="${esc(tag)}">`}
+// ventana para crear el clan (o cambiar el escudo del tuyo)
+function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan(CLAN):[0,1];
+  $('clnom').value=editar&&CLAN?CLAN.n:'';$('cltag').value=editar&&CLAN?CLAN.tag:'';$('clnom').disabled=!!editar;
+  $('clk').textContent=editar?'TU CLAN':'NUEVO CLAN';$('clh').textContent=editar?'Cambiar el escudo':'Crear clan';$('clgo').textContent=editar?'Guardar':'Crear clan';
+  const sw=(i)=>BAND_COL.map((b,j)=>`<button data-c="${i}" data-j="${j}" title="${b[0]}" style="--b:${b[1]}" class="${col[i]===j?'on':''}"></button>`).join('');
+  const ver=()=>{const t=$('cltag').value.replace(/[^0-9A-Za-zÑñ]/g,'').toUpperCase().slice(0,4);if($('cltag').value!==t)$('cltag').value=t;
+    $('clesc').innerHTML=clanEscHTML({tag:t,col});$('cls0').innerHTML=sw(0);$('cls1').innerHTML=sw(1);
+    $('cln0').textContent=BAND_COL[col[0]][0];$('cln1').textContent=BAND_COL[col[1]][0]};
+  ver();$('cltag').oninput=ver;
+  o.querySelector('.clcols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;col[+b.dataset.c]=+b.dataset.j;ver()};
+  $('clx').onclick=()=>{o.hidden=true};o.onclick=e=>{if(e.target===o)o.hidden=true};
+  $('clgo').onclick=()=>{const n=$('clnom').value.trim(),t=$('cltag').value.trim().toUpperCase();
+    if(!editar&&n.length<3){toast('Ponle un nombre de 3 letras o más');return}if(t.length<2){toast('Ponle siglas de 2 a 4 letras');return}
+    if(editar){CLAN={...CLAN,tag:t,col:[...col]};saveClan();toast('Guardaste el escudo de '+CLAN.n)}
+    else{CLAN={id:'mio',n,tag:t,prov:MYPROV,m:1,copas:0,lema:'',col:[...col]};saveClan();toast('Creaste el clan '+n)}
+    o.hidden=true;if(abrirCrearClan.listo)abrirCrearClan.listo()};
+  o.hidden=false;if(!editar)setTimeout(()=>$('clnom').focus(),50)}
+function clanRow(c){const mio=CLAN&&CLAN.id===c.id;return `<button class="frow crow" data-cl="${c.id}">${clanEscHTML(c,'cesc-f')}<span class="fi"><b>${esc(c.n)}</b><small>${c.m} miembros · ${fmtM(c.copas)} copas · ${esc(c.prov)}</small></span><em class="${mio?'amigo':''}">${mio?'Tu clan':'Unirme'}</em></button>`}
 function clanesView(tab,q){const L=$('clist');q=(q||'').trim().toLowerCase();
   if(tab==='m'){
-    if(!CLAN){L.innerHTML=`<p class="fnone">Todavía no tienes clan. Crea el tuyo arriba o únete a uno en «Buscar clanes».</p>`;return}
+    if(!CLAN){L.innerHTML=`<p class="fnone">Todavía no tienes clan. Crea el tuyo o únete a uno en «Buscar clanes».</p><button class="cnuevo" id="cnuevo2">🛡️ Crear clan</button>`;L.onclick=e=>{if(e.target.closest('#cnuevo2'))abrirCrearClan()};return}
     const ams=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]==='amigo').slice(0,4);
-    L.innerHTML=`<div class="cmine"><span class="ctag">${esc(CLAN.tag)}</span><h4>${esc(CLAN.n)}</h4><p>${CLAN.m} ${CLAN.m===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p></div>
+    L.innerHTML=`<div class="cmine">${clanEscHTML(CLAN,'cesc-m')}${CLAN.id==='mio'?'<button class="cedit" id="cedit">✏️ Cambiar escudo</button>':''}<h4>${esc(CLAN.n)}</h4><p>${CLAN.m} ${CLAN.m===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p></div>
       ${amigoRow(yo())}${ams.map(amigoRow).join('')}
       <button class="cleave" id="cleave">Salir del clan</button>`;
-    L.onclick=e=>{if(e.target.closest('#cleave')){toast('Saliste de '+CLAN.n);CLAN=null;saveClan();clanesView('m');return}
+    L.onclick=e=>{if(e.target.closest('#cedit')){abrirCrearClan(true);return}if(e.target.closest('#cleave')){toast('Saliste de '+CLAN.n);CLAN=null;saveClan();clanesView('m');return}
       const x=e.target.closest('[data-j]');if(x)verPerfil(x.dataset.j==='yo'?yo():JUGADORES_PRUEBA.find(j=>j.id===x.dataset.j),()=>clanesView('m'))};return}
   const cs=CLANES_PRUEBA.filter(c=>!q||c.n.toLowerCase().includes(q)||c.tag.toLowerCase().includes(q)||c.prov.toLowerCase().includes(q));
-  L.innerHTML=cs.length?cs.map(clanRow).join(''):`<p class="fnone">No sale ningún clan con ese nombre.</p>`;
-  L.onclick=e=>{const x=e.target.closest('[data-cl]');if(!x)return;const c=CLANES_PRUEBA.find(y=>y.id===x.dataset.cl);if(CLAN&&CLAN.id===c.id)return;
+  L.innerHTML=`<button class="cnuevo" id="cnuevo">🛡️ Crear clan</button>`+(cs.length?cs.map(clanRow).join(''):`<p class="fnone">No sale ningún clan con ese nombre.</p>`);
+  L.onclick=e=>{if(e.target.closest('#cnuevo')){abrirCrearClan();return}const x=e.target.closest('[data-cl]');if(!x)return;const c=CLANES_PRUEBA.find(y=>y.id===x.dataset.cl);if(CLAN&&CLAN.id===c.id)return;
     CLAN={...c,m:c.m+1};saveClan();toast('Ahora eres del clan '+c.n);clanesView(tab,q)}}
 // columna de la derecha del inicio: Amigos y Clanes
 // columna derecha del inicio: un solo cuadro con dos pestañas (Amigos / Clan), estilo lista de amigos de los juegos
@@ -3424,7 +3507,7 @@ function drawSide(){const L=$('hslist');if(!L)return;let conCuenta=false;try{con
     const n=reales.filter(a=>a.enLinea).length;$('hsmas').textContent=n?'🟢 '+n+' en línea · ＋ Agregar':'＋ Agregar amigos'}
   else{
     if(!CLAN){L.innerHTML='<p class="hsvac">Todavía no tienes clan.</p>';$('hsmas').textContent='🛡️ Crear o buscar clan';return}
-    const mi=yo();L.innerHTML=`<div class="hscl"><span class="ctag">${esc(CLAN.tag)}</span><b>${esc(CLAN.n)}</b><small>${CLAN.m} ${CLAN.m===1?'miembro':'miembros'}</small></div>`+
+    const mi=yo();L.innerHTML=`<div class="hscl">${clanEscHTML(CLAN,'cesc-h')}<b>${esc(CLAN.n)}</b><small>${CLAN.m} ${CLAN.m===1?'miembro':'miembros'}</small></div>`+
       [{n:mi.n,yo:1},...prueba.slice(0,4).map(j=>({n:j.n,id:j.id}))].map(m=>`<div class="hsf${m.yo?' hsyo':''}" ${m.id?`data-j="${m.id}"`:'data-j="yo"'}><i class="fdot ${m.yo?'on':''}"></i><span class="hsn">${esc(m.n)}${m.yo?' (tú)':''}</span></div>`).join('');
     $('hsmas').textContent='🛡️ Ver mi clan'}}
 function abrirSeccion(p){openMenu();document.querySelector('#mlist [data-p="'+p+'"]').click()}
@@ -3455,7 +3538,7 @@ function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
 function clanDePerfil(j){
   const c=j.yo?CLAN:(j.clan?CLANES_PRUEBA.find(x=>x.tag===j.clan)||{tag:j.clan,n:'Clan '+j.clan}:null);
   if(!c)return `<div class="fclan vacio"><span class="ftag">—</span><div><small>CLAN</small><b>Sin clan</b><em>${j.yo?'Crea o únete a uno en Clanes':'Todavía no está en ningún clan'}</em></div></div>`;
-  return `<div class="fclan"><span class="ftag">${esc(c.tag||'')}</span><div><small>CLAN</small><b>${esc(c.n||'')}</b>${c.lema?`<em>«${esc(c.lema)}»</em>`:''}<span class="fcd">${c.m?`<i>👥 ${c.m} miembros</i>`:''}${c.copas?`<i>🏆 ${fmtM(c.copas)} copas</i>`:''}${c.prov?`<i>📍 ${esc(c.prov)}</i>`:''}</span></div></div>`}
+  return `<div class="fclan">${clanEscHTML(c,'cesc-p')}<div><small>CLAN</small><b>${esc(c.n||'')}</b>${c.lema?`<em>«${esc(c.lema)}»</em>`:''}<span class="fcd">${c.m?`<i>👥 ${c.m} ${c.m===1?'miembro':'miembros'}</i>`:''}${c.copas?`<i>🏆 ${fmtM(c.copas)} copas</i>`:''}${c.prov?`<i>📍 ${esc(c.prov)}</i>`:''}</span></div></div>`}
 function rangoDePerfil(j){
   if(j.r)return{img:CROWN[FRAME_OF[tIdx(j.r)]],n:'Rey '+romano(j.r),s:j.prov?'Rey de '+j.prov:'Corona',c:'#ffd23f'};
   if(j.ret)return{img:ESCUDO_RET,n:'Retador',s:j.prov?'de '+j.prov:'',c:'#ff7a59'};
@@ -3571,8 +3654,7 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
     $('fme').onclick=()=>verPerfil(yo());montarCodigo()}
   if(b.dataset.p==='clanes'){let tab=CLAN?'m':'b';const setT=t=>{tab=t;$('cltabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f===t));$('cq').hidden=t==='m';clanesView(t,$('cq').value)};setT(tab);
     $('cltabs').onclick=e=>{const x=e.target.closest('[data-f]');if(x)setT(x.dataset.f)};$('cq').oninput=()=>clanesView('b',$('cq').value);
-    $('cnew').onclick=()=>{const n=$('cnom').value.trim(),t=$('ctag').value.trim().toUpperCase();if(n.length<3){toast('Ponle un nombre de 3 letras o más');return}if(t.length<2){toast('Ponle siglas de 2 a 4 letras');return}
-      CLAN={id:'mio',n,tag:t,prov:MYPROV,m:1,copas:0,lema:''};saveClan();toast('Creaste el clan '+n);$('cnom').value='';$('ctag').value='';setT('m')}}
+    abrirCrearClan.listo=()=>setT('m');}
   if(b.dataset.p==='cosas'){cosasGrid('m');$('ctabs').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;$('ctabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));cosasGrid(x.dataset.c)}}
   if(b.dataset.p==='tienda'){tiendaGrid('m');$('ttabs').onclick=e=>{const x=e.target.closest('[data-t]');if(!x)return;$('ttabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));tiendaGrid(x.dataset.t)}}
   if(b.dataset.p==='prov')$('mpbody').querySelector('.pgrid').onclick=e=>{const x=e.target.closest('[data-n]');if(!x)return;MYPROV=x.dataset.n;try{localStorage.setItem('billar_prov',MYPROV)}catch(_){}
