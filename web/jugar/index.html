@@ -943,7 +943,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   </div>
   <!-- la dificultad se escoge en el inicio y la mesa y el taco en Colección; aquí quedan escondidos -->
   <div id="opts" hidden>
-    <select id="diff"><option value="0">IA: Fácil</option><option value="1" selected>IA: Normal</option><option value="2">IA: Difícil</option></select>
+    <select id="diff"><option value="0">IA: Fácil</option><option value="1" selected>IA: Difícil</option><option value="2">IA: Élite</option></select>
     <button id="mesa">Clásica</button>
     <button id="reset">Nueva</button>
   </div>
@@ -981,7 +981,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div class="hev" id="hev" aria-label="Eventos"><small>EVENTOS</small>
     <button id="evreg" aria-label="Evento: invita a tus amigos y gana"><span class="evluz"></span><img alt="" src="img/ev_regalo.svg"><b>INVITA</b></button></div>
   <div class="hdots" id="hdots" hidden><i></i><i></i><i></i></div>
-  <div class="hdiff" id="hdiff" hidden><button data-d="0">Fácil</button><button data-d="1">Normal</button><button data-d="2">Difícil</button></div>
+  <div class="hdiff" id="hdiff" hidden><button data-d="0">Fácil</button><button data-d="1">Difícil</button><button data-d="2">Élite</button></div>
   <button class="hplay" id="hplay" hidden>JUGAR</button>
 </div>
 <div id="menu" hidden>
@@ -1006,9 +1006,9 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 <div id="pdif" hidden><div class="card"><button class="pdc" id="pdx" aria-label="Cancelar">✕</button>
   <small class="pdk">PRÁCTICA LIBRE</small><h2>Jugar con la máquina</h2><p>Escoge la dificultad · gana monedas si le ganas</p>
   <div class="pdb">
-    <button data-d="0" style="--c:#3ddc84;--c2:#0f6b3a"><span class="pdn">Fácil</span><span class="pdv"><i class="on"></i><i></i><i></i></span><small>Para aprender</small><span class="pdp"><i class="coin"></i><b>50</b></span></button>
-    <button data-d="1" style="--c:#4aa3ff;--c2:#173e8c"><span class="pdn">Normal</span><span class="pdv"><i class="on"></i><i class="on"></i><i></i></span><small>Un buen reto</small><span class="pdp"><i class="coin"></i><b>200</b></span></button>
-    <button data-d="2" style="--c:#ff4d5e;--c2:#7a0f1c"><span class="pdn">Difícil</span><span class="pdv"><i class="on"></i><i class="on"></i><i class="on"></i></span><small>Casi no falla</small><span class="pdp"><i class="coin"></i><b>1000</b></span></button>
+    <button data-d="0" style="--c:#3ddc84;--c2:#0f6b3a"><span class="pdn">Fácil</span><span class="pdv"><i class="on"></i><i></i><i></i></span><small>Mete bolas y falla a veces</small><span class="pdp"><i class="coin"></i><b>50</b></span></button>
+    <button data-d="1" style="--c:#4aa3ff;--c2:#173e8c"><span class="pdn">Difícil</span><span class="pdv"><i class="on"></i><i class="on"></i><i></i></span><small>Mete casi todo</small><span class="pdp"><i class="coin"></i><b>200</b></span></button>
+    <button data-d="2" style="--c:#ff4d5e;--c2:#7a0f1c"><span class="pdn">Élite</span><span class="pdv"><i class="on"></i><i class="on"></i><i class="on"></i></span><small>Juega como el Guardián</small><span class="pdp"><i class="coin"></i><b>1000</b></span></button>
   </div></div></div>
 <div id="pinv" hidden><div class="card"><button class="pdc" id="pinvx" aria-label="Cerrar">✕</button>
   <span class="pdk">EVENTO</span><h2><img alt="" src="img/ev_regalo.svg" class="ivico">INVITA Y GANA</h2>
@@ -2286,10 +2286,10 @@ function aiTargets(){
 }
 function aiTurn(){
   if(G.state!=='ai')return;
-  // Guardianes de verdad = maestro. Jugar con la máquina: Fácil = el difícil viejo, Normal = Guardián de antes, Difícil = maestro.
+  // Guardianes de verdad = maestro. Jugar con la máquina (11 dic 2026): Fácil = Guardián de antes con más error (FACIL_RUIDO), Difícil = Guardián de antes, Élite = maestro.
   if(G.challenge||G.provGame||(G.liga&&G.liga.guard))return guardianTurn(true);
   if(G.liga&&G.liga.exp)return guardianTurn(false);
-  if(!G.liga&&+$('diff').value>=1)return guardianTurn(+$('diff').value===2);G.aiSpin=0;
+  if(!G.liga)return guardianTurn(+$('diff').value===2,+$('diff').value===0);G.aiSpin=0;   // 11 dic 2026: Fácil también piensa como el Guardián, pero falla más (FACIL_RUIDO)
   const lvl=G.liga?G.liga.lvl:+$('diff').value,noise=G.challenge?guardNoise(G.challenge.rank):G.liga&&G.liga.med?RUIDO_NIVEL[Math.min(9,G.liga.med)-1]:G.liga?[.03,.012,.004][lvl]:.004;
   let angle,speed;
   $('turn').textContent='Pensando…';
@@ -2413,7 +2413,7 @@ function safeties(L,cx,cy){const g=G.groups[1],tgt=grpTargets(L,g),out=[];
   for(const t of tgt)for(const off of[-1.4,-.7,0,.7,1.4]){const a=Math.atan2(t.y-cy,t.x-cx)+off*Math.asin(Math.min(1,R/Math.max(R,Math.hypot(t.x-cx,t.y-cy))));
     for(const v of[1,1.8,3])out.push({aim:a,v0:v/UNIT,cs:.6,d:Math.hypot(t.x-cx,t.y-cy),safety:true})}
   return out}
-/* ---------- Guardián maestro (Guardianes de verdad y «Difícil» de Jugar con la máquina) ----------
+/* ---------- Guardián maestro (Guardianes de verdad y «Élite» de Jugar con la máquina) ----------
    Además de los tiros directos, calcula tiros por banda: refleja la tronera en cada banda
    (como un espejo) para saber a qué punto de la banda mandar la bola para que rebote a la boca.
    También usa la banda con la blanca para llegar a una bola tapada.
@@ -2490,13 +2490,14 @@ function guardianHand(){ // bola en mano: busca el mejor sitio
   let best=null;for(let i=0;i<500;i++){const x=R+Math.random()*(W-2*R),y=R+Math.random()*(H-2*R);if(!free(x,y,cue))continue;
     const cs=candidates(balls,x,y);const s=cs.length?cs[0].geo+.4*(cs[1]?cs[1].geo:0):0;if(!best||s>best.s)best={x,y,s}}
   if(best){cue.x=best.x;cue.y=best.y;cue.px=best.x;cue.py=best.y}}
-function guardianTurn(maestro){
-  G.maestro=!!maestro;
+const FACIL_RUIDO=.012;   // Fácil de Jugar con la máquina: error de puntería extra (radianes). Medido: con .012 mete ~51 % de sus tiros (con .008 ~60 %; Difícil ~69 %; el Fácil viejo 22 %)
+function guardianTurn(maestro,facil){
+  G.maestro=!!maestro;G.facil=!!facil;
   $('turn').textContent=isGuard()?'Guardián pensando…':'Pensando…';
   if(G.isBreak){cue.x=W/2+(Math.random()-.5)*80;cue.y=H*.82;return aimAndShoot(Math.atan2(apex.y-cue.y,apex.x-cue.x)+gauss()*.004,powerToSpeed(100)*.95)}
   if(G.ballInHand)guardianHand();
   guardianPlan(j=>{if(!j){const t=grpTargets(balls,G.groups[1])[0];return aimAndShoot(Math.atan2(t.y-cue.y,t.x-cue.x),2/UNIT,0)}
-    aimAndShoot(j.aim+gauss()*(G.maestro?maestroNoise(j):guardianNoise(j)),j.speed*(1+gauss()*(G.maestro?.003:.006)),j.spin)})}
+    aimAndShoot(j.aim+gauss()*(G.maestro?maestroNoise(j):guardianNoise(j)+(G.facil?FACIL_RUIDO:0)),j.speed*(1+gauss()*(G.maestro?.003:G.facil?.04:.006)),G.facil?j.spin*.5:j.spin)})}
 function aimAndShoot(angle,speed,spin){
   if(G.state!=='ai')return;G.aiSpin=spin||0;
   const power=clamp(speedToPower(speed),2,100);let d=angle-G.aim;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
@@ -3166,7 +3167,7 @@ let STATS={w:0,l:0};try{Object.assign(STATS,JSON.parse(localStorage.getItem('bil
 /* ---------- monedas del juego (dinero de mentira) ----------
    Se ganan ganando partidas con la máquina y contra los Guardianes.
    En Buscar partida (online) se apostarán contra otros jugadores. Al empezar se regalan 500. */
-// premio por ganar: Jugar con la máquina (Fácil, Normal, Difícil) y, aparte, las partidas de Buscar partida
+// premio por ganar: Jugar con la máquina (Fácil, Difícil, Élite) y, aparte, las partidas de Buscar partida
 const PAGO_MAQUINA=[50,200,1000],PAGO_LIGA=[50,100,200],PAGO_GUARDIAN=300,MONEDAS_INICIO=500;
 if(STATS.monedas==null)STATS.monedas=MONEDAS_INICIO;
 const fmtM=n=>Math.round(n).toLocaleString('es-DO');
@@ -3249,7 +3250,7 @@ function homePlay(){audio();const m=hcards[homeMode].dataset.m;
   if(m==='reyes'){$('home').hidden=true;openMap()}
   else if(m==='online')abrirApuesta()
   else if(!homePlay.ok){const d=+$('diff').value;document.querySelectorAll('.pdb button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));$('pdif').hidden=false}
-  else{homePlay.ok=false;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga=null;breaker=0;G.score=[0,0];newGame();setMsg('Partida contra la máquina ('+['fácil','normal','difícil'][+$('diff').value]+'). ¡Tú rompes!')}}
+  else{homePlay.ok=false;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga=null;breaker=0;G.score=[0,0];newGame();setMsg('Partida contra la máquina ('+['fácil','difícil','élite'][+$('diff').value]+'). ¡Tú rompes!')}}
 $('hplay').onclick=homePlay;
 // la dificultad se escoge al tocar «Jugar con la máquina», antes de empezar
 document.querySelectorAll('.pdb button').forEach(b=>b.onclick=()=>{$('diff').value=b.dataset.d;$('diff').dispatchEvent(new Event('change'));$('pdif').hidden=true;homePlay.ok=true;homePlay()});
