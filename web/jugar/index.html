@@ -347,6 +347,10 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .cesc-m{width:150px;height:127px;margin:0 auto 4px}
 .cesc-p{width:74px;height:63px}
 .cesc-h{width:56px;height:47px;margin-bottom:2px}
+.cmine{position:relative}.cmine.confondo{background:linear-gradient(180deg,#0006,#0003 40%,#000a),var(--fondo) center/cover no-repeat}
+.cmine.confondo h4,.cmine.confondo p{text-shadow:0 2px 6px #000,0 0 14px #000}
+.cbots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:4px}.cbots .cedit{margin:0}
+.cmed{position:absolute;top:8px;right:8px;z-index:3;margin:0;width:auto;min-height:0;padding:3px 9px;border-radius:999px;border:1px solid #ffffff33;background:#000a;color:#ffe9a8;font:800 11px system-ui;cursor:pointer}
 .cnuevo{display:block;width:100%;margin:0 0 10px;min-height:46px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 16px system-ui;box-shadow:0 6px 18px #ffc21a33;cursor:pointer}
 .cedit{display:inline-block;margin:0 0 6px;padding:5px 12px;border-radius:999px;border:1px solid #c06bff88;background:#2a145088;color:#f0d9ff;font:800 12px system-ui;cursor:pointer}
 #pclanv{position:fixed;inset:0;z-index:15;background:#000b;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#pclanv[hidden]{display:none}
@@ -3454,6 +3458,25 @@ const CLANES_PRUEBA=[
   {id:'c5',n:'Sur Bravo',tag:'SUR',prov:'Barahona',m:9,copas:2875,lema:'Del Sur con fuerza',col:[3,9],aura:'plata'}];
 let CLAN=null;try{CLAN=JSON.parse(localStorage.getItem('billar_clan')||'null')}catch(_){}
 const saveClan=()=>{try{localStorage.setItem('billar_clan',JSON.stringify(CLAN))}catch(_){}drawSide()};
+/* ---------- Fondo del cuadro de «Mi clan» (12 dic 2026) ----------
+   El clan pone la imagen que quiera; va detrás del escudo. Medida que encaja en todos los celulares: 2400 × 720
+   (el cuadro mide siempre 258 de alto y de 694 a 954 de ancho: de 2.7 a 3.7 veces más ancho que alto).
+   Se achica a 1600 × 480 y se guarda en el celular (billar_clan_fondo, aparte del clan para no subirla al servidor). */
+const MEDIDAS_FONDO_CLAN=`Imagen horizontal de 2400 x 720 píxeles (proporción 10:3).
+Una sola escena completa y continua de lado a lado, que llene toda la imagen. Sin marcos, sin divisiones, sin paneles y sin ningún recuadro vacío.
+Es el fondo de la tarjeta de un clan en un juego de billar: encima del centro de la imagen el juego pone el escudo del clan, así que en el centro no pongas letras ni la parte más importante del dibujo.
+Las orillas de la izquierda y la derecha se pueden cortar un poco en algunos celulares.`;
+const fondoClan=()=>{try{return CLAN&&CLAN.id==='mio'?localStorage.getItem('billar_clan_fondo')||'':''}catch(_){return ''}};
+function copiarTexto(t){try{navigator.clipboard.writeText(t)}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(__){}a.remove()}}
+function elegirFondoClan(listo){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{const W=1600,H=480,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+      const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);   // llena el cuadro (lo que sobra se corta parejo)
+      const r=im.width/im.height;let q=.84,d=cv.toDataURL('image/jpeg',q);while(d.length>700000&&q>.5){q-=.08;d=cv.toDataURL('image/jpeg',q)}
+      try{localStorage.setItem('billar_clan_fondo',d);toast(r<2.4||r>4.2?'Fondo puesto. Ojo: tu imagen no es de 2400 × 720, se cortó una parte':'¡Fondo puesto!')}catch(_){toast('No se pudo guardar: la imagen es muy pesada')}
+      listo&&listo()};
+    im.onerror=()=>{URL.revokeObjectURL(u);toast('No se pudo abrir esa imagen')};im.src=u};
+  inp.click()}
 /* ---------- Escudo del clan (11 dic 2026) ----------
    Imagen del dueño: escudo de metal con dos tacos cruzados y dos banderas. Las siglas van en el centro del escudo
    y cada clan escoge los colores de sus banderas (lo azul = color 1, lo rojo = color 2).
@@ -3527,10 +3550,14 @@ function clanesView(tab,q){const L=$('clist');q=(q||'').trim().toLowerCase();
   if(tab==='m'){
     if(!CLAN){L.innerHTML=`<p class="fnone">Todavía no tienes clan. Crea el tuyo o únete a uno en «Buscar clanes».</p><button class="cnuevo" id="cnuevo2">🛡️ Crear clan</button>`;L.onclick=e=>{if(e.target.closest('#cnuevo2'))abrirCrearClan()};return}
     const ams=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]==='amigo').slice(0,4);
-    L.innerHTML=`<div class="cmine">${clanEscHTML(CLAN,'cesc-m')}${CLAN.id==='mio'?'<button class="cedit" id="cedit">✏️ Cambiar escudo</button>':''}<h4>${esc(CLAN.n)}</h4><p>${CLAN.m} ${CLAN.m===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p></div>
+    const fondo=fondoClan();
+    L.innerHTML=`<div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${CLAN.id==='mio'?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}${CLAN.id==='mio'?`<div class="cbots"><button class="cedit" id="cedit">✏️ Cambiar escudo</button><button class="cedit" id="cfondo">🖼️ ${fondo?'Cambiar fondo':'Poner fondo'}</button>${fondo?'<button class="cedit" id="cfquita">✕ Quitar fondo</button>':''}</div>`:''}<h4>${esc(CLAN.n)}</h4><p>${CLAN.m} ${CLAN.m===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p></div>
       ${amigoRow(yo())}${ams.map(amigoRow).join('')}
       <button class="cleave" id="cleave">Salir del clan</button>`;
-    L.onclick=e=>{if(e.target.closest('#cedit')){abrirCrearClan(true);return}if(e.target.closest('#cleave')){toast('Saliste de '+CLAN.n);CLAN=null;saveClan();clanesView('m');return}
+    L.onclick=e=>{if(e.target.closest('#cedit')){abrirCrearClan(true);return}
+      if(e.target.closest('#cfondo')){elegirFondoClan(()=>clanesView('m'));return}
+      if(e.target.closest('#cfquita')){try{localStorage.removeItem('billar_clan_fondo')}catch(_){}toast('Quitaste el fondo');clanesView('m');return}
+      if(e.target.closest('#cmed')){copiarTexto(MEDIDAS_FONDO_CLAN);toast('Medidas copiadas: 2400 × 720');return}if(e.target.closest('#cleave')){toast('Saliste de '+CLAN.n);CLAN=null;saveClan();clanesView('m');return}
       const x=e.target.closest('[data-j]');if(x)verPerfil(x.dataset.j==='yo'?yo():JUGADORES_PRUEBA.find(j=>j.id===x.dataset.j),()=>clanesView('m'))};return}
   const cs=CLANES_PRUEBA.filter(c=>!q||c.n.toLowerCase().includes(q)||c.tag.toLowerCase().includes(q)||c.prov.toLowerCase().includes(q));
   L.innerHTML=`<button class="cnuevo" id="cnuevo">🛡️ Crear clan</button>`+(cs.length?cs.map(clanRow).join(''):`<p class="fnone">No sale ningún clan con ese nombre.</p>`);
