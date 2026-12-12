@@ -3021,7 +3021,7 @@ function cargarReales(){if(typeof SERVIDOR==='undefined')return;realesT=Date.now
     const mio=CUENTA.yo?Number(CUENTA.yo.id):-1;REALES=d.lista.filter(x=>x&&x.id!==mio);
     if(!$('mapa').hidden){try{drawTabla();ligaCard()}catch(_){}}}).catch(()=>{})}
 setInterval(()=>{if(!$('mapa').hidden&&Date.now()-realesT>30000)cargarReales()},5000);
-const realJ=x=>({id:'real:'+x.id,n:x.n,foto:x.foto||'',pm:x.pm||'',prov:x.prov||'',xp:x.xp||0,w:x.w||0,l:x.l2||0,esc:x.fase==='liga'?x.l*3+(x.e-1):undefined,real:true});
+const realJ=x=>({id:'real:'+x.id,n:x.n,foto:x.foto||'',pm:x.pm||'',prov:x.prov||'',xp:x.xp||0,w:x.w||0,l:x.l2||0,esc:x.fase==='liga'?x.l*3+(x.e-1):undefined,real:true,clanObj:x.clan?normClanLite(x.clan):undefined});
 function topLiga(l){const L=JUGADORES_PRUEBA.filter(j=>typeof j.esc==='number'&&Math.floor(j.esc/3)===l).map(j=>({id:j.id,j,e:j.esc%3+1,pts:ptsBot(j)}));
   for(const x of REALES)if(x.fase==='liga'&&x.l===l)L.push({id:'real:'+x.id,j:realJ(x),e:x.e,pts:x.pts,real:true});
   if(LIGA.fase==='liga'&&LIGA.l===l)L.push({id:'yo',j:yo(),e:LIGA.e,pts:LIGA.pts,yo:true});
@@ -3562,7 +3562,9 @@ function elegirFondoClan(listo){const inp=document.createElement('input');inp.ty
     im.onload=()=>{const W=1600,H=480,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
       const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);   // llena el cuadro (lo que sobra se corta parejo)
       const r=im.width/im.height;let q=.84,d=cv.toDataURL('image/jpeg',q);while(d.length>700000&&q>.5){q-=.08;d=cv.toDataURL('image/jpeg',q)}
-      try{localStorage.setItem('billar_clan_fondo',d);toast(r<2.4||r>4.2?'Fondo puesto. Ojo: tu imagen no es de 2400 × 720, se cortó una parte':'¡Fondo puesto!')}catch(_){toast('No se pudo guardar: la imagen es muy pesada')}
+      const aviso=r<2.4||r>4.2?'Fondo puesto. Ojo: tu imagen no es de 2400 × 720, se cortó una parte':'¡Fondo puesto!';
+      if(CLAN&&CLAN.srv){toast('Subiendo el fondo…');clanApi('/api/clan/fondo',{img:d}).then(x=>{if(x)toast(aviso);listo&&listo()});return}
+      try{localStorage.setItem('billar_clan_fondo',d);toast(aviso)}catch(_){toast('No se pudo guardar: la imagen es muy pesada')}
       listo&&listo()};
     im.onerror=()=>{URL.revokeObjectURL(u);toast('No se pudo abrir esa imagen')};im.src=u};
   inp.click()}
@@ -3630,6 +3632,10 @@ function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan
   $('clx').onclick=()=>{o.hidden=true};o.onclick=e=>{if(e.target===o)o.hidden=true};
   $('clgo').onclick=()=>{const n=$('clnom').value.trim(),t=$('cltag').value.trim().toUpperCase();
     if(!editar&&n.length<3){toast('Ponle un nombre de 3 letras o más');return}if(t.length<2){toast('Ponle siglas de 2 a 4 letras');return}
+    if(conCuentaClan()){$('clgo').disabled=true;
+      clanApi(editar?'/api/clan/editar':'/api/clan/crear',editar?{tag:t,col:[...col],aura}:{n,tag:t,prov:MYPROV,col:[...col],aura}).then(r=>{$('clgo').disabled=false;if(!r)return;
+        if(editar)toast('Guardaste el escudo de '+CLAN.n);else{SOLIC=null;saveSol();sUI('usar');toast('Creaste el clan '+n)}
+        o.hidden=true;if(abrirCrearClan.listo)abrirCrearClan.listo()});return}
     if(editar){CLAN={...CLAN,tag:t,col:[...col],aura};saveClan();toast('Guardaste el escudo de '+CLAN.n)}
     else{CLAN={id:'mio',n,tag:t,prov:MYPROV,m:1,copas:0,lema:'',col:[...col],aura,miembros:[],admins:[],sols:[]};SOLIC=null;saveSol();saveClan();toast('Creaste el clan '+n)}
     o.hidden=true;if(abrirCrearClan.listo)abrirCrearClan.listo()};
@@ -3644,20 +3650,20 @@ function clanRow(c){const mio=CLAN&&CLAN.id===c.id,sol=SOLIC&&SOLIC.id===c.id;re
 let SOLIC=null;try{SOLIC=JSON.parse(localStorage.getItem('billar_clan_sol')||'null')}catch(_){}
 const saveSol=()=>{try{localStorage.setItem('billar_clan_sol',JSON.stringify(SOLIC))}catch(_){}};
 const ROL_TXT={lider:'👑 Líder',admin:'⭐ Admin',miembro:'Miembro'};
-const jugPorId=id=>id==='yo'?yo():JUGADORES_PRUEBA.find(j=>j.id===id);
+const jugPorId=id=>id==='yo'?yo():id[0]==='r'?(PERS[id]||(CLAN&&CLAN._raw&&normClan(CLAN._raw),PERS[id])):JUGADORES_PRUEBA.find(j=>j.id===id);
 function miembrosPrueba(c){if(c._mb)return c._mb;let h=7;for(const ch of c.id)h=(h*31+ch.charCodeAt(0))>>>0;
   const rnd=()=>{h=(h*1103515245+12345)>>>0;return h/4294967296};
   const propios=JUGADORES_PRUEBA.filter(j=>j.clan===c.tag),otros=JUGADORES_PRUEBA.filter(j=>!j.clan&&j.id[0]==='b');
   for(let i=otros.length-1;i>0;i--){const k=rnd()*(i+1)|0;[otros[i],otros[k]]=[otros[k],otros[i]]}
   return c._mb=[...propios,...otros].slice(0,c.m).map(j=>j.id)}
-function miembrosDe(c){if(!c)return[];
+function miembrosDe(c){if(!c)return[];if(c.srv)return c.mb||[];
   if(c.id==='mio')return[{id:'yo',rol:'lider'},...(c.miembros||[]).map(id=>({id,rol:(c.admins||[]).includes(id)?'admin':'miembro'}))];
   const b=CLANES_PRUEBA.find(x=>x.id===c.id)||c,ids=miembrosPrueba(b).slice(0,CLAN&&CLAN.id===c.id?b.m:b.m);
   const L=ids.map((id,i)=>({id,rol:i===0?'lider':i<3?'admin':'miembro'}));if(CLAN&&CLAN.id===c.id)L.push({id:'yo',rol:'miembro'});return L}
 function filaClan(m,bots){const j=jugPorId(m.id);if(!j)return'';const nv=nivelDe(j.xp||0).n,pf=pmFila(j.pm);
   return `<div class="frow cfila${pf.c}" data-j="${m.id}"${pf.st}>${pfHTML(j.r,'',44,null,m.id==='yo'?null:j)}<span class="fi"><b>${esc(j.n)}${m.id==='yo'?' (tú)':''}${rangoChico(j)}${m.rol?`<span class="crol ${m.rol}">${ROL_TXT[m.rol]}</span>`:''}</b><small>Nivel ${nv}${j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):''}${j.prov?' · '+esc(j.prov):''}</small></span><span class="cbtns">${bots||''}</span></div>`}
 // solicitud a un clan de prueba: el líder te acepta solo a los pocos segundos
-function revisarSolicitud(){if(!SOLIC||CLAN||Date.now()<SOLIC.acepta)return;const c=CLANES_PRUEBA.find(x=>x.id===SOLIC.id);SOLIC=null;saveSol();if(!c)return;
+function revisarSolicitud(){if(!SOLIC||CLAN||!SOLIC.acepta||conCuentaClan()||Date.now()<SOLIC.acepta)return;const c=CLANES_PRUEBA.find(x=>x.id===SOLIC.id);SOLIC=null;saveSol();if(!c)return;
   CLAN={...c,m:c.m+1};saveClan();sUI('usar');toast('🎉 ¡Te aceptaron en '+c.n+'!');const L=$('clist');if(L&&!$('menu').hidden&&L.dataset.v)clanesView(L.dataset.v==='m'?'m':'v',L.dataset.v==='m'?'':L.dataset.id)}
 setInterval(revisarSolicitud,3000);
 // a tu clan le llegan solicitudes de prueba (2 al crearlo y 1 más cada 10 minutos, hasta 5)
@@ -3665,38 +3671,113 @@ function solsPrueba(){if(!CLAN||CLAN.id!=='mio')return;CLAN.sols=CLAN.sols||[];C
   const ahora=Date.now(),nuevo=()=>{const ya=new Set([...CLAN.sols,...CLAN.miembros]),ps=JUGADORES_PRUEBA.filter(j=>j.id[0]==='b'&&!j.clan&&!ya.has(j.id));if(ps.length)CLAN.sols.push(ps[Math.random()*ps.length|0].id)};
   if(!CLAN.solT){CLAN.solT=ahora;nuevo();nuevo();saveClan()}else if(ahora-CLAN.solT>6e5&&CLAN.sols.length<5){CLAN.solT=ahora;nuevo();saveClan()}}
 let CLAN_ULT={tab:'b',q:''};
-function verClan(id){const L=$('clist'),c=CLANES_PRUEBA.find(x=>x.id===id);if(!c)return;L.dataset.v='v';L.dataset.id=id;if($('cq'))$('cq').hidden=true;
+/* ---------- Clanes de verdad en el servidor (12 dic 2026) ----------
+   Con cuenta, los clanes viven en el servidor: todos ven los mismos clanes, sus miembros, su escudo y su fondo.
+   El que crea el clan es el líder; el líder nombra administradores; el líder y los administradores aceptan o
+   rechazan las solicitudes y pueden sacar gente (el admin solo a los miembros). Si sale el líder, pasa a ser líder
+   un administrador (o el más viejo); si no queda nadie, el clan se borra. Los avisos llegan al momento por /ws.
+   Sin cuenta siguen los clanes de prueba en el celular. Un clan del servidor tiene id 's'+número; una persona 'r'+número. */
+const conCuentaClan=()=>{try{return !!CUENTA.yo}catch(_){return false}};
+const PERS={};   // personas de los clanes del servidor: 'r12' → jugador para las filas y el perfil
+function normClanLite(c){return c?{...c,id:'s'+c.id,sid:c.id,srv:true}:null}
+function normClan(c){if(!c)return null;const n=normClanLite(c),lite={...n};delete lite.miembros;delete lite.sols;
+  const pj=p=>{const k=p.yo?'yo':'r'+p.id;if(!p.yo){const j=personaJ(p);j.clanObj=lite;j.enLinea=p.enLinea;PERS[k]=j}return k};
+  n.mb=(c.miembros||[]).map(p=>({id:pj(p),rol:p.rol}));n.rol=c.miRol||'';n.solsP=(c.sols||[]).map(p=>{const k='r'+p.id,j=personaJ(p);j.enLinea=p.enLinea;PERS[k]=j;return k});
+  delete n.miembros;delete n.sols;n._raw=c;return n}
+const fondoDe=c=>c&&c.srv?(c.fondo?SERVIDOR+'/api/clan/fondo?id='+c.sid+'&v='+c.fondo:''):(c&&c.id==='mio'?fondoClan():'');
+let CLANES_SRV=null,tmClanQ=0,clanMigrando=false;
+// tu clan del servidor (al abrir el juego, al abrir Clanes y cuando llega un aviso)
+async function refrescarMiClan(){if(!conCuentaClan())return;
+  try{const r=await api('GET','/api/miclan');
+    if(!r.clan&&CLAN&&CLAN.id==='mio'&&!clanMigrando){clanMigrando=true;   // el clan que creaste antes en el celular sube al servidor
+      try{const c=await api('POST','/api/clan/crear',{n:CLAN.n,tag:CLAN.tag,prov:CLAN.prov||MYPROV,lema:CLAN.lema||'',col:colClan(CLAN),aura:CLAN.aura||''});
+        let f='';try{f=localStorage.getItem('billar_clan_fondo')||''}catch(_){}
+        CLAN=normClan(f?(await api('POST','/api/clan/fondo',{img:f}).catch(()=>({clan:c.clan}))).clan:c.clan);toast('🛡️ Tu clan '+CLAN.n+' ya está en línea: todos lo pueden ver')}
+      catch(e){toast('No se pudo subir tu clan: '+e.message);CLAN=null}
+      clanMigrando=false}
+    else CLAN=normClan(r.clan);
+    SOLIC=r.sol?{id:'s'+r.sol}:null;saveSol();saveClan();repintarClanes()}catch(_){}}
+function repintarClanes(){const L=$('clist');if(!L||$('menu').hidden||$('mpanel').hidden||!L.dataset.v)return;
+  if(L.dataset.v==='m')clanesView('m');else if(L.dataset.v==='v'&&L.dataset.id)verClan(L.dataset.id);else if(L.dataset.v==='b')clanesView('b',CLAN_ULT.q)}
+async function clanApi(ruta,cuerpo){try{const r=await api('POST',ruta,cuerpo);if(r&&r.clan)CLAN=normClan(r.clan);saveClan();return r}catch(e){sUI('error');toast(e.message);return null}}
+// avisos del servidor sobre clanes
+function avisoClan(d){
+  if(d.t==='clan-sol'){toast('📩 '+d.nombre+' quiere entrar a tu clan');try{sMoneda(0)}catch(_){}}
+  else if(d.t==='clan-aceptado'){sUI('usar');toast('🎉 ¡Te aceptaron en '+d.clan+'!')}
+  else if(d.t==='clan-rechazado'){toast(d.clan+' no aceptó tu solicitud')}
+  else if(d.t==='clan-sacado'){toast('Te sacaron de '+d.clan)}
+  refrescarMiClan()}
+function vistaClan(c,mbs,acc){const L=$('clist'),fondo=fondoDe(c);
+  L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${clanEscHTML(c,'cesc-m')}<h4>${esc(c.n)}</h4><p>${mbs.length} ${mbs.length===1?'miembro':'miembros'} · ${fmtM(c.copas||0)} copas${c.prov?' · '+esc(c.prov):''}${c.lema?' · «'+esc(c.lema)+'»':''}</p>${acc}</div>
+    <p class="fsub">JUGADORES DEL CLAN (${mbs.length})</p>${mbs.map(m=>filaClan(m)).join('')}`;L.scrollTop=0}
+function verClan(id){const L=$('clist');L.dataset.v='v';L.dataset.id=id;if($('cq'))$('cq').hidden=true;
+  const volver=e=>{if(e.target.closest('#cvolver')){clanesView(CLAN_ULT.tab,CLAN_ULT.q);return true}const x=e.target.closest('[data-j]');if(x){const j=jugPorId(x.dataset.j);if(j)verPerfil(j,()=>verClan(id));return true}};
+  if(id[0]==='s'){   // clan de verdad: se pide al servidor
+    const c0=(CLANES_SRV||[]).find(x=>x.id===id)||(CLAN&&CLAN.id===id?CLAN:null);
+    if(c0)vistaClan(c0,[],'<div class="cest">Cargando…</div>');else L.innerHTML='<p class="fnone">Cargando el clan…</p>';
+    L.onclick=e=>{volver(e)};
+    api('GET','/api/clan?id='+id.slice(1)).then(r=>{if(L.dataset.id!==id||L.dataset.v!=='v')return;const c=normClan(r.clan);if(CLAN&&CLAN.id===id){CLAN=c;saveClan()}
+      const sol=r.clan.miSol||(SOLIC&&SOLIC.id===id),mio=CLAN&&CLAN.id===id;
+      const acc=mio?'<div class="cest ok">✓ Eres de este clan</div>':sol?'<div class="cest">⏳ Solicitud enviada · el líder o un administrador te tiene que aceptar</div><button class="cedit" id="csolx">Cancelar solicitud</button>':
+        CLAN?'<button class="csolic" disabled>📩 Solicitar unirse</button><small class="cnota">Ya estás en un clan. Sal de tu clan para pedir entrar a otro.</small>':'<button class="csolic" id="csolic">📩 Solicitar unirse</button>';
+      vistaClan(c,c.mb,acc);
+      L.onclick=async e=>{if(volver(e))return;
+        if(e.target.closest('#csolic')){if(!conCuentaClan()){closeMenu();abrirEntrar();return}e.target.closest('#csolic').disabled=true;
+          if(await clanApi('/api/clan/solicitar',{id:c.sid})){SOLIC={id};saveSol();sUI('usar');toast('📩 Le enviaste tu solicitud a '+c.n)}verClan(id);return}
+        if(e.target.closest('#csolx')){if(await clanApi('/api/clan/cancelar',{})){SOLIC=null;saveSol();toast('Cancelaste la solicitud')}verClan(id)}}})
+    .catch(e=>{if(L.dataset.id===id)L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><p class="fnone">${esc(e.message)}</p>`});
+    return}
+  const c=CLANES_PRUEBA.find(x=>x.id===id);if(!c)return;
   const mbs=miembrosDe(CLAN&&CLAN.id===c.id?CLAN:c),mio=CLAN&&CLAN.id===c.id,sol=SOLIC&&SOLIC.id===c.id;
-  const acc=mio?'<div class="cest ok">✓ Eres de este clan</div>':sol?'<div class="cest">⏳ Solicitud enviada · el líder o un administrador te tiene que aceptar</div><button class="cedit" id="csolx">Cancelar solicitud</button>':
+  const acc=conCuentaClan()?'<button class="csolic" disabled>🔒 Clan de prueba</button><small class="cnota">Los clanes de prueba no aceptan solicitudes. Busca un clan de verdad o crea el tuyo.</small>':
+    mio?'<div class="cest ok">✓ Eres de este clan</div>':sol?'<div class="cest">⏳ Solicitud enviada · el líder o un administrador te tiene que aceptar</div><button class="cedit" id="csolx">Cancelar solicitud</button>':
     CLAN?'<button class="csolic" disabled>📩 Solicitar unirse</button><small class="cnota">Ya estás en un clan. Sal de tu clan para pedir entrar a otro.</small>':'<button class="csolic" id="csolic">📩 Solicitar unirse</button>';
-  L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><div class="cmine">${clanEscHTML(c,'cesc-m')}<h4>${esc(c.n)}</h4><p>${mbs.length} miembros · ${fmtM(c.copas)} copas · ${esc(c.prov)}${c.lema?' · «'+esc(c.lema)+'»':''}</p>${acc}</div>
-    <p class="fsub">JUGADORES DEL CLAN (${mbs.length})</p>${mbs.map(m=>filaClan(m)).join('')}`;
-  L.onclick=e=>{if(e.target.closest('#cvolver')){clanesView(CLAN_ULT.tab,CLAN_ULT.q);return}
+  vistaClan(c,mbs,acc);
+  L.onclick=e=>{if(volver(e))return;
     if(e.target.closest('#csolic')){SOLIC={id:c.id,t:Date.now(),acepta:Date.now()+8000+Math.random()*7000};saveSol();sUI('usar');toast('📩 Le enviaste tu solicitud a '+c.n);verClan(id);return}
-    if(e.target.closest('#csolx')){SOLIC=null;saveSol();toast('Cancelaste la solicitud');verClan(id);return}
-    const x=e.target.closest('[data-j]');if(x)verPerfil(jugPorId(x.dataset.j),()=>verClan(id))};
-  L.scrollTop=0}
+    if(e.target.closest('#csolx')){SOLIC=null;saveSol();toast('Cancelaste la solicitud');verClan(id)}}}
+function miClanView(){const L=$('clist');
+  if(!CLAN){L.innerHTML=`<p class="fnone">Todavía no tienes clan. Crea el tuyo o pide entrar a uno en «Buscar clanes».</p>${SOLIC?`<div class="cest">⏳ Tienes una solicitud enviada a ${esc(((CLANES_SRV||[]).concat(CLANES_PRUEBA).find(c=>c.id===SOLIC.id)||{}).n||'un clan')}</div>`:''}<button class="cnuevo" id="cnuevo2">🛡️ Crear clan</button>`;L.onclick=e=>{if(e.target.closest('#cnuevo2'))abrirCrearClan()};return}
+  const srv=!!CLAN.srv;if(!srv)solsPrueba();
+  const rol=srv?CLAN.rol:(CLAN.id==='mio'?'lider':'miembro'),lider=rol==='lider',jefe=rol==='lider'||rol==='admin',mbs=miembrosDe(CLAN),sols=srv?(jefe?CLAN.solsP||[]:[]):(lider?CLAN.sols||[]:[]);
+  if(!srv&&lider)CLAN.m=mbs.length;
+  const fondo=fondoDe(CLAN);
+  const bots=m=>{if(m.id==='yo')return '';let h='';
+    if(lider)h+=`<button class="cadm" data-adm="${m.id}" data-es="${m.rol==='admin'?1:''}">${m.rol==='admin'?'Quitar admin':'⭐ Hacer admin'}</button>`;
+    if(srv&&(lider||(rol==='admin'&&m.rol==='miembro')))h+=`<button class="crech" data-sacar="${m.id}" title="Sacar del clan">Sacar</button>`;return h};
+  L.innerHTML=`<div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${lider?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}${lider?`<div class="cbots"><button class="cedit" id="cedit">✏️ Cambiar escudo</button><button class="cedit" id="cfondo">🖼️ ${fondo?'Cambiar fondo':'Poner fondo'}</button>${fondo?'<button class="cedit" id="cfquita">✕ Quitar fondo</button>':''}</div>`:''}<h4>${esc(CLAN.n)}</h4><p>${mbs.length} ${mbs.length===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''} · tú: ${ROL_TXT[rol]}</p></div>
+    ${sols.length?`<p class="fsub csolt">📩 SOLICITUDES PARA ENTRAR (${sols.length})</p>`+sols.map(id=>filaClan({id},`<button class="cacc" data-acc="${id}">✓ Aceptar</button><button class="crech" data-rech="${id}">✕</button>`)).join(''):''}
+    <p class="fsub">MIEMBROS (${mbs.length})</p>${mbs.map(m=>filaClan(m,bots(m))).join('')}
+    <button class="cleave" id="cleave">Salir del clan</button>${srv?'':'<p class="cnota">Este clan está solo en este celular. Entra con Google para que todos lo vean.</p>'}`;
+  const nom=id=>{const j=jugPorId(id);return j?j.n:''},num=id=>+String(id).slice(1);
+  L.onclick=async e=>{const B=e.target.closest('button');
+    if(e.target.closest('#cedit')){abrirCrearClan(true);return}
+    if(e.target.closest('#cfondo')){elegirFondoClan(()=>clanesView('m'));return}
+    if(e.target.closest('#cfquita')){if(srv){if(await clanApi('/api/clan/fondo',{img:''}))toast('Quitaste el fondo')}else{try{localStorage.removeItem('billar_clan_fondo')}catch(_){}toast('Quitaste el fondo')}clanesView('m');return}
+    if(e.target.closest('#cmed')){copiarTexto(MEDIDAS_FONDO_CLAN);toast('Medidas copiadas: 2400 × 720');return}
+    if(e.target.closest('#cleave')){const n=CLAN.n;if(srv){B.disabled=true;const r=await clanApi('/api/clan/salir',{});if(!r)return;toast('Saliste de '+n+(r.nuevoLider?' · ahora el líder es '+r.nuevoLider:''))}else toast('Saliste de '+n);CLAN=null;saveClan();clanesView('m');return}
+    const ac=e.target.closest('[data-acc]');if(ac){const id=ac.dataset.acc,n=nom(id);
+      if(srv){B.disabled=true;if(await clanApi('/api/clan/responder',{jugador:num(id),acepta:true})){sUI('usar');toast('Aceptaste a '+n+' en tu clan')}clanesView('m');return}
+      CLAN.sols=CLAN.sols.filter(x=>x!==id);if(!CLAN.miembros.includes(id))CLAN.miembros.push(id);CLAN.m=1+CLAN.miembros.length;saveClan();sUI('usar');toast('Aceptaste a '+n+' en tu clan');clanesView('m');return}
+    const re=e.target.closest('[data-rech]');if(re){const id=re.dataset.rech,n=nom(id);
+      if(srv){B.disabled=true;if(await clanApi('/api/clan/responder',{jugador:num(id),acepta:false}))toast('Rechazaste la solicitud de '+n);clanesView('m');return}
+      CLAN.sols=CLAN.sols.filter(x=>x!==id);saveClan();toast('Rechazaste la solicitud de '+n);clanesView('m');return}
+    const ad=e.target.closest('[data-adm]');if(ad){const id=ad.dataset.adm,n=nom(id),es=!!ad.dataset.es;
+      if(srv){B.disabled=true;if(await clanApi('/api/clan/rol',{jugador:num(id),admin:!es}))toast(es?n+' ya no es administrador':'⭐ '+n+' ahora es administrador: puede aceptar solicitudes');clanesView('m');return}
+      CLAN.admins=es?CLAN.admins.filter(x=>x!==id):[...CLAN.admins,id];saveClan();toast(es?n+' ya no es administrador':'⭐ '+n+' ahora es administrador: puede aceptar solicitudes');clanesView('m');return}
+    const sa=e.target.closest('[data-sacar]');if(sa){const id=sa.dataset.sacar,n=nom(id);B.disabled=true;if(await clanApi('/api/clan/sacar',{jugador:num(id)}))toast('Sacaste a '+n+' del clan');clanesView('m');return}
+    const x=e.target.closest('[data-j]');if(x){const j=jugPorId(x.dataset.j);if(j)verPerfil(j,()=>clanesView('m'))}}}
 function clanesView(tab,q){const L=$('clist');q=(q||'').trim().toLowerCase();if(tab==='v')return verClan(q);L.dataset.v=tab;delete L.dataset.id;
-  if(tab==='m'){
-    if(!CLAN){L.innerHTML=`<p class="fnone">Todavía no tienes clan. Crea el tuyo o únete a uno en «Buscar clanes».</p>${SOLIC?`<div class="cest">⏳ Tienes una solicitud enviada a ${esc((CLANES_PRUEBA.find(c=>c.id===SOLIC.id)||{}).n||'un clan')}</div>`:''}<button class="cnuevo" id="cnuevo2">🛡️ Crear clan</button>`;L.onclick=e=>{if(e.target.closest('#cnuevo2'))abrirCrearClan()};return}
-    solsPrueba();
-    const lider=CLAN.id==='mio',mbs=miembrosDe(CLAN),sols=lider?CLAN.sols||[]:[];if(lider)CLAN.m=mbs.length;
-    const fondo=fondoClan();
-    L.innerHTML=`<div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${lider?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}${lider?`<div class="cbots"><button class="cedit" id="cedit">✏️ Cambiar escudo</button><button class="cedit" id="cfondo">🖼️ ${fondo?'Cambiar fondo':'Poner fondo'}</button>${fondo?'<button class="cedit" id="cfquita">✕ Quitar fondo</button>':''}</div>`:''}<h4>${esc(CLAN.n)}</h4><p>${CLAN.m} ${CLAN.m===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''} · tú: ${ROL_TXT[lider?'lider':'miembro']}</p></div>
-      ${sols.length?`<p class="fsub csolt">📩 SOLICITUDES PARA ENTRAR (${sols.length})</p>`+sols.map(id=>filaClan({id},`<button class="cacc" data-acc="${id}">✓ Aceptar</button><button class="crech" data-rech="${id}">✕</button>`)).join(''):''}
-      <p class="fsub">MIEMBROS (${mbs.length})</p>${mbs.map(m=>filaClan(m,lider&&m.id!=='yo'?`<button class="cadm" data-adm="${m.id}">${m.rol==='admin'?'Quitar admin':'⭐ Hacer admin'}</button>`:'')).join('')}
-      <button class="cleave" id="cleave">Salir del clan</button>`;
-    L.onclick=e=>{if(e.target.closest('#cedit')){abrirCrearClan(true);return}
-      if(e.target.closest('#cfondo')){elegirFondoClan(()=>clanesView('m'));return}
-      if(e.target.closest('#cfquita')){try{localStorage.removeItem('billar_clan_fondo')}catch(_){}toast('Quitaste el fondo');clanesView('m');return}
-      if(e.target.closest('#cmed')){copiarTexto(MEDIDAS_FONDO_CLAN);toast('Medidas copiadas: 2400 × 720');return}if(e.target.closest('#cleave')){toast('Saliste de '+CLAN.n);CLAN=null;saveClan();clanesView('m');return}
-      const ac=e.target.closest('[data-acc]');if(ac){const id=ac.dataset.acc,j=jugPorId(id);CLAN.sols=CLAN.sols.filter(x=>x!==id);if(!CLAN.miembros.includes(id))CLAN.miembros.push(id);CLAN.m=1+CLAN.miembros.length;saveClan();sUI('usar');toast('Aceptaste a '+(j?j.n:'')+' en tu clan');clanesView('m');return}
-      const re=e.target.closest('[data-rech]');if(re){const id=re.dataset.rech,j=jugPorId(id);CLAN.sols=CLAN.sols.filter(x=>x!==id);saveClan();toast('Rechazaste la solicitud de '+(j?j.n:''));clanesView('m');return}
-      const ad=e.target.closest('[data-adm]');if(ad){const id=ad.dataset.adm,j=jugPorId(id),es=CLAN.admins.includes(id);CLAN.admins=es?CLAN.admins.filter(x=>x!==id):[...CLAN.admins,id];saveClan();toast(es?(j?j.n:'')+' ya no es administrador':'⭐ '+(j?j.n:'')+' ahora es administrador: puede aceptar solicitudes');clanesView('m');return}
-      const x=e.target.closest('[data-j]');if(x)verPerfil(jugPorId(x.dataset.j),()=>clanesView('m'))};return}
+  if(tab==='m')return miClanView();
   CLAN_ULT={tab,q};if($('cq'))$('cq').hidden=false;
   const cs=CLANES_PRUEBA.filter(c=>!q||c.n.toLowerCase().includes(q)||c.tag.toLowerCase().includes(q)||c.prov.toLowerCase().includes(q));
-  L.innerHTML=`<button class="cnuevo" id="cnuevo">🛡️ Crear clan</button>`+(cs.length?cs.map(clanRow).join(''):`<p class="fnone">No sale ningún clan con ese nombre.</p>`);
+  const pintar=()=>{const reales=CLANES_SRV;
+    L.innerHTML=`<button class="cnuevo" id="cnuevo">🛡️ Crear clan</button>`+
+      (reales===null?'<p class="fnone">Buscando clanes…</p>':reales.length?'<p class="fsub">CLANES</p>'+reales.map(clanRow).join(''):'<p class="fnone">'+(q?'No hay clanes de verdad con ese nombre.':'Todavía no hay clanes de verdad. ¡Crea el primero!')+'</p>')+
+      (cs.length?'<p class="fsub">DE PRUEBA</p>'+cs.map(clanRow).join(''):'')};
+  pintar();
+  clearTimeout(tmClanQ);tmClanQ=setTimeout(()=>{api('GET','/api/clanes?q='+encodeURIComponent(q)).then(r=>{CLANES_SRV=(r.clanes||[]).map(normClanLite)}).catch(()=>{CLANES_SRV=CLANES_SRV||[]})
+    .then(()=>{if(L.dataset.v==='b'&&CLAN_ULT.q===q)pintar()})},q?300:0);
   L.onclick=e=>{if(e.target.closest('#cnuevo')){abrirCrearClan();return}const x=e.target.closest('[data-cl]');if(x)verClan(x.dataset.cl)}}
 // columna de la derecha del inicio: Amigos y Clanes
 // columna derecha del inicio: un solo cuadro con dos pestañas (Amigos / Clan), estilo lista de amigos de los juegos
@@ -3742,7 +3823,7 @@ function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
   L.onclick=e=>{const x=e.target.closest('[data-j]');if(x)verPerfil(JUGADORES_PRUEBA.find(j=>j.id===x.dataset.j),()=>amigosList(tab,$('fq')?$('fq').value:''))}}
 // la liga que sale en el perfil, con su escudo
 function clanDePerfil(j){
-  const c=j.yo?CLAN:(j.clan?CLANES_PRUEBA.find(x=>x.tag===j.clan)||{tag:j.clan,n:'Clan '+j.clan}:null);
+  const c=j.yo?CLAN:j.clanObj?j.clanObj:(j.clan?CLANES_PRUEBA.find(x=>x.tag===j.clan)||{tag:j.clan,n:'Clan '+j.clan}:null);
   if(!c)return `<div class="fclan vacio"><span class="ftag">—</span><div><small>CLAN</small><b>Sin clan</b><em>${j.yo?'Crea o únete a uno en Clanes':'Todavía no está en ningún clan'}</em></div></div>`;
   return `<div class="fclan">${clanEscHTML(c,'cesc-p')}<div><small>CLAN</small><b>${esc(c.n||'')}</b>${c.lema?`<em>«${esc(c.lema)}»</em>`:''}<span class="fcd">${c.m?`<i>👥 ${c.m} ${c.m===1?'miembro':'miembros'}</i>`:''}${c.copas?`<i>🏆 ${fmtM(c.copas)} copas</i>`:''}${c.prov?`<i>📍 ${esc(c.prov)}</i>`:''}</span></div></div>`}
 function rangoDePerfil(j){
@@ -3858,7 +3939,7 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
   if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
     $('ftabs').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;tab=x.dataset.f;$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));amigosList(tab,$('fq').value)};
     $('fme').onclick=()=>verPerfil(yo());montarCodigo()}
-  if(b.dataset.p==='clanes'){let tab=CLAN?'m':'b';const setT=t=>{tab=t;$('cltabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f===t));$('cq').hidden=t==='m';clanesView(t,$('cq').value)};setT(tab);
+  if(b.dataset.p==='clanes'){refrescarMiClan();let tab=CLAN?'m':'b';const setT=t=>{tab=t;$('cltabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f===t));$('cq').hidden=t==='m';clanesView(t,$('cq').value)};setT(tab);
     $('cltabs').onclick=e=>{const x=e.target.closest('[data-f]');if(x)setT(x.dataset.f)};$('cq').oninput=()=>clanesView('b',$('cq').value);
     abrirCrearClan.listo=()=>setT('m');}
   if(b.dataset.p==='cosas'){cosasGrid('m');$('ctabs').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;$('ctabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));cosasGrid(x.dataset.c)}}
@@ -3883,7 +3964,7 @@ openHome();
    - Al terminar cada partida se avisa al servidor y él paga con su propia tabla; las apuestas también.
    - El progreso (nivel, liga, corona, amigos…) se sube al servidor y se baja al entrar en otro celular. */
 const SERVIDOR='https://billar.2-31-75-80.sslip.io';
-const SYNC=['billar_stats','billar_liga','billar_reino','billar_medidor','billar_casual','billar_prov','billar_clan','billar_amigos','billar_reyes','billar_recj','billar_apuesta'];
+const SYNC=['billar_stats','billar_liga','billar_reino','billar_medidor','billar_casual','billar_prov','billar_amigos','billar_reyes','billar_recj','billar_apuesta'];
 const CUENTA={pase:null,yo:null};try{CUENTA.pase=localStorage.getItem('billar_pase');CUENTA.yo=JSON.parse(localStorage.getItem('billar_cuenta_yo')||'null')}catch(_){}
 let PRECIOS={},APUESTA_ID=null;
 async function api(metodo,ruta,cuerpo){
@@ -3912,7 +3993,8 @@ function aplicarCuenta(yo){CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;sav
   if(esMio('taco:'+yo.taco)){tacoSel=yo.taco;try{localStorage.setItem('billar_taco',tacoSel)}catch(_){}barCue()}else if(!esMio('taco:'+tacoSel)){tacoSel=0;barCue()}
   const mk='marco:'+(yo.marco||'');if(esMio(mk)&&PMARCO!==(yo.marco||'')){PMARCO=yo.marco||'';try{localStorage.setItem('billar_pmarco',PMARCO)}catch(_){}applyPMarco()}
   else if(!esMio('marco:'+(PMARCO||''))){PMARCO='';applyPMarco()}
-  drawHome();try{hud()}catch(_){}}
+  drawHome();try{hud()}catch(_){}
+  refrescarMiClan()}
 function servidorUsar(obj){if(CUENTA.yo)api('POST','/api/usar',{objeto:obj}).then(()=>{const[t,v]=obj.split(':');if(t==='marco')CUENTA.yo.marco=v;else CUENTA.yo[t]=+v;guardarYo()}).catch(()=>{})}
 // subir el progreso (cuando cambia), y al cerrar el juego
 let progUlt='';
@@ -4112,6 +4194,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     if(d.t==='reto-expiro'){cerrarEspera();toast('Tu amigo no contestó el reto');return}
     if(d.t==='reto-error'){cerrarEspera();sUI('error');toast(d.error);return}
     if(d.t==='clasif')return cargarReales();
+    if(d.t&&d.t.startsWith('clan-'))return avisoClan(d);
     if(d.t==='premio_inv'){STATS.monedas=d.monedas;if(CUENTA.yo){CUENTA.yo.monedas=d.monedas;guardarYo()}saveStats();drawHome&&drawHome();try{sMonedaFin()}catch(_){}setMsg('🎁 ¡Ganaste '+d.cant+' monedas en «Invita y gana»!');return}
     if(d.t==='invitado'){if(CUENTA.yo){CUENTA.yo.invitados=d.n;guardarYo()}if(!$('pinv').hidden)pintarPase(d.n);setMsg('🎁 ¡Un amigo entró con tu enlace! Ya van '+d.n+'.');return}
     if(d.t==='empieza')return empezar(d);

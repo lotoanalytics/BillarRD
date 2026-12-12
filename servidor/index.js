@@ -80,6 +80,28 @@ async function prepararDB() {
         ip text not null,
         creado timestamptz not null default now(),
         unique(jugador, huella))`);
+      // 12 dic 2026: clanes de verdad. Un jugador está en un solo clan; el líder y los administradores aceptan las solicitudes.
+      await db.query(`create table if not exists clanes(
+        id bigserial primary key,
+        nombre text not null,
+        tag text not null,
+        prov text not null default '',
+        lema text not null default '',
+        col jsonb not null default '[0,1]'::jsonb,
+        aura text not null default '',
+        fondo bytea,                      -- imagen de fondo del clan (JPG, 1600 × 480)
+        fondo_v int not null default 0,   -- sube cada vez que se cambia el fondo (para que los celulares bajen el nuevo)
+        creado timestamptz not null default now())`);
+      await db.query('create unique index if not exists clanes_nombre on clanes (lower(nombre))');
+      await db.query(`create table if not exists clan_miembros(
+        jugador bigint primary key references jugadores(id) on delete cascade,
+        clan bigint not null references clanes(id) on delete cascade,
+        rol text not null default 'miembro',   -- lider, admin, miembro
+        desde timestamptz not null default now())`);
+      await db.query(`create table if not exists clan_solicitudes(
+        jugador bigint primary key references jugadores(id) on delete cascade,   -- una solicitud a la vez
+        clan bigint not null references clanes(id) on delete cascade,
+        creado timestamptz not null default now())`);
       for (const r of (await db.query('select id from jugadores where codigo is null')).rows) await darCodigo(db, r.id);
       dbOk = true;
       console.log('Base de datos lista');
@@ -139,10 +161,10 @@ function enviar(res, codigo, obj) {
   });
   res.end(JSON.stringify(obj));
 }
-function leerCuerpo(req) {
+function leerCuerpo(req, max = 64 * 1024) {
   return new Promise((ok, mal) => {
     let s = '';
-    req.on('data', c => { s += c; if (s.length > 64 * 1024) { mal(new Error('demasiado grande')); req.destroy(); } });
+    req.on('data', c => { s += c; if (s.length > max) { mal(new Error('demasiado grande')); req.destroy(); } });
     req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch (e) { mal(new Error('datos dañados')); } });
   });
 }
@@ -205,6 +227,185 @@ async function enTransaccion(fn) {
   catch (e) { await cx.query('rollback').catch(() => {}); throw e; }
   finally { cx.release(); }
 }
+
+/* ---------- clanes de verdad (12 dic 2026) ----------
+   Cada jugador está en un solo clan. El que lo crea es el líder; el líder nombra administradores.
+   Para entrar se manda una solicitud (una a la vez) y la acepta el líder o un administrador.
+   Lo que se manda de un clan: { id, n, tag, prov, lema, col, aura, m (miembros), copas (partidas ganadas de sus miembros), fondo (versión) } */
+const MAX_CLAN = 50;
+const mal = (t, c = 400) => Object.assign(new Error(t), { codigo: c });
+const qs = req => new URL(req.url, 'http://x').searchParams;
+function ganadas(p) { const S = leer(p || {}, 'billar_stats') || {}; return Math.round(S.w || S.ganadas || 0); }
+async function clanPub(id) {
+  const c = (await db.query('select id, nombre, tag, prov, lema, col, aura, fondo_v from clanes where id=$1', [id])).rows[0];
+  if (!c) return null;
+  const m = (await db.query('select j.progreso from clan_miembros m join jugadores j on j.id=m.jugador where m.clan=$1', [id])).rows;
+  return { id: Number(c.id), n: c.nombre, tag: c.tag, prov: c.prov, lema: c.lema, col: c.col, aura: c.aura, fondo: c.fondo_v, m: m.length, copas: m.reduce((a, x) => a + ganadas(x.progreso), 0) };
+}
+async function miembro(jid) { return (await db.query('select clan, rol from clan_miembros where jugador=$1', [jid])).rows[0] || null; }
+// el clan con sus jugadores (y, si el que pregunta es líder o administrador, las solicitudes)
+async function clanDetalle(id, j) {
+  const c = await clanPub(id); if (!c) return null;
+  const ms = (await db.query(`select j.id, j.nombre, j.foto, j.marco, j.progreso, m.rol from clan_miembros m join jugadores j on j.id=m.jugador
+    where m.clan=$1 order by case m.rol when 'lider' then 0 when 'admin' then 1 else 2 end, m.desde`, [id])).rows;
+  c.miembros = ms.map(x => ({ ...pubRango(x), rol: x.rol, enLinea: enLinea(x.id), yo: !!j && Number(x.id) === Number(j.id) }));
+  const yoM = j ? ms.find(x => Number(x.id) === Number(j.id)) : null;
+  c.miRol = yoM ? yoM.rol : '';
+  if (yoM && yoM.rol !== 'miembro') {
+    const ss = (await db.query(`select j.id, j.nombre, j.foto, j.marco, j.progreso from clan_solicitudes s join jugadores j on j.id=s.jugador
+      where s.clan=$1 order by s.creado`, [id])).rows;
+    c.sols = ss.map(x => ({ ...pubRango(x), enLinea: enLinea(x.id) }));
+  }
+  if (j && !yoM) {
+    const s = (await db.query('select clan from clan_solicitudes where jugador=$1', [j.id])).rows[0];
+    c.miSol = !!(s && Number(s.clan) === Number(id));
+  }
+  return c;
+}
+// avisar a todos los del clan (o solo a los que aceptan solicitudes)
+async function avisarClan(clan, msg, soloJefes) {
+  const r = await db.query(`select jugador from clan_miembros where clan=$1 ${soloJefes ? "and rol<>'miembro'" : ''}`, [clan]);
+  for (const x of r.rows) avisar(x.jugador, msg);
+}
+function datosEscudo(b) {
+  const tag = String(b.tag || '').toUpperCase().replace(/[^0-9A-ZÑ]/g, '').slice(0, 4);
+  const col = (Array.isArray(b.col) ? b.col : []).slice(0, 5).map(x => Math.max(-1, Math.min(9, Math.round(+x || 0))));
+  const aura = ['', 'plata', 'oro', 'platino', 'diamante', 'fuego', 'rayo'].includes(b.aura) ? b.aura : '';
+  return { tag, col: JSON.stringify(col.length >= 2 ? col : [0, 1]), aura };
+}
+// el clan de varias personas a la vez (para su perfil): id de jugador → { id, n, tag, col, aura, lema, prov, m }
+async function clanesDe(ids) {
+  const out = {}; if (!ids.length) return out;
+  const r = await db.query(`select m.jugador, c.id, c.nombre, c.tag, c.col, c.aura, c.lema, c.prov,
+    (select count(*)::int from clan_miembros x where x.clan=c.id) n from clan_miembros m join clanes c on c.id=m.clan where m.jugador = any($1::bigint[])`, [ids.map(Number)]);
+  for (const x of r.rows) out[Number(x.jugador)] = { id: Number(x.id), n: x.nombre, tag: x.tag, col: x.col, aura: x.aura, lema: x.lema, prov: x.prov, m: x.n };
+  return out;
+}
+const conClan = async lista => { const cs = await clanesDe(lista.map(x => x.id)); for (const x of lista) if (cs[Number(x.id)]) x.clan = cs[Number(x.id)]; return lista; };
+const RUTAS_CLAN = {
+  'GET /api/clanes': async req => {   // buscar clanes (por nombre, siglas o provincia); los más grandes primero
+    const q = String(qs(req).get('q') || '').trim().toLowerCase().slice(0, 30);
+    const r = await db.query(`select c.id from clanes c left join clan_miembros m on m.clan=c.id
+      where $1='' or lower(c.nombre) like '%'||$1||'%' or lower(c.tag) like '%'||$1||'%' or lower(c.prov) like '%'||$1||'%'
+      group by c.id order by count(m.jugador) desc, c.id limit 60`, [q]);
+    const lista = []; for (const x of r.rows) { const c = await clanPub(x.id); if (c) lista.push(c); }
+    return { clanes: lista };
+  },
+  'GET /api/clan': async req => {     // ver un clan por dentro (libre; si viene el pase, se sabe si eres de él)
+    const c = await clanDetalle(Number(qs(req).get('id')), await quienEs(req).catch(() => null));
+    if (!c) throw mal('Ese clan ya no existe', 404);
+    return { clan: c };
+  },
+  'GET /api/miclan': async (req, b, j) => {
+    const m = await miembro(j.id);
+    const s = (await db.query('select clan from clan_solicitudes where jugador=$1', [j.id])).rows[0];
+    return { clan: m ? await clanDetalle(m.clan, j) : null, sol: s ? Number(s.clan) : null };
+  },
+  'POST /api/clan/crear': async (req, b, j) => {
+    const n = String(b.n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 22);
+    const e = datosEscudo(b);
+    if (n.length < 3) throw mal('Ponle un nombre de 3 letras o más');
+    if (e.tag.length < 2) throw mal('Ponle siglas de 2 a 4 letras');
+    if (await miembro(j.id)) throw mal('Ya estás en un clan');
+    const id = await enTransaccion(async cx => {
+      let c;
+      try { c = (await cx.query('insert into clanes(nombre,tag,prov,lema,col,aura) values($1,$2,$3,$4,$5,$6) returning id',
+        [n, e.tag, String(b.prov || '').slice(0, 40), String(b.lema || '').slice(0, 60), e.col, e.aura])).rows[0]; }
+      catch (x) { if (x.code === '23505') throw mal('Ya hay un clan con ese nombre'); throw x; }
+      await cx.query(`insert into clan_miembros(jugador,clan,rol) values($1,$2,'lider')`, [j.id, c.id]);
+      await cx.query('delete from clan_solicitudes where jugador=$1', [j.id]);
+      return c.id;
+    });
+    return { clan: await clanDetalle(id, j) };
+  },
+  'POST /api/clan/editar': async (req, b, j) => {   // escudo (siglas, colores, efecto) y lema: solo el líder
+    const m = await miembro(j.id); if (!m || m.rol !== 'lider') throw mal('Solo el líder puede cambiar el escudo', 403);
+    const e = datosEscudo(b); if (e.tag.length < 2) throw mal('Ponle siglas de 2 a 4 letras');
+    await db.query('update clanes set tag=$2, col=$3, aura=$4, lema=coalesce($5,lema) where id=$1', [m.clan, e.tag, e.col, e.aura, b.lema == null ? null : String(b.lema).slice(0, 60)]);
+    avisarClan(m.clan, { t: 'clan-cambio' });
+    return { clan: await clanDetalle(m.clan, j) };
+  },
+  'POST /api/clan/fondo': async (req, b, j) => {   // poner o quitar la imagen de fondo: solo el líder
+    const m = await miembro(j.id); if (!m || m.rol !== 'lider') throw mal('Solo el líder puede cambiar el fondo', 403);
+    let img = null;
+    if (b.img) {
+      const t = String(b.img); if (!t.startsWith('data:image/jpeg;base64,')) throw mal('La imagen tiene que ser JPG');
+      img = Buffer.from(t.slice(23), 'base64'); if (img.length > 900 * 1024) throw mal('La imagen pesa mucho');
+    }
+    await db.query('update clanes set fondo=$2, fondo_v=fondo_v+1 where id=$1', [m.clan, img]);
+    avisarClan(m.clan, { t: 'clan-cambio' });
+    return { clan: await clanDetalle(m.clan, j) };
+  },
+  'POST /api/clan/solicitar': async (req, b, j) => {
+    const id = Number(b.id);
+    if (await miembro(j.id)) throw mal('Ya estás en un clan. Sal de tu clan para pedir entrar a otro.');
+    const c = await clanPub(id); if (!c) throw mal('Ese clan ya no existe', 404);
+    if (c.m >= MAX_CLAN) throw mal('Ese clan está lleno');
+    await db.query('insert into clan_solicitudes(jugador,clan) values($1,$2) on conflict (jugador) do update set clan=excluded.clan, creado=now()', [j.id, id]);
+    avisarClan(id, { t: 'clan-sol', nombre: j.nombre, clan: c.n }, true);
+    return { ok: true };
+  },
+  'POST /api/clan/cancelar': async (req, b, j) => {
+    const s = (await db.query('delete from clan_solicitudes where jugador=$1 returning clan', [j.id])).rows[0];
+    if (s) avisarClan(s.clan, { t: 'clan-cambio' }, true);
+    return { ok: true };
+  },
+  'POST /api/clan/responder': async (req, b, j) => {   // el líder o un administrador acepta o rechaza
+    const m = await miembro(j.id); if (!m || m.rol === 'miembro') throw mal('Solo el líder y los administradores aceptan solicitudes', 403);
+    const otro = Number(b.jugador);
+    const s = (await db.query('select clan from clan_solicitudes where jugador=$1 and clan=$2', [otro, m.clan])).rows[0];
+    if (!s) throw mal('Esa solicitud ya no está');
+    const c = await clanPub(m.clan);
+    if (!b.acepta) {
+      await db.query('delete from clan_solicitudes where jugador=$1', [otro]);
+      avisar(otro, { t: 'clan-rechazado', clan: c.n });
+    } else {
+      if (c.m >= MAX_CLAN) throw mal('Tu clan está lleno (' + MAX_CLAN + ')');
+      await enTransaccion(async cx => {
+        await cx.query('delete from clan_solicitudes where jugador=$1', [otro]);
+        const r = await cx.query(`insert into clan_miembros(jugador,clan,rol) values($1,$2,'miembro') on conflict do nothing`, [otro, m.clan]);
+        if (!r.rowCount) throw mal('Esa persona ya entró a otro clan');
+      });
+      avisar(otro, { t: 'clan-aceptado', clan: c.n });
+    }
+    avisarClan(m.clan, { t: 'clan-cambio' });
+    return { clan: await clanDetalle(m.clan, j) };
+  },
+  'POST /api/clan/rol': async (req, b, j) => {   // el líder hace o quita administradores
+    const m = await miembro(j.id); if (!m || m.rol !== 'lider') throw mal('Solo el líder nombra administradores', 403);
+    const otro = Number(b.jugador); if (otro === Number(j.id)) throw mal('Tú eres el líder');
+    const r = await db.query(`update clan_miembros set rol=$3 where jugador=$1 and clan=$2 and rol<>'lider'`, [otro, m.clan, b.admin ? 'admin' : 'miembro']);
+    if (!r.rowCount) throw mal('Esa persona ya no está en tu clan');
+    avisarClan(m.clan, { t: 'clan-cambio' });
+    return { clan: await clanDetalle(m.clan, j) };
+  },
+  'POST /api/clan/sacar': async (req, b, j) => {   // el líder saca a cualquiera; un administrador, solo a los miembros
+    const m = await miembro(j.id); if (!m || m.rol === 'miembro') throw mal('No puedes sacar a nadie', 403);
+    const otro = Number(b.jugador), o = await miembro(otro);
+    if (!o || Number(o.clan) !== Number(m.clan) || otro === Number(j.id)) throw mal('Esa persona ya no está en tu clan');
+    if (o.rol === 'lider' || (m.rol === 'admin' && o.rol !== 'miembro')) throw mal('No puedes sacar a esa persona', 403);
+    await db.query('delete from clan_miembros where jugador=$1', [otro]);
+    const c = await clanPub(m.clan);
+    avisar(otro, { t: 'clan-sacado', clan: c.n });
+    avisarClan(m.clan, { t: 'clan-cambio' });
+    return { clan: await clanDetalle(m.clan, j) };
+  },
+  'POST /api/clan/salir': async (req, b, j) => {   // si sale el líder, pasa a ser líder un administrador (o el más viejo); si no queda nadie, el clan se borra
+    const m = await miembro(j.id); if (!m) return { ok: true };
+    let nuevo = null;
+    await enTransaccion(async cx => {
+      await cx.query('delete from clan_miembros where jugador=$1', [j.id]);
+      if (m.rol === 'lider') {
+        const s = (await cx.query(`select m.jugador, j.nombre from clan_miembros m join jugadores j on j.id=m.jugador where m.clan=$1
+          order by case m.rol when 'admin' then 0 else 1 end, m.desde limit 1`, [m.clan])).rows[0];
+        if (s) { await cx.query(`update clan_miembros set rol='lider' where jugador=$1`, [s.jugador]); nuevo = s.nombre; }
+        else await cx.query('delete from clanes where id=$1', [m.clan]);
+      }
+    });
+    avisarClan(m.clan, { t: 'clan-cambio' });
+    return { ok: true, nuevoLider: nuevo };
+  }
+};
 
 /* ---------- cada pedido ---------- */
 const RUTAS = {
@@ -365,6 +566,7 @@ const RUTAS = {
     const r = r0 && { ...pubRango(r0), codigo: r0.codigo };
     if (!r) throw Object.assign(new Error('No hay nadie con ese código'), { codigo: 404 });
     const ya = (await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [j.id, r.id])).rowCount;
+    await conClan([r]);
     return { jugador: { ...r, soyYo: String(r.id) === String(j.id), yaEsAmigo: !!ya, enLinea: enLinea(r.id) } };
   },
   'POST /api/amigos/agregar': async (req, c, j) => {
@@ -384,7 +586,7 @@ const RUTAS = {
   'GET /api/amigos': async (req, c, j) => {
     const r = await db.query(`select p.id, p.nombre, p.foto, p.codigo, p.marco, p.progreso from amigos a join jugadores p on p.id=a.amigo
       where a.jugador=$1 order by p.nombre`, [j.id]);
-    return { amigos: r.rows.map(x => ({ ...pubRango(x), codigo: x.codigo, enLinea: enLinea(x.id), jugando: jugando(x.id) })) };
+    return { amigos: await conClan(r.rows.map(x => ({ ...pubRango(x), codigo: x.codigo, enLinea: enLinea(x.id), jugando: jugando(x.id) }))) };
   },
 
   // guardar el progreso (nivel, liga, coronas…); por ahora lo manda el celular
@@ -404,20 +606,31 @@ const RUTAS = {
       where progreso ? 'billar_liga' and ultima_vez > now() - interval '60 days' order by ultima_vez desc limit 1000`);
     const lista = [];
     for (const x of r.rows) { const f = filaRango(x); if (f) lista.push(f); }
+    await conClan(lista);
     return { lista, hora: Date.now() };
   }
 };
-const LIBRES = new Set(['GET /salud', 'GET /api/config', 'GET /api/tienda', 'POST /api/entrar', 'GET /api/clasificacion', 'POST /api/invitacion']);
+Object.assign(RUTAS, RUTAS_CLAN);
+const LIBRES = new Set(['GET /api/clanes', 'GET /api/clan', 'GET /salud', 'GET /api/config', 'GET /api/tienda', 'POST /api/entrar', 'GET /api/clasificacion', 'POST /api/invitacion']);
 
 const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return enviar(res, 200, {});
+  if (req.method === 'GET' && req.url.startsWith('/api/clan/fondo?')) {   // la imagen de fondo de un clan (la ven todos)
+    try {
+      const id = Number(new URL(req.url, 'http://x').searchParams.get('id'));
+      const f = (await db.query('select fondo from clanes where id=$1', [id])).rows[0];
+      if (!f || !f.fondo) { res.writeHead(404, { 'access-control-allow-origin': '*' }); return res.end(); }
+      res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', 'access-control-allow-origin': '*' });
+      return res.end(f.fondo);
+    } catch (e) { res.writeHead(500); return res.end(); }
+  }
   const ruta = req.method + ' ' + req.url.split('?')[0], fn = RUTAS[ruta];
   if (!fn) {
     if (ruta === 'GET /') { res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('Servidor de Billar RD encendido. Para ver cómo está: /salud'); }
     return enviar(res, 404, { error: 'No existe' });
   }
   try {
-    const cuerpo = req.method === 'POST' ? await leerCuerpo(req) : {};
+    const cuerpo = req.method === 'POST' ? await leerCuerpo(req, ruta === 'POST /api/clan/fondo' ? 1200 * 1024 : 64 * 1024) : {};
     let j = null;
     if (!LIBRES.has(ruta)) { j = await quienEs(req); if (!j) return enviar(res, 401, { error: 'Tienes que entrar con tu cuenta' }); }
     enviar(res, 200, await fn(req, cuerpo, j));
