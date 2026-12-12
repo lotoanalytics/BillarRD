@@ -63,6 +63,8 @@ Todas las mesas están hechas así: Clásica (22), Futurista (1), las 5 de coron
 
 ### 1.x Mesa con lava que se mueve (11 dic 2026)
 
+- La única mesa con lava (38, Cadenas de Fuego) se quitó el mismo día porque al dueño no le gustó; el código de la lava también se quitó del juego. Si otra mesa la necesita, la herramienta sigue y hay que volver a poner la capa (ver el historial de git, v153).
+
 - Si `alinear_mesa.py` dice que no encaja, **medir los 6 huecos a mano** antes de rechazarla (manchas negras rellenas grandes): a veces confunde un hueco con lo oscuro del dibujo (cadenas). Si los 6 caen con un agrandado parejo (aunque sea 7–8 %), sirve.
 - Lava: `python3 herramientas/mesa_lava.py web/jugar/img/mesa_tN_grok.jpg N vista.png` y en el juego `lava:8` en `TSLICE[N]`. Revisar en la vista que la luz salga solo en las grietas (no en el paño).
 - Si la imagen no tiene la forma de la base (otro tamaño y otra proporción entre largo y ancho), no se monta: se pide otra sobre la base.

@@ -5,7 +5,6 @@
 const NORMAL = 15000, ESPECIAL = 20000, MEJOR = 25000, AMISTAD = 50000;   // Amistad: premios de «Invita y gana» que también se venden (11 dic 2026)
 
 const MESAS = [
-  { t: 38, n: 'Cadenas de Fuego', p: MEJOR },   // 11 dic 2026: la lava se mueve
   { t: 37, n: 'Rosa', p: MEJOR },   // 11 dic 2026
   { t: 27, n: 'Amistad', p: AMISTAD },
   { t: 23, n: 'Galaxia', p: MEJOR },   // 10 dic 2026
