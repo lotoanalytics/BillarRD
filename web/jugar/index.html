@@ -2757,7 +2757,7 @@ function needImgs(k){if(TSRC[k]&&!TIMG[k].getAttribute('src'))TIMG[k].src=TSRC[k
 function needTaco(k){if(CSRC[k]&&!CIMG[k].getAttribute('src'))CIMG[k].src=CSRC[k];if(TACO_ANIM&&TACO_ANIM[k]&&!TACO_ANIM[k].tex)cargarAnim(k)}
 // 10 dic 2026: tacos con efecto (llamas que se mueven): varios cuadros que se van cambiando mientras se ve el taco.
 // Los cuadros solo se bajan cuando alguien usa ese taco (o le toca al rival que lo usa).
-var TACO_ANIM={39:{n:12,ms:85,tex:null,ok:0},37:{n:8,ms:100,tex:null,ok:0},36:{n:12,ms:80,tex:null,ok:0},35:{n:8,ms:100,tex:null,ok:0},34:{n:8,ms:100,tex:null,ok:0},33:{n:8,ms:100,tex:null,ok:0},32:{n:8,ms:100,tex:null,ok:0},31:{n:8,ms:85,tex:null,ok:0},24:{n:8,ms:85,tex:null,ok:0},25:{n:10,ms:100,tex:null,ok:0}};
+var TACO_ANIM={39:{n:12,ms:85,tex:null,ok:0},37:{n:8,ms:100,tex:null,ok:0},36:{n:12,ms:80,tex:null,ok:0},35:{n:8,ms:100,tex:null,ok:0},34:{n:8,ms:100,tex:null,ok:0},33:{n:8,ms:100,tex:null,ok:0},32:{n:8,ms:100,tex:null,ok:0},31:{n:8,ms:85,tex:null,ok:0},24:{n:8,ms:85,tex:null,ok:0},25:{n:16,ms:90,tex:null,ok:0}};
 function cargarAnim(k){const A=TACO_ANIM[k];A.tex=[];for(let i=0;i<A.n;i++){const I=new Image();I.onload=()=>{A.tex[i]=texFrom(I,true);A.ok++};I.src='img/taco_t'+k+'_f'+i+'.webp'}}
 function texTaco(k){const A=TACO_ANIM[k];if(A&&A.ok===A.n)return A.tex[Math.floor(performance.now()/A.ms)%A.n];return cueTex[k]}
 for(const k of[0,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]){TIMG[k].onload=()=>{if(tableTheme===k)buildTable()};CIMG[k].onload=()=>{const I=CIMG[k],pot=v=>(v&(v-1))===0;cueTex[k]=texFrom(I,pot(I.width)&&pot(I.height));barCue()}}
