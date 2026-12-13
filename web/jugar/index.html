@@ -28,7 +28,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;
 #top .pl{width:min(270px,34vw)}
 #opts[hidden]{display:none!important}
 #top #reyes,#view{position:absolute;top:50%;transform:translateY(-50%);z-index:2;font:inherit;font-weight:900;font-size:14px;color:#ffd23f;background:#0b1830d0;border:1px solid #ffd23f88;border-radius:12px;min-height:44px;padding:0 12px;display:flex;align-items:center;gap:6px;cursor:pointer}
-#top #reyes{left:0}#view{right:0;color:#fff;border-color:#2d4a7a;background:#132640}
+#top #reyes{left:0;font-size:12.5px;padding:0 9px;gap:5px;color:#ffb3c0;border-color:#ff6b7a88}#view{right:0;color:#fff;border-color:#2d4a7a;background:#132640}
 .pl{display:flex;align-items:center;gap:7px;background:linear-gradient(#1d3557,#132640);border:2px solid #0b1a2e;border-radius:14px;padding:5px 7px}
 .pl.on{border-color:#ffd23f;box-shadow:0 0 10px #ffd23f88}
 #top .av{width:52px;height:52px;font-size:17px;border-radius:14px}
@@ -216,6 +216,9 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .mb2 button.g{background:linear-gradient(#3a2a08,#1f1604);border-color:#ffd23f;color:#ffd23f;box-shadow:0 0 12px #ffd23f55}
 #reyes{position:absolute;left:8px;top:8px;z-index:2;font:inherit;font-weight:900;font-size:13px;color:#ffd23f;background:#0b1830d0;border:1px solid #ffd23f88;border-radius:12px;min-height:40px;padding:0 10px;display:flex;align-items:center;gap:6px}
 #reyes svg{width:20px;height:15px}
+#reyes .abic{font-size:15px;line-height:1}
+.pabic{font-size:42px;margin:4px 0 2px}#pabandona h2{margin:4px 0 6px;font-size:20px}#pabandona p{color:#cfe0ff;line-height:1.4}
+#pabandona .pabsi{flex:1;min-height:44px;border-radius:12px;border:0;background:linear-gradient(180deg,#ff5a6e,#c81e3a);color:#fff;font:900 15px system-ui;cursor:pointer;box-shadow:0 6px 18px #c81e3a55}
 .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mscroll{display:flex;justify-content:center;align-items:flex-start}
 #mimg{position:relative;flex:none;margin:0 auto;line-height:0}
@@ -1059,7 +1062,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 <body>
 <div id="app">
   <div id="top">
-    <button id="reyes"><svg viewBox="-22 -16 44 32"><use href="#crown" fill="#ffd23f"/></svg>Inicio</button>
+    <button id="reyes"><span class="abic">🚪</span>Abandonar</button>
     <div class="pl" id="p0"><div class="av">TÚ</div><div class="pi"><div class="nm"><span class="gn"><img class="rkp" id="r0" alt="" hidden><span id="g0">Tú</span></span><b id="s0">0</b></div><div class="tray" id="t0"></div></div></div>
     <div id="turn">Tu turno</div>
     <div class="pl" id="p1"><div class="av">IA</div><div class="pi"><div class="nm"><span class="gn"><img class="rkp" id="r1" alt="" hidden><span id="g1">Máquina</span></span><b id="s1">0</b></div><div class="tray" id="t1"></div></div></div>
@@ -1179,6 +1182,8 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div class="vsfila"><div class="vsj" id="vsa"></div><div class="vsvs">VS</div><div class="vsj der" id="vsb"></div></div><div class="vsap" id="vsap"></div></div>
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o subir en el Mapa de Reyes.</p><button id="soonok">Entendido</button></div></div>
 
+<div id="pabandona" class="pcta" hidden><div class="card"><span class="pdk">ABANDONAR</span><div class="pabic">🚪</div><h2>¿Seguro que quieres abandonar?</h2><p id="pabtx"></p>
+  <div class="pret2"><button id="pabno" class="pentsin">Seguir jugando</button><button id="pabsi" class="pabsi">Abandonar</button></div></div></div>
 <div id="over" hidden><div class="card"><div class="ovic" id="ovic">🏆</div><span class="ovk" id="ovk">FIN DE LA PARTIDA</span><h2 id="ot">¡Ganaste!</h2><p id="op"></p><div class="ovpr" id="ovpr"></div><div class="ovwal" id="ovwal"><i class="coin"></i><b id="ovsal">0</b><span>tus monedas</span></div><button id="again">Jugar otra vez</button><button id="tohome" style="margin-top:8px;background:#22385e;color:#fff">Inicio</button><button id="tomap" style="margin-top:8px;background:#22385e;color:#fff">Ver mapa de reyes</button></div></div>
 <div id="ptemp" hidden><div class="card"><button class="pdc" id="ptempx">✕</button>
   <span class="pdk" id="tmnum">TEMPORADA 1</span><h2>🎁 REGALOS DE LA TEMPORADA</h2>
@@ -2238,7 +2243,7 @@ function drawLaser(now){const g=GOLPE,t=now-g.t0,ca=Math.cos(g.a),sa=Math.sin(g.
   brillo(A,R*(1.8+1.6*Math.min(1,t/50)),t<260?1-t/260:0);                                   // fogonazo en la punta
   if(t>=60){brillo(B,R*(2+3*Math.min(1,(t-60)/120)),Math.max(0,1-(t-60)/340));brillo(B,R*(5+5*Math.min(1,(t-60)/200)),.45*Math.max(0,1-(t-60)/300))}           // destello en el impacto
   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.depthMask(true)}
-function shoot(a,p){if(GOLPE&&(GOLPE.fase==='va'||GOLPE.fase==='laser'&&!GOLPE.tiro))return;
+function shoot(a,p){if(G.state==='over'||G.state==='salio')return;if(GOLPE&&(GOLPE.fase==='va'||GOLPE.fase==='laser'&&!GOLPE.tiro))return;
   if(LASER_TACOS[tacoVisto()]){const desde=G.turn===0?Math.max(p,(G.pullVisto||0)*100):(G.aiPower||p),turno=G.turn;laserTexturas();
     GOLPE={fase:'laser',a,p,desde,t0:performance.now(),x:cue.x,y:cue.y};G.state='golpe';sLaser(p/100);
     setTimeout(()=>{if(!GOLPE||GOLPE.a!==a||G.state!=='golpe'||G.turn!==turno)return;GOLPE.tiro=1;shootReal(a,p)},60);return}
@@ -2250,7 +2255,7 @@ function drawGolpe(now){const g=GOLPE;if(!g)return;if(g.fase==='laser'){drawLase
   else{const t=(now-g.t1)/1000;if(t>1.05){GOLPE=null;return}const e=1-Math.pow(1-clamp(t/.18,0,1),3);pp=-g.sigue*e/.9;al=t<.6?1:1-(t-.6)/.45}   // sigue de largo, se queda y se va
   const ox=cue.x,oy=cue.y,oa=G.aim;cue.x=g.x;cue.y=g.y;G.aim=g.a;PALO_AL=clamp(al,0,1);
   try{drawStick(pp)}finally{cue.x=ox;cue.y=oy;G.aim=oa;PALO_AL=1}}
-function shootReal(a,p){
+function shootReal(a,p){if(G.state==='over'||G.state==='salio')return;
   if(G.online&&G.turn===0)enLinea.tiro(a,p);
   const sp=powerToSpeed(p),sv=G.turn===0?G.spin:G.online?G.online.spin||{x:0,y:0}:{x:0,y:G.aiSpin||0},top=-sv.y*.5,side=sv.x*.5,k=2.5*top;
   cue.vx=Math.cos(a)*sp;cue.vy=Math.sin(a)*sp;cue.wx=k*cue.vy/R;cue.wy=-k*cue.vx/R;cue.wz=-2.5*side*sp/R;
@@ -2320,7 +2325,7 @@ function over(w,why){
   if(typeof STATS!=='undefined'){const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas),ap=G.liga&&G.liga.casual?G.liga.apuesta||0:0,pago=ap?(w===0?2*ap:0):pagoPartida(w===0);STATS.monedas+=pago;if(w===0&&isGuard()){if(!STATS.elite)setTimeout(()=>toast('🏅 ¡Ahora eres Élite! Le ganaste a un Guardián'),600);STATS.elite=true;STATS.guardW=(STATS.guardW||0)+1}saveStats();if(G.liga)G.liga.apuesta=0;
     let ox=$('oxp');if(!ox){ox=document.createElement('p');ox.id='oxp';$('op').after(ox)}
     const antes=STATS.monedas-pago,neto=ap?(w===0?ap:-ap):pago;
-    $('ovpr').innerHTML=(neto>0?'<span class="m"><i class="coin"></i>+'+fmtM(neto)+(ap?' apuesta':'')+'</span>':neto<0?'<span class="n"><i class="coin"></i>−'+fmtM(-neto)+' apuesta</span>':'')+'<span class="x">+'+r.x+' XP</span>'+(r.sube?'<span class="u">⬆ Nivel '+r.sube+'</span>':'');
+    $('ovpr').innerHTML=(neto>0?'<span class="m"><i class="coin"></i>+'+fmtM(neto)+(ap?' apuesta':'')+'</span>':neto<0?'<span class="n"><i class="coin"></i>−'+fmtM(-neto)+' apuesta</span>':'')+(r.x?'<span class="x">+'+r.x+' XP</span>':'')+(r.sube?'<span class="u">⬆ Nivel '+r.sube+'</span>':'');
     G.ovMon={antes:ap?antes+ap:antes,neto,despues:STATS.monedas};
     // con cuenta: el servidor paga con su propia tabla y su número manda
     if(CUENTA.yo){const modo=isGuard()?'guardian':G.liga?(G.liga.casual?'casual':'liga'):'maquina';
@@ -2328,7 +2333,7 @@ function over(w,why){
         .then(x=>{STATS.monedas=x.monedas;CUENTA.yo.monedas=x.monedas;guardarYo();saveStats();drawHome();setTimeout(()=>subirProgreso(),1500)})
         .catch(()=>api('GET','/api/yo').then(x=>aplicarCuenta(x.yo)).catch(()=>{}))}
     if(r.sube===NIVEL_ONLINE||r.sube===NIVEL_REYES)$('op').textContent+=' '+(r.sube===NIVEL_ONLINE?'Se abrió Buscar partida.':'Se abrió el Mapa de Reyes.');
-    ox.textContent=(ap?(w===0?'Ganaste la apuesta: +'+fmtM(ap)+' monedas · ':'Perdiste la apuesta: −'+fmtM(ap)+' monedas · '):pago?'+'+fmtM(pago)+' monedas · ':'')+'+'+r.x+' XP'+(r.sube?' · ¡Subiste a nivel '+r.sube+'!'+(r.sube===NIVEL_ONLINE?' Se abrió Buscar partida.':r.sube===NIVEL_REYES?' Se abrió el Mapa de Reyes.':''):'')}
+    ox.textContent=(ap?(w===0?'Ganaste la apuesta: +'+fmtM(ap)+' monedas · ':'Perdiste la apuesta: −'+fmtM(ap)+' monedas · '):pago?'+'+fmtM(pago)+' monedas · ':'')+(r.x?'+'+r.x+' XP':'Sin XP')+(r.sube?' · ¡Subiste a nivel '+r.sube+'!'+(r.sube===NIVEL_ONLINE?' Se abrió Buscar partida.':r.sube===NIVEL_REYES?' Se abrió el Mapa de Reyes.':''):'')}
   $('over').classList.toggle('gano',w===0);$('over').classList.toggle('perdio',w!==0);
   $('ovic').textContent=w===0?(isGuard()||G.challenge?'👑':'🏆'):'🎱';$('ovk').textContent=w===0?'¡VICTORIA!':'FIN DE LA PARTIDA';
   const mo=G.ovMon||{antes:STATS.monedas,neto:0,despues:STATS.monedas};G.ovMon=null;$('ovsal').textContent=fmtM(mo.antes);
@@ -3085,7 +3090,25 @@ $('mchal').onclick=buscarLiga;
 function startGuardian(name){$('mapa').hidden=true;G.liga=null;G.challenge=null;G.provGame={name};breaker=0;G.score=[0,0];newGame();
   const mine=name===getProv()&&!myRank();setMsg('Partida contra el Guardián de '+name+(mine?'. ¡Gánale y te vuelves Rey de '+name+'!':'. ¡Tú rompes!'))}
 $('mclose').onclick=()=>{if(G.challenge||G.provGame||G.liga){G.challenge=null;G.provGame=null;G.liga=null;breaker=0;G.score=[0,0];newGame()}openHome()};
-$('reyes').onclick=()=>openHome();
+/* ---------- Abandonar la partida (13 dic 2026) ----------
+   El botón de arriba a la izquierda dice «Abandonar». Jugar con la máquina: te saca de una vez.
+   Buscar partida (persona o máquina con nombre), Mapa de Reyes, retos y Guardián: pregunta «¿Seguro?»;
+   si abandonas pierdes la partida (y la apuesta o los puntos). Si el rival es una persona, el servidor
+   le avisa al momento que ganó y lo saca de la partida (no se queda esperando).
+   Antes «Inicio» solo escondía la mesa y la partida seguía por detrás: la máquina seguía tirando (se oían las bolas). */
+const partidaSeria=()=>!!(G.online||G.liga||G.challenge||G.provGame);
+function pararPartida(){for(const b of balls){b.vx=b.vy=b.wx=b.wy=0;b.wz=0}G.aiAnim=null;GOLPE=null;if(G.state!=='over')G.state='salio'}
+function salirAlInicio(){pararPartida();if(G.online)enLinea.salir();G.challenge=null;G.provGame=null;G.liga=null;$('pabandona').hidden=true;openHome()}
+$('reyes').onclick=()=>{
+  if(G.state==='over'||!partidaSeria()){sUI('cerrar');salirAlInicio();return}
+  const ap=G.online?G.online.monto||0:G.liga&&G.liga.casual?G.liga.apuesta||0:0,rival=G.online?G.online.rival.nombre:G.liga&&G.liga.rival?G.liga.rival.n:isGuard()?'el Guardián':'tu rival';
+  $('pabtx').innerHTML=`Si abandonas, <b>pierdes esta partida</b>${ap?` y las <b>${fmtM(ap)} monedas</b> que apostaste`:''}${G.liga&&!G.liga.casual?' y te cuenta como perdida en tu liga':''}. A ${esc(rival)} se le da como ganada${G.online?' y sale de la partida':''}.`;
+  sUI('abrir');$('pabandona').hidden=false};
+$('pabno').onclick=()=>{sUI('cerrar');$('pabandona').hidden=true};
+$('pabsi').onclick=()=>{$('pabandona').hidden=true;sUI('error');
+  if(G.state==='over'){salirAlInicio();return}
+  if(G.online){pararPartida();G.abandono=true;enLinea.abandonar();G.abandono=false;return}
+  pararPartida();G.abandono=true;over(1,'Abandonaste la partida.');G.abandono=false};
 $('mfoto').onclick=()=>$('fin').click();
 $('fin').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{
   const c=document.createElement('canvas');c.width=c.height=160;const s=Math.min(img.width,img.height),x=c.getContext('2d');
@@ -3343,7 +3366,7 @@ const xpPara=n=>60+20*(n-1); // XP para pasar del nivel n al n+1
 function nivelDe(xp){let n=1;while(xp>=xpPara(n)){xp-=xpPara(n);n++}return{n,resto:xp,falta:xpPara(n)}}
 function nivelNec(m){return m==='online'?NIVEL_ONLINE:m==='reyes'?NIVEL_REYES:1}
 function bloqueado(m){return BLOQUEOS&&nivelDe(STATS.xp).n<nivelNec(m)}
-function ganarXP(gano,bolas){const mult=isGuard()?2:[1,1.5,2][+$('diff').value]||1;
+function ganarXP(gano,bolas){if(G.abandono)return{x:0,sube:0};const mult=isGuard()?2:[1,1.5,2][+$('diff').value]||1;
   const x=Math.round(((gano?100:30)+10*bolas)*mult),antes=nivelDe(STATS.xp).n;STATS.xp+=x;const ahora=nivelDe(STATS.xp).n;return{x,sube:ahora>antes?ahora:0}}
 const saveStats=()=>{try{localStorage.setItem('billar_stats',JSON.stringify(STATS))}catch(_){}};
 let NAME='Jugador';try{NAME=localStorage.getItem('billar_nombre')||'Jugador'}catch(_){}
@@ -3455,7 +3478,7 @@ const PANELS={
     <div id="flist"></div>`],
   clanes:['Clanes',()=>`<div class="mtabs" id="cltabs"><button class="on" data-f="b">Buscar clanes</button><button data-f="m">Mi clan</button></div>
     <input id="cq" class="fq" placeholder="Busca por nombre, siglas o provincia" autocomplete="off">
-    <div id="clist"></div><p style="margin-top:8px;color:#9fb4d6;font-size:12px">Por ahora los clanes son de prueba: te aceptan solos y tu clan se guarda en este celular. Con el servidor serán de verdad.</p>`],
+    <div id="clist"></div><p style="margin-top:8px;color:#9fb4d6;font-size:12px">${conCuentaClan()?'Los clanes de verdad los ve todo el mundo. Los «de prueba» son solo de muestra.':'Sin cuenta los clanes son de prueba y se guardan en este celular. Entra con Google para crear o entrar a un clan de verdad.'}</p>`],
   cosas:['Colección',()=>`<div class="mtabs" id="ctabs"><button class="on" data-c="m">Mesas</button><button data-c="t">Tacos</button><button data-c="f">Marcos</button></div><div class="mgrid" id="cgrid"></div>`],
   reglas:['Cómo se juega',()=>`<h4>Objetivo</h4><p>Es billar bola 8. Uno va con las lisas (1 al 7) y el otro con las rayadas (9 al 15). Gana quien meta todas las suyas y después la 8.</p>
     <h4>Turnos</h4><p>Sigues tirando mientras metas bolas tuyas sin hacer falta. La primera bola que metas decide si eres lisas o rayadas.</p>
@@ -4292,12 +4315,13 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
       const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas);O.xp=r.x;if(w===0)STATS.w++;else STATS.l++;saveStats();
       $('op').textContent=why+' '+casualOver(w);
       if(O.monto)$('ovpr').innerHTML='<span class="x">⏳ Cobrando la apuesta…</span><span class="x">+'+r.x+' XP</span>';
-      else{$('ovpr').innerHTML='<span class="x">+'+r.x+' XP</span>';
+      else{$('ovpr').innerHTML=(r.x?'<span class="x">+'+r.x+' XP</span>':'');
         if(w===0&&CUENTA.yo)api('POST','/api/partida',{modo:'casual',gano:true,lvl:0}).then(x=>{const antes=STATS.monedas;STATS.monedas=x.monedas;CUENTA.yo.monedas=x.monedas;guardarYo();saveStats();
           if(!$('over').hidden&&x.monedas>antes){$('ovpr').insertAdjacentHTML('afterbegin','<span class="m"><i class="coin"></i>+'+fmtM(x.monedas-antes)+'</span>');monedasVuelan({antes,neto:x.monedas-antes,despues:x.monedas})}}).catch(()=>{})}}
     else $('ovpr').innerHTML='<span class="x">🤝 Partida amistosa · sin monedas</span>';
     $('over').classList.toggle('gano',w===0);$('over').classList.toggle('perdio',w!==0);$('ovic').textContent=w===0?'🏆':'🎱';$('ovk').textContent=w===0?'¡VICTORIA!':'FIN DE LA PARTIDA';
     $('ovsal').textContent=fmtM(STATS.monedas);$('again').textContent=O.modo==='casual'?'Buscar otra':'Revancha';setTimeout(()=>{$('over').hidden=false},700)}
+  function abandonar(){const O=G.online;if(!O||O.terminada)return;mandar({t:'salir'});O.recibido=true;fin(1,'Abandonaste la partida.')}
   function salir(){if(G.online&&!G.online.terminada)mandar({t:'salir'});G.online=null;$('again').textContent='Jugar otra vez'}
   function revancha(){if(G.online&&G.online.modo==='casual'){$('over').hidden=true;G.online=null;$('again').textContent='Jugar otra vez';openHome();abrirApuesta();return}
     const r=G.online&&G.online.rival;$('over').hidden=true;G.online=null;$('again').textContent='Jugar otra vez';openHome();if(r)retar({id:r.id,nombre:r.nombre})}
@@ -4310,7 +4334,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   $('pretsi').onclick=()=>responder(true);$('pretno').onclick=()=>responder(false);
   $('pespx').onclick=()=>{if(retoOut&&retoOut.reto)mandar({t:'cancelar-reto',reto:retoOut.reto});cerrarEspera()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CUENTA.pase&&!ws)conectar()});
-  return{conectar,buscar,retar,tiro,mira,estado,finTiroRival,over:fin,salir,revancha,get vivo(){return vivo}}})();
+  return{conectar,buscar,retar,tiro,mira,estado,finTiroRival,over:fin,salir,abandonar,revancha,get vivo(){return vivo}}})();
 
 // ---- panel de Amigos: tu código, buscar por código y tus amigos de verdad ----
 function codigoHTML(){if(!CUENTA.yo)return `<div class="fcod sin"><p>Entra con Google para tener tu <b>código de amigo</b> y jugar con tus amigos.</p><button class="apgo" onclick="closeMenu();abrirEntrar()">Entrar con Google</button></div>`;
