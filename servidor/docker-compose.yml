@@ -16,6 +16,7 @@ services:
     command: postgres -c shared_buffers=128MB -c max_connections=50
     volumes: [ "datos:/var/lib/postgresql/data" ]
     mem_limit: 512m
+    cpus: "0.5"   # 13 dic 2026: el juego entero no pasa de 1 núcleo (0.5 + 0.5); el otro queda libre para LotoAnalytics
     <<: *registro
 
   servidor:
@@ -27,6 +28,7 @@ services:
       DUENOS: ${DUENOS:-}
     depends_on: [ basedatos ]
     mem_limit: 512m
+    cpus: "0.5"
     <<: *registro
 
   puerta:
