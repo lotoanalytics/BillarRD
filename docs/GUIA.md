@@ -499,7 +499,6 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
-- **Antes de lanzar:** `GUARDIAN_PRUEBA=false` cuando el dueño confirme el Guardián (ahora está abierto para probar).
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.
 
@@ -510,6 +509,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - 12 dic 2026, 5:40 p. m.: `git pull` y reinicio solo del `servidor` (el servidor estaba en v117). Entró todo lo pendiente: Buscar partida contra personas, Billar Real, Clásica gratis, Galaxia, mesa turnada en línea, Clasificación al momento, amigos con marco y rango, tacos Calavera/Cupido/Láser, Rosa (mesa, taco y marco), «Invita y gana» (invitaciones, premios que se recogen, columna `vence`), los tres Amistad a 50,000 y la mesa Cadenas de Fuego fuera de la tienda. `DUENOS` ya estaba en el `.env` (la cuenta del dueño tiene todo abierto). Comprobado: `/salud` ok, base de datos bien, 4 jugadores registrados, Google listo; el arranque dice «Base de datos lista» sin errores. Revisión del servidor: carga 0.01, memoria usada 588 MB de 3.7 GB (3.2 GB libres), swap casi sin usar, disco 21 %; el juego gasta 12.6 + 21.9 + 26.8 MB con 0 % de procesador. La gráfica de 24 h de Hetzner: casi todo en reposo, picos cortos de 50–150 % (de 200 %) cuando corre el robot de LotoAnalytics.
 
 - **Antes de lanzar:** poner `BLOQUEOS=true` (quita el modo prueba de escoger rango y los botones de prueba).
+- **Antes de lanzar:** `GUARDIAN_PRUEBA=false` cuando el dueño confirme el Guardián (ahora está abierto para probar).
 - Ícono y nombre propio (dominio) si el dueño compra uno, por ejemplo billarrd.com.
 - Servidor online (Cloudflare Workers + Durable Objects + base de datos, o Supabase): cuentas, monedas seguras, amigos reales, Mapa de Reyes real, Buscar partida con apuestas.
 - Definir cómo se gana de verdad el #1 cuando haya jugadores reales.
