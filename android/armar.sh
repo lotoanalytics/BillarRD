@@ -1,5 +1,6 @@
 #!/bin/bash
 # Arma la app de Android de Billar RD (APK de prueba, firmado de depuración).
+# 13 dic 2026: con los secretos LLAVE_APP y CLAVE_LLAVE puestos, también sale el paquete para Google Play (.aab).
 # La app abre por dentro el juego publicado (dirección en sitio.txt + /jugar/).
 set -e -o pipefail
 cd "$(dirname "$0")"
