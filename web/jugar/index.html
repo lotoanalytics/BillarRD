@@ -3541,6 +3541,16 @@ if(!REINO||REINO.v!==3){// versión 2 (por provincia) → lista del país
   REINO={v:3,elite:[]};if(viejo||fase==='rey'||fase==='retador')REINO.elite.push({id:'yo',prov:viejo?viejo[0]:'',t:1});
   try{localStorage.setItem('billar_reino',JSON.stringify(REINO))}catch(_){}}
 const saveReino=()=>{try{localStorage.setItem('billar_reino',JSON.stringify(REINO))}catch(_){}};
+/* 13 dic 2026 (dueño): LIMPIEZA de liga y coronas para TODOS, una sola vez. Mientras el modo prueba estuvo abierto cualquiera podía
+   escogerse el rango (y no se puede saber qué corona se ganó de verdad), así que todos vuelven a Clasificación: liga, puntos, coronas,
+   Retador y Reyes de provincia. Se quedan las monedas, lo comprado, el nivel (experiencia), los amigos y el clan.
+   La marca va DENTRO de la liga (LIGA.limpia), que viaja con la cuenta: en otro celular no se vuelve a limpiar lo ganado después. */
+const LIMPIEZA='2026-12-13';
+if(LIGA.limpia!==LIMPIEZA){
+  LIGA={cal:0,calW:0,l:-1,e:1,pts:0,serie:null,fase:'liga',rp:0,racha:0,v:2,limpia:LIMPIEZA};saveLiga();
+  REINO={v:3,elite:[]};saveReino();REY={beaten:[],rec:{}};saveRey();
+  setTimeout(()=>{try{if(STATS.elite){delete STATS.elite;saveStats()}   // «Élite» (le ganó a un Guardián) también se limpia
+    if(theme>=2&&theme<=6)useTheme(22);if(tacoSel>=2&&tacoSel<=6)useTaco(0);ligaCard();hud()}catch(_){}},0)}
 const soyRey=()=>LIGA.fase==='rey';
 const miNombre=()=>{try{return NAME}catch(_){return 'Tú'}};
 const soyRetador=()=>LIGA.fase==='retador';
