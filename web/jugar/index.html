@@ -2499,7 +2499,7 @@ function aiTargets(){
 function aiTurn(){
   if(G.state!=='ai')return;
   // Guardianes de verdad = maestro. Jugar con la máquina (11 dic 2026): Fácil = Guardián de antes con más error (FACIL_RUIDO), Difícil = Guardián de antes, Élite = maestro.
-  if(G.challenge||G.provGame||(G.liga&&G.liga.guard))return guardianTurn(true);
+  if(G.challenge||G.provGame||(G.liga&&G.liga.guard))return guardianTurn(GUARDIAN_MODO);
   if(G.liga&&G.liga.exp)return guardianTurn(false);
   if(!G.liga)return guardianTurn(+$('diff').value===2,+$('diff').value===0);G.aiSpin=0;   // 11 dic 2026: Fácil también piensa como el Guardián, pero falla más (FACIL_RUIDO)
   const lvl=G.liga?G.liga.lvl:+$('diff').value,noise=G.challenge?guardNoise(G.challenge.rank):G.liga&&G.liga.med?RUIDO_NIVEL[Math.min(9,G.liga.med)-1]:G.liga?[.03,.012,.004][lvl]:.004;
@@ -2673,9 +2673,10 @@ function guardianPlan(cb){
 function planMaestro(cb){
   const L=balls,c=cue,maxV=powerToSpeed(100),jobs=[];
   for(const cd of candidates(L,c.x,c.y))for(const m of[.85,1,1.25,1.6,2.1,2.8])for(const sp of[0,-.8,-.4,.4,.8]){const v=cd.v0*m;if(v<=maxV)jobs.push({aim:cd.aim,speed:v,spin:sp,cd})}
-  for(const cd of bandaCands(L,c.x,c.y))for(const off of[-.02,0,.02])for(const m of[1,1.5,2.2])for(const sp of[0,-.5]){const v=cd.v0*m;if(v<=maxV)jobs.push({aim:cd.aim+off,speed:v,spin:sp,cd})}
+  const g8=G.groups[1],en8=!!g8&&remaining(g8).length===0,conBanda=!G.medio||en8;   // el Guardián «medio» solo usa la banda para la 8
+  if(conBanda)for(const cd of bandaCands(L,c.x,c.y))for(const off of[-.02,0,.02])for(const m of[1,1.5,2.2])for(const sp of[0,-.5]){const v=cd.v0*m;if(v<=maxV)jobs.push({aim:cd.aim+off,speed:v,spin:sp,cd})}
   for(const sf of safeties(L,c.x,c.y))for(const sp of[0,-.6])jobs.push({aim:sf.aim,speed:sf.v0,spin:sp,cd:sf});
-  for(const k of blancaBanda(L,c.x,c.y))for(const m of[1,1.5,2.2])jobs.push({aim:k.aim,speed:Math.min(maxV,k.v0*m),spin:0,cd:k});
+  if(conBanda)for(const k of blancaBanda(L,c.x,c.y))for(const m of[1,1.5,2.2])jobs.push({aim:k.aim,speed:Math.min(maxV,k.v0*m),spin:0,cd:k});
   let best=null,i=0;
   (function chunk(){const t0=performance.now();
     while(i<jobs.length&&performance.now()-t0<18){const j=jobs[i++];const r=simShot(L,null,j.aim,j.speed,j.spin);j.score=scoreShot(r);if(!best||j.score>best.score)best=j}
@@ -2696,6 +2697,11 @@ function planMaestro(cb){
 }
 // error de puntería del maestro: casi cero
 function maestroNoise(j){return guardianNoise(j)*.22}
+/* 13 dic 2026: los Guardianes juegan en modo «medio»: más difícil que Difícil y más fácil que Élite.
+   Piensa como el maestro (afina la puntería y ve dos tiros adelante) pero NO usa tiros por banda (ni la bola ni la blanca)
+   salvo cuando va por la 8, y su puntería falla un poco más (MEDIO_RUIDO veces el error normal del Guardián).
+   El Guardián de antes (el maestro, igual que Élite) queda guardado: para volver, poner GUARDIAN_MODO=true. */
+const GUARDIAN_MODO='medio',MEDIO_RUIDO=.3;
 // error de puntería: casi nada, salvo en cortes finos y tiros largos
 function guardianNoise(j){const cut=j.cd&&j.cd.cs!==undefined?j.cd.cs:1,d=j.cd&&j.cd.d?j.cd.d:300;return .0002+.0022*Math.pow(1-cut*cut,1.5)+.0005*(d/1000)}
 function guardianHand(){ // bola en mano: busca el mejor sitio
@@ -2704,12 +2710,12 @@ function guardianHand(){ // bola en mano: busca el mejor sitio
   if(best){cue.x=best.x;cue.y=best.y;cue.px=best.x;cue.py=best.y}}
 const FACIL_RUIDO=.012;   // Fácil de Jugar con la máquina: error de puntería extra (radianes). Medido: con .012 mete ~51 % de sus tiros (con .008 ~60 %; Difícil ~69 %; el Fácil viejo 22 %)
 function guardianTurn(maestro,facil){
-  G.maestro=!!maestro;G.facil=!!facil;
+  G.maestro=!!maestro;G.medio=maestro==='medio';G.facil=!!facil;
   $('turn').textContent=isGuard()?'Guardián pensando…':'Pensando…';
   if(G.isBreak){cue.x=W/2+(Math.random()-.5)*80;cue.y=H*.82;return aimAndShoot(Math.atan2(apex.y-cue.y,apex.x-cue.x)+gauss()*.004,powerToSpeed(100)*.95)}
   if(G.ballInHand)guardianHand();
   guardianPlan(j=>{if(!j){const t=grpTargets(balls,G.groups[1])[0];return aimAndShoot(Math.atan2(t.y-cue.y,t.x-cue.x),2/UNIT,0)}
-    aimAndShoot(j.aim+gauss()*(G.maestro?maestroNoise(j):guardianNoise(j)+(G.facil?FACIL_RUIDO:0)),j.speed*(1+gauss()*(G.maestro?.003:G.facil?.04:.006)),G.facil?j.spin*.5:j.spin)})}
+    aimAndShoot(j.aim+gauss()*(G.medio?guardianNoise(j)*MEDIO_RUIDO:G.maestro?maestroNoise(j):guardianNoise(j)+(G.facil?FACIL_RUIDO:0)),j.speed*(1+gauss()*(G.medio?.005:G.maestro?.003:G.facil?.04:.006)),G.facil?j.spin*.5:j.spin)})}
 function aimAndShoot(angle,speed,spin){
   if(G.state!=='ai')return;G.aiSpin=spin||0;
   const power=clamp(speedToPower(speed),2,100);let d=angle-G.aim;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
