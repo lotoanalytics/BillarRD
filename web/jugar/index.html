@@ -2732,6 +2732,19 @@ function blancaBanda(L,cx,cy){const tgt=grpTargets(L,G.groups[1]),out=[];
     const a=Math.atan2(tm.y-cy,tm.x-cx),d=Math.hypot(tm.x-cx,tm.y-cy);
     for(const off of[-.006,0,.006])out.push({aim:a+off,v0:(1.2+d/400)/UNIT,cs:.5,d,kick:true})}
   return out}
+// 13 dic 2026 (pedido del dueño): la máquina NUNCA le tira a propósito a una bola que no es suya. Si entre sus tiros no encontró
+// ninguno legal (por ejemplo va por la 8 y le tapaste la boca), barre todas las direcciones (vuelta completa, directo o por banda)
+// con varias fuerzas y se queda con el mejor tiro que toque primero una bola suya (o la 8). Solo si de verdad no existe ninguno, tira el menos malo.
+function buscarLegal(L,c,cb,fallback,pasada){const maxV=powerToSpeed(100),jobs=[],vs=pasada?[1.4,5.5]:[3];pasada=pasada||0;
+  for(let k=0;k<720;k++){const a=(k+(pasada?.5:0))/720*2*Math.PI;for(const v of vs)jobs.push({aim:a,speed:Math.min(maxV,v/UNIT),spin:0,cd:{cs:.5,d:400,safety:true}})}
+  let best=null,i=0;
+  (function chunk(){const t0=performance.now();
+    while(i<jobs.length&&performance.now()-t0<18){const j=jobs[i++];const r=simShot(L,null,j.aim,j.speed,j.spin);j.score=scoreShot(r);if(j.score>-800&&(!best||j.score>best.score))best=j}
+    if(i<jobs.length)return setTimeout(chunk,0);
+    if(!best&&!pasada)return buscarLegal(L,c,cb,fallback,1);   // segunda pasada: más suave y más fuerte, entre medio de los ángulos de antes
+    if(best)return cb(best);
+    // no hay ningún tiro que toque primero una bola suya: apunta derecho a una de las suyas (o a la 8), nunca a propósito a la del otro
+    const t=grpTargets(L,G.groups[1])[0];if(!t)return cb(fallback);cb({aim:Math.atan2(t.y-c.y,t.x-c.x),speed:Math.min(maxV,2.5/UNIT),spin:0,cd:{cs:1,d:300},score:-800})})()}
 // ejecuta la búsqueda por partes para que la pantalla no se congele
 function guardianPlan(cb){
   if(G.maestro)return planMaestro(cb);
@@ -2745,6 +2758,7 @@ function guardianPlan(cb){
     if(i<jobs.length)return setTimeout(chunk,0);
     // a los mejores les prueba la puntería con un error chiquito: prefiere tiros seguros
     const top=jobs.filter(j=>j.score>-800).sort((a,b)=>b.score-a.score).slice(0,10);let k=0;
+    if(!top.length)return buscarLegal(L,c,cb,best);
     (function robust(){if(k>=top.length){top.sort((a,b)=>b.rs-a.rs);cb(top[0]||best);return}
       const j=top[k++],sg=Math.max(.0015,guardianNoise(j)*1.6);let sum=j.score*2,n=2;
       for(const[e,v]of[[-sg,1],[sg,1],[-2*sg,.97],[2*sg,1.03],[0,.94],[0,1.06]]){const r=simShot(L,null,j.aim+e,j.speed*v,j.spin);sum+=scoreShot(r);n++}j.rs=sum/n;setTimeout(robust,0)})();
@@ -2762,7 +2776,7 @@ function planMaestro(cb){
     while(i<jobs.length&&performance.now()-t0<18){const j=jobs[i++];const r=simShot(L,null,j.aim,j.speed,j.spin);j.score=scoreShot(r);if(!best||j.score>best.score)best=j}
     if(i<jobs.length)return setTimeout(chunk,0);
     const top=jobs.filter(j=>j.score>-800).sort((a,b)=>b.score-a.score).slice(0,8);let k=0;
-    if(!top.length)return cb(best);
+    if(!top.length)return buscarLegal(L,c,cb,best);
     // afinar: barre la puntería y se queda con el centro de la zona buena
     (function afinar(){if(k>=top.length){top.sort((a,b)=>b.rs-a.rs);cb(top[0]);return}
       const j=top[k++],paso=.0005,N=14,sc=[];
