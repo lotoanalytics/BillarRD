@@ -371,20 +371,25 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .cbr{background:center/100% 100% no-repeat;mix-blend-mode:screen;animation:cbrl 1.5s ease-in-out infinite}
 @keyframes cbrl{0%,100%{opacity:.7}50%{opacity:1}}
 .au-plata .cfx>i{background-image:url(img/clan_fx_plata.webp)}.au-plata .cbr{background-image:url(img/clan_fx_plata_borde.webp)}
-.au-oro .cfx>i{background-image:url(img/clan_fx_oro.webp)}.au-oro .cbr{background-image:url(img/clan_fx_oro_borde.webp)}
+
 .au-platino .cfx>i{background-image:url(img/clan_fx_platino.webp)}.au-platino .cbr{background-image:url(img/clan_fx_platino_borde.webp)}
 .au-diamante .cfx>i{background-image:url(img/clan_fx_diamante.webp)}.au-diamante .cbr{background-image:url(img/clan_fx_diamante_borde.webp)}
 .au-fuego .cfx>i{background-image:url(img/clan_fx_fuego.webp)}.au-fuego .cbr{background-image:url(img/clan_fx_fuego_borde.webp)}
 .au-rayo .cfx>i{background-image:url(img/clan_fx_rayo.webp)}.au-rayo .cbr{background-image:url(img/clan_fx_rayo_borde.webp)}
 .au-rayo .cfx>i{width:4000%;animation:cfxa 4.8s steps(40) infinite}   /* relámpagos: 40 cuadros de 120 ms, uno cada segundo más o menos */
-.cfx.cfx2{z-index:2;mix-blend-mode:screen}.au-rayo .cfx2>i{background-image:url(img/clan_fx_rayo_frente.webp)}   /* relámpagos: también por delante del escudo */
+.cfx.cfx2{z-index:2;mix-blend-mode:screen}.au-rayo .cfx2>i{background-image:url(img/clan_fx_rayo_frente.webp)}
+/* las llamas: mismo ritmo que los relámpagos (40 cuadros, 4.8 s) y llamas por delante, encima del escudo (sin mezclar como luz) */
+:is(.au-plata,.au-diamante,.au-platino,.au-fuego) .cfx>i{width:4000%;animation:cfxa 4.8s steps(40) infinite}
+:is(.au-plata,.au-diamante,.au-platino,.au-fuego) .cfx2{mix-blend-mode:normal}
+.au-plata .cfx2>i{background-image:url(img/clan_fx_plata_frente.webp)}.au-diamante .cfx2>i{background-image:url(img/clan_fx_diamante_frente.webp)}
+.au-platino .cfx2>i{background-image:url(img/clan_fx_platino_frente.webp)}.au-fuego .cfx2>i{background-image:url(img/clan_fx_fuego_frente.webp)}   /* relámpagos: también por delante del escudo */
 @media (prefers-reduced-motion:reduce){.cfx>i,.cbr{animation:none}}
 .clau{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
 .clau button{width:auto;flex:0 0 auto;display:inline-block;margin:0;min-height:0;padding:4px 9px;border-radius:999px;border:1px solid #ffffff2a;background:#0b1730;color:#cfe0ff;font:800 11px system-ui;cursor:pointer}
 .clau button.on{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f,0 0 10px #ffd23f88}
-.clau .au-plata{background:linear-gradient(135deg,#8593a8,#e4ebf4);color:#0b1730}.clau .au-oro{background:linear-gradient(135deg,#8a5a00,#ffcf3a);color:#1a1000}.clau .au-platino{background:linear-gradient(135deg,#4f74ad,#dce9ff);color:#0b1730}
+.clau .au-plata{background:linear-gradient(135deg,#8593a8,#e4ebf4);color:#0b1730}.clau .au-oro{background:linear-gradient(135deg,#8a5a00,#ffcf3a);color:#1a1000}.clau .au-platino{background:linear-gradient(135deg,#0b3aa8,#2e9bff,#c6ecff);color:#fff}
 .clau .au-rayo{background:linear-gradient(135deg,#14245e,#3f8cff,#d8eeff);color:#fff}
-.clau .au-diamante{background:linear-gradient(135deg,#7ae6ff,#d2a6ff,#9dffcb);color:#0b1730}.clau .au-fuego{background:linear-gradient(135deg,#7a0d02,#ff5a00,#ffc000);color:#fff}
+.clau .au-diamante{background:linear-gradient(135deg,#4a1280,#b05cff,#f0c8ff);color:#fff}.clau .au-fuego{background:linear-gradient(135deg,#7a0d02,#ff5a00,#ffc000);color:#fff}
 /* escudo del clan (11 dic 2026) */
 .cesc{display:block;flex:none;object-fit:contain;filter:drop-shadow(0 3px 6px #000a)}
 .cesc-f{width:58px;height:50px;margin:-4px 0}
@@ -3669,7 +3674,10 @@ function elegirFondoClan(listo){const inp=document.createElement('input');inp.ty
    verde = cuánto es lo rojo, azul = la sombra de la tela (128 = normal). Se pinta en un lienzo una vez por
    siglas + colores y se guarda (ESC.cache). */
 // efecto alrededor del borde del escudo (12 dic 2026). Por ahora se escoge libre en la ventana del escudo; después lo dará el nivel del clan.
-const AURAS_CLAN={plata:'Plata',oro:'Oro',platino:'Platino',diamante:'Diamante',fuego:'Fuego infernal',rayo:'Relámpagos'};
+// 13 dic 2026: los efectos de llama brotan como el de Relámpagos. Los nombres de dentro se quedan (el servidor ya los acepta):
+// diamante = Llama morada, platino = Llama azul. «Oro» ya no se ofrece: un clan que lo tenga se ve con Fuego infernal.
+const AURAS_CLAN={plata:'Llama plateada',diamante:'Llama morada',platino:'Llama azul',fuego:'Fuego infernal',rayo:'Relámpagos'};
+const auraDe=a=>a==='oro'?'fuego':AURAS_CLAN[a]?a:'';
 const BAND_COL=[['Azul','#2f55b5'],['Rojo','#c41f2b'],['Verde','#1f8a3c'],['Morado','#6b2fb0'],['Negro','#232329'],['Blanco','#ecebe4'],['Dorado','#d4a12a'],['Naranja','#e06a14'],['Rosado','#e04a95'],['Celeste','#3fa9e6']];
 const ESC={img:null,mk:null,listo:null,base:{},cache:{},esp:{}};
 function escCargar(){if(ESC.listo)return ESC.listo;
@@ -3706,11 +3714,12 @@ function escPintar(tag,col){const b=escBase(col),cv=document.createElement('canv
 function clanEscHTML(c,cls){const col=colClan(c),tag=(c&&c.tag||'').toUpperCase(),k=tag+'|'+col.join(',');
   if(!ESC.cache[k]&&!ESC.esp[k]){ESC.esp[k]=1;escCargar().then(()=>{if(!ESC.img)return;ESC.cache[k]=escPintar(tag,col);delete ESC.esp[k];
     document.querySelectorAll('img.cesc').forEach(i=>{if(i.dataset.ek===k)i.src=ESC.cache[k]})})}
-  const im=`<img class="cesc${cls&&!AURAS_CLAN[c&&c.aura]?' '+cls:''}" data-ek="${esc(k)}" src="${ESC.cache[k]||'img/clan_escudo.webp'}" alt="${esc(tag)}">`;
-  const au=c&&AURAS_CLAN[c.aura]?c.aura:'';if(!au)return im;
-  return `<span class="cescw au-${au}${cls?' '+cls:''}"><span class="cfx"><i></i></span>${im}<i class="cbr"></i>${au==='rayo'?'<span class="cfx cfx2"><i></i></span>':''}</span>`}
+  const au=auraDe(c&&c.aura);
+  const im=`<img class="cesc${cls&&!au?' '+cls:''}" data-ek="${esc(k)}" src="${ESC.cache[k]||'img/clan_escudo.webp'}" alt="${esc(tag)}">`;
+  if(!au)return im;
+  return `<span class="cescw au-${au}${cls?' '+cls:''}"><span class="cfx"><i></i></span>${im}<i class="cbr"></i><span class="cfx cfx2"><i></i></span></span>`}
 // ventana para crear el clan (o cambiar el escudo del tuyo)
-function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan(CLAN):[0,1],aura=editar&&CLAN&&AURAS_CLAN[CLAN.aura]?CLAN.aura:'';
+function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan(CLAN):[0,1],aura=editar&&CLAN?auraDe(CLAN.aura):'';
   $('clnom').value=editar&&CLAN?CLAN.n:'';$('cltag').value=editar&&CLAN?CLAN.tag:'';$('clnom').disabled=!!editar;
   $('clk').textContent=editar?'TU CLAN':'NUEVO CLAN';$('clh').textContent=editar?'Cambiar el escudo':'Crear clan';$('clgo').textContent=editar?'Guardar':'Crear clan';
   let parte=0;const PARTES=['Bandera 1','Bandera 2','Escudo','Tacos','Siglas'],ORIG=['','','linear-gradient(135deg,#6b4a1c,#e2c27a,#8a6424)','linear-gradient(135deg,#4a2a14,#a8693c,#5a3418)','linear-gradient(180deg,#fff7d6,#f5cf62,#8d5a14)'];
