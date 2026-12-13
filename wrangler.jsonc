@@ -2,6 +2,8 @@
 {
   "name": "billarrd",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true,
+  "workers_dev": true,   // la dirección vieja (billarrd.baseballanalytics.workers.dev) sigue funcionando
+  // 13 dic 2026: dominio propio del dueño (guaninstudio.com, comprado en Cloudflare). Cloudflare crea solo la dirección al publicar.
+  "routes": [ { "pattern": "billar.guaninstudio.com", "custom_domain": true } ],
   "assets": { "directory": "./web" }
 }
