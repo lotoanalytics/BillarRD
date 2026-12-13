@@ -363,6 +363,11 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 
 /* efecto del borde del escudo del clan (12 dic 2026): llamas de luz cuadro por cuadro (herramientas/clan/escudo_llamas.py).
    Cada cuadro tiene margen alrededor del escudo: 70 px a los lados, 140 arriba y 45 abajo (el escudo mide 504 × 426). */
+/* modo liviano (13 dic 2026): sin fondos borrosos y con los adornos que se mueven quietos (los que giran mientras carga siguen) */
+body.liviano *,body.liviano *::before,body.liviano *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.liviano :is(.cfx>i,.cbr,#hfondo .hfmov,#hfondo .l0,#hfondo .l1,#hfondo .l2,#hfondo .hflam,.hplay,#evreg,#evreg img,#evreg .evluz,#pinv .ivico,.mb2 button.tem span,.ivc .caja,.ivc.ok .cj,.tmreg.top,.vsrayos,.vsluz,.itepi,.ftit span.elite),
+body.liviano :is(#evreg,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.ftit span.elite)::before,body.liviano :is(#evreg,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.ftit span.elite)::after{animation-play-state:paused!important}
+.cescw.fuera .cfx>i,.cescw.fuera .cbr{animation-play-state:paused}   /* escudos que no están en pantalla: sus llamas no se mueven */
 .cescw{position:relative;display:block;flex:none;isolation:isolate}.cescw>img.cesc{width:100%;height:100%;margin:0}
 .clver .cescw{width:100%;aspect-ratio:504/426;max-height:70vh}
 /* 13 dic 2026: con las 4 llamas el escudo lleva alas (lienzo de 680 de ancho, el escudo de 504 en el medio) y las llamas salen de las alas */
@@ -943,6 +948,9 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .pgrid button.on{background:#ffd23f;color:#1a1400;border-color:#ffd23f}
 .vrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:12px;background:#0b1730;border:1px solid #2d4a7a;margin:-2px 0 10px;color:#cfe0ff;font-weight:700;font-size:13px}
 .vrow input{grid-column:1/3;grid-row:2;width:100%;accent-color:#ffd23f;height:28px}.vrow b{color:#ffd23f}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#10203f;border:1px solid #2d4a7a;margin-bottom:8px}
+.qrow b{display:block;font-weight:800}.qrow small{display:block;font-size:11.5px;color:#9fb4d6;font-weight:700;margin-top:2px}
+.qseg{display:flex;gap:4px;background:#0b1730;border-radius:11px;padding:3px}.qseg button{border:0;border-radius:9px;padding:8px 11px;background:none;color:#cfe0ff;font:800 12.5px system-ui}.qseg button.on{background:linear-gradient(180deg,#ffd84a,#f2b705);color:#1a1300}
 .trow{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 12px;border-radius:12px;background:#10203f;border:1px solid #2d4a7a;margin-bottom:8px;font-weight:800}
 .tg{width:54px;height:30px;border-radius:15px;background:#2d4a7a;border:0;position:relative}
 .tg::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
@@ -1181,7 +1189,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
       <button class="mi" data-p="cosas" hidden><i class="ic ic-bag"></i><span><b>Colección</b><small>Tus mesas, tus tacos y tus marcos</small></span></button>
       <button class="mi" data-p="reglas"><i class="ic ic-book"></i><span><b>Cómo se juega</b><small>Reglas y controles</small></span></button>
       <button class="mi" data-p="clanes" hidden><i class="ic ic-friends"></i><span><b>Clanes</b><small>Tu clan</small></span></button>
-      <button class="mi" data-p="ajustes"><i class="ic ic-gear"></i><span><b>Ajustes</b><small>Volumen, música y vibración</small></span></button>
+      <button class="mi" data-p="ajustes"><i class="ic ic-gear"></i><span><b>Ajustes</b><small>Calidad, volumen, música y vibración</small></span></button>
     </div>
     <div id="mpanel" hidden><button class="mback" id="mback">‹ Volver</button><h3 id="mptitle"></h3><div id="mpbody"></div></div>
   </aside>
@@ -1446,10 +1454,25 @@ function drawTable(c){
   for(let i=1;i<8;i++){if(i===4)continue;dot(-M/2-6,H*i/8);dot(W+M/2+6,H*i/8)}
 }
 
+/* ---------- Calidad y fluidez (13 dic 2026) ----------
+   Ajustes → Calidad: Automática (el juego mide el celular), Alta o Liviana.
+   Liviana: la mesa se dibuja con menos puntos (dpr 1) y sin suavizado de bordes, cuando no hay bolas corriendo se dibuja a 30 cuadros,
+   los efectos de los escudos y del fondo del inicio se quedan quietos y se quitan los fondos borrosos (body.liviano).
+   Automática pone Liviana en celulares flojos: 4 núcleos o menos, 3 GB de memoria o menos, gráficos flojos conocidos,
+   o si en una partida las bolas corren a menos de unos 38 cuadros por segundo (se guarda en billar_flojo). */
+const CAL={modo:'auto',flojo:false};
+try{CAL.modo=JSON.parse(localStorage.getItem('billar_opt')||'{}').calidad||'auto'}catch(_){}
+try{CAL.flojo=localStorage.getItem('billar_flojo')==='1'}catch(_){}
+if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3)CAL.flojo=true;
+const liviano=()=>CAL.modo==='liviana'||(CAL.modo==='auto'&&CAL.flojo);
+function calAplicar(){document.body.classList.toggle('liviano',liviano());try{resize()}catch(_){}}
 /* ---------- motor 3D (tarjeta gráfica) ---------- */
 let view3d=true,camFrozen=false;
-const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
+const gl=cv.getContext('webgl',{antialias:!liviano(),alpha:true,premultipliedAlpha:false});
 if(!gl){setMsg('Tu celular no pudo abrir el 3D.');throw new Error('sin webgl')}
+try{const di=gl.getExtension('WEBGL_debug_renderer_info'),gp=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)):'';   // gráficos flojos conocidos (como el del Helio A22)
+  if(/PowerVR.*(GE8|GE7|SGX)|Mali-(4|T6|T7|G31|G51)|Adreno \(TM\) (3|4|50)/i.test(gp))CAL.flojo=true}catch(_){}
+document.body.classList.toggle('liviano',liviano());
 function shader(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
   if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
   gl.bindAttribLocation(p,0,'aP');gl.bindAttribLocation(p,1,'aT');gl.linkProgram(p);
@@ -1694,7 +1717,7 @@ function toTable(e){const r=cv.getBoundingClientRect(),nx=(e.clientX-r.left)/r.w
   const k=(R-C.eye[1])/d[1],p=V.add(C.eye,V.mul(d,k));return{x:p[0]+W/2,y:p[2]+H/2}}
 function resize(){
   const r=$('wrap').getBoundingClientRect();if(!r.width||!r.height)return;
-  dpr=Math.min(window.devicePixelRatio||1,2);cw=Math.round(r.width*dpr);ch=Math.round(r.height*dpr);aspect=r.width/r.height;
+  dpr=liviano()?1:Math.min(window.devicePixelRatio||1,2);cw=Math.round(r.width*dpr);ch=Math.round(r.height*dpr);aspect=r.width/r.height;
   cv.style.width=r.width+'px';cv.style.height=r.height+'px';cv.width=cw;cv.height=ch;gl.viewport(0,0,cw,ch);
 }
 
@@ -3019,7 +3042,13 @@ function loop(now){
   if(G.online&&G.state==='rival'&&G.miraMeta)suavizarMira(dt);
   // si la mesa está tapada (inicio, mapa o menú) no se dibuja: el celular descansa y los menús van fluidos
   const tapada=(!HOME_EL.hidden||!MAPA_EL.hidden||!MENU_EL.hidden)&&!document.body.classList.contains('prevon');
-  if(!tapada){updateCam(dt);render(now)}requestAnimationFrame(loop);
+  // modo liviano: con las bolas quietas se dibuja a 30 cuadros por segundo (el celular no se calienta y no se traba)
+  const salta=!tapada&&liviano()&&G.state!=='moving'&&!(G.state==='ai'&&G.aiAnim)&&(loop.k=(loop.k|0)+1)%2;
+  if(!tapada&&!salta){updateCam(dt);render(now)}
+  // modo automático: si con las bolas corriendo el celular no llega a unos 38 cuadros por segundo, pasa a liviano
+  if(CAL.modo==='auto'&&!CAL.flojo&&G.state==='moving'&&!tapada&&!document.hidden){const m=loop.m||(loop.m={n:0,t:0});m.n++;m.t+=now-(m.u||now);m.u=now;
+    if(m.n>=120){if(m.t/m.n>26){CAL.flojo=true;try{localStorage.setItem('billar_flojo','1')}catch(_){}calAplicar()}m.n=0;m.t=0}}else if(loop.m)loop.m.u=0;
+  requestAnimationFrame(loop);
 }
 /* ---------- mapa de reyes (sobre tu imagen) ---------- */
 const PROV=[['Santiago'],['Santo Domingo'],['La Altagracia'],['La Vega'],['Puerto Plata'],['San Juan'],['Distrito Nacional'],['Duarte'],['San Cristóbal'],['San Pedro de Macorís'],
@@ -3555,7 +3584,8 @@ const PANELS={
     <h4>La bola 8</h4><p>Cuando metes tu última bola, esa tronera queda parpadeando: ahí tienes que meter la 8. Pierdes si la metes en otra tronera, si haces falta al meterla, o si la metes antes de tiempo.</p>
     <h4>Controles</h4><p>Toca o arrastra en la mesa para apuntar. La rueda de la derecha afina la puntería. Jala la barra de la izquierda y suelta para tirar. El círculo de efecto escoge dónde le pega el taco a la blanca: arriba para seguir, abajo para que se devuelva, a los lados para que gire.</p>
     <h4>Mapa de Reyes</h4><p>Se abre en el nivel 20. Juegas 10 partidas de clasificación y el juego te pone en Bronce, Plata, Oro, Platino o Diamante. Cada liga tiene de una a tres estrellas: al llegar a 100 puntos juegas una serie de 3 y, si ganas 2, subes.</p><p>En Diamante ★★★ con 100 puntos te toca una partida contra el Guardián de tu provincia. Si le ganas una partida tomas la próxima corona libre (las 32 coronas son de todo el país y van por puntos: el que más tiene es el #1). Si las 32 ya tienen Rey, quedas de Retador hasta que pases en puntos al Rey XXXII; ese Rey baja a Retador. Reyes y Retadores juegan contra Reyes, Retadores y Diamante ★★★: +10 si ganan y −15 si pierden.</p>`],
-  ajustes:['Ajustes',()=>`<div class="trow">Sonido<button class="tg ${OPT.sonido?'on':''}" data-o="sonido" aria-label="Sonido"></button></div>
+  ajustes:['Ajustes',()=>`<div class="qrow"><div><b>Calidad y fluidez</b><small>${CAL.modo==='auto'?'Ahora: '+(CAL.flojo?'Liviana (tu celular va mejor así)':'Alta'):CAL.modo==='liviana'?'Se mueve más suave en celulares sencillos':'Se ve mejor; pide más al celular'}</small></div><span class="qseg">${[['auto','Automática'],['alta','Alta'],['liviana','Liviana']].map(([k,n])=>`<button data-cal="${k}" class="${CAL.modo===k?'on':''}">${n}</button>`).join('')}</span></div>
+    <div class="trow">Sonido<button class="tg ${OPT.sonido?'on':''}" data-o="sonido" aria-label="Sonido"></button></div>
     <div class="vrow"><span>Volumen de efectos</span><input type="range" min="0" max="100" step="5" value="${OPT.volEfectos}" data-v="volEfectos" aria-label="Volumen de efectos"><b>${OPT.volEfectos}%</b></div>
     <div class="trow">Música<button class="tg ${OPT.musica?'on':''}" data-o="musica" aria-label="Música"></button></div>
     <div class="vrow"><span>Volumen de la música</span><input type="range" min="0" max="100" step="5" value="${OPT.volMusica}" data-v="volMusica" aria-label="Volumen de la música"><b>${OPT.volMusica}%</b></div>
@@ -3720,6 +3750,9 @@ function escPintar(tag,col,al){const b=escBase(col,al),cv=document.createElement
     x.fillStyle=g;x.fillText(tag,cx,cy);
     x.save();x.globalCompositeOperation='source-atop';x.globalAlpha=.35;x.lineWidth=1.5;x.strokeStyle='#fffbe8';x.strokeText(tag,cx,cy-1.5);x.restore()}   // filo de luz
   try{return cv.toDataURL('image/webp',.9)}catch(_){return cv.toDataURL()}}
+// escudos con efecto que no están en pantalla: sus llamas se paran (13 dic 2026)
+const ESC_VISTA='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('fuera',!e.isIntersecting))):null;
+if(ESC_VISTA)new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches('.cescw'))ESC_VISTA.observe(n);n.querySelectorAll&&n.querySelectorAll('.cescw').forEach(z=>ESC_VISTA.observe(z))}}).observe(document.body,{childList:true,subtree:true});
 // <img> del escudo de un clan; si todavía no está pintado sale el escudo solo y se cambia cuando esté
 function clanEscHTML(c,cls){const col=colClan(c),tag=(c&&c.tag||'').toUpperCase(),au=auraDe(c&&c.aura),al=ALAS_CLAN.includes(au)?au:'',k=tag+'|'+col.join(',')+'|'+al;
   if(!ESC.cache[k]&&!ESC.esp[k]){ESC.esp[k]=1;escCargar().then(()=>{if(!ESC.img)return;ESC.cache[k]=escPintar(tag,col,al);delete ESC.esp[k];
@@ -4072,7 +4105,11 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
   if(b.dataset.p==='prov')$('mpbody').querySelector('.pgrid').onclick=e=>{const x=e.target.closest('[data-n]');if(!x)return;MYPROV=x.dataset.n;try{localStorage.setItem('billar_prov',MYPROV)}catch(_){}
     $('mpbody').querySelectorAll('.pgrid button').forEach(y=>y.classList.toggle('on',y===x));drawHome()};
   if(b.dataset.p==='ajustes')$('mpbody').oninput=e=>{const x=e.target.closest('[data-v]');if(!x)return;OPT[x.dataset.v]=+x.value;x.nextElementSibling.textContent=x.value+'%';saveOpt();volAplicar()};
-  if(b.dataset.p==='ajustes')$('mpbody').onclick=e=>{const x=e.target.closest('[data-o]');if(!x)return;OPT[x.dataset.o]=!OPT[x.dataset.o];x.classList.toggle('on',OPT[x.dataset.o]);saveOpt();if(x.dataset.o==='musica'){OPT.musica?musicaOn():musicaOff()}};
+  if(b.dataset.p==='ajustes')$('mpbody').onclick=e=>{const q=e.target.closest('[data-cal]');if(q){const ant=liviano();CAL.modo=OPT.calidad=q.dataset.cal;saveOpt();calAplicar();
+    q.parentNode.querySelectorAll('[data-cal]').forEach(z=>z.classList.toggle('on',z===q));const sm=q.closest('.qrow').querySelector('small');
+    if(sm)sm.textContent=CAL.modo==='auto'?'Ahora: '+(CAL.flojo?'Liviana (tu celular va mejor así)':'Alta'):CAL.modo==='liviana'?'Se mueve más suave en celulares sencillos':'Se ve mejor; pide más al celular';
+    if(ant!==liviano())toast(liviano()?'Calidad liviana: el juego se mueve más suave':'Calidad alta: se ve con más detalle');return}
+    const x=e.target.closest('[data-o]');if(!x)return;OPT[x.dataset.o]=!OPT[x.dataset.o];x.classList.toggle('on',OPT[x.dataset.o]);saveOpt();if(x.dataset.o==='musica'){OPT.musica?musicaOn():musicaOff()}};
 });
 document.querySelectorAll('#hsp .hstabs button').forEach(b=>b.onclick=()=>{HSTAB=b.dataset.t;sUI('tab');drawSide()});
 $('hsmas').onclick=()=>abrirSeccion(HSTAB==='a'?'amigos':'clanes');
