@@ -3216,7 +3216,7 @@ $('mguard').onclick=()=>{if(!guardListo()){toast('Se abre en Diamante ★★★ 
 // GUARDIAN_FOTO: la imagen del avatar (la manda el dueño). Mientras no esté, sale un escudo con el ícono de la provincia.
 // 13 dic 2026: el Guardián de Santo Domingo (imagen del dueño), completa y quieta (sin efectos, a pedido del dueño).
 // Por ahora sale para todas las provincias hasta que el dueño mande las demás.
-const GUARDIANES={'Santo Domingo':{img:'img/guardian_santo_domingo_v2.webp'},'La Altagracia':{img:'img/guardian_la_altagracia.webp'},'Distrito Nacional':{img:'img/guardian_distrito_nacional.webp'},'Santiago':{img:'img/guardian_santiago.webp'},'La Vega':{img:'img/guardian_la_vega.webp'}};   // uno por provincia (el dueño los va mandando)
+const GUARDIANES={'Santo Domingo':{img:'img/guardian_santo_domingo_v2.webp'},'La Altagracia':{img:'img/guardian_la_altagracia.webp'},'Distrito Nacional':{img:'img/guardian_distrito_nacional.webp'},'Santiago':{img:'img/guardian_santiago.webp'},'La Vega':{img:'img/guardian_la_vega.webp'},'Puerto Plata':{img:'img/guardian_puerto_plata.webp'}};   // uno por provincia (el dueño los va mandando)
 const GUARDIAN_FOTO=1;   // 1 = ya hay avatar (GUARDIANES); el de la provincia o, si no tiene, el de Santo Domingo
 const deProv=p=>p==='Distrito Nacional'?'del Distrito Nacional':'de '+p,elProv=p=>p==='Distrito Nacional'?'el Distrito Nacional':p;   // «del Distrito Nacional», «de Santiago»
 const guardianDe=prov=>GUARDIANES[prov]||GUARDIANES['Santo Domingo'];
