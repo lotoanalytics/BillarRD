@@ -28,7 +28,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;
 #top .pl{width:min(270px,34vw)}
 #opts[hidden]{display:none!important}
 #top #reyes,#view{position:absolute;top:50%;transform:translateY(-50%);z-index:2;font:inherit;font-weight:900;font-size:14px;color:#ffd23f;background:#0b1830d0;border:1px solid #ffd23f88;border-radius:12px;min-height:44px;padding:0 12px;display:flex;align-items:center;gap:6px;cursor:pointer}
-#top #reyes{left:0;font-size:12.5px;padding:0 9px;gap:5px;color:#ffb3c0;border-color:#ff6b7a88}#view{right:0;color:#fff;border-color:#2d4a7a;background:#132640}
+#top #reyes{left:0}#view{right:0;color:#fff;border-color:#2d4a7a;background:#132640}
 .pl{display:flex;align-items:center;gap:7px;background:linear-gradient(#1d3557,#132640);border:2px solid #0b1a2e;border-radius:14px;padding:5px 7px}
 .pl.on{border-color:#ffd23f;box-shadow:0 0 10px #ffd23f88}
 #top .av{width:52px;height:52px;font-size:17px;border-radius:14px}
@@ -40,8 +40,20 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;
 .rkp{height:1.45em;width:auto;flex:0 0 auto;object-fit:contain;filter:drop-shadow(0 0 3px #000c)}   /* rango (escudo o corona) en el marcador, pequeño, al lado del nombre (10 dic 2026) */
 .nm b{color:#ffd23f}
 .tray{display:flex;gap:2px;margin-top:3px}
-.mb{width:15px;height:15px;border-radius:50%;font-size:8px;font-weight:800;display:grid;place-items:center;color:#111;background:#0b1a2e;border:1px solid #ffffff30;flex:none}
-.mb.done{opacity:.25}
+.mb{position:relative;width:17px;height:17px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,var(--bc) 58%,color-mix(in srgb,var(--bc) 55%,#000) 100%);box-shadow:inset -2px -3px 4px #0008,inset 1px 2px 2px #fff5,0 1px 3px #000c}
+.mb.ray{background:radial-gradient(circle at 50% 50%,#0000 58%,#0006 100%),linear-gradient(#f3efe4 0 26%,var(--bc) 26% 74%,#f3efe4 74%)}
+.mb::after{content:'';position:absolute;left:18%;top:10%;width:36%;height:28%;border-radius:50%;background:radial-gradient(#fffe,#fff0 70%);pointer-events:none}
+.mb i{display:grid;place-items:center;width:9.5px;height:9.5px;border-radius:50%;background:#fbf8ee;color:#111;font:900 6.5px/1 system-ui;font-style:normal;box-shadow:0 0 1px #0008}
+.mb.done{opacity:.3;filter:grayscale(.75) brightness(.8)}
+.mb.vac{background:radial-gradient(circle at 50% 35%,#13233d,#050b16 75%);box-shadow:inset 0 2px 4px #000d,inset 0 -1px 2px #ffffff14,0 0 0 1px #ffffff1c}
+.mb.vac::after{display:none}
+/* el marco de la Tienda en tu cuadro del marcador (13 dic 2026) */
+.pl.plpm{position:relative;isolation:isolate;border-color:transparent;padding:8px 12px;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--fc) 75%,#fff 10%),var(--fc) 80%)}
+.pl.plpm::before{content:'';position:absolute;inset:-3px;z-index:-1;pointer-events:none;border-style:solid;border-width:var(--ft) var(--fr) var(--fb) var(--fl);border-image-source:var(--bi);border-image-slice:var(--sl);border-image-repeat:round;filter:drop-shadow(0 2px 4px #000c)}
+.pl.plpm .nm{text-shadow:0 1px 3px #000,0 0 6px #000}
+.pl.plpm.on{border-color:transparent;box-shadow:0 0 0 2px #ffd23f,0 0 16px #ffd23fcc}
+#top .pl.plpm .av{width:44px;height:44px}
 #turn{text-align:center;font-weight:900;font-size:12px;color:#ffd23f;max-width:70px;line-height:1.15;text-shadow:0 1px 2px #0008}
 #main{flex:1;min-height:0;display:flex;gap:6px;margin-top:6px}
 #wrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
@@ -221,8 +233,33 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 #reyes{position:absolute;left:8px;top:8px;z-index:2;font:inherit;font-weight:900;font-size:13px;color:#ffd23f;background:#0b1830d0;border:1px solid #ffd23f88;border-radius:12px;min-height:40px;padding:0 10px;display:flex;align-items:center;gap:6px}
 #reyes svg{width:20px;height:15px}
 #reyes .abic{font-size:15px;line-height:1}
+#top #reyes,#top #view{--cut:9px;border:0;border-radius:0;min-height:42px;padding:0 11px;gap:6px;font:italic 900 12.5px system-ui;letter-spacing:.5px;overflow:hidden;
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--g) 32%,#0b1630) 0%,#0a1430 75%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 60%,transparent);color:var(--g);text-shadow:0 0 8px color-mix(in srgb,var(--g) 55%,transparent);transition:transform .12s,filter .2s}
+#top #reyes{--g:#ff5a72}#top #view{--g:#5fd8ff}
+#top #reyes::before,#top #view::before{content:"";position:absolute;left:var(--cut);right:16%;top:0;height:2px;background:linear-gradient(90deg,var(--g),transparent);box-shadow:0 0 10px var(--g)}
+#top #reyes:active,#top #view:active{filter:brightness(1.3);transform:translateY(-50%) scale(.95)}
+#top #reyes .abic{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:linear-gradient(#ff8a9a,#c81e3a);box-shadow:0 0 10px #ff4d6a88;font-size:12px;font-style:normal}
 .pabic{font-size:42px;margin:4px 0 2px}#pabandona h2{margin:4px 0 6px;font-size:20px}#pabandona p{color:#cfe0ff;line-height:1.4}
-#pabandona .pabsi{flex:1;min-height:44px;border-radius:12px;border:0;background:linear-gradient(180deg,#ff5a6e,#c81e3a);color:#fff;font:900 15px system-ui;cursor:pointer;box-shadow:0 6px 18px #c81e3a55}
+#pabandona .card.pabc{width:min(430px,92vw);padding:22px 22px 18px;border-radius:0;--cut:18px;border:0;
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  background:radial-gradient(ellipse at 50% -20%,#7a1a34 0%,#3a0f24 40%,#0c1430 100%);box-shadow:inset 0 0 0 1px #ff5a7266}
+#pabandona .card.pabc::before{content:"";position:absolute;left:var(--cut);right:20%;top:0;height:3px;background:linear-gradient(90deg,#ff5a72,transparent);box-shadow:0 0 14px #ff5a72}
+#pabandona .pdk{color:#ff8a9a;letter-spacing:3px}
+.pabic{position:relative;width:66px;height:66px;margin:0 auto 6px;display:grid;place-items:center}
+.pabic span{position:relative;z-index:1;display:grid;place-items:center;width:54px;height:54px;border-radius:16px;font-size:28px;background:linear-gradient(#ff8a9a,#c81e3a);box-shadow:0 0 22px #ff4d6aaa}
+.pabic::before{content:"";position:absolute;inset:0;border-radius:20px;border:2px solid #ff5a72;animation:pabla 1.6s ease-out infinite}
+@keyframes pabla{from{transform:scale(.8);opacity:1}to{transform:scale(1.35);opacity:0}}
+.pabchs{display:flex;flex-direction:column;gap:6px;margin:10px 0 16px;text-align:left}
+.pabch{display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:10px;background:#00000055;border:1px solid #ffffff18;color:#e6eeff;font:700 13px system-ui}
+.pabch b,.pabch .coin{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;font-size:12px}
+.pabch.r b{background:#ff5a7233;color:#ff8a9a}.pabch.g b{background:#ffd23f22}.pabch.m{border-color:#ffd23f44}.pabch.m b{background:#ffd23f22}
+@media (max-height:400px){#pabandona .card.pabc{padding:14px 18px 12px}.pabic{width:52px;height:52px;margin-bottom:2px}.pabic span{width:44px;height:44px;font-size:22px}.pabchs{margin:6px 0 10px;gap:4px}.pabch{padding:5px 10px}}
+.pabbt{display:flex;gap:10px}
+.pabbt button{--cut:10px;flex:1;min-height:46px;border:0;cursor:pointer;font:italic 900 14px system-ui;letter-spacing:.5px;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));transition:transform .12s,filter .2s}
+.pabbt button:active{transform:scale(.96);filter:brightness(1.25)}
+#pabandona .pabno{background:linear-gradient(135deg,#1d4a7a,#0e2142);color:#bfe8ff;box-shadow:inset 0 0 0 1px #5fd8ff66}
+#pabandona .pabsi{flex:1;min-height:46px;border-radius:0;border:0;background:linear-gradient(180deg,#ff5a6e,#c81e3a);color:#fff;font:900 15px system-ui;cursor:pointer;box-shadow:0 6px 18px #c81e3a55}
 .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mscroll{display:flex;justify-content:center;align-items:flex-start}
 #mimg{position:relative;flex:none;margin:0 auto;line-height:0}
@@ -1186,8 +1223,9 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div class="vsfila"><div class="vsj" id="vsa"></div><div class="vsvs">VS</div><div class="vsj der" id="vsb"></div></div><div class="vsap" id="vsap"></div></div>
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o subir en el Mapa de Reyes.</p><button id="soonok">Entendido</button></div></div>
 
-<div id="pabandona" class="pcta" hidden><div class="card"><span class="pdk">ABANDONAR</span><div class="pabic">🚪</div><h2>¿Seguro que quieres abandonar?</h2><p id="pabtx"></p>
-  <div class="pret2"><button id="pabno" class="pentsin">Seguir jugando</button><button id="pabsi" class="pabsi">Abandonar</button></div></div></div>
+<div id="pabandona" class="pcta" hidden><div class="card pabc"><div class="pabic"><span>🚪</span></div><span class="pdk">ABANDONAR LA PARTIDA</span><h2>¿Seguro que quieres abandonar?</h2>
+  <div class="pabchs" id="pabtx"></div>
+  <div class="pabbt"><button id="pabno" class="pabno">▶ Seguir jugando</button><button id="pabsi" class="pabsi">🚪 Abandonar</button></div></div></div>
 <div id="over" hidden><div class="card"><div class="ovic" id="ovic">🏆</div><span class="ovk" id="ovk">FIN DE LA PARTIDA</span><h2 id="ot">¡Ganaste!</h2><p id="op"></p><div class="ovpr" id="ovpr"></div><div class="ovwal" id="ovwal"><i class="coin"></i><b id="ovsal">0</b><span>tus monedas</span></div><button id="again">Jugar otra vez</button><button id="tohome" style="margin-top:8px;background:#22385e;color:#fff">Inicio</button><button id="tomap" style="margin-top:8px;background:#22385e;color:#fff">Ver mapa de reyes</button></div></div>
 <div id="ptemp" hidden><div class="card"><button class="pdc" id="ptempx">✕</button>
   <span class="pdk" id="tmnum">TEMPORADA 1</span><h2>🎁 REGALOS DE LA TEMPORADA</h2>
@@ -2853,11 +2891,15 @@ function hud(){window.updRival&&window.updRival();
     $('g'+i).textContent=g?name+' · '+(g==='lisas'?'Lisas':'Rayadas'):name;
     $('s'+i).textContent=G.score[i];
     {const rk=rangoMarcador(i),im=$('r'+i);if(rk&&rk.img){if(im.getAttribute('src')!==rk.img)im.src=rk.img;im.title=rk.n||'';im.hidden=false}else im.hidden=true}
+    try{const pid=i===0?PMARCO:G.online?G.online.rival.pm:G.liga&&G.liga.rival?G.liga.rival.pm:'',el=$('p'+i),k=pid||'';
+      if(el.dataset.pm!==k){el.dataset.pm=k;const pm=k&&PMARCOS.find(x=>x.id===k);el.classList.toggle('plpm',!!pm);
+        if(pm){const sl=pm.slf||pm.sl,f=11/Math.min(sl[0],sl[2]),w=sl.map(x=>(x*f).toFixed(1)+'px');
+          el.style.cssText=`--bi:url('${pm.img}');--sl:${sl.join(' ')};--ft:${w[0]};--fr:${w[1]};--fb:${w[2]};--fl:${w[3]};--fc:${pm.pano||'#10203f'}`}else el.style.cssText=''}}catch(_){}   // al arrancar el marco todavía no está cargado
     let h='';
-    if(g){const ns=g==='lisas'?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15];
-      for(const n of ns){const b=balls.find(x=>x.n===n),st=n>8?`background:linear-gradient(#fff 25%,${colOf(n)} 25% 75%,#fff 75%)`:`background:${colOf(n)};color:#fff`;
-        h+=`<span class="mb${b.in?' done':''}" style="${st}">${n}</span>`}}
-    else for(let k=0;k<7;k++)h+='<span class="mb"></span>';
+    if(g){const ns=g==='lisas'?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15];   // 13 dic 2026: bolitas con textura de bola de verdad (brillo, sombra y su número en el círculo blanco)
+      for(const n of ns){const b=balls.find(x=>x.n===n),c=colOf(n);
+        h+=`<span class="mb${n>8?' ray':''}${b.in?' done':''}" style="--bc:${c}"><i>${n}</i></span>`}}
+    else for(let k=0;k<7;k++)h+='<span class="mb vac"></span>';
     $('t'+i).innerHTML=h;
   }
   const mine=G.state==='aim'&&G.turn===0;
@@ -3111,7 +3153,7 @@ function salirAlInicio(){pararPartida();if(G.online)enLinea.salir();G.challenge=
 $('reyes').onclick=()=>{
   if(G.state==='over'||!partidaSeria()){sUI('cerrar');salirAlInicio();return}
   const ap=G.online?G.online.monto||0:G.liga&&G.liga.casual?G.liga.apuesta||0:0,rival=G.online?G.online.rival.nombre:G.liga&&G.liga.rival?G.liga.rival.n:isGuard()?'el Guardián':'tu rival';
-  $('pabtx').innerHTML=`Si abandonas, <b>pierdes esta partida</b>${ap?` y las <b>${fmtM(ap)} monedas</b> que apostaste`:''}${G.liga&&!G.liga.casual?' y te cuenta como perdida en tu liga':''}. A ${esc(rival)} se le da como ganada${G.online?' y sale de la partida':''}.`;
+  $('pabtx').innerHTML=`<span class="pabch r"><b>✖</b>Pierdes esta partida</span>${ap?`<span class="pabch m"><b>🪙</b>Pierdes las ${fmtM(ap)} monedas que apostaste</span>`:''}${G.liga&&!G.liga.casual?'<span class="pabch r"><b>▼</b>Te cuenta como perdida en tu liga</span>':''}<span class="pabch g"><b>🏆</b>${esc(rival)} gana${G.online?' y sale de la partida':''}</span>`;
   sUI('abrir');$('pabandona').hidden=false};
 $('pabno').onclick=()=>{sUI('cerrar');$('pabandona').hidden=true};
 $('pabsi').onclick=()=>{$('pabandona').hidden=true;sUI('error');
@@ -4290,7 +4332,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     G.online.miMesa=d.tuMesa!==undefined?!!d.tuMesa:!!d.rompes;
     {let rg=null;try{const v=rangoVis();rg={img:v.img||'',n:v.n,rey:LIGA.fase==='rey'?(myRank()||0):0}}catch(_){}
      const ft=FOTO&&(FOTO.startsWith('img/')||FOTO.length<24000)?FOTO:'';   // la foto o el ícono que escogiste en el juego (si es muy grande, la de Google)
-     p({k:'equipo',mesa:theme,taco:tacoSel,foto:ft,rango:rg})}
+     p({k:'equipo',mesa:theme,taco:tacoSel,foto:ft,rango:rg,pm:PMARCO||''})}
     setMsg(qu+(d.rompes?' Tú rompes.':' Rompe '+d.rival.nombre+'.')+(G.online.miMesa?' Se juega en tu mesa.':' Se juega en la mesa de '+d.rival.nombre+'.'))}
   function tiro(a,pw){p({k:'tiro',a,p:pw,sx:G.spin.x,sy:G.spin.y,cx:cue.x,cy:cue.y})}
   // 10 dic 2026: la mira se manda más seguido (cada 70 ms) y con lo que se jala el taco; el otro celular la mueve suave (ver suavizarMira)
@@ -4298,7 +4340,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   function estado(fin){p({k:'estado',b:balls.map(b=>[b.n,+b.x.toFixed(3),+b.y.toFixed(3),b.in?1:0,b.pidx??-1,b.pseq||0]),turn:G.turn,groups:G.groups,lp:G.lastPocket,
     bih:G.ballInHand,kit:G.kitchen,brk:G.isBreak,falta:G.ultFalta||'',ps:pocketSeq,fin})}
   function jugada(d){const O=G.online;
-    if(d.k==='equipo'){const tk=+d.taco,mk=+d.mesa;
+    if(d.k==='equipo'){const tk=+d.taco,mk=+d.mesa;if(typeof d.pm==='string'&&PMARCOS.some(x=>x.id===d.pm))O.rival.pm=d.pm;
       if(typeof d.foto==='string'&&d.foto&&(d.foto.startsWith('img/')||d.foto.startsWith('data:image/')))O.rival.foto=d.foto;
       if(d.rango&&typeof d.rango==='object')O.rivalRango={img:typeof d.rango.img==='string'&&d.rango.img.startsWith('img/')?d.rango.img:'',n:String(d.rango.n||'').slice(0,30),rey:+d.rango.rey||0};
       actualizarVS({foto:O.rival.foto||'',r:O.rivalRango&&O.rivalRango.rey||0,rango:O.rivalRango||null});
