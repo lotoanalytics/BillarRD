@@ -2139,21 +2139,26 @@ function caja(t,vol){const s=ac.createBufferSource();s.buffer=noise;const f=ac.c
 function plato(t,vol){const s=ac.createBufferSource();s.buffer=noise;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=6500;
   const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.045);s.connect(f);f.connect(g);g.connect(MUSICA.in);s.start(t,Math.random()*.15,.06)}
 function musModo(){const h=$('home'),m=$('mapa');return (h&&!h.hidden)||(m&&!m.hidden)?'inicio':'juego'}
-function musPaso(t,md,beat){const st=MUSICA.step%16,bar=MUSICA.bar%8,ch=CHORDS[bar],ini=md==='inicio';
-  // acordes: largo en el 1, un toque anticipado en el "y" del 3 en algunos compases
-  if(st===0)ch.forEach((m,k)=>rhodes(t+k*.018,m,beat*(ini?2.6:3.6),ini?.11:.09));
-  if(ini&&st===10&&bar%2===1)ch.forEach((m,k)=>rhodes(t+k*.012,m,beat*1.2,.065));
-  // bajo: raíz en el 1, quinta o aproximación cromática antes del cambio
-  if(st===0)bajo(t,BASS[bar],beat*(ini?1.6:3.5),.2);
-  if(ini&&st===8)bajo(t,BASS[bar]+7,beat*.9,.15);
-  if(ini&&st===14)bajo(t,BASS[(bar+1)%8]+(bar%2?1:-1),beat*.45,.12);
-  if(ini){// batería lo-fi: bombo en 1 y "y" del 3, caja suave en 2 y 4, platillo cerrado en corcheas
-    if(st===0||(st===10&&bar%4!==3)||(st===7&&bar%4===3))bombo(t,.17);
-    if(st===4||st===12)caja(t,.1);
-    if(st%2===0)plato(t,st%4===0?.022:.012);
-    // frase de piano de vez en cuando (registro medio, nada agudo)
-    if(st===0&&bar%4===2){const fr=FRASES[(MUSICA.bar/4|0)%FRASES.length];fr.forEach((m,k)=>rhodes(t+beat*(.5+k*.5),m,beat*.6,.09))}}}
-function musSched(hasta){const md=MUSICA.mode||musModo(),bpm=md==='inicio'?82:72,beat=60/bpm,dieci=beat/4;
+// 13 dic 2026: la música de la partida antes era solo un acorde cada compás y el bajo (sin batería): sonaba «pum… pum… pum»,
+// como si se quedara pegada queriendo empezar. Ahora la partida tiene su canción completa, igual de viva que la del inicio
+// pero más suave y tranquila (batería con escobilla, bajo que camina, acordes con ritmo y una frase de piano de vez en cuando).
+function musPaso(t,md,beat){const st=MUSICA.step%16,bar=MUSICA.bar%8,ch=CHORDS[bar],ini=md==='inicio',v=ini?1:.72;
+  // acordes: largo en el 1 y un toque en el "y" del 3 (en la partida también en el 2 "y" algunos compases)
+  if(st===0)ch.forEach((m,k)=>rhodes(t+k*.018,m,beat*(ini?2.6:3.3),(ini?.11:.07)));
+  if(st===10&&(ini?bar%2===1:true))ch.forEach((m,k)=>rhodes(t+k*.012,m,beat*1.2,ini?.065:.045));
+  if(!ini&&st===6&&bar%2===0)ch.slice(1).forEach((m,k)=>rhodes(t+k*.012,m,beat*.9,.05));
+  // bajo: raíz en el 1, quinta en el 3 y aproximación cromática antes del cambio
+  if(st===0)bajo(t,BASS[bar],beat*1.6,.2);
+  if(st===8)bajo(t,BASS[bar]+7,beat*.9,.15*v);
+  if(st===14)bajo(t,BASS[(bar+1)%8]+(bar%2?1:-1),beat*.45,.12*v);
+  // batería lo-fi: bombo en 1 y "y" del 3, caja en 2 y 4, platillo cerrado en corcheas (en la partida más suave)
+  if(st===0||(st===10&&bar%4!==3)||(st===7&&bar%4===3))bombo(t,ini?.17:.16);
+  if(st===4||st===12)caja(t,ini?.1:.085);
+  if(st%2===0)plato(t,(st%4===0?.022:.012));
+  // frase de piano de vez en cuando (registro medio, nada agudo)
+  if(st===0&&bar%4===2){const fr=FRASES[(MUSICA.bar/4|0)%FRASES.length];fr.forEach((m,k)=>rhodes(t+beat*(.5+k*.5),m,beat*.6,ini?.09:.065))}
+  if(!ini&&st===0&&bar%8===6){const fr=FRASES[((MUSICA.bar/8|0)+2)%FRASES.length];fr.slice().reverse().forEach((m,k)=>rhodes(t+beat*(.5+k*.5),m,beat*.6,.055))}}
+function musSched(hasta){const md=MUSICA.mode||musModo(),bpm=md==='inicio'?82:76,beat=60/bpm,dieci=beat/4;
   while(MUSICA.next<hasta){const st=MUSICA.step%16,t=MUSICA.next+(st%2?dieci*.22:0); // swing: el segundo dieciseisavo llega tarde
     musPaso(t,md,beat);MUSICA.next+=dieci;MUSICA.step++;if(MUSICA.step%16===0)MUSICA.bar++}}
 /* La música ya NO se toca nota por nota en vivo: eso, en el celular y con la mesa 3D andando, hacía que el
@@ -2162,9 +2167,9 @@ function musSched(hasta){const md=MUSICA.mode||musModo(),bpm=md==='inicio'?82:72
    sin costuras. Eso no gasta casi nada y suena limpio. Se graba en mono a 22 050 Hz (la música va filtrada
    por debajo de 4 200 Hz, así que no pierde nada) para que ocupe poca memoria (unos 4 MB cada una). */
 const MUS_SR=22050,MUS_BARS=16;
-function musGrabar(md){const bpm=md==='inicio'?82:72,len=MUS_BARS*4*60/bpm,tail=2.5,N=Math.ceil(len*MUS_SR),off=new OfflineAudioContext(1,Math.ceil((len+tail)*MUS_SR),MUS_SR);
+function musGrabar(md){const bpm=md==='inicio'?82:76,len=MUS_BARS*4*60/bpm,tail=2.5,N=Math.ceil(len*MUS_SR),off=new OfflineAudioContext(1,Math.ceil((len+tail)*MUS_SR),MUS_SR);
   const real=ac,old={in:MUSICA.in,mode:MUSICA.mode,next:MUSICA.next,step:MUSICA.step,bar:MUSICA.bar};ac=off;
-  try{const lp=off.createBiquadFilter();lp.type='lowpass';lp.frequency.value=md==='inicio'?4200:2600;lp.Q.value=.3;const ent=off.createGain();ent.connect(lp);
+  try{const lp=off.createBiquadFilter();lp.type='lowpass';lp.frequency.value=md==='inicio'?4200:3400;lp.Q.value=.3;const ent=off.createGain();ent.connect(lp);
     const c=off.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=3;c.knee.value=10;lp.connect(c);
     const il=Math.floor(MUS_SR*1.4),ir=off.createBuffer(1,il,MUS_SR),d=ir.getChannelData(0);for(let i=0;i<il;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/il,3);
     const rv=off.createConvolver();rv.buffer=ir;const wg=off.createGain();wg.gain.value=.16;lp.connect(rv);rv.connect(wg);wg.connect(c);c.connect(off.destination);
