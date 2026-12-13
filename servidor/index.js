@@ -774,7 +774,9 @@ wss.on('connection', ws => {
       // «Buscar partida»: primero se busca a otra persona que esté buscando con la misma apuesta
       if (d.t === 'buscar') {
         if (ws.partida) return ws.send(JSON.stringify({ t: 'busqueda-cancelada' }));
-        const monto = Math.max(0, Math.floor(+d.monto || 0));
+        // 13 dic 2026: modo 'liga' = «Buscar partida» del Mapa de Reyes: solo personas, sin apuesta, y se juntan solo entre ellos
+        const modo = d.modo === 'liga' ? 'liga' : 'casual';
+        const monto = modo === 'liga' ? 0 : Math.max(0, Math.floor(+d.monto || 0));
         let apuesta = null;
         if (monto > 0) {   // la apuesta ya la descontó /api/apuesta; aquí se revisa que sea suya, que esté abierta y que sea de ese monto
           const a = (await db.query(`select id from apuestas where id=$1 and jugador=$2 and estado='abierta' and monto=$3`, [+d.apuesta, yo, monto])).rows[0];
@@ -784,18 +786,18 @@ wss.on('connection', ws => {
         COLA.delete(yo);
         let par = null;
         for (const [id, c] of COLA) {
-          if (c.monto !== monto) continue;
+          if (c.monto !== monto || (c.modo || 'casual') !== modo) continue;
           if (c.ws.readyState !== 1 || SOCK.get(id) !== c.ws || c.ws.partida) { COLA.delete(id); continue; }
           par = [id, c]; break;   // el que lleva más tiempo esperando va primero
         }
-        if (!par) { COLA.set(yo, { ws, monto, apuesta, desde: Date.now() }); return ws.send(JSON.stringify({ t: 'buscando' })); }
+        if (!par) { COLA.set(yo, { ws, monto, apuesta, modo, desde: Date.now() }); return ws.send(JSON.stringify({ t: 'buscando' })); }
         const [oid, c] = par; COLA.delete(oid);
         const ap = {};
         if (monto > 0) {   // las dos apuestas quedan guardadas por el servidor hasta que se sepa quién ganó
           await db.query(`update apuestas set estado='en-partida' where id in ($1, $2)`, [apuesta, c.apuesta]);
           ap[yo] = apuesta; ap[oid] = c.apuesta;
         }
-        return nuevaPartida(c.ws, ws, { modo: 'casual', monto, ap });   // rompe el que llevaba más rato buscando
+        return nuevaPartida(c.ws, ws, { modo, monto, ap });   // rompe el que llevaba más rato buscando
       }
       if (d.t === 'dejar-buscar') { if (COLA.get(yo) && COLA.get(yo).ws === ws) { COLA.delete(yo); ws.send(JSON.stringify({ t: 'busqueda-cancelada' })); } return; }
       if (d.t === 'fin') {   // terminó normal: cada celular dice si ganó

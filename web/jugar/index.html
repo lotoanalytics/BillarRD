@@ -228,6 +228,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .bar{height:10px;border-radius:6px;background:#132746;border:1px solid #2a4a7a;margin:7px 0 10px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f7bff,#6fe0ff);box-shadow:0 0 10px #6fe0ff}
 .mb2{display:flex;gap:8px}
+#lbusca .lbx{margin-top:10px;min-height:40px;padding:0 22px;border-radius:12px;border:1px solid #2d4a7a;background:#10203f;color:#cfe0ff;font:800 14px system-ui;cursor:pointer}#lbusca .lbx[hidden]{display:none}
 /* Retar al Guardián (13 dic 2026) */
 .mb2 button.mguard{background:linear-gradient(135deg,#0d3a6e,#18124a);border-color:#7fc8ff;color:#d8f1ff;box-shadow:0 0 14px #4aa3ff66,inset 0 0 12px #7fc8ff33}
 .mb2 button.mguard.lock{background:#101a30;border-color:#2d4a7a;color:#7f93b5;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
@@ -1273,7 +1274,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
     <button class="clgo" id="clgo">Crear clan</button></div></div></div>
 <div id="lbusca" hidden><div class="card"><small class="pdk" id="lbk">BUSCANDO RIVAL</small>
   <div class="lbfila"><div class="lbyo" id="lbyo"></div><div class="lbvs">VS</div><div class="lbslot"><div class="lspin" id="lspin"></div><b>?</b></div></div>
-  <h2 id="lbt">Buscando rival…</h2><p id="lbp"></p><img id="lesc" alt="" hidden></div></div>
+  <h2 id="lbt">Buscando rival…</h2><p id="lbp"></p><img id="lesc" alt="" hidden><button id="lbx" class="lbx" hidden>Cancelar</button></div></div>
 <div id="pvs" hidden><div class="vsrayos"></div><div class="vsluz"></div><small class="vsk" id="vsk">PARTIDA NORMAL</small>
   <div class="vsfila"><div class="vsj" id="vsa"></div><div class="vsvs">VS</div><div class="vsj der" id="vsb"></div></div><div class="vsap" id="vsap"></div></div>
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o subir en el Mapa de Reyes.</p><button id="soonok">Entendido</button></div></div>
@@ -3107,7 +3108,7 @@ CIMG[25].onload=()=>{cueTex[25]=texFrom(CIMG[25],true);barCue()};CIMG[26].onload
 TIMG[23].onload=()=>{if(tableTheme===23)buildTable()};TIMG[27].onload=()=>{if(tableTheme===27)buildTable()};TIMG[37].onload=()=>{if(tableTheme===37)buildTable()};TIMG[1].onload=()=>{if(tableTheme===1)buildTable()};TIMG[22].onload=()=>{if(tableTheme===22)buildTable()};   // Galaxia: mesa sin taco propio
 $('reset').addEventListener('click',()=>{if(G.online){toast('En una partida con un amigo no se puede empezar de nuevo');return}breaker=0;G.score=[0,0];newGame()});
 $('again').addEventListener('click',()=>{if(G.online){enLinea.revancha();return}if(G.liga){$('over').hidden=true;G.liga.casual?buscarCasual():buscarLiga();return}breaker=G.challenge?0:1-breaker;newGame()});
-$('tomap').addEventListener('click',()=>{$('over').hidden=true;G.liga=null;openMap()});
+$('tomap').addEventListener('click',()=>{$('over').hidden=true;if(G.online)enLinea.salir();G.liga=null;openMap()});
 $('tohome').addEventListener('click',()=>{if(G.online)enLinea.salir();G.challenge=null;G.provGame=null;G.liga=null;openHome()});
 
 /* efecto: dónde le pega el taco a la blanca */
@@ -3477,23 +3478,12 @@ function escalonRival(mio,racha,tope){const j=Math.random();let t=mio+ajusteRach
 const dificultadDe=t=>t<=3?0:t<=7?1:t<=11?2:3;  // 3 = experto (Guardián)
 function buscarLiga(){
   const guard=false;   // 13 dic 2026: al Guardián se le reta con su propio botón (retarGuardian)
+  // 13 dic 2026 (dueño): en el Mapa de Reyes «Buscar partida» es SOLO contra personas (nunca la máquina). Si no hay nadie buscando,
+  // no se juega: se queda buscando hasta que alguien aparezca o el jugador cancele. La única máquina del Mapa es el Guardián.
   const real=LIGA.fase!=='liga';
-  const mio=miEscalon(),rt=real?mio:escalonRival(mio,LIGA.racha||0,ESC_TOPE),dif=real?3:dificultadDe(rt);
-  const jr=real?escogerJugador('esc',ESC_TOPE):escogerJugador('esc',rt);
-  let lvl=Math.min(2,dif),exp=dif===3||guard,rival={id:jr.id,n:jr.n,prov:jr.prov,col:jr.col,foto:jr.foto,t:rt,tit:escalonTxt(rt)};
-  if(guard)rival={n:'Guardián '+deProv(MYPROV),prov:MYPROV,guard:true};
-  else if(real){// Reyes y Retadores: contra otros Reyes, Retadores y Diamante ★★★
-    const L=eliteTodos().filter(x=>!x.yo),yoP=LIGA.rp,arriba=L.filter(x=>x.pts>yoP),cerca=L.filter(x=>Math.abs(x.pts-yoP)<=120);
-    const pool=(LIGA.racha||0)>=3&&arriba.length?arriba.slice(-3):cerca.length?cerca:L;const pick=pool.length&&Math.random()<.6?pool[Math.random()*pool.length|0]:null;
-    if(pick){const rr=rangoId(pick.id);rival={n:pick.n,prov:pick.prov,rey:pick.id,foto:iconoDe(pick.prov,pick.n),tit:rr?'Rey '+romano(rr):'Retador',fuerte:pick.pts>yoP}}
-    else rival={id:rival.id,n:rival.n,prov:rival.prov,col:rival.col,foto:rival.foto,t:ESC_TOPE,tit:'Diamante ★★★',fuerte:false}}
-  if(guard){$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:2,exp:true,rival,guard:true};breaker=0;G.score=[0,0];newGame();
-    setMsg('Partida contra el Guardián '+deProv(MYPROV)+'. Gánale y tomas una corona. ¡Tú rompes!');return}
+  if(!CUENTA.yo){toast('En el Mapa de Reyes se juega contra personas: entra con tu cuenta de Google');try{abrirEntrar&&abrirEntrar()}catch(_){}return}
   const kVS=real?(soyRey()?'REY '+romano(myRank()):'RETADOR')+' · MAPA DE REYES':LIGA.l<0?'CLASIFICACIÓN '+(LIGA.cal+1)+' DE '+LIGA_CAL:'MAPA DE REYES · '+ligaNombre().toUpperCase()+(LIGA.serie?' · SERIE':'');
-  abrirBusca(kVS);
-  setTimeout(()=>{const ei=rival.t!=null&&rival.t<=ESC_TOPE?Math.floor(rival.t/3):-1,rr=rival.rey?rangoId(rival.rey):0;
-    {cerrarBusca();mostrarVS({n:rival.n,foto:rival.foto,col:rival.col,r:rr||0,rango:{img:ei>=0?ESCUDO[ei]||'':rr?CROWN[FRAME_OF[tIdx(rr)]]:ESCUDO_RET,n:rival.tit}},{k:kVS});$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:MED.nivel>=10,rival};breaker=0;G.score=[0,0];newGame();
-      setMsg((real?(soyRey()?'Rey':'Retador')+' · '+LIGA.rp+' puntos':LIGA.l<0?'Clasificación '+(LIGA.cal+1)+'/'+LIGA_CAL:ligaNombre())+' contra '+rival.n+'. ¡Tú rompes!')}},1800+Math.random()*2200)}
+  enLinea.buscarLiga(kVS)}
 function ligaOver(w){const a=rangoVis(),r=ligaOverIn(w),d=rangoVis();if(d.v>a.v)SUBIDA={de:a,a:d};setTimeout(()=>{try{subirProgreso()}catch(_){}},300);return r}   // subir al momento: los demás lo ven enseguida
 function ligaOverIn(w){const gano=w===0;let t='',m='';
   if(G.liga&&G.liga.guard&&!guardDeVerdad()){return[gano?'¡Le ganaste al Guardián!':'Ganó el Guardián','Partida de prueba: no cambia tus puntos ni tu corona.']}   // Guardián abierto para probar (GUARDIAN_PRUEBA)
@@ -3586,7 +3576,7 @@ rack();resize();newGame();updateCam(16,true);requestAnimationFrame(loop);
 let STATS={w:0,l:0};try{Object.assign(STATS,JSON.parse(localStorage.getItem('billar_stats')||'{}'))}catch(_){}
 /* ---------- niveles por experiencia ----------
    Cada partida da experiencia (XP). Subir es rápido al principio.
-   Buscar partida se abre en nivel 10 y el Mapa de Reyes (élite) en nivel 20.
+   Buscar partida está abierto desde el principio (13 dic 2026) y el Mapa de Reyes (élite) se abre en el nivel 20.
    BLOQUEOS=true desde el 13 dic 2026 (antes estaba en false para probar). */
 /* ---------- monedas del juego (dinero de mentira) ----------
    Se ganan ganando partidas con la máquina y contra los Guardianes.
@@ -3596,7 +3586,7 @@ const PAGO_MAQUINA=[50,200,1000],PAGO_LIGA=[50,100,200],PAGO_GUARDIAN=300,MONEDA
 if(STATS.monedas==null)STATS.monedas=MONEDAS_INICIO;
 const fmtM=n=>Math.round(n).toLocaleString('es-DO');
 function pagoPartida(gano){return gano?(isGuard()?PAGO_GUARDIAN:(G.liga?PAGO_LIGA[G.liga.lvl]:PAGO_MAQUINA[+$('diff').value])||100):0}
-const BLOQUEOS=true,NIVEL_ONLINE=10,NIVEL_REYES=20;   // 13 dic 2026 (dueño): el juego queda normal: niveles para abrir Buscar partida y el Mapa de Reyes, y sin el modo prueba de escoger rango
+const BLOQUEOS=true,NIVEL_ONLINE=1,NIVEL_REYES=20;   // 13 dic 2026 (dueño): Buscar partida abierto desde el principio; el Mapa de Reyes en el nivel 20; sin el modo prueba de escoger rango
 if(STATS.xp==null)STATS.xp=(STATS.w||0)*150+(STATS.l||0)*45;
 const xpPara=n=>60+20*(n-1); // XP para pasar del nivel n al n+1
 function nivelDe(xp){let n=1;while(xp>=xpPara(n)){xp-=xpPara(n);n++}return{n,resto:xp,falta:xpPara(n)}}
@@ -4518,11 +4508,16 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   function responder(acepta){if(!retoIn)return;mandar({t:'responder',reto:retoIn.reto,acepta});cerrarRetoIn()}
   // ---- Buscar partida contra personas ----
   let busq=null;const ESPERA=10;   // 12 dic 2026: 10 s buscando una persona; si no aparece, la máquina (sin avisar)
-  function buscar(monto,apuesta,siNo){conteoBusca(false);abrirBusca('PARTIDA NORMAL');
+  function buscar(monto,apuesta,siNo){conteoBusca(false);abrirBusca('PARTIDA NORMAL');$('lbx').hidden=true;
     if(busq){clearInterval(busq.tm);clearTimeout(busq.tf)}
     const b={siNo};busq=b;b.tf=setTimeout(()=>{if(busq!==b)return;mandar({t:'dejar-buscar'});aMaquina()},ESPERA*1000);
     if(!mandar({t:'buscar',monto,apuesta}))aMaquina()}
-  function aMaquina(){if(!busq)return;const f=busq.siNo;clearInterval(busq.tm);clearTimeout(busq.tf);busq=null;f()}
+  function buscarLigaRed(k){if(busq){clearInterval(busq.tm);clearTimeout(busq.tf)}conteoBusca(false);abrirBusca(k);$('lbt').textContent='Buscando jugadores…';
+    const b={liga:true};busq=b;$('lbx').hidden=false;
+    b.tf=setTimeout(()=>{if(busq===b)$('lbt').textContent='No hay nadie más buscando ahora mismo. Sigue esperando o cancela.'},25000);
+    $('lbx').onclick=()=>{if(busq!==b)return;mandar({t:'dejar-buscar'});clearTimeout(b.tf);busq=null;cerrarBusca()};
+    if(!mandar({t:'buscar',modo:'liga'})){clearTimeout(b.tf);busq=null;cerrarBusca();toast('No hay conexión con el servidor. Intenta otra vez en un momento.')}}
+  function aMaquina(){if(!busq)return;if(busq.liga){clearTimeout(busq.tf);busq=null;cerrarBusca();return}const f=busq.siNo;clearInterval(busq.tm);clearTimeout(busq.tf);busq=null;f()}
   function liquidado(d){const O=G.online;STATS.monedas=d.monedas;if(CUENTA.yo){CUENTA.yo.monedas=d.monedas;guardarYo()}saveStats();drawHome&&drawHome();
     if($('over').hidden){if(!d.re&&G.online&&G.online.terminada){d.re=1;setTimeout(()=>liquidado(d),900)}return}const m=d.monto;
     if(d.devuelta){$('ovpr').innerHTML='<span class="x">↩ Apuesta devuelta</span>';$('ovsal').textContent=fmtM(d.monedas);return}
@@ -4531,10 +4526,11 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   // ---- la partida ----
   function empezar(d){if(busq){clearInterval(busq.tm);clearTimeout(busq.tf);busq=null}$('lbusca').hidden=true;$('papu')&&($('papu').hidden=true);cerrarEspera();cerrarRetoIn();closeMenu&&closeMenu();for(const id of['fprof','mapa','home','pentrar','pcompra'])if($(id))$(id).hidden=true;
     G.challenge=null;G.provGame=null;G.liga=null;G.online={partida:d.partida,rival:d.rival,spin:{x:0,y:0},pend:null,modo:d.modo||'amigo',monto:d.monto||0};if(d.monto)APUESTA_ID=null;
+    if(d.modo==='liga'){G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:false,online:true,rival:{n:d.rival.nombre,foto:d.rival.foto||''}}}   // Mapa de Reyes contra una persona
     breaker=d.rompes?0:1;G.score=[0,0];RNG=semillaRNG(d.semilla);try{newGame()}finally{RNG=Math.random}
     window.updHA&&window.updHA();cerrarBusca();
-    {const rv=d.rival||{};mostrarVS({n:rv.nombre||'Rival',foto:rv.foto||'',nv:rv.xp!=null?nivelDe(rv.xp).n:0},{k:d.modo==='casual'?'PARTIDA NORMAL · EN LÍNEA':'RETO ENTRE AMIGOS',monto:d.monto||0})}
-    const qu=d.modo==='casual'?'Partida contra '+d.rival.nombre+' (persona en línea'+(d.monto?' · apuesta '+fmtM(d.monto):'')+').':'¡Partida contra '+d.rival.nombre+'!';
+    {const rv=d.rival||{};mostrarVS({n:rv.nombre||'Rival',foto:rv.foto||'',nv:rv.xp!=null?nivelDe(rv.xp).n:0},{k:d.modo==='casual'?'PARTIDA NORMAL · EN LÍNEA':d.modo==='liga'?'MAPA DE REYES · EN LÍNEA':'RETO ENTRE AMIGOS',monto:d.monto||0})}
+    const qu=d.modo==='casual'?'Partida contra '+d.rival.nombre+' (persona en línea'+(d.monto?' · apuesta '+fmtM(d.monto):'')+').':d.modo==='liga'?'Mapa de Reyes contra '+d.rival.nombre+'.':'¡Partida contra '+d.rival.nombre+'!';
     // mesa y taco (10 dic 2026): los dos juegan en la MISMA mesa; una partida en la tuya y la siguiente en la del otro (lo decide el servidor con tuMesa;
     // si el servidor es viejo, la del que rompe). Cada uno manda su mesa y su taco al otro.
     G.online.miMesa=d.tuMesa!==undefined?!!d.tuMesa:!!d.rompes;
@@ -4578,12 +4574,19 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
       else{$('ovpr').innerHTML=(r.x?'<span class="x">+'+r.x+' XP</span>':'');
         if(w===0&&CUENTA.yo)api('POST','/api/partida',{modo:'casual',gano:true,lvl:0}).then(x=>{const antes=STATS.monedas;STATS.monedas=x.monedas;CUENTA.yo.monedas=x.monedas;guardarYo();saveStats();
           if(!$('over').hidden&&x.monedas>antes){$('ovpr').insertAdjacentHTML('afterbegin','<span class="m"><i class="coin"></i>+'+fmtM(x.monedas-antes)+'</span>');monedasVuelan({antes,neto:x.monedas-antes,despues:x.monedas})}}).catch(()=>{})}}
+    else if(O.modo==='liga'){   // Mapa de Reyes contra una persona: cuenta para la liga (puntos, estrellas, coronas), XP y premio
+      const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas);O.xp=r.x;if(w===0)STATS.w++;else STATS.l++;saveStats();
+      try{medirPartida(w===0)}catch(_){}const[t,m]=ligaOver(w);if(t)$('ot').textContent=t;$('op').textContent=why+' '+m;window.updHA&&window.updHA();
+      $('ovpr').innerHTML=(r.x?'<span class="x">+'+r.x+' XP</span>':'');$('tomap').hidden=false;
+      if(w===0&&CUENTA.yo)api('POST','/api/partida',{modo:'liga',gano:true,lvl:G.liga?G.liga.lvl:0}).then(x=>{const antes=STATS.monedas;STATS.monedas=x.monedas;CUENTA.yo.monedas=x.monedas;guardarYo();saveStats();
+        if(!$('over').hidden&&x.monedas>antes){$('ovpr').insertAdjacentHTML('afterbegin','<span class="m"><i class="coin"></i>+'+fmtM(x.monedas-antes)+'</span>');monedasVuelan({antes,neto:x.monedas-antes,despues:x.monedas})}}).catch(()=>{})}
     else $('ovpr').innerHTML='<span class="x">🤝 Partida amistosa · sin monedas</span>';
     $('over').classList.toggle('gano',w===0);$('over').classList.toggle('perdio',w!==0);$('ovic').textContent=w===0?'🏆':'🎱';$('ovk').textContent=w===0?'¡VICTORIA!':'FIN DE LA PARTIDA';
-    $('ovsal').textContent=fmtM(STATS.monedas);$('again').textContent=O.modo==='casual'?'Buscar otra':'Revancha';setTimeout(()=>{$('over').hidden=false},700)}
+    $('ovsal').textContent=fmtM(STATS.monedas);$('again').textContent=O.modo==='casual'||O.modo==='liga'?'Buscar otra':'Revancha';setTimeout(()=>{$('over').hidden=false},700)}
   function abandonar(){const O=G.online;if(!O||O.terminada)return;mandar({t:'salir'});O.recibido=true;fin(1,'Abandonaste la partida.')}
   function salir(){if(G.online&&!G.online.terminada)mandar({t:'salir'});G.online=null;$('again').textContent='Jugar otra vez'}
-  function revancha(){if(G.online&&G.online.modo==='casual'){$('over').hidden=true;G.online=null;$('again').textContent='Jugar otra vez';openHome();abrirApuesta();return}
+  function revancha(){if(G.online&&G.online.modo==='liga'){$('over').hidden=true;G.online=null;G.liga=null;$('again').textContent='Jugar otra vez';openMap();buscarLiga();return}
+    if(G.online&&G.online.modo==='casual'){$('over').hidden=true;G.online=null;$('again').textContent='Jugar otra vez';openHome();abrirApuesta();return}
     const r=G.online&&G.online.rival;$('over').hidden=true;G.online=null;$('again').textContent='Jugar otra vez';openHome();if(r)retar({id:r.id,nombre:r.nombre})}
   // ventanitas: reto recibido y esperando
   document.body.insertAdjacentHTML('beforeend',`<div id="preto" class="pcta" hidden><div class="card"><span class="pdk">¡TE RETARON!</span><div id="pretf" class="pretf"></div><h2 id="pretn"></h2>
@@ -4594,7 +4597,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   $('pretsi').onclick=()=>responder(true);$('pretno').onclick=()=>responder(false);
   $('pespx').onclick=()=>{if(retoOut&&retoOut.reto)mandar({t:'cancelar-reto',reto:retoOut.reto});cerrarEspera()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CUENTA.pase&&!ws)conectar()});
-  return{conectar,buscar,retar,tiro,mira,estado,boca,finTiroRival,over:fin,salir,abandonar,revancha,get vivo(){return vivo}}})();
+  return{conectar,buscar,buscarLiga:buscarLigaRed,retar,tiro,mira,estado,boca,finTiroRival,over:fin,salir,abandonar,revancha,get vivo(){return vivo}}})();
 
 // ---- panel de Amigos: tu código, buscar por código y tus amigos de verdad ----
 function codigoHTML(){if(!CUENTA.yo)return `<div class="fcod sin"><p>Entra con Google para tener tu <b>código de amigo</b> y jugar con tus amigos.</p><button class="apgo" onclick="closeMenu();abrirEntrar()">Entrar con Google</button></div>`;
