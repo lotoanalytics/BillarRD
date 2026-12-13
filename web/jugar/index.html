@@ -3219,6 +3219,7 @@ $('mguard').onclick=()=>{if(!guardListo()){toast('Se abre en Diamante ★★★ 
 const GUARDIANES={'Santo Domingo':{img:'img/guardian_santo_domingo_v2.webp'},'La Altagracia':{img:'img/guardian_la_altagracia.webp'},'Distrito Nacional':{img:'img/guardian_distrito_nacional.webp'},'Santiago':{img:'img/guardian_santiago.webp'},'La Vega':{img:'img/guardian_la_vega.webp'},'Puerto Plata':{img:'img/guardian_puerto_plata.webp'},'San Juan':{img:'img/guardian_san_juan.webp'},'Duarte':{img:'img/guardian_duarte.webp'},'San Pedro de Macorís':{img:'img/guardian_san_pedro_de_macoris.webp'}};   // uno por provincia (el dueño los va mandando)
 const GUARDIAN_FOTO=1;   // 1 = ya hay avatar (GUARDIANES); el de la provincia o, si no tiene, el de Santo Domingo
 const deProv=p=>p==='Distrito Nacional'?'del Distrito Nacional':'de '+p,elProv=p=>p==='Distrito Nacional'?'el Distrito Nacional':p;   // «del Distrito Nacional», «de Santiago»
+Object.values(GUARDIANES).forEach(g=>{g.cara=g.img.replace('_v2.webp','.webp').replace('.webp','_cara.webp')});   // carita para el marcador (herramientas/guardian/guardian_caras.py)
 const guardianDe=prov=>GUARDIANES[prov]||GUARDIANES['Santo Domingo'];
 function vozGuardian(prov){/* aquí va la voz del Guardián cuando el dueño la escoja */}
 function retarGuardian(){if(!MYPROV){toast('Primero escoge tu provincia en el menú (Mi provincia)');return}
@@ -3599,10 +3600,13 @@ $('hplay').onclick=homePlay;
 document.querySelectorAll('.pdb button').forEach(b=>b.onclick=()=>{$('diff').value=b.dataset.d;$('diff').dispatchEvent(new Event('change'));$('pdif').hidden=true;homePlay.ok=true;homePlay()});
 $('pdx').onclick=()=>{$('pdif').hidden=true};$('pdif').addEventListener('click',e=>{if(e.target.id==='pdif')$('pdif').hidden=true});
 $('soonok').onclick=()=>{$('soon').hidden=true};
-// foto del rival: la máquina y los Guardianes son el robot; el Guardián lleva el marco de la corona que defiende
+// foto del rival: la máquina es el robot; el Guardián, la carita del Guardián de su provincia (sin corona)
 function updRival(){const av=document.querySelector('#p1 .av');if(!av)return;
   if(G.online){const rr=G.online.rivalRango,rey=rr&&rr.rey>0&&rr.rey<=CORONAS?rr.rey:0,k='on|'+G.online.rival.id+'|'+rey+'|'+(G.online.rival.foto||'').length;if(av.dataset.k===k)return;av.dataset.k=k;av.classList.add('pfon','rival');av.innerHTML=pfHTML(rey,'',52,null,{n:G.online.rival.nombre,foto:G.online.rival.foto||''});return}
-  const r=G.challenge?G.challenge.rank:(G.provGame||(G.liga&&G.liga.guard))?32:0,key='r'+r+(G.liga?'|'+G.liga.rival.n:'');
+  // 13 dic 2026: el Guardián sale con la carita de su provincia y SIN corona (los Guardianes no tienen corona: la defienden)
+  if(G.challenge||G.provGame||(G.liga&&G.liga.guard)){const pv=G.liga&&G.liga.guard?G.liga.rival.prov:G.provGame?G.provGame.name:MYPROV,gd=guardianDe(pv),kg='g|'+pv;
+    if(av.dataset.k===kg)return;av.dataset.k=kg;av.classList.add('pfon','rival');av.innerHTML=pfHTML(0,'',52,null,{n:'Guardián',foto:gd?gd.cara:'img/modo_maquina.webp'});return}
+  const r=0,key='r'+r+(G.liga?'|'+G.liga.rival.n:'');
   if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.classList.toggle('rival',!(G.liga&&!G.liga.guard));av.innerHTML=G.liga&&!G.liga.guard?pfHTML(G.liga.rival.rey?rangoId(G.liga.rival.rey):0,'',52,null,{n:G.liga.rival.n,foto:G.liga.rival.foto||'',col:G.liga.rival.col}):pfHTML(r,'',52,null,{n:r?'Guardián':'Máquina',foto:'img/modo_maquina.webp'})}
 window.updRival=updRival;
 // tocar al rival en la partida abre su perfil
