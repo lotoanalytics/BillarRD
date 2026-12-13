@@ -2385,7 +2385,7 @@ function endShot(){
   G.ultFalta=foul?why:'';G.isBreak=false;
   if(eightIn){
     if(s.isBreak){const b8=balls.find(b=>b.n===8);b8.in=false;b8.sink=null;spotNear(b8,W/2,H*.27)}
-    else{const b8=balls.find(b=>b.n===8),rightPocket=G.lastPocket[me]===null||b8.pidx===G.lastPocket[me],win=s.onEight&&!foul&&rightPocket;
+    else{const b8=balls.find(b=>b.n===8),rightPocket=[0,1,4,5].includes(b8.pidx)&&(G.lastPocket[me]===null||b8.pidx===G.lastPocket[me]),win=s.onEight&&!foul&&rightPocket;
       return over(win?me:ot,win?(me===0?'Metiste la 8 en tu tronera.':OPP()+' metió la 8 en su tronera.'):
         (!s.onEight?who+' metió la 8 antes de tiempo.':foul?who+' metió la 8 pero cometió falta.':who+' metió la 8 en una tronera que no era la suya.'))}
   }
@@ -2402,16 +2402,41 @@ function endShot(){
   else if(keep){m=me===0?'¡Buena! Sigues tirando.':OPP()+' metió y sigue.';
     if(!g&&g2)m+=' '+(me===0?'Tú vas con las ':OPP()+' va con las ')+g2.toUpperCase()+'.'}
   else{G.turn=ot;m=ot===0?'Te toca.':(isGuard()?'Turno del Guardián.':'Turno de '+(G.liga&&G.liga.rival?G.liga.rival.n:'la máquina')+'.')}
-  setMsg(m+(lastMsg?' '+lastMsg:''));next();
+  setMsg(m+(lastMsg?' '+lastMsg:''));seguir();
 }
-// regla de la última tronera: la 8 va donde cayó la última bola de tu grupo (la metas tú o el otro).
-// Los dos no pueden tener la misma: si ya es del otro, te toca la del frente.
-function assignLastPockets(){let out='';
-  for(const p of[0,1]){const g=G.groups[p];if(!g||G.lastPocket[p]!==null||remaining(g).length)continue;
+// regla de la última tronera (13 dic 2026, regla del dueño): la 8 va donde cayó la última bola de tu grupo (la metas tú o el otro),
+// pero SOLO si es una esquina. Si cayó en una tronera del medio, o en la que ya es del otro, el OTRO jugador te escoge una de las esquinas
+// (G.elegir: cola de jugadores a los que hay que escogerles tronera; los dos no pueden tener la misma).
+const ESQUINAS=[0,1,4,5];
+const oppM=()=>{const o=G.online?G.online.rival.nombre:OPP();return o==='La máquina'?'la máquina':o==='El Guardián'?'el Guardián':o};   // a mitad de frase
+function assignLastPockets(){let out='';G.elegir=G.elegir||[];
+  for(const p of[0,1]){const g=G.groups[p];if(!g||G.lastPocket[p]!==null||G.elegir.includes(p)||remaining(g).length)continue;
     const mine=balls.filter(b=>isGroup(b.n,g)&&b.in&&b.pidx!==undefined).sort((a,b)=>b.pseq-a.pseq)[0];if(!mine)continue;
-    let idx=mine.pidx;if(idx===G.lastPocket[1-p])idx=OPP_POCKET[idx];G.lastPocket[p]=idx;
-    out+=(p===0?'Te toca la 8: va en la tronera '+POCK_NAME[idx]+' (la que parpadea).':OPP()+' tiene que meter la 8 en la tronera '+POCK_NAME[idx]+'.')+' '}
+    const idx=mine.pidx;
+    if(ESQUINAS.includes(idx)&&idx!==G.lastPocket[1-p]){G.lastPocket[p]=idx;
+      out+=(p===0?'Te toca la 8: va en la esquina que parpadea.':OPP()+' tiene que meter la 8 en la esquina donde cayó su última bola.')+' '}
+    else{G.elegir.push(p);
+      const pq=ESQUINAS.includes(idx)?'cayó en la tronera del otro':'cayó en una tronera del medio';
+      out+=(p===0?'Tu última bola '+pq+': '+oppM()+' te escoge la esquina de la 8.':'La última bola de '+oppM()+' '+pq+': tú le escoges la esquina de la 8.')+' '}}
   return out.trim()}
+// escoger la tronera de la 8 (13 dic 2026): el que escoge toca una de las esquinas que brillan en la mesa
+const OPCIONES_BOCA=p=>ESQUINAS.filter(i=>i!==G.lastPocket[1-p]);
+function aiBoca(p){const b8=balls.find(b=>b.n===8);let best=null,bd=-1;   // la máquina escoge la esquina más lejos de la 8 (la más difícil)
+  for(const i of OPCIONES_BOCA(p)){const d=Math.hypot(PV[i][0]-b8.x,PV[i][1]-b8.y);if(d>bd){bd=d;best=i}}return best}
+function ponerBoca(p,idx){G.lastPocket[p]=idx;G.elegir=(G.elegir||[]).filter(x=>x!==p);G.boca=null;
+  setMsg(p===0?'Tu 8 va en la esquina que parpadea.':'Listo: '+oppM()+' tiene que meter la 8 en esa esquina.');hud()}
+function seguir(){   // después de un tiro: si hay que escoger tronera, primero eso; después el juego sigue
+  if(G.online&&shot&&shot.shooter===0&&!shot.env&&(G.elegir||[]).length){shot.env=true;enLinea.estado(null)}
+  if(!(G.elegir||[]).length){G.state=G.state==='boca'?'aim':G.state;next();return}
+  const p=G.elegir[0],escoge=1-p;
+  if(escoge===0){G.state='boca';G.boca={p,op:OPCIONES_BOCA(p),fin:seguir};hud();
+    setMsg('Toca la esquina donde '+oppM()+' tiene que meter la 8 (las que brillan).');return}
+  if(G.online){G.state='boca';G.boca={p,op:[],espera:true,fin:seguir};hud();setMsg('Esperando que '+G.online.rival.nombre+' te escoja la esquina de la 8…');return}
+  G.state='boca';hud();setMsg((OPP()==='La máquina'?'La máquina':OPP())+' está escogiendo la esquina de tu 8…');
+  setTimeout(()=>{if(G.state!=='boca')return;const idx=aiBoca(p);ponerBoca(p,idx);setMsg(OPP()+' te escogió la esquina de la 8: es la que parpadea.');setTimeout(()=>{if(G.state==='boca')seguir()},900)},1100)}
+function drawBocas(now){const B=G.boca;if(!B||!B.op.length)return;const a=.45+.55*Math.abs(Math.sin(now/260));
+  for(const i of B.op){const[px,py,pr]=PV[i];for(const[h,rr]of[[.7,pr+5],[20.6,pr+14]]){const o=[];for(let k=0;k<40;k++){const a1=k/40*6.2832,a2=(k+1)/40*6.2832;
+    flatLine(o,px+Math.cos(a1)*rr,py+Math.sin(a1)*rr,px+Math.cos(a2)*rr,py+Math.sin(a2)*rr,h<1?8:9,h)}tris(o,[.35,.95,1,a],null)}}}
 function next(){
   if(G.online){if(shot&&shot.shooter===0&&!shot.env){shot.env=true;enLinea.estado(null)}
     G.state=G.turn===0?'aim':'rival';if(G.turn===1)setTimeout(()=>{if(G.online&&G.state==='rival')setMsg('Esperando el tiro de '+G.online.rival.nombre+'…')},1800);hud();return}
@@ -2510,7 +2535,7 @@ function newGame(){GOLPE=null;if(typeof FUEGO!=="undefined"){FUEGO.p=[];FUEGO.on
   G.mst={tiros:0,bolas:0,faltas:0};
   window.updHA&&window.updHA();
   {const want=G.challenge?(G.challenge.rank===1?2:G.challenge.rank<=3?3:G.challenge.rank<=8?4:G.challenge.rank<=16?5:6):theme;if(want!==tableTheme&&typeof buildTable==='function'){tableTheme=want;buildTable()}}
-  rack();G.groups=[null,null];G.lastPocket=[null,null];pocketSeq=0;G.spin={x:0,y:0};G.isBreak=true;G.ballInHand=true;G.kitchen=true;G.aiAnim=null;shot=null;G.pull=0;
+  rack();G.groups=[null,null];G.lastPocket=[null,null];G.elegir=[];G.boca=null;pocketSeq=0;G.spin={x:0,y:0};G.isBreak=true;G.ballInHand=true;G.kitchen=true;G.aiAnim=null;shot=null;G.pull=0;
   G.turn=breaker;G.aim=-Math.PI/2;$('over').hidden=true;
   setMsg(breaker===0?'Tú rompes. Puedes mover la blanca detrás de la línea.':OPP()+' rompe.');
   next();
@@ -2931,7 +2956,7 @@ function render(now){if(GL_PERDIDO||gl.isContextLost())return;
     addQuad(sh,[...wp(x-s,y-s,.3),0,0],[...wp(x+s,y-s,.3),1,0],[...wp(x+s,y+s,.3),1,1],[...wp(x-s,y+s,.3),0,1])}
   tris(sh,[1,1,1,1],shadowTex);
   const fxOk=!liviano();if(fxOk){fuegoGrabar(now);drawFuegoPiso(now)}   // liviano: sin rastro de fuego ni corazones
-  drawPocketBlink(now);
+  drawPocketBlink(now);drawBocas(now);
   if(aiming)drawGuide();
   gl.depthMask(true);
   for(const b of balls)if(b.in&&b.sink){const t=(now-b.sink.t0)/260;if(t<1){const e=t*t;
@@ -2982,7 +3007,10 @@ function hud(){window.updRival&&window.updRival();
 
 /* ---------- controles ---------- */
 let drag=null;
-cv.addEventListener('pointerdown',e=>{audio();if(!(G.state==='aim'&&G.turn===0))return;
+cv.addEventListener('pointerdown',e=>{audio();
+  if(G.state==='boca'&&G.boca&&G.boca.op.length){const q=toTable(e);let best=null,bd=1e9;for(const i of G.boca.op){const d=Math.hypot(PV[i][0]-q.x,PV[i][1]-q.y);if(d<bd){bd=d;best=i}}
+    if(best!==null&&bd<W*.28){const B=G.boca;ponerBoca(B.p,best);if(G.online)enLinea.boca(1-B.p,best);setTimeout(()=>{if(G.state==='boca')B.fin()},500)}return}
+  if(!(G.state==='aim'&&G.turn===0))return;
   const p=toTable(e);
   drag={mode:(G.ballInHand&&Math.hypot(p.x-cue.x,p.y-cue.y)<R*3.5)?'cue':'aim',x:e.clientX,y:e.clientY,aim0:G.aim,moved:false};
   if(drag.mode==='cue')camFrozen=true;else if(!view3d)aimAt(p);
@@ -3642,7 +3670,7 @@ const PANELS={
   reglas:['Cómo se juega',()=>`<h4>Objetivo</h4><p>Es billar bola 8. Uno va con las lisas (1 al 7) y el otro con las rayadas (9 al 15). Gana quien meta todas las suyas y después la 8.</p>
     <h4>Turnos</h4><p>Sigues tirando mientras metas bolas tuyas sin hacer falta. La primera bola que metas decide si eres lisas o rayadas.</p>
     <h4>Faltas</h4><p>Es falta meter la blanca, no tocar ninguna bola o tocar primero una bola que no es tuya. El otro jugador recibe bola en mano: pone la blanca donde quiera.</p>
-    <h4>La bola 8</h4><p>Cuando metes tu última bola, esa tronera queda parpadeando: ahí tienes que meter la 8. Pierdes si la metes en otra tronera, si haces falta al meterla, o si la metes antes de tiempo.</p>
+    <h4>La bola 8</h4><p>La 8 solo se mete en una de las 4 esquinas. Cuando cae tu última bola, si cayó en una esquina, esa tronera queda parpadeando: ahí tienes que meter la 8. Si cayó en una tronera del medio (o en la que ya es del otro), el otro jugador te escoge la esquina: toca una de las que brillan. Tú haces lo mismo con él. Pierdes si la metes en otra tronera, si haces falta al meterla, o si la metes antes de tiempo.</p>
     <h4>Controles</h4><p>Toca o arrastra en la mesa para apuntar. La rueda de la derecha afina la puntería. Jala la barra de la izquierda y suelta para tirar. El círculo de efecto escoge dónde le pega el taco a la blanca: arriba para seguir, abajo para que se devuelva, a los lados para que gire.</p>
     <h4>Mapa de Reyes</h4><p>Se abre en el nivel 20. Juegas 10 partidas de clasificación y el juego te pone en Bronce, Plata, Oro, Platino o Diamante. Cada liga tiene de una a tres estrellas: al llegar a 100 puntos juegas una serie de 3 y, si ganas 2, subes.</p><p>En Diamante ★★★ con 100 puntos se abre «Retar al Guardián» de tu provincia (puedes seguir buscando partida: ganas y pierdes puntos, y si bajas de 100 se cierra). Contra el Guardián, si pierdes no pierdes puntos y lo puedes retar las veces que quieras. Si le ganas una partida tomas la próxima corona libre (las 32 coronas son de todo el país y van por puntos: el que más tiene es el #1). Si las 32 ya tienen Rey, quedas de Retador hasta que pases en puntos al Rey XXXII; ese Rey baja a Retador. Reyes y Retadores juegan contra Reyes, Retadores y Diamante ★★★: +10 si ganan y −15 si pierden.</p>`],
   ajustes:['Ajustes',()=>`<div class="qrow"><div><b>Calidad y fluidez</b><small>${CAL.modo==='auto'?'Ahora: '+(CAL.flojo?'Liviana (tu celular va mejor así)':'Alta'):CAL.modo==='liviana'?'Misma calidad, sin efectos que se mueven':'Se ve mejor; pide más al celular'}</small></div><span class="qseg">${[['auto','Automática'],['alta','Alta'],['liviana','Liviana']].map(([k,n])=>`<button data-cal="${k}" class="${CAL.modo===k?'on':''}">${n}</button>`).join('')}</span></div>
@@ -4465,7 +4493,8 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   // 10 dic 2026: la mira se manda más seguido (cada 70 ms) y con lo que se jala el taco; el otro celular la mueve suave (ver suavizarMira)
   function mira(now){if(now-miraUlt<70)return;const k=G.aim.toFixed(3)+'|'+cue.x.toFixed(1)+'|'+cue.y.toFixed(1)+'|'+(G.pull||0).toFixed(2);if(k===miraK)return;miraUlt=now;miraK=k;p({k:'mira',a:G.aim,cx:cue.x,cy:cue.y,j:+(G.pull||0).toFixed(3)})}
   function estado(fin){p({k:'estado',b:balls.map(b=>[b.n,+b.x.toFixed(3),+b.y.toFixed(3),b.in?1:0,b.pidx??-1,b.pseq||0]),turn:G.turn,groups:G.groups,lp:G.lastPocket,
-    bih:G.ballInHand,kit:G.kitchen,brk:G.isBreak,falta:G.ultFalta||'',ps:pocketSeq,fin})}
+    bih:G.ballInHand,kit:G.kitchen,brk:G.isBreak,falta:G.ultFalta||'',ps:pocketSeq,el:G.elegir||[],fin})}
+  function boca(pOtro,idx){p({k:'boca',p:pOtro,i:idx})}   // pOtro: a quién se le escogió, visto desde el otro celular
   function jugada(d){const O=G.online;
     if(d.k==='equipo'){const tk=+d.taco,mk=+d.mesa;if(typeof d.pm==='string'&&PMARCOS.some(x=>x.id===d.pm))O.rival.pm=d.pm;
       if(typeof d.foto==='string'&&d.foto&&(d.foto.startsWith('img/')||d.foto.startsWith('data:image/')))O.rival.foto=d.foto;
@@ -4475,15 +4504,16 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
       if(!O.miMesa&&THEMES[mk]&&mk!==0&&mk!==15&&mk!==38&&tableTheme!==mk){tableTheme=mk;needImgs(mk);buildTable()}return}
     if(d.k==='mira'){if(G.state!=='rival')return;if(!O.veo||!G.miraMeta){G.aim=d.a;if(G.ballInHand){cue.x=cue.px=d.cx;cue.y=cue.py=d.cy}G.aiPower=(d.j||0)*100}G.miraMeta={a:d.a,cx:d.cx,cy:d.cy,j:d.j||0};O.veo=true;return}
     if(d.k==='tiro'){O.veo=false;G.miraMeta=null;cue.x=cue.px=d.cx;cue.y=cue.py=d.cy;cue.in=false;O.spin={x:d.sx,y:d.sy};G.aim=d.a;G.turn=1;shoot(d.a,d.p);return}
+    if(d.k==='boca'){const pp=d.p===0?0:1,i=+d.i;if(!ESQUINAS.includes(i))return;if(G.state==='moving'||O.pend){(O.bocas=O.bocas||[]).push([pp,i]);return}ponerBoca(pp,i);if(G.state==='boca'&&G.boca&&G.boca.espera){const f=G.boca.fin;setTimeout(()=>{if(G.state==='boca')f()},400)}return}
     if(d.k==='estado'){if(G.state==='moving'){O.pend=d;clearTimeout(O.tmPend);O.tmPend=setTimeout(()=>{if(O.pend===d&&G.state==='moving'){G.state='espera';aplicar(d)}},6000);return}aplicar(d)}}
   function finTiroRival(){G.state='espera';const d=G.online.pend;if(d)aplicar(d)}
   function aplicar(d){const O=G.online;O.pend=null;clearTimeout(O.tmPend);
     for(const[n,x,y,i,pi,ps]of d.b){const b=balls.find(q=>q.n===n);if(!b)continue;b.x=b.px=x;b.y=b.py=y;b.vx=b.vy=b.wx=b.wy=b.wz=0;
       if(i){if(!b.in){b.in=true}b.sink=null}else{b.in=false;b.sink=null}if(pi>=0){b.pidx=pi;b.pseq=ps}else{delete b.pidx}}
-    pocketSeq=d.ps;G.groups=[d.groups[1],d.groups[0]];G.lastPocket=[d.lp[1],d.lp[0]];G.ballInHand=d.bih;G.kitchen=d.kit;G.isBreak=d.brk;
+    pocketSeq=d.ps;G.groups=[d.groups[1],d.groups[0]];G.lastPocket=[d.lp[1],d.lp[0]];G.elegir=(d.el||[]).map(x=>1-x);G.boca=null;if(O.bocas){O.bocas.forEach(([pp,i])=>ponerBoca(pp,i));O.bocas=null}G.ballInHand=d.bih;G.kitchen=d.kit;G.isBreak=d.brk;
     if(d.fin){O.recibido=true;const gano=d.fin.w===1,n=O.rival.nombre;return over(gano?0:1,gano?n+' cometió falta con la 8. ¡La partida es tuya!':n+' metió la 8 en su tronera.')}
     G.turn=1-d.turn;const n=O.rival.nombre;
-    setMsg(d.falta?'Falta de '+n+': '+d.falta+'. Tienes bola en mano.':G.turn===1?n+' metió y sigue.':'Te toca.');next()}
+    setMsg(d.falta?'Falta de '+n+': '+d.falta+'. Tienes bola en mano.':G.turn===1?n+' metió y sigue.':'Te toca.');seguir()}
   function fin(w,why){const O=G.online;G.state='over';G.score[w]++;hud();
     if(!O.recibido){if(shot&&shot.shooter===0)estado({w,why})}mandar({t:'fin',gano:w===0});O.terminada=true;
     $('ot').textContent=w===0?'¡Le ganaste a '+O.rival.nombre+'!':'Ganó '+O.rival.nombre;$('op').textContent=why;
@@ -4511,7 +4541,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   $('pretsi').onclick=()=>responder(true);$('pretno').onclick=()=>responder(false);
   $('pespx').onclick=()=>{if(retoOut&&retoOut.reto)mandar({t:'cancelar-reto',reto:retoOut.reto});cerrarEspera()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CUENTA.pase&&!ws)conectar()});
-  return{conectar,buscar,retar,tiro,mira,estado,finTiroRival,over:fin,salir,abandonar,revancha,get vivo(){return vivo}}})();
+  return{conectar,buscar,retar,tiro,mira,estado,boca,finTiroRival,over:fin,salir,abandonar,revancha,get vivo(){return vivo}}})();
 
 // ---- panel de Amigos: tu código, buscar por código y tus amigos de verdad ----
 function codigoHTML(){if(!CUENTA.yo)return `<div class="fcod sin"><p>Entra con Google para tener tu <b>código de amigo</b> y jugar con tus amigos.</p><button class="apgo" onclick="closeMenu();abrirEntrar()">Entrar con Google</button></div>`;
