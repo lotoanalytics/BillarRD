@@ -512,6 +512,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **Copia diaria de la base de datos** (13 dic 2026): `servidor/copia.sh` guarda cada día a las 4:30 a. m. una copia comprimida en `/opt/billar/copias` (se borran las de más de 14 días); se activa copiando `servidor/billar-copia.cron` a `/etc/cron.d/billar-copia` (archivo propio, no toca el crontab de LotoAnalytics).
 - **Tope de procesador del juego** (13 dic 2026, `docker-compose.yml`: `cpus: "0.5"` en `basedatos` y en `servidor`): el juego no pasa de 1 de los 2 núcleos y el otro queda siempre libre para el robot de LotoAnalytics (la memoria ya tenía tope: 512 + 512 + 128 MB). Para pasarlo: `git pull` y `docker compose up -d basedatos servidor` dentro de `/opt/billar/codigo/servidor` (recrea solo esos dos; la base de datos guarda todo en su volumen).
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.

@@ -1,0 +1,2 @@
+# Copia diaria de la base de datos de Billar RD (13 dic 2026). Solo Billar RD.
+30 4 * * * root /opt/billar/codigo/servidor/copia.sh >> /opt/billar/copias/registro.txt 2>&1
