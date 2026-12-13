@@ -331,7 +331,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .hside{display:none}
 @media (orientation:landscape) and (max-height:600px){
  #home{grid-template-columns:auto 1fr clamp(150px,19vw,210px)!important}
- .hlogo{grid-column:3!important}
+ .hlogobar{grid-column:3!important}
  .hcar{grid-column:1/3!important}
  .hside{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:10px;height:100%;padding:4px 0 6px}
 }
@@ -667,7 +667,8 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 @media (orientation:landscape) and (max-height:600px){
  #home{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:12px;row-gap:6px;padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));align-items:center}
  .hp{grid-column:1;grid-row:1;justify-self:start;align-self:start;width:400px;padding:8px;zoom:.68}
- .hlogo{grid-column:3;grid-row:1;justify-self:end;align-self:start;margin:6px 6px 0;font-size:clamp(16px,2.6vw,26px);white-space:nowrap}
+ .hlogobar{grid-column:3;grid-row:1;justify-self:end;align-self:start;margin:4px 2px 0}
+ .hlogo{font-size:clamp(14px,2.1vw,24px);white-space:nowrap}
  .htop{grid-column:2;grid-row:1;align-self:start;justify-self:center;margin-top:4px;min-width:0;max-width:100%}
  .hcar{grid-column:1/3;grid-row:2;height:100%;width:100%;padding:4px 0 6px;justify-content:center;gap:clamp(12px,3vw,34px);overflow:visible;scroll-snap-type:none}
  .hcard{height:100%;max-width:none;transform:none;opacity:1;box-shadow:0 0 16px color-mix(in srgb,var(--g) 55%,transparent),0 8px 24px #000c;transition:transform .15s,box-shadow .2s}
@@ -842,7 +843,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .htop small{display:block;font:600 10px system-ui;color:#b7c8e6;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
 #mlist .mi[hidden]{display:none}
 @media (orientation:landscape) and (max-width:1150px){.htop{flex-wrap:nowrap;gap:8px}.htop small{display:none}.htop button{flex:0 1 auto;padding:6px 12px 6px 6px;gap:7px}.htop .ic{width:28px;height:28px;border-radius:8px}.htop .ic::after{inset:6px}.htop b{font-size:13px}}
-@media (orientation:landscape) and (max-width:780px){.htop .ic{display:none!important}.htop button{padding:7px 10px!important}#home .hlogo{font-size:20px}.htop{gap:6px}.htop button{--cut:9px;padding:5px 9px 5px 5px}.htop .ic{width:24px;height:24px}.htop .ic::after{inset:5px}.htop b{font-size:11px;letter-spacing:.5px}}
+@media (orientation:landscape) and (max-width:900px){.htop .ic{display:none!important}.htop button{padding:7px 10px!important}#home .hlogo{font-size:16px}.htop{gap:6px}.htop button{--cut:9px;padding:5px 9px 5px 5px}.htop .ic{width:24px;height:24px}.htop .ic::after{inset:5px}.htop b{font-size:11px;letter-spacing:.5px}}
 @keyframes pdin{from{transform:scale(.94) translateY(8px);opacity:0}to{transform:none;opacity:1}}
 #pdif .pdk{display:block;font:900 11px system-ui;letter-spacing:2px;color:#ffd23f}
 #pdif h2{margin:2px 0 0;font:900 clamp(20px,5vw,28px) system-ui;color:#fff}
@@ -879,6 +880,15 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .pin .pinpf{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);pointer-events:none}
 .pin.me.hasf .ph{border-color:transparent;box-shadow:none;background:none}
 .pin.me.hasf .rk{display:none}
+.hlogobar{display:flex;align-items:center;justify-content:center;gap:6px}
+.hlogobar .hlogo{margin:0}
+/* 13 dic 2026: el menú es una tuerquita al lado del logo (antes eran 3 rayitas encima del cuadro del perfil) */
+.hmenu.hgear{--g:#ffd23f;--cut:8px;align-self:center;width:clamp(30px,4vw,38px);height:clamp(30px,4vw,38px);border:0;border-radius:0;padding:0;display:grid;place-items:center;
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--g) 30%,#0b1630),#0a1430 75%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 60%,transparent);transition:transform .12s,filter .2s}
+.hmenu.hgear svg{width:23px;height:23px;fill:var(--g);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--g) 70%,transparent));transition:transform .5s}
+.hmenu.hgear:hover svg,.hmenu.hgear:active svg{transform:rotate(90deg)}
+.hmenu.hgear:active{transform:scale(.92);filter:brightness(1.3)}
 .hmenu{flex:none;align-self:flex-start;width:42px;height:42px;border-radius:12px;border:1px solid #2d4a7a;background:#0e1a33;display:grid;place-content:center;gap:5px;cursor:pointer;padding:0}
 .hmenu i{display:block;width:20px;height:2.5px;border-radius:2px;background:#ffd23f}
 .hfrom{margin-top:3px;font-size:12px;color:#9fb4d6}
@@ -1133,14 +1143,13 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
       <div class="hfrom" id="hfrom" hidden></div>
     </div>
     <div class="hrec"><button class="hrango" id="hrango" aria-label="Tu división"><span class="hrimg" id="hrimg"></span><small id="hrtxt">Sin liga</small></button><b id="hw" hidden>0</b><span class="hcoin" title="Tus monedas"><i></i><b id="hcoin">0</b></span></div>
-    <button class="hmenu" id="hmenu" aria-label="Abrir menú"><i></i><i></i><i></i></button>
   </div>
   <nav class="htop" id="htop" aria-label="Accesos">
     <button data-p="tienda" style="--g:#ffd23f"><i class="ic ic-shop"></i><span><b>TIENDA</b><small>Mesas, tacos y marcos</small></span></button>
     <button data-p="cosas" style="--g:#3fd0ff"><i class="ic ic-bag"></i><span><b>COLECCIÓN</b><small>Lo que tienes</small></span></button>
     <button data-p="prov" style="--g:#3ddc84"><i class="ic ic-pin"></i><span><b>PROVINCIA</b><small id="htprov">Escoge la tuya</small></span></button>
   </nav>
-  <div class="hlogo">BILLAR <span>RD</span></div>
+  <div class="hlogobar"><div class="hlogo">BILLAR <span>RD</span></div><button class="hmenu hgear" id="hmenu" aria-label="Abrir menú" title="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
   <div class="hcar" id="hcar">
     <button class="hcard" data-m="maquina" style="--g:#cfd8e6"><img alt="" src="img/modo_maquina.webp"><span class="ht"><b>JUGAR CON LA MÁQUINA</b><small>Práctica libre, escoge la dificultad</small></span></button>
     <button class="hcard" data-m="online" style="--g:#3fa8ff"><span class="hlock" data-need="online"></span><img alt="" src="img/modo_online.webp"><span class="ht"><b>BUSCAR PARTIDA</b><small>Juega en línea contra gente de tu nivel</small></span></button>
