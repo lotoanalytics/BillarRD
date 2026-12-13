@@ -4259,7 +4259,7 @@ openHome();
    - Tienda: cada cosa tiene precio en monedas (15,000 / 20,000 / 25,000). El servidor revisa y descuenta.
    - Al terminar cada partida se avisa al servidor y él paga con su propia tabla; las apuestas también.
    - El progreso (nivel, liga, corona, amigos…) se sube al servidor y se baja al entrar en otro celular. */
-const SERVIDOR='https://billar.2-31-75-80.sslip.io';
+const SERVIDOR='https://billarapi.guaninstudio.com';   // 13 dic 2026: dominio propio (antes billar.2-31-75-80.sslip.io)
 const SYNC=['billar_stats','billar_liga','billar_reino','billar_medidor','billar_casual','billar_prov','billar_amigos','billar_reyes','billar_recj','billar_apuesta'];
 const CUENTA={pase:null,yo:null};try{CUENTA.pase=localStorage.getItem('billar_pase');CUENTA.yo=JSON.parse(localStorage.getItem('billar_cuenta_yo')||'null')}catch(_){}
 let PRECIOS={},APUESTA_ID=null;
@@ -4325,7 +4325,7 @@ function cargarGoogle(){if(gisListo)return gisListo;gisListo=new Promise(async(o
    Cada jugador con cuenta tiene su enlace: el sitio del juego con ?r=SU CÓDIGO. Quien entra por ese enlace se cuenta una vez
    en el servidor (POST /api/invitacion: un celular y una conexión por jugador; el dueño del enlace no cuenta). La barra tiene
    8 casillas (META = cuántos amigos hacen falta para cada una); los premios los dice el dueño después (PREMIO_INV). */
-const SITIO_JUEGO='https://billarrd.baseballanalytics.workers.dev';
+const SITIO_JUEGO='https://billar.guaninstudio.com';
 const META_INV=[1,2,3,5,7,10,15,20],DIAS_INV=[0,10,0,10,10,0,0,0],PREMIO_INV=['500 monedas','Marco Dragón','1000 monedas','Taco Calavera','Mesa Dragón','Marco Amistad','Taco Amistad','Mesa Amistad'],IMG_INV=['img/inv_premio_500.svg','img/inv_premio_marco_dragon.jpg','img/inv_premio_1000.svg','img/inv_premio_calavera.jpg','img/inv_premio_dragon.jpg','img/inv_premio_amistad.jpg','img/inv_premio_taco_amistad.jpg','img/inv_premio_mesa_amistad.jpg'];
 // Código QR (11 dic 2026): genera el QR de un texto, modo bytes, corrección M, versiones 1 a 6 (hasta ~106 letras).
 // Hecho a mano (sin librería) siguiendo la norma ISO 18004; se revisa leyendo el QR con un lector real (OpenCV).

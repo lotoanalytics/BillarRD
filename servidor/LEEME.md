@@ -20,7 +20,7 @@ docker compose up -d --build
 En Hetzner → Firewalls hay que tener abiertas las entradas TCP **80** y **443**.
 
 ## Ver cómo está
-- `https://billar.2-31-75-80.sslip.io/salud` (conectados, base de datos, jugadores registrados)
+- `https://billarapi.guaninstudio.com/salud` (conectados, base de datos, jugadores registrados)
 - `cd /opt/billar/codigo/servidor && docker compose ps` y `docker compose logs --tail 50 servidor`
 
 ## Actualizar después de cambiar el código
