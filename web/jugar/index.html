@@ -3288,15 +3288,19 @@ const ligaTope=()=>LIGA.l===LIGA_ULT&&LIGA.e===3;
 // 13 dic 2026: «Retar al Guardián» entre Buscar partida y Clasificación. Se abre en Diamante ★★★ con 100 puntos.
 // Con el botón abierto puedes seguir buscando partida (ganas y pierdes puntos; si bajas de 100 se cierra otra vez).
 // Contra el Guardián: si pierdes NO pierdes puntos y lo puedes retar las veces que quieras; si le ganas tomas una corona.
-const guardListo=()=>LIGA.fase==='liga'&&ligaTope()&&LIGA.pts>=LIGA_META;
-function guardBoton(){const b=$('mguard');if(!b)return;b.hidden=LIGA.fase!=='liga'||LIGA.l<0;const ok=guardListo();b.classList.toggle('lock',!ok);
+const guardDeVerdad=()=>LIGA.fase==='liga'&&ligaTope()&&LIGA.pts>=LIGA_META;
+// GUARDIAN_PRUEBA (pedido del dueño, 13 dic 2026): mientras el dueño ajusta al Guardián, el botón está abierto para todos
+// (también para Reyes y Retadores). Esas partidas de prueba no cambian puntos ni coronas. Cuando el dueño lo confirme: poner false.
+const GUARDIAN_PRUEBA=true;
+const guardListo=()=>GUARDIAN_PRUEBA||guardDeVerdad();
+function guardBoton(){const b=$('mguard');if(!b)return;b.hidden=!GUARDIAN_PRUEBA&&(LIGA.fase!=='liga'||LIGA.l<0);const ok=guardListo();b.classList.toggle('lock',!ok);
   b.innerHTML=ok?'⚔️ Retar al Guardián':'🔒 Retar al Guardián<small>Diamante ★★★ con '+LIGA_META+' puntos</small>'}
 function ligaCard(){const c=$('lcard');if(!c)return;
   if(LIGA.fase!=='liga'){const LR=listaReyes(),k=LR.length>=CORONAS?LR[LR.length-1]:null;
     if(soyRey()){c.style.setProperty('--lc','#ffd23f');const n=estRey(LIGA.rp),sig=n<5?(n+1)*100:0;
       const rk=myRank();c.innerHTML=`<img class="lescu lcor" alt="" src="${CROWN[FRAME_OF[tIdx(rk)]]}"><b>Rey ${romano(rk)}</b><span class="est">${n?'★'.repeat(n):'Rey'}</span><div class="lb"><i style="width:${sig?(LIGA.rp%100):100}%"></i></div><small>${LIGA.rp} puntos${sig?' · '+sig+' para '+'★'.repeat(n+1):' · ¡Rey de 5 estrellas!'}</small><small>${myRank()===1?'Rey de Reyes':'Quien te pase en puntos te quita el puesto'}</small>`}
     else{c.style.setProperty('--lc','#ff7a59');c.innerHTML=`<img class="lescu" alt="" src="${ESCUDO_RET}"><b>Retador</b><small>Tienes ${LIGA.rp} puntos</small><small>Rey ${romano(CORONAS)}: ${k?esc(k.n)+' con '+k.pts:'hay coronas libres'}</small><div class="lb"><i style="width:${k?Math.min(100,LIGA.rp/(k.pts+1)*100):100}%"></i></div><small>${k?'Te faltan '+Math.max(1,k.pts+1-LIGA.rp)+' para entrar a las coronas':'¡Juega y entras a las coronas!'}</small>`}
-    $('mchal').textContent='Buscar partida';$('mguard').hidden=true;return}
+    $('mchal').textContent='Buscar partida';guardBoton();return}
   $('mchal').textContent='Buscar partida';guardBoton();
   if(LIGA.l<0){c.style.setProperty('--lc','#ffd23f');c.innerHTML=`<b>Clasificación</b><small>Juega ${LIGA_CAL} partidas para saber en qué liga empiezas</small><div class="lb"><i style="width:${LIGA.cal/LIGA_CAL*100}%"></i></div><small>${LIGA.cal} de ${LIGA_CAL} jugadas · ${plural(LIGA.calW,'ganada','ganadas')}</small>`+(!BLOQUEOS?`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`:'');if($('lprueba'))$('lprueba').onclick=()=>abrirRangoPrueba();return}
   const L=LIGAS[LIGA.l];c.style.setProperty('--lc',L.c);
@@ -3414,6 +3418,7 @@ function buscarLiga(){
       setMsg((real?(soyRey()?'Rey':'Retador')+' · '+LIGA.rp+' puntos':LIGA.l<0?'Clasificación '+(LIGA.cal+1)+'/'+LIGA_CAL:ligaNombre())+' contra '+rival.n+'. ¡Tú rompes!')}},1800+Math.random()*2200)}
 function ligaOver(w){const a=rangoVis(),r=ligaOverIn(w),d=rangoVis();if(d.v>a.v)SUBIDA={de:a,a:d};setTimeout(()=>{try{subirProgreso()}catch(_){}},300);return r}   // subir al momento: los demás lo ven enseguida
 function ligaOverIn(w){const gano=w===0;let t='',m='';
+  if(G.liga&&G.liga.guard&&!guardDeVerdad()){return[gano?'¡Le ganaste al Guardián!':'Ganó el Guardián','Partida de prueba: no cambia tus puntos ni tu corona.']}   // Guardián abierto para probar (GUARDIAN_PRUEBA)
   LIGA.racha=gano?Math.max(0,LIGA.racha||0)+1:Math.min(0,LIGA.racha||0)-1;
   const rv=G.liga&&G.liga.rival||{},dif=(rv.t??miEscalon())-miEscalon();
   if(LIGA.fase!=='liga'){const antes=LIGA.rp,antesR=myRank(),gana=REY_GANA+(rv.fuerte?3:0);LIGA.rp=Math.max(0,LIGA.rp+(gano?gana:-REY_PIERDE));
