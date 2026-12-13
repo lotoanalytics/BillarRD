@@ -170,7 +170,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 #mclose{min-height:38px}
 .mhr{display:flex;align-items:center;gap:8px;margin-left:auto;position:relative;z-index:2}
 .mhr .tem{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid #ffd23f;font:900 13px system-ui;white-space:nowrap;cursor:pointer;background:linear-gradient(135deg,#4a3208,#2a1a52)!important;color:#ffe9a8!important}
-.mhr .tem i{font-style:normal}
+.mhr .tem i{font-style:normal}#mtemp[hidden]{display:none!important}
 @media (max-width:900px){.mhr .tem .tecola{display:none}}
 #mscroll{align-items:center;overflow:hidden;perspective:1300px}
 #mimg{transform:rotateX(10deg);transform-origin:50% 55%;transform-style:preserve-3d;filter:drop-shadow(0 16px 26px #000b) drop-shadow(0 0 18px #4aa3ff33);transition:transform .4s}
@@ -232,6 +232,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .mb2 button.mguard{background:linear-gradient(135deg,#0d3a6e,#18124a);border-color:#7fc8ff;color:#d8f1ff;box-shadow:0 0 14px #4aa3ff66,inset 0 0 12px #7fc8ff33}
 .mb2 button.mguard.lock{background:#101a30;border-color:#2d4a7a;color:#7f93b5;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
 .mb2 button.mguard.lock small{font-size:11px;font-weight:700;color:#6f86ad}
+.mb2 button.mguard[hidden]{display:none!important}
 #pguard{z-index:30;background:radial-gradient(ellipse at 30% 60%,#1a3a7a 0,#070b18 60%,#03050c 100%)}
 .pgw{display:flex;align-items:center;gap:min(4vw,40px);width:min(980px,96vw);height:min(96vh,600px)}
 .pgav{flex:0 0 auto;height:100%;aspect-ratio:756/1344;max-width:46vw;position:relative;display:flex;align-items:flex-end;justify-content:center}
@@ -3367,7 +3368,7 @@ const ligaTope=()=>LIGA.l===LIGA_ULT&&LIGA.e===3;
 const guardDeVerdad=()=>LIGA.fase==='liga'&&ligaTope()&&LIGA.pts>=LIGA_META;
 // GUARDIAN_PRUEBA (pedido del dueño, 13 dic 2026): mientras el dueño ajusta al Guardián, el botón está abierto para todos
 // (también para Reyes y Retadores). Esas partidas de prueba no cambian puntos ni coronas. Cuando el dueño lo confirme: poner false.
-const GUARDIAN_PRUEBA=true;
+const GUARDIAN_PRUEBA=false;   // 13 dic 2026: el dueño ya lo probó; el Guardián se reta solo en Diamante ★★★ con 100 puntos
 const guardListo=()=>GUARDIAN_PRUEBA||guardDeVerdad();
 function guardBoton(){const b=$('mguard');if(!b)return;b.hidden=!GUARDIAN_PRUEBA&&(LIGA.fase!=='liga'||LIGA.l<0);const ok=guardListo();b.classList.toggle('lock',!ok);
   b.innerHTML=ok?'⚔️ Retar al Guardián':'🔒 Retar al Guardián<small>Diamante ★★★ con '+LIGA_META+' puntos</small>'}
@@ -3378,6 +3379,7 @@ function ligaCard(){const c=$('lcard');if(!c)return;
     else{c.style.setProperty('--lc','#ff7a59');c.innerHTML=`<img class="lescu" alt="" src="${ESCUDO_RET}"><b>Retador</b><small>Tienes ${LIGA.rp} puntos</small><small>Rey ${romano(CORONAS)}: ${k?esc(k.n)+' con '+k.pts:'hay coronas libres'}</small><div class="lb"><i style="width:${k?Math.min(100,LIGA.rp/(k.pts+1)*100):100}%"></i></div><small>${k?'Te faltan '+Math.max(1,k.pts+1-LIGA.rp)+' para entrar a las coronas':'¡Juega y entras a las coronas!'}</small>`}
     $('mchal').textContent='Buscar partida';guardBoton();return}
   $('mchal').textContent='Buscar partida';guardBoton();
+  guardBoton();
   if(LIGA.l<0){c.style.setProperty('--lc','#ffd23f');c.innerHTML=`<b>Clasificación</b><small>Juega ${LIGA_CAL} partidas para saber en qué liga empiezas</small><div class="lb"><i style="width:${LIGA.cal/LIGA_CAL*100}%"></i></div><small>${LIGA.cal} de ${LIGA_CAL} jugadas · ${plural(LIGA.calW,'ganada','ganadas')}</small>`+(!BLOQUEOS?`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`:'');if($('lprueba'))$('lprueba').onclick=()=>abrirRangoPrueba();return}
   const L=LIGAS[LIGA.l];c.style.setProperty('--lc',L.c);
   let h=(ESCUDO[LIGA.l]?`<img class="lescu" alt="" src="${ESCUDO[LIGA.l]}">`:'')+`<b>${L.n}</b><span class="est">${estrellas(LIGA.e)}</span>`;
@@ -3385,7 +3387,7 @@ function ligaCard(){const c=$('lcard');if(!c)return;
     h+=`<small>Serie para subir: gana 2 de 3</small><div class="sd">${sd.map(x=>`<i class="${x}"></i>`).join('')}</div>`}
   else h+=`<div class="lb"><i style="width:${LIGA.pts/LIGA_META*100}%"></i></div><small>${LIGA.pts} pts${ligaTope()?(guardListo()?' · ¡Ya puedes retar al Guardián!':' · a los 100 puedes retar al Guardián'):' · a los 100, serie para subir'}</small>`;
   if((LIGA.racha||0)>=3)h+=`<small style="color:#ffb347">🔥 Racha de ${LIGA.racha} ganadas</small>`;
-  if((typeof BLOQUEOS!=='undefined'&&!BLOQUEOS)||(esDueno()))h+=`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`;
+  if(typeof BLOQUEOS!=='undefined'&&!BLOQUEOS)h+=`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`;
   c.innerHTML=h;if($('lprueba'))$('lprueba').onclick=()=>abrirRangoPrueba()}
 /* ---------- Medidor escondido (coeficiente) ----------
    Cada jugador tiene un medidor de 0 a 100 que NADIE ve. Mide qué tan bueno es de verdad:
@@ -3575,7 +3577,7 @@ let STATS={w:0,l:0};try{Object.assign(STATS,JSON.parse(localStorage.getItem('bil
 /* ---------- niveles por experiencia ----------
    Cada partida da experiencia (XP). Subir es rápido al principio.
    Buscar partida se abre en nivel 10 y el Mapa de Reyes (élite) en nivel 20.
-   BLOQUEOS=false: por ahora todo abierto para probar. */
+   BLOQUEOS=true desde el 13 dic 2026 (antes estaba en false para probar). */
 /* ---------- monedas del juego (dinero de mentira) ----------
    Se ganan ganando partidas con la máquina y contra los Guardianes.
    En Buscar partida (online) se apostarán contra otros jugadores. Al empezar se regalan 500. */
@@ -3584,7 +3586,7 @@ const PAGO_MAQUINA=[50,200,1000],PAGO_LIGA=[50,100,200],PAGO_GUARDIAN=300,MONEDA
 if(STATS.monedas==null)STATS.monedas=MONEDAS_INICIO;
 const fmtM=n=>Math.round(n).toLocaleString('es-DO');
 function pagoPartida(gano){return gano?(isGuard()?PAGO_GUARDIAN:(G.liga?PAGO_LIGA[G.liga.lvl]:PAGO_MAQUINA[+$('diff').value])||100):0}
-const BLOQUEOS=false,NIVEL_ONLINE=10,NIVEL_REYES=20;
+const BLOQUEOS=true,NIVEL_ONLINE=10,NIVEL_REYES=20;   // 13 dic 2026 (dueño): el juego queda normal: niveles para abrir Buscar partida y el Mapa de Reyes, y sin el modo prueba de escoger rango
 if(STATS.xp==null)STATS.xp=(STATS.w||0)*150+(STATS.l||0)*45;
 const xpPara=n=>60+20*(n-1); // XP para pasar del nivel n al n+1
 function nivelDe(xp){let n=1;while(xp>=xpPara(n)){xp-=xpPara(n);n++}return{n,resto:xp,falta:xpPara(n)}}
@@ -3721,7 +3723,7 @@ const PANELS={
     <div class="trow">Vibración<button class="tg ${OPT.vibrar?'on':''}" data-o="vibrar" aria-label="Vibración"></button></div>
     <div class="trow cta-row"><span>${CUENTA.yo?'Cuenta de Google: <b>'+esc(CUENTA.yo.nombre)+'</b>':'Sin cuenta (modo prueba)'}</span><button class="cta-b" id="btnCuenta">${CUENTA.yo?'Salir':'Entrar con Google'}</button></div>
     ${CUENTA.yo?'<div class="trow cta-row"><span>Borrar mi cuenta y todo lo mío del servidor</span><button class="cta-b cta-rojo" id="btnBorrar">Borrar mi cuenta</button></div>':''}
-    ${!BLOQUEOS||esDueno()?'<div class="trow cta-row"><span>🧪 Modo prueba: escoger mi rango (liga, estrellas, Retador o Rey)</span><button class="cta-b" id="btnRango">Escoger rango</button></div>':''}
+    ${!BLOQUEOS?'<div class="trow cta-row"><span>🧪 Modo prueba: escoger mi rango (liga, estrellas, Retador o Rey)</span><button class="cta-b" id="btnRango">Escoger rango</button></div>':''}
     <p style="font-size:12px;color:#9fb4d6;margin-top:10px"><a href="../privacidad.html" target="_blank" rel="noopener" style="color:#7fd0ff">Política de privacidad</a></p>`]
 };
 // Marcos de perfil (la tarjeta del inicio). sl = corte [arriba, derecha, abajo, izquierda] en px de la imagen
@@ -4147,7 +4149,8 @@ const STORE=[{t:37,n:'Rosa'},{t:27,n:'Amistad'},{t:23,n:'Galaxia'},{t:21,n:'Jagu
 // Tienda de tacos: cada taco se vende aparte de su mesa
 const TACO_PREMIO={26:6};   // taco → casilla (6 = casilla 7, 15 amigos). También se vende (50,000).
 // Regalos de la temporada (Mapa de Reyes → «Regalos de la temporada»): no se venden. Cómo se ganan lo decide el dueño; por ahora solo el dueño los puede usar.
-const TEMPORADA={n:1,regalos:[{t:'taco',k:28,n:'Taco de Oro',img:'img/taco_t28_r2.webp'},{t:'taco',k:29,n:'Taco de Platino',img:'img/taco_t29_r.webp'},{t:'taco',k:30,n:'Taco de Diamante',img:'img/taco_t30_r.webp'},{t:'taco',k:31,n:'Taco del Retador',img:'img/taco_t31_r.webp'},{t:'taco',k:32,n:'Taco de la Corona V',img:'img/taco_t32_r.webp'},{t:'taco',k:33,n:'Taco de la Corona IV',img:'img/taco_t33_r.webp'},{t:'taco',k:34,n:'Taco de la Corona III',img:'img/taco_t34_r.webp'},{t:'taco',k:35,n:'Taco de la Corona II',img:'img/taco_t35_r.webp'},{t:'taco',k:36,n:'Taco del Rey I',img:'img/taco_t36_r.webp',top:1}]},TACO_TEMP=TEMPORADA.regalos.filter(x=>x.t==='taco').map(x=>x.k);   // taco → casilla de «Invita y gana» (6 = casilla 7, 15 amigos). No se venden.
+// TEMPORADA.activa (13 dic 2026, dueño): los Regalos de la temporada están en el juego pero NO se ven hasta que el dueño diga que empezó la temporada (y se vuelven a esconder cuando termine).
+const TEMPORADA={activa:false,n:1,regalos:[{t:'taco',k:28,n:'Taco de Oro',img:'img/taco_t28_r2.webp'},{t:'taco',k:29,n:'Taco de Platino',img:'img/taco_t29_r.webp'},{t:'taco',k:30,n:'Taco de Diamante',img:'img/taco_t30_r.webp'},{t:'taco',k:31,n:'Taco del Retador',img:'img/taco_t31_r.webp'},{t:'taco',k:32,n:'Taco de la Corona V',img:'img/taco_t32_r.webp'},{t:'taco',k:33,n:'Taco de la Corona IV',img:'img/taco_t33_r.webp'},{t:'taco',k:34,n:'Taco de la Corona III',img:'img/taco_t34_r.webp'},{t:'taco',k:35,n:'Taco de la Corona II',img:'img/taco_t35_r.webp'},{t:'taco',k:36,n:'Taco del Rey I',img:'img/taco_t36_r.webp',top:1}]},TACO_TEMP=TEMPORADA.regalos.filter(x=>x.t==='taco').map(x=>x.k);   // taco → casilla de «Invita y gana» (6 = casilla 7, 15 amigos). No se venden.
 const TACO_EPICO=[25,39,24];   // 11 dic 2026: tacos épicos, van en su propia sección arriba en Tienda → Tacos (Cupido, Láser, Calavera de Fuego)
 const STORE_T=[{t:39},{t:37},{t:26},{t:25},{t:24},{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t:12},{t:11},{t:10},{t:9},{t:8},{t:7}];
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
@@ -4388,7 +4391,7 @@ function abrirTemporada(){$('tmnum').textContent='TEMPORADA '+TEMPORADA.n;
   $('tmlista').innerHTML=TEMPORADA.regalos.map(r=>{const ob=r.t+':'+r.k,mio=esMio(ob),uso=r.t==='taco'&&tacoSel===r.k;
     return `<div class="tmreg${r.top?' top':''}" data-r="${r.t}:${r.k}"><div class="tmimg" style="background-image:url(${r.img})"></div><div class="tmtx"><span class="tmtag">${r.top?'👑 ':''}PERMANENTE</span><b>${esc(r.n)}</b><small class="tmt">Temporada ${TEMPORADA.n}</small><small class="${mio?'tmok':'tmlock'}">${uso?'✓ Lo tienes puesto':mio?'✓ Es tuyo<span class="tml"> · toca para verlo y usarlo</span>':'🔒 Pronto<span class="tml"> sabrás cómo ganarlo</span>'}</small></div></div>`}).join('');
   $('ptemp').hidden=false}
-$('mtemp').onclick=abrirTemporada;
+$('mtemp').onclick=abrirTemporada;$('mtemp').hidden=!TEMPORADA.activa;
 $('ptempx').onclick=()=>{$('ptemp').hidden=true};
 $('ptemp').onclick=e=>{if(e.target.id==='ptemp'){$('ptemp').hidden=true;return}
   const x=e.target.closest('[data-r]');if(!x)return;const[t,k]=x.dataset.r.split(':');
