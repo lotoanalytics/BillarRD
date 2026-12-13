@@ -29,10 +29,21 @@ const TACOS = [
 const MARCOS = [{ id: 'dragon', n: 'Dragón', p: MEJOR }, { id: 'real', n: 'Billar Real', p: ESPECIAL }, { id: 'amistad', n: 'Amistad', p: AMISTAD }, { id: 'rosa', n: 'Rosa', p: MEJOR }];
 
 // id de cada cosa: mesa:21, taco:21, marco:dragon
+// 13 dic 2026 (decisión del dueño): casi todo se vende con DINERO (Google Play, en la app de Android). Con monedas del
+// juego solo quedan las mesas y los tacos Amistad y Quisqueya y el marco Amistad. Precios en centavos de dólar (usd):
+// mesas Volcán, Dragón Rojo y Galaxia y los tacos épicos (Cupido, Láser, Calavera de Fuego) US$5; las demás mesas y
+// tacos US$3; los marcos US$2. «precio» (monedas) solo lo tienen las de monedas. El producto en Play se llama mesa_21, taco_39, marco_dragon.
+const CON_MONEDAS = new Set(['mesa:27', 'mesa:8', 'taco:26', 'taco:8', 'marco:amistad']);
+const USD5 = new Set(['mesa:13', 'mesa:7', 'mesa:23', 'taco:25', 'taco:39', 'taco:24']);
 const CATALOGO = {};
-for (const x of MESAS) CATALOGO['mesa:' + x.t] = { tipo: 'mesa', n: x.n, precio: x.p };
-for (const x of TACOS) CATALOGO['taco:' + x.t] = { tipo: 'taco', n: x.n, precio: x.p };
-for (const x of MARCOS) CATALOGO['marco:' + x.id] = { tipo: 'marco', n: x.n, precio: x.p };
+function poner(obj, tipo, n, p) {
+  if (CON_MONEDAS.has(obj)) CATALOGO[obj] = { tipo, n, precio: p };
+  else CATALOGO[obj] = { tipo, n, usd: tipo === 'marco' ? 200 : USD5.has(obj) ? 500 : 300, play: obj.replace(':', '_') };
+}
+for (const x of MESAS) poner('mesa:' + x.t, 'mesa', x.n, x.p);
+for (const x of TACOS) poner('taco:' + x.t, 'taco', x.n, x.p);
+for (const x of MARCOS) poner('marco:' + x.id, 'marco', x.n, x.p);
+const DE_PLAY = Object.fromEntries(Object.entries(CATALOGO).filter(([, v]) => v.play).map(([k, v]) => [v.play, k]));   // mesa_21 → mesa:21
 
 // 11 dic 2026: premios del evento «Invita y gana». Se RECOGEN tocando la casilla (POST /api/recoger); los de 10 días
 // empiezan a contar al recogerlos. Los tres Amistad también se venden en la Tienda (50,000). META = amigos que hacen falta para cada casilla (igual que en el juego).
@@ -47,4 +58,4 @@ const GRATIS = new Set(['mesa:0', 'mesa:22', 'taco:0', 'marco:']);   // 22 = Cl�
 const PAGO_MAQUINA = [50, 200, 1000], PAGO_LIGA = [50, 100, 200], PAGO_GUARDIAN = 300;
 const MONEDAS_INICIO = 500;
 
-module.exports = { AMISTAD, META_INV, PREMIOS_INV, CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, NORMAL, ESPECIAL, MEJOR };
+module.exports = { DE_PLAY, AMISTAD, META_INV, PREMIOS_INV, CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, NORMAL, ESPECIAL, MEJOR };

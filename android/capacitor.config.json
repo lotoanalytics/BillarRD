@@ -21,6 +21,17 @@
       "showSpinner": false,
       "launchFadeOutDuration": 200
     },
-    "SystemBars": { "insetsHandling": "native", "style": "DARK" }
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "facebook": false,
+        "apple": false,
+        "twitter": false
+      }
+    }
   }
 }

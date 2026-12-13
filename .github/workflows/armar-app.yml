@@ -19,7 +19,18 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - name: Armar
+        env:
+          VERSION: ${{ github.run_number }}
+          LLAVE_APP: ${{ secrets.LLAVE_APP }}
+          CLAVE_LLAVE: ${{ secrets.CLAVE_LLAVE }}
         run: bash android/armar.sh 2>&1 | tee registro.txt
+      - name: Guardar el paquete para Google Play
+        if: ${{ hashFiles('android/android/app/build/outputs/bundle/release/app-release.aab') != '' }}
+        run: cp /tmp/BillarRD-tienda.aab ./BillarRD-tienda.aab
+      - name: Subir el paquete para descargarlo
+        uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('BillarRD-tienda.aab') != '' }}
+        with: { name: BillarRD-para-Google-Play, path: BillarRD-tienda.aab, retention-days: 30 }
       - name: Publicar el APK
         run: |
           APK=$(ls android/android/app/build/outputs/apk/debug/*.apk | head -1)

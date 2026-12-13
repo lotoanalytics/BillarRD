@@ -228,6 +228,8 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .bar{height:10px;border-radius:6px;background:#132746;border:1px solid #2a4a7a;margin:7px 0 10px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f7bff,#6fe0ff);box-shadow:0 0 10px #6fe0ff}
 .mb2{display:flex;gap:8px}
+.usd{color:#7dffa8;font-weight:900}#pcompra.dinero .pcp .coin{display:none}#pcompra.dinero .pcp b{color:#7dffa8}#pcompra [hidden]{display:none!important}
+.gnat{display:flex;align-items:center;gap:10px;margin:6px auto;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:#fff;color:#1f1f1f;font:700 15px system-ui;cursor:pointer}.gnat b{color:#4285f4;font:900 18px system-ui}
 #lbusca .lbx{margin-top:10px;min-height:40px;padding:0 22px;border-radius:12px;border:1px solid #2d4a7a;background:#10203f;color:#cfe0ff;font:800 14px system-ui;cursor:pointer}#lbusca .lbx[hidden]{display:none}
 /* Retar al Guardián (13 dic 2026) */
 .mb2 button.mguard{background:linear-gradient(135deg,#0d3a6e,#18124a);border-color:#7fc8ff;color:#d8f1ff;box-shadow:0 0 14px #4aa3ff66,inset 0 0 12px #7fc8ff33}
@@ -4268,7 +4270,9 @@ async function api(metodo,ruta,cuerpo){
   if(!r.ok)throw new Error(j.error||'No se pudo conectar con el servidor');return j}
 function guardarYo(){try{localStorage.setItem('billar_cuenta_yo',JSON.stringify(CUENTA.yo))}catch(_){}}
 function cerrarCuentaLocal(){CUENTA.pase=null;CUENTA.yo=null;try{localStorage.removeItem('billar_pase');localStorage.removeItem('billar_cuenta_yo')}catch(_){}}
-const precioDe=obj=>PRECIOS[obj]?PRECIOS[obj].precio:0;
+const precioDe=obj=>PRECIOS[obj]?PRECIOS[obj].precio||0:0;
+// 13 dic 2026: casi todo se compra con dinero (Google Play, en la app de Android); solo Amistad y Quisqueya con monedas
+const usdDe=obj=>PRECIOS[obj]?PRECIOS[obj].usd||0:0,usdTxt=c=>'US$'+(c%100?(c/100).toFixed(2):c/100);
 // ¿es tuyo? gratis para todos, de tu corona, o comprado con tu cuenta
 function esDueno(){try{return !!(CUENTA.yo&&CUENTA.yo.dueno)}catch(_){return false}}   // cuenta del dueño (10 dic 2026): todo abierto, lo dice el servidor
 function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
@@ -4276,7 +4280,7 @@ function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'|
   const vz=CUENTA.yo&&CUENTA.yo.vence&&CUENTA.yo.vence[obj];if(vz&&vz<Date.now())return false;   // premio por tiempo vencido
   return !!(CUENTA.yo&&CUENTA.yo.cosas.includes(obj))}
 function quedan(obj){if(esDueno())return '';const vz=CUENTA.yo&&CUENTA.yo.vence&&CUENTA.yo.vence[obj];if(!vz)return '';const d=Math.ceil((vz-Date.now())/864e5);return d<=0?'':d===1?'Premio · te queda 1 día':'Premio · te quedan '+d+' días'}
-const etiTienda=obj=>quedan(obj)||(esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:'Precio cargando…');
+const etiTienda=obj=>quedan(obj)||(esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:usdDe(obj)?`<b class="usd">${usdTxt(usdDe(obj))}</b>`:'Precio cargando…');
 // lo que te toca: pasa los datos del servidor al juego
 function aplicarCuenta(yo){CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;saveStats();
   NAME=yo.nombre||NAME;try{localStorage.setItem('billar_nombre',NAME)}catch(_){}
@@ -4421,22 +4425,51 @@ $('ivent').onclick=()=>{$('pinv').hidden=true;abrirEntrar()};
   let h=null;try{h=localStorage.getItem('billar_disp');if(!h){h=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('billar_disp',h)}}catch(_){return}
   setTimeout(()=>{if(CUENTA.yo&&String(CUENTA.yo.codigo)===r)return;api('POST','/api/invitacion',{codigo:Number(r),huella:h}).then(x=>{if(x.ok||x.motivo==='ya contado'||x.motivo==='es tu propio enlace')try{localStorage.setItem('billar_ref_ok','1')}catch(_){}}).catch(()=>{})},2500)})();
 function abrirEntrar(){const o=$('pentrar');o.hidden=false;$('pentmsg').textContent='';
-  if(enAppNativa){$('pentmsg').textContent='En la app de Android, entrar con Google llega en la próxima versión. Mientras tanto entra desde la página del juego en el navegador.';return}
+  if(enAppNativa){const SL=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SocialLogin;
+    if(!SL){$('pentmsg').textContent='Actualiza la app desde Google Play para entrar con Google.';return}
+    $('gbtn').innerHTML='<button class="gnat" id="gnat"><b>G</b> Continuar con Google</button>';   // 13 dic 2026: entrar con Google dentro de la app (Credential Manager)
+    $('gnat').onclick=async()=>{$('pentmsg').textContent='Abriendo Google…';
+      try{const c=await api('GET','/api/config');await SL.initialize({google:{webClientId:c.googleClientId,mode:'online'}});
+        const r=await SL.login({provider:'google',options:{filterByAuthorizedAccounts:false}}),t=r&&r.result&&r.result.idToken;if(!t)throw new Error('Google no devolvió la cuenta');entrarConGoogle(t)}
+      catch(e){const m=String(e&&e.message||e);$('pentmsg').textContent=/cancel/i.test(m)?'':'No se pudo entrar con Google. Intenta otra vez.'}};return}
   cargarGoogle().then(()=>{$('gbtn').innerHTML='';google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'es',width:280})}).catch(e=>{$('pentmsg').textContent=e.message})}
 const enAppNativa=!!(window.Capacitor&&(typeof window.Capacitor.isNativePlatform!=='function'||window.Capacitor.isNativePlatform()));
 // comprar (con ventanita para confirmar)
-function comprar(obj,despues){if(!CUENTA.yo){abrirEntrar();return}const p=precioDe(obj),it=PRECIOS[obj];if(!p){toast('Eso no está a la venta');return}
-  const o=$('pcompra');$('pcnom').textContent=(it.tipo==='mesa'?'Mesa ':it.tipo==='taco'?'Taco ':'Marco ')+it.n;$('pcpre').textContent=fmtM(p);$('pctiene').textContent=fmtM(STATS.monedas);
+function comprar(obj,despues){if(!CUENTA.yo){abrirEntrar();return}if(usdDe(obj))return comprarPlay(obj,despues);const p=precioDe(obj),it=PRECIOS[obj];if(!p){toast('Eso no está a la venta');return}
+  const o=$('pcompra');o.classList.remove('dinero');$('pctiene').parentNode.hidden=false;$('pcok').hidden=false;$('pcnom').textContent=(it.tipo==='mesa'?'Mesa ':it.tipo==='taco'?'Taco ':'Marco ')+it.n;$('pcpre').textContent=fmtM(p);$('pctiene').textContent=fmtM(STATS.monedas);
   const alc=STATS.monedas>=p;$('pcok').disabled=!alc;$('pcfalta').textContent=alc?'Te quedan '+fmtM(STATS.monedas-p)+' monedas':'Te faltan '+fmtM(p-STATS.monedas)+' monedas. Gánalas jugando.';o.hidden=false;
   $('pcok').onclick=async()=>{$('pcok').disabled=true;$('pcok').textContent='Comprando…';
     try{const r=await api('POST','/api/comprar',{objeto:obj});CUENTA.yo.cosas.push(obj);CUENTA.yo.monedas=r.monedas;STATS.monedas=r.monedas;saveStats();guardarYo();drawHome();
       o.hidden=true;try{audio();sMonedaFin()}catch(_){}toast('¡Es tuyo! '+it.n);if(despues)despues()}
     catch(e){$('pcfalta').textContent=e.message}finally{$('pcok').textContent='Comprar';$('pcok').disabled=!(STATS.monedas>=p)}}}
+// 13 dic 2026: compra con dinero (Google Play). Solo en la app de Android; el servidor revisa el pago con Google y entrega.
+const PLAY=()=>enAppNativa&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativePurchases;
+function comprarPlay(obj,despues){const it=PRECIOS[obj],o=$('pcompra');
+  $('pcnom').textContent=(it.tipo==='mesa'?'Mesa ':it.tipo==='taco'?'Taco ':'Marco ')+it.n;$('pcpre').textContent=usdTxt(it.usd);o.classList.add('dinero');
+  $('pctiene').parentNode.hidden=true;$('pcok').disabled=false;$('pcok').textContent='Comprar';
+  if(!PLAY()){$('pcfalta').textContent='Por ahora se compra en la app de Android de Billar RD (Google Play). En el iPhone y en la página llega pronto.';$('pcok').hidden=true;o.hidden=false;return}
+  $('pcok').hidden=false;$('pcfalta').textContent='Pagas con Google Play. Es tuyo para siempre y queda en tu cuenta.';o.hidden=false;
+  $('pcok').onclick=async()=>{$('pcok').disabled=true;$('pcok').textContent='Abriendo Google Play…';
+    try{const t=await PLAY().purchaseProduct({productIdentifier:it.play,productType:'inapp',quantity:1,autoAcknowledgePurchases:false});
+      if(!t||!t.purchaseToken)throw new Error('No se completó la compra');
+      if(String(t.purchaseState).toUpperCase()==='PENDING'||t.purchaseState===2){$('pcfalta').textContent='Tu pago está pendiente. Cuando Google lo apruebe, te llega solo.';return}
+      $('pcok').textContent='Entregando…';await canjearPlay(it.play,t.purchaseToken);
+      o.hidden=true;try{audio();sMonedaFin()}catch(_){}toast('¡Es tuyo! '+it.n);if(despues)despues()}
+    catch(e){const m=String(e&&e.message||e);$('pcfalta').textContent=/cancel/i.test(m)?'Compra cancelada.':m}
+    finally{$('pcok').disabled=false;$('pcok').textContent='Comprar'}}}
+async function canjearPlay(producto,recibo){const r=await api('POST','/api/play/canjear',{producto,recibo});
+  if(!CUENTA.yo.cosas.includes(r.objeto))CUENTA.yo.cosas.push(r.objeto);guardarYo();drawHome&&drawHome();return r}
+// al abrir la app: si alguna compra se pagó pero no llegó (se cerró la app, sin internet…), se entrega ahora
+function playPendientes(){const P=PLAY();if(!P||!CUENTA.yo)return;
+  P.getPurchases({productType:'inapp'}).then(r=>{for(const t of(r&&r.purchases)||[]){if(!t.purchaseToken||t.isAcknowledged)continue;
+    if(String(t.purchaseState).toUpperCase()==='PENDING')continue;
+    canjearPlay(t.productIdentifier,t.purchaseToken).then(x=>{if(!x.ya){const n=PRECIOS[x.objeto];toast('¡Llegó tu compra! '+(n?n.n:''))}}).catch(()=>{})}}).catch(()=>{})}
+setTimeout(playPendientes,4000);
 // botón de la vista previa: Usar / Comprar / Entrar
 function pvBoton(tipo,k,enUso){const obj=tipo+':'+k,b=$('pvuse');b.disabled=false;b.dataset.accion='usar';
   if(enUso){b.textContent=tipo==='mesa'?'Ya la estás usando':'Ya lo estás usando';b.disabled=true;return}
   if(!esMio(obj)){if(!CUENTA.yo){b.textContent='Entra con Google para comprar';b.dataset.accion='entrar';return}
-    const p=precioDe(obj);b.textContent=p?'Comprar por '+fmtM(p)+' monedas':'No está a la venta';b.dataset.accion=p?'comprar':'';b.disabled=!p;return}
+    const p=precioDe(obj),u=usdDe(obj);b.textContent=p?'Comprar por '+fmtM(p)+' monedas':u?'Comprar por '+usdTxt(u):'No está a la venta';b.dataset.accion=p||u?'comprar':'';b.disabled=!p&&!u;return}
   b.textContent=tipo==='mesa'?'Usar esta mesa':'Usar este taco'}
 // ventanas: entrar y comprar
 document.body.insertAdjacentHTML('beforeend',`<div id="pentrar" class="pcta" hidden><div class="card"><span class="pdk">BIENVENIDO A</span><h2>BILLAR <span style="color:#ff5a5a">RD</span></h2>

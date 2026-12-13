@@ -26,6 +26,9 @@ services:
       DATABASE_URL: postgres://billar:${CLAVE_DB}@basedatos:5432/billar
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       DUENOS: ${DUENOS:-}
+      PLAY_CUENTA: /secreto/play.json   # 13 dic 2026: cuenta de servicio de Google Play (solo en el servidor, en /opt/billar/secreto)
+    volumes:
+      - /opt/billar/secreto:/secreto:ro
     depends_on: [ basedatos ]
     mem_limit: 512m
     cpus: "0.5"

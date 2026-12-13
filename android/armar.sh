@@ -63,4 +63,19 @@ public class MainActivity extends BridgeActivity {
 }
 JAVA
 echo "--- MainActivity:"; cat "$MA"
+# Número de versión: cada armada sube uno (Google Play no acepta dos veces el mismo número)
+V=${VERSION:-1}
+sed -i "s/versionCode [0-9]*/versionCode $V/; s/versionName \"[^\"]*\"/versionName \"1.$V\"/" android/app/build.gradle
+grep -n "versionCode\|versionName" android/app/build.gradle
 cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+# 13 dic 2026: paquete para Google Play (.aab), firmado con la llave de subida. La llave NO está en GitHub:
+# llega por los secretos del repositorio (LLAVE_APP en base64 y CLAVE_LLAVE). Sin ellos, solo se arma el APK de prueba.
+if [ -n "$LLAVE_APP" ] && [ -n "$CLAVE_LLAVE" ]; then
+  ./gradlew bundleRelease --no-daemon
+  echo "$LLAVE_APP" | base64 -d > /tmp/subida.jks
+  AAB=app/build/outputs/bundle/release/app-release.aab
+  jarsigner -keystore /tmp/subida.jks -storepass "$CLAVE_LLAVE" -keypass "$CLAVE_LLAVE" -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" subida
+  jarsigner -verify "$AAB" | tail -1
+  cp "$AAB" /tmp/BillarRD-tienda.aab && rm -f /tmp/subida.jks
+  echo "Paquete para Google Play listo (versión $V)"
+fi

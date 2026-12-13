@@ -5,7 +5,7 @@ const http = require('http');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const { Pool } = require('pg');
-const { CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, META_INV, PREMIOS_INV } = require('./catalogo');
+const { CATALOGO, DE_PLAY, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, META_INV, PREMIOS_INV } = require('./catalogo');
 
 const PUERTO = process.env.PUERTO || 3000;
 const GOOGLE_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
@@ -49,6 +49,13 @@ async function prepararDB() {
         precio int not null,
         comprado timestamptz not null default now(),
         primary key (jugador, objeto))`);
+      await db.query(`create table if not exists pagos_play(   -- 13 dic 2026: compras con dinero en Google Play (cada recibo se usa una sola vez)
+        recibo text primary key,          -- purchaseToken de Google
+        jugador bigint references jugadores(id) on delete set null,
+        producto text not null,           -- mesa_21
+        orden text,                       -- GPA.xxxx
+        centavos int,
+        fecha timestamptz not null default now())`);
       await db.query(`create table if not exists movimientos(
         id bigserial primary key,
         jugador bigint not null references jugadores(id) on delete cascade,
@@ -138,6 +145,38 @@ async function verificarGoogle(cred) {
   if (!['accounts.google.com', 'https://accounts.google.com'].includes(dat.iss)) throw new Error('el pase no es de Google');
   if (dat.exp * 1000 < Date.now()) throw new Error('el pase ya venció');
   return dat;   // sub, name, picture, email
+}
+
+/* ---------- Google Play: revisar compras con la cuenta de servicio (13 dic 2026) ----------
+   El archivo de la cuenta de servicio (JSON de Google Cloud) vive SOLO en el servidor, nunca en GitHub:
+   PLAY_CUENTA=/app/secreto/play.json en el .env. Sin él, las compras con dinero dicen que todavía no están activas. */
+const PLAY_APP = process.env.PLAY_APP || 'com.billarrd.app';
+let playTok = { t: null, hasta: 0 };
+async function playToken() {
+  if (playTok.t && Date.now() < playTok.hasta) return playTok.t;
+  let cta;
+  try { cta = JSON.parse(require('fs').readFileSync(process.env.PLAY_CUENTA || '', 'utf8')); }
+  catch (_) { throw Object.assign(new Error('Las compras con dinero todavía no están activas'), { codigo: 503 }); }
+  const ahora = Math.floor(Date.now() / 1000), u = x => Buffer.from(JSON.stringify(x)).toString('base64url');
+  const cuerpo = u({ alg: 'RS256', typ: 'JWT' }) + '.' + u({ iss: cta.client_email, scope: 'https://www.googleapis.com/auth/androidpublisher', aud: 'https://oauth2.googleapis.com/token', iat: ahora, exp: ahora + 3600 });
+  const firma = crypto.sign('RSA-SHA256', Buffer.from(cuerpo), cta.private_key).toString('base64url');
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') + '&assertion=' + cuerpo + '.' + firma });
+  const d = await r.json();
+  if (!d.access_token) throw Object.assign(new Error('Google no dejó revisar la compra'), { codigo: 502 });
+  playTok = { t: d.access_token, hasta: Date.now() + (d.expires_in - 120) * 1000 };
+  return playTok.t;
+}
+const playUrl = (producto, recibo) => `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PLAY_APP}/purchases/products/${encodeURIComponent(producto)}/tokens/${encodeURIComponent(recibo)}`;
+async function playCompra(producto, recibo) {
+  const r = await fetch(playUrl(producto, recibo), { headers: { authorization: 'Bearer ' + await playToken() } });
+  if (r.status === 400 || r.status === 404 || r.status === 410) throw Object.assign(new Error('Google no reconoce esa compra'), { codigo: 400 });
+  if (!r.ok) throw Object.assign(new Error('No se pudo revisar la compra con Google'), { codigo: 502 });
+  return r.json();
+}
+async function playConfirmar(producto, recibo) {
+  const r = await fetch(playUrl(producto, recibo) + ':acknowledge', { method: 'POST', headers: { authorization: 'Bearer ' + await playToken(), 'content-type': 'application/json' }, body: '{}' });
+  if (!r.ok && r.status !== 400) throw new Error('acknowledge ' + r.status);
 }
 
 /* ---------- código de 4 dígitos (1000 a 9999), distinto para cada jugador ---------- */
@@ -481,6 +520,7 @@ const RUTAS = {
     const obj = String(c.objeto || ''), item = CATALOGO[obj];
     if (!item) throw Object.assign(new Error('Eso no se vende en la tienda'), { codigo: 400 });
     if (esDueno(j)) return { monedas: Number(j.monedas), objeto: obj };   // el dueño ya lo tiene todo, sin pagar
+    if (!item.precio) throw Object.assign(new Error('Esto se compra con dinero en la app de Android'), { codigo: 400 });   // 13 dic 2026   // el dueño ya lo tiene todo, sin pagar
     const r = await enTransaccion(async cx => {
       const yo = (await cx.query('select monedas from jugadores where id=$1 for update', [j.id])).rows[0];
       // si la tenía por tiempo (premio) y se venció, se borra para poder comprarla; si todavía le queda, ya la tiene
@@ -492,6 +532,29 @@ const RUTAS = {
       return mover(cx, j.id, -item.precio, 'compra ' + obj);
     });
     return { monedas: r, objeto: obj };
+  },
+
+  // 13 dic 2026: compra con dinero en Google Play. El celular manda el recibo; el servidor le pregunta a Google si está pagado
+  // de verdad, que no se haya usado antes, entrega la cosa y le dice a Google que ya se entregó (si no, Google devuelve el dinero en 3 días).
+  'POST /api/play/canjear': async (req, c, j) => {
+    const producto = String(c.producto || ''), recibo = String(c.recibo || '');
+    const obj = DE_PLAY[producto];
+    if (!obj || !recibo || recibo.length > 600) throw Object.assign(new Error('Compra desconocida'), { codigo: 400 });
+    const usado = (await db.query('select jugador from pagos_play where recibo=$1', [recibo])).rows[0];
+    if (usado) {
+      if (Number(usado.jugador) !== Number(j.id)) throw Object.assign(new Error('Ese recibo ya se usó en otra cuenta'), { codigo: 400 });
+      return { objeto: obj, ya: true };   // ya se le había entregado (el celular volvió a preguntar)
+    }
+    const g = await playCompra(producto, recibo);
+    if (g.purchaseState !== 0) throw Object.assign(new Error(g.purchaseState === 2 ? 'El pago todavía está pendiente' : 'Ese pago no se completó'), { codigo: 400 });
+    if (g.consumptionState === 1) throw Object.assign(new Error('Ese recibo ya se usó'), { codigo: 400 });
+    await enTransaccion(async cx => {
+      const r = await cx.query('insert into pagos_play(recibo,jugador,producto,orden,centavos) values($1,$2,$3,$4,$5) on conflict do nothing', [recibo, j.id, producto, g.orderId || null, CATALOGO[obj].usd]);
+      if (!r.rowCount) throw Object.assign(new Error('Ese recibo ya se usó'), { codigo: 400 });
+      await cx.query('insert into cosas(jugador,objeto,precio) values($1,$2,0) on conflict (jugador,objeto) do update set vence=null', [j.id, obj]);
+    });
+    if (g.acknowledgementState !== 1) await playConfirmar(producto, recibo).catch(e => console.error('Play: no se pudo confirmar', producto, e.message));
+    return { objeto: obj };
   },
 
   // ponerse una mesa, un taco o un marco (gratis, comprado o de corona)
