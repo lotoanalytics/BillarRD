@@ -350,6 +350,18 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .cmine{position:relative}.cmine.confondo{background:linear-gradient(180deg,#0006,#0003 40%,#000a),var(--fondo) center/cover no-repeat}
 .cmine.confondo h4,.cmine.confondo p{text-shadow:0 2px 6px #000,0 0 14px #000}
 .cbots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:4px}.cbots .cedit{margin:0}
+.cmenub{position:absolute;top:8px;left:8px;z-index:4;margin:0;width:auto;min-height:0;padding:4px 11px;border-radius:999px;border:1px solid #c06bff88;background:#000b;color:#f0d9ff;font:800 12px system-ui;cursor:pointer;box-shadow:0 2px 10px #0008}
+.cmenu{position:absolute;top:40px;left:8px;z-index:5;display:flex;flex-direction:column;gap:2px;width:210px;padding:6px;border-radius:14px;border:1px solid #c06bff99;background:linear-gradient(180deg,#2a1450f2,#140a2cf2);box-shadow:0 10px 30px #000c;text-align:left;animation:cmenuIn .14s ease-out}
+.cmenu[hidden]{display:none}
+@keyframes cmenuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.cmenu button{display:block;width:100%;margin:0;min-height:0;padding:9px 12px;border:0;border-radius:9px;background:none;color:#f0d9ff;font:800 13px system-ui;text-align:left;cursor:pointer}
+.cmenu button:active,.cmenu button:hover{background:#ffffff14}
+.cmenu hr{width:100%;margin:3px 0;border:0;border-top:1px solid #ffffff22}
+.cmenu .cmsalir{color:#ffb3c0}
+.cmenu .cconf,.cbtns .cconf{background:#7a1a2a!important;color:#fff!important}
+.crolm{position:absolute;left:10px;bottom:9px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:4px 8px 5px;border-radius:10px;background:#000a}
+.crolm small{color:#b9c8e2;font:800 9px system-ui;letter-spacing:.08em;text-transform:uppercase}
+.crolm .crol{margin:0}
 .cmed{position:absolute;top:8px;right:8px;z-index:3;margin:0;width:auto;min-height:0;padding:3px 9px;border-radius:999px;border:1px solid #ffffff33;background:#000a;color:#ffe9a8;font:800 11px system-ui;cursor:pointer}
 .crol{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font:900 10px system-ui;vertical-align:middle;background:#ffffff1a;color:#cfe0ff}
 .crol.lider{background:linear-gradient(90deg,#ffd23f,#e09a00);color:#2a1800}.crol.admin{background:#7c4dff55;color:#e9dcff;border:1px solid #a98bff88}
@@ -3708,7 +3720,8 @@ function avisoClan(d){
   else if(d.t==='clan-sacado'){toast('Te sacaron de '+d.clan)}
   refrescarMiClan()}
 function vistaClan(c,mbs,acc){const L=$('clist'),fondo=fondoDe(c);
-  L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${clanEscHTML(c,'cesc-m')}<h4>${esc(c.n)}</h4><p>${mbs.length} ${mbs.length===1?'miembro':'miembros'} · ${fmtM(c.copas||0)} copas${c.prov?' · '+esc(c.prov):''}${c.lema?' · «'+esc(c.lema)+'»':''}</p>${acc}</div>
+  const yoM=mbs.find(m=>m.id==='yo');
+  L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${yoM?`<span class="crolm"><small>Tu lugar</small><span class="crol ${yoM.rol}">${ROL_TXT[yoM.rol]}</span></span>`:''}${clanEscHTML(c,'cesc-m')}<h4>${esc(c.n)}</h4><p>${mbs.length} ${mbs.length===1?'miembro':'miembros'} · ${fmtM(c.copas||0)} copas${c.prov?' · '+esc(c.prov):''}${c.lema?' · «'+esc(c.lema)+'»':''}</p>${acc}</div>
     <p class="fsub">JUGADORES DEL CLAN (${mbs.length})</p>${mbs.map(m=>filaClan(m)).join('')}`;L.scrollTop=0}
 function verClan(id){const L=$('clist');L.dataset.v='v';L.dataset.id=id;if($('cq'))$('cq').hidden=true;
   const volver=e=>{if(e.target.closest('#cvolver')){clanesView(CLAN_ULT.tab,CLAN_ULT.q);return true}const x=e.target.closest('[data-j]');if(x){const j=jugPorId(x.dataset.j);if(j)verPerfil(j,()=>verClan(id));return true}};
@@ -3744,18 +3757,26 @@ function miClanView(){const L=$('clist');
   const fondo=fondoDe(CLAN);
   const bots=m=>{if(m.id==='yo')return '';let h='';
     if(lider)h+=`<button class="cadm" data-adm="${m.id}" data-es="${m.rol==='admin'?1:''}">${m.rol==='admin'?'Quitar admin':'⭐ Hacer admin'}</button>`;
-    if(srv&&(lider||(rol==='admin'&&m.rol==='miembro')))h+=`<button class="crech" data-sacar="${m.id}" title="Sacar del clan">Sacar</button>`;return h};
-  L.innerHTML=`<div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${lider?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}${lider?`<div class="cbots"><button class="cedit" id="cedit">✏️ Cambiar escudo</button><button class="cedit" id="cfondo">🖼️ ${fondo?'Cambiar fondo':'Poner fondo'}</button>${fondo?'<button class="cedit" id="cfquita">✕ Quitar fondo</button>':''}</div>`:''}<h4>${esc(CLAN.n)}</h4><p>${mbs.length} ${mbs.length===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''} · tú: ${ROL_TXT[rol]}</p></div>
+    if(lider||(srv&&rol==='admin'&&m.rol==='miembro'))h+=`<button class="crech" data-sacar="${m.id}" title="Expulsar del clan">Expulsar</button>`;return h};
+  L.innerHTML=`<div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>
+      <button class="cmenub" id="cmenub">⚙️ Opciones</button>
+      <div class="cmenu" id="cmenu" hidden>${lider?`<button id="cedit">✏️ Cambiar escudo</button><button id="cfondo">🖼️ ${fondo?'Cambiar fondo':'Poner fondo'}</button>${fondo?'<button id="cfquita">✕ Quitar fondo</button>':''}<hr>`:''}<button id="cleave" class="cmsalir">🚪 Abandonar el clan</button></div>
+      ${lider?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}<h4>${esc(CLAN.n)}</h4><p>${mbs.length} ${mbs.length===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p>
+      <span class="crolm"><small>Tu lugar</small><span class="crol ${rol}">${ROL_TXT[rol]}</span></span></div>
     ${sols.length?`<p class="fsub csolt">📩 SOLICITUDES PARA ENTRAR (${sols.length})</p>`+sols.map(id=>filaClan({id},`<button class="cacc" data-acc="${id}">✓ Aceptar</button><button class="crech" data-rech="${id}">✕</button>`)).join(''):''}
     <p class="fsub">MIEMBROS (${mbs.length})</p>${mbs.map(m=>filaClan(m,bots(m))).join('')}
-    <button class="cleave" id="cleave">Salir del clan</button>${srv?'':'<p class="cnota">Este clan está solo en este celular. Entra con Google para que todos lo vean.</p>'}`;
+    ${srv?'':'<p class="cnota">Este clan está solo en este celular. Entra con Google para que todos lo vean.</p>'}`;
   const nom=id=>{const j=jugPorId(id);return j?j.n:''},num=id=>+String(id).slice(1);
-  L.onclick=async e=>{const B=e.target.closest('button');
+  const confirmar=(b,txt)=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.dataset.txt=b.textContent;b.textContent=txt;b.classList.add('cconf');sUI('error');
+    setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=b.dataset.txt;b.classList.remove('cconf')}},3500);return false};
+  L.onclick=async e=>{const B=e.target.closest('button'),M=$('cmenu');
+    if(e.target.closest('#cmenub')){M.hidden=!M.hidden;sUI(M.hidden?'cerrar':'abrir');return}
+    if(M&&!M.hidden&&!e.target.closest('#cmenu'))M.hidden=true;
     if(e.target.closest('#cedit')){abrirCrearClan(true);return}
     if(e.target.closest('#cfondo')){elegirFondoClan(()=>clanesView('m'));return}
     if(e.target.closest('#cfquita')){if(srv){if(await clanApi('/api/clan/fondo',{img:''}))toast('Quitaste el fondo')}else{try{localStorage.removeItem('billar_clan_fondo')}catch(_){}toast('Quitaste el fondo')}clanesView('m');return}
     if(e.target.closest('#cmed')){copiarTexto(MEDIDAS_FONDO_CLAN);toast('Medidas copiadas: 2400 × 720');return}
-    if(e.target.closest('#cleave')){const n=CLAN.n;if(srv){B.disabled=true;const r=await clanApi('/api/clan/salir',{});if(!r)return;toast('Saliste de '+n+(r.nuevoLider?' · ahora el líder es '+r.nuevoLider:''))}else toast('Saliste de '+n);CLAN=null;saveClan();clanesView('m');return}
+    if(e.target.closest('#cleave')){if(!confirmar(B,'¿Seguro? Toca otra vez'))return;const n=CLAN.n;if(srv){B.disabled=true;const r=await clanApi('/api/clan/salir',{});if(!r)return;toast('Saliste de '+n+(r.nuevoLider?' · ahora el líder es '+r.nuevoLider:''))}else toast('Saliste de '+n);CLAN=null;saveClan();clanesView('m');return}
     const ac=e.target.closest('[data-acc]');if(ac){const id=ac.dataset.acc,n=nom(id);
       if(srv){B.disabled=true;if(await clanApi('/api/clan/responder',{jugador:num(id),acepta:true})){sUI('usar');toast('Aceptaste a '+n+' en tu clan')}clanesView('m');return}
       CLAN.sols=CLAN.sols.filter(x=>x!==id);if(!CLAN.miembros.includes(id))CLAN.miembros.push(id);CLAN.m=1+CLAN.miembros.length;saveClan();sUI('usar');toast('Aceptaste a '+n+' en tu clan');clanesView('m');return}
@@ -3765,7 +3786,9 @@ function miClanView(){const L=$('clist');
     const ad=e.target.closest('[data-adm]');if(ad){const id=ad.dataset.adm,n=nom(id),es=!!ad.dataset.es;
       if(srv){B.disabled=true;if(await clanApi('/api/clan/rol',{jugador:num(id),admin:!es}))toast(es?n+' ya no es administrador':'⭐ '+n+' ahora es administrador: puede aceptar solicitudes');clanesView('m');return}
       CLAN.admins=es?CLAN.admins.filter(x=>x!==id):[...CLAN.admins,id];saveClan();toast(es?n+' ya no es administrador':'⭐ '+n+' ahora es administrador: puede aceptar solicitudes');clanesView('m');return}
-    const sa=e.target.closest('[data-sacar]');if(sa){const id=sa.dataset.sacar,n=nom(id);B.disabled=true;if(await clanApi('/api/clan/sacar',{jugador:num(id)}))toast('Sacaste a '+n+' del clan');clanesView('m');return}
+    const sa=e.target.closest('[data-sacar]');if(sa){const id=sa.dataset.sacar,n=nom(id);if(!confirmar(sa,'¿Expulsar?'))return;
+      if(srv){B.disabled=true;if(await clanApi('/api/clan/sacar',{jugador:num(id)}))toast('Expulsaste a '+n+' del clan');clanesView('m');return}
+      CLAN.miembros=CLAN.miembros.filter(x=>x!==id);CLAN.admins=CLAN.admins.filter(x=>x!==id);CLAN.m=1+CLAN.miembros.length;saveClan();toast('Expulsaste a '+n+' del clan');clanesView('m');return}
     const x=e.target.closest('[data-j]');if(x){const j=jugPorId(x.dataset.j);if(j)verPerfil(j,()=>clanesView('m'))}}}
 function clanesView(tab,q){const L=$('clist');q=(q||'').trim().toLowerCase();if(tab==='v')return verClan(q);L.dataset.v=tab;delete L.dataset.id;
   if(tab==='m')return miClanView();
