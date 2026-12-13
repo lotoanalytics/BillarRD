@@ -228,6 +228,26 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .bar{height:10px;border-radius:6px;background:#132746;border:1px solid #2a4a7a;margin:7px 0 10px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f7bff,#6fe0ff);box-shadow:0 0 10px #6fe0ff}
 .mb2{display:flex;gap:8px}
+/* Retar al Guardián (13 dic 2026) */
+.mb2 button.mguard{background:linear-gradient(135deg,#0d3a6e,#18124a);border-color:#7fc8ff;color:#d8f1ff;box-shadow:0 0 14px #4aa3ff66,inset 0 0 12px #7fc8ff33}
+.mb2 button.mguard.lock{background:#101a30;border-color:#2d4a7a;color:#7f93b5;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
+.mb2 button.mguard.lock small{font-size:11px;font-weight:700;color:#6f86ad}
+#pguard{z-index:30;background:radial-gradient(ellipse at 30% 60%,#1a3a7a 0,#070b18 60%,#03050c 100%)}
+.pgw{display:flex;align-items:center;gap:min(4vw,40px);width:min(980px,96vw);height:min(92vh,560px)}
+.pgav{flex:0 0 auto;height:100%;aspect-ratio:3/4;max-width:46vw;position:relative;display:flex;align-items:flex-end;justify-content:center;animation:pgsube .5s cubic-bezier(.2,1.2,.4,1)}
+.pgav img.pgfoto{height:100%;width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 26px #4aa3ffaa) drop-shadow(0 14px 18px #000)}
+.pgav .pgsil{position:absolute;inset:6% 8% 4%;border-radius:46% 46% 12% 12%/34% 34% 10% 10%;background:radial-gradient(circle at 50% 30%,#1d4a8a,#0a1730 62%);box-shadow:0 0 40px #4aa3ff88,inset 0 0 40px #7fc8ff44;border:2px solid #7fc8ff99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.pgav .pgsil img{width:44%;filter:drop-shadow(0 0 14px #7fc8ff)}.pgav .pgsil b{font-size:min(16vh,120px);line-height:1;filter:drop-shadow(0 0 18px #7fc8ff)}
+.pgav .pgsil i{font-style:normal;font:900 12px system-ui;letter-spacing:3px;color:#9fd8ff}
+@keyframes pgsube{from{transform:translateY(40px) scale(.92);opacity:0}}
+.pgtx{flex:1;min-width:0;color:#e6f1ff}
+.pgk{font:900 11px system-ui;letter-spacing:3px;color:#7fc8ff}
+#pgn{margin:6px 0 4px;font:900 clamp(22px,4.6vw,42px)/1.02 system-ui;letter-spacing:1px;background:linear-gradient(180deg,#fff,#9fd8ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px #4aa3ff55}
+#pgdesc{margin:0 0 10px;color:#bcd3f5;font-weight:700;font-size:14px;line-height:1.35}
+.pgchs{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.pgchs span{padding:7px 12px;background:#0d1d3acc;border-left:3px solid #7fc8ff;font:800 13px system-ui;color:#d8ecff}
+.pgbt{display:flex;gap:10px}.pgbt button{min-height:48px;border:0;font:900 15px system-ui;cursor:pointer;padding:0 18px}
+.pgno{background:#162a4c;color:#bcd3f5;border-radius:12px}.pgsi{flex:1;border-radius:12px;background:linear-gradient(180deg,#ffd84a,#f2a705);color:#1a1100;box-shadow:0 6px 20px #f2a70566}
+@media (max-height:400px){.pgchs{gap:4px;margin-bottom:10px}.pgchs span{padding:5px 10px;font-size:12px}#pgdesc{font-size:12.5px;margin-bottom:6px}.pgbt button{min-height:42px}}
 .mb2 button{flex:1;font:inherit;font-weight:900;font-size:14px;min-height:46px;border-radius:12px;color:#fff;background:#14284a;border:1px solid #3a5f99}
 .mb2 button.g{background:linear-gradient(#3a2a08,#1f1604);border-color:#ffd23f;color:#ffd23f;box-shadow:0 0 12px #ffd23f55}
 #reyes{position:absolute;left:8px;top:8px;z-index:2;font:inherit;font-weight:900;font-size:13px;color:#ffd23f;background:#0b1830d0;border:1px solid #ffd23f88;border-radius:12px;min-height:40px;padding:0 10px;display:flex;align-items:center;gap:6px}
@@ -1120,6 +1140,8 @@ body.prevon.prevtaco #pbar{visibility:visible}
 #prev .pvb button.g{background:#ffd23f;color:#1a1400;border-color:#ffd23f}
 body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.prevon #hint,body.prevon #msg{visibility:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Mapa de Reyes en pantallas bajitas (13 dic 2026): que quepan la tarjeta y los 3 botones */
+@media (orientation:landscape) and (max-height:430px){#mapa .mf{gap:5px;padding-top:7px;padding-bottom:6px}.mb2{gap:5px}.mb2 button{min-height:34px;font-size:13.5px}.mb2 button.mguard.lock small{font-size:10px}#lcard.lcard{padding:5px 10px;margin-bottom:2px}#lcard .lprueba{margin-top:3px;padding:2px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mb2 button.mguard.lock{flex-direction:row;gap:6px}.mb2 button.mguard.lock small{display:none}#lcard .lescu{width:32px!important;height:32px!important;margin-bottom:0}#lcard b{font-size:16px}#lcard .est{font-size:13px}#lcard small{font-size:11px;margin-top:1px}#lcard .lb{margin-top:3px}}
 </style>
 </head>
 <body>
@@ -1244,6 +1266,10 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div class="vsfila"><div class="vsj" id="vsa"></div><div class="vsvs">VS</div><div class="vsj der" id="vsb"></div></div><div class="vsap" id="vsap"></div></div>
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o subir en el Mapa de Reyes.</p><button id="soonok">Entendido</button></div></div>
 
+<div id="pguard" class="pcta" hidden><div class="pgw"><div class="pgav" id="pgav"></div>
+  <div class="pgtx"><span class="pgk">MAPA DE REYES · DIAMANTE ★★★</span><h2 id="pgn">GUARDIÁN</h2><p id="pgdesc"></p>
+    <div class="pgchs"><span>👑 Gánale una partida y tomas una corona</span><span>🛡️ Si pierdes, no pierdes puntos</span><span>🔁 Puedes retarlo las veces que quieras</span></div>
+    <div class="pgbt"><button id="pgno" class="pgno">Ahora no</button><button id="pgsi" class="pgsi">⚔️ Confirmar</button></div></div></div></div>
 <div id="pabandona" class="pcta" hidden><div class="card pabc"><div class="pabic"><span>🚪</span></div><span class="pdk">ABANDONAR LA PARTIDA</span><h2>¿Seguro que quieres abandonar?</h2>
   <div class="pabchs" id="pabtx"></div>
   <div class="pabbt"><button id="pabno" class="pabno">▶ Seguir jugando</button><button id="pabsi" class="pabsi">🚪 Abandonar</button></div></div></div>
@@ -1259,7 +1285,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
   <div id="tview" hidden></div>
   <div class="mf"><div class="ml"><span>RECLAMA TU PROVINCIA</span><span id="mprog">0/32</span></div><div class="bar"><i id="mbar"></i></div>
     <div class="lcard" id="lcard"></div>
-    <div class="mb2"><button class="g" id="mchal">Buscar partida</button><button id="mrank">Clasificación</button><button id="mfoto">Tu foto</button><input type="file" id="fin" accept="image/*" hidden></div></div>
+    <div class="mb2"><button class="g" id="mchal">Buscar partida</button><button id="mguard" class="mguard" hidden>⚔️ Retar al Guardián</button><button id="mrank">Clasificación</button><button id="mfoto">Tu foto</button><input type="file" id="fin" accept="image/*" hidden></div></div>
 </div>
 <svg width="0" height="0" style="position:absolute"><defs>
   <g id="crown"><path d="M-18,8 L-20,-9 L-9,1 L0,-13 L9,1 L20,-9 L18,8 Z"/><rect x="-18" y="8" width="36" height="5" rx="1.5"/></g>
@@ -3153,7 +3179,7 @@ function verDivisiones(){let o=$('pdiv');if(!o){o=document.createElement('div');
   h+=reyes.map(([k,n,s2],i)=>{const hasta=[1,3,8,16,32][i],yo2=soyRey()&&r>=k&&r<=hasta;return `<div class="drow${yo2?' me':''}" style="--dc:#ffd23f"><img alt="" src="${CROWN[FRAME_OF[tIdx(k)]]}"><div><b>${n}</b><em>${s2||'Corona, marco, mesa y taco de su nivel'}</em></div>${aqui(yo2)}</div>`}).join('');
   h+=`<div class="dnote">Estrellas de Rey: ★ 100 · ★★ 200 · ★★★ 300 · ★★★★ 400 · ★★★★★ 500 puntos</div>`;
   h+=`<div class="dsec">RETADOR</div><div class="drow${soyRetador()?' me':''}" style="--dc:#ff7a59"><img alt="" src="${ESCUDO_RET}"><div><b>Retador</b><em>+10 si gana, −15 si pierde. Si pasa en puntos al Rey XXXII, entra a las coronas y ese Rey baja a Retador.</em></div>${aqui(soyRetador())}</div>`;
-  h+=`<div class="dsec">GUARDIÁN DE TU PROVINCIA</div><div class="drow" style="--dc:#7fc8ff"><span class="dsh">🛡️</span><div><b>Partida contra el Guardián</b><em>Desde Diamante ★★★ con 100 puntos: gánale una partida y tomas la próxima corona libre (si las 32 están ocupadas, quedas de Retador). Después ya no juegas contra el Guardián.</em></div></div>`;
+  h+=`<div class="dsec">GUARDIÁN DE TU PROVINCIA</div><div class="drow" style="--dc:#7fc8ff"><span class="dsh">🛡️</span><div><b>Partida contra el Guardián</b><em>Desde Diamante ★★★ con 100 puntos se abre «Retar al Guardián»; si pierdes no pierdes puntos y lo puedes retar otra vez. Gánale una partida y tomas la próxima corona libre (si las 32 están ocupadas, quedas de Retador). Después ya no juegas contra el Guardián.</em></div></div>`;
   h+=`<div class="dsec">LIGAS · cada una tiene 3 estrellas</div>`;
   for(let i=LIGA_ULT;i>=0;i--){const yo2=LIGA.fase==='liga'&&LIGA.l===i;h+=`<div class="drow${yo2?' me':''}" style="--dc:${LIGAS[i].c}">${ESCUDO[i]?`<img alt="" src="${ESCUDO[i]}">`:'<span class="dsh">'+LIGAS[i].n[0]+'</span>'}<div><b>${LIGAS[i].n} <span class="dst"><i>★</i><i>★★</i><i>★★★</i></span></b><em>${i===0?'Donde empieza todo el mundo. ':''}100 puntos y gana la serie de 2 de 3 para subir.</em></div>${yo2?`<span class="dyo">Tú: ${estrellas(LIGA.e)}</span>`:''}</div>`}
   h+=`<div class="dsec">CLASIFICACIÓN</div><div class="drow${LIGA.l<0&&LIGA.fase==='liga'?' me':''}" style="--dc:#9fb4d6"><span class="dsh">10</span><div><b>10 partidas para empezar</b><em>Según cuántas ganes empiezas en Bronce, Plata, Oro, Platino o Diamante.</em></div>${aqui(LIGA.l<0&&LIGA.fase==='liga')}</div></div>`;
@@ -3184,6 +3210,21 @@ $('mrank').onclick=()=>setTab($('tview').hidden?'tab':'map');
 // la tarjeta de la provincia va en el panel de los botones
 $('mapa').querySelector('.mf').prepend($('mcard'));
 $('mchal').onclick=buscarLiga;
+$('mguard').onclick=()=>{if(!guardListo()){toast('Se abre en Diamante ★★★ con '+LIGA_META+' puntos');return}retarGuardian()};
+// Ventana del Guardián: el avatar de frente con su taco y el nombre de tu provincia; «Confirmar» entra a la partida.
+// GUARDIAN_FOTO: la imagen del avatar (la manda el dueño). Mientras no esté, sale un escudo con el ícono de la provincia.
+const GUARDIAN_FOTO='';
+function vozGuardian(prov){/* aquí va la voz del Guardián cuando el dueño la escoja */}
+function retarGuardian(){if(!MYPROV){toast('Primero escoge tu provincia en el menú (Mi provincia)');return}
+  const ic=typeof ICONOS!=='undefined'&&ICONOS[MYPROV]||'';   // el ícono de la provincia (si no tiene, un escudo)
+  $('pgav').innerHTML=GUARDIAN_FOTO?`<img class="pgfoto" src="${GUARDIAN_FOTO}" alt="Guardián de ${esc(MYPROV)}">`:`<div class="pgsil">${ic?`<img src="${ic}" alt="">`:'<b>🛡️</b>'}<i>GUARDIÁN</i></div>`;
+  $('pgn').textContent='GUARDIÁN DE '+MYPROV.toUpperCase();
+  $('pgdesc').textContent='El Guardián defiende '+MYPROV+'. Para tomar una corona tienes que ganarle una partida.';
+  $('pguard').hidden=false;vozGuardian(MYPROV)}
+$('pgno').onclick=()=>{$('pguard').hidden=true};
+$('pgsi').onclick=()=>{$('pguard').hidden=true;const rival={n:'Guardián de '+MYPROV,prov:MYPROV,guard:true};
+  $('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:2,exp:true,rival,guard:true};breaker=0;G.score=[0,0];newGame();
+  setMsg('Partida contra el Guardián de '+MYPROV+'. Gánale y tomas una corona. ¡Tú rompes!')};
 function startGuardian(name){$('mapa').hidden=true;G.liga=null;G.challenge=null;G.provGame={name};breaker=0;G.score=[0,0];newGame();
   const mine=name===getProv()&&!myRank();setMsg('Partida contra el Guardián de '+name+(mine?'. ¡Gánale y te vuelves Rey de '+name+'!':'. ¡Tú rompes!'))}
 $('mclose').onclick=()=>{if(G.challenge||G.provGame||G.liga){G.challenge=null;G.provGame=null;G.liga=null;breaker=0;G.score=[0,0];newGame()}openHome()};
@@ -3236,6 +3277,7 @@ const LIGA_CAL=10,LIGA_GANA=25,LIGA_PIERDE=10,LIGA_META=100,LIGA_VUELVE=70;
 let LIGA={cal:0,calW:0,l:-1,e:1,pts:0,serie:null,fase:'liga',rp:0,racha:0};try{Object.assign(LIGA,JSON.parse(localStorage.getItem('billar_liga')||'{}'))}catch(_){}
 // se agregó la liga Oro (entre Plata y Platino): los que estaban en Platino o Diamante suben un número
 if(!LIGA.v){if(LIGA.l>=2)LIGA.l++;LIGA.v=2;try{localStorage.setItem('billar_liga',JSON.stringify(LIGA))}catch(_){}}
+if(LIGA.fase==='liga'&&LIGA.l===LIGA_ULT&&LIGA.e===3&&LIGA.serie){LIGA.serie=null;LIGA.pts=LIGA_META}   // 13 dic 2026: ya no hay «serie» del Guardián: el que la tenía queda con 100 y el botón abierto
 const saveLiga=()=>{try{localStorage.setItem('billar_liga',JSON.stringify(LIGA))}catch(_){}};
 const ligaDeCal=w=>w>=9?4:w>=7?3:w>=5?2:w>=3?1:0;  // de 10: 0-2 Bronce, 3-4 Plata, 5-6 Oro, 7-8 Platino, 9-10 Diamante
 // «1 ganada», «2 ganadas»: pone la palabra en singular o plural según el número
@@ -3243,19 +3285,25 @@ const plural=(n,uno,varios)=>n+' '+(n===1?uno:varios);
 const estrellas=n=>'★'.repeat(Math.max(1,Math.min(3,n)));  // solo 1, 2 o 3 estrellas (regla del dueño)
 const ligaNombre=()=>soyRey()?'Rey '+romano(myRank()):soyRetador()?'Retador':LIGA.l<0?'Sin clasificar':LIGAS[LIGA.l].n+' '+estrellas(LIGA.e);
 const ligaTope=()=>LIGA.l===LIGA_ULT&&LIGA.e===3;
+// 13 dic 2026: «Retar al Guardián» entre Buscar partida y Clasificación. Se abre en Diamante ★★★ con 100 puntos.
+// Con el botón abierto puedes seguir buscando partida (ganas y pierdes puntos; si bajas de 100 se cierra otra vez).
+// Contra el Guardián: si pierdes NO pierdes puntos y lo puedes retar las veces que quieras; si le ganas tomas una corona.
+const guardListo=()=>LIGA.fase==='liga'&&ligaTope()&&LIGA.pts>=LIGA_META;
+function guardBoton(){const b=$('mguard');if(!b)return;b.hidden=LIGA.fase!=='liga'||LIGA.l<0;const ok=guardListo();b.classList.toggle('lock',!ok);
+  b.innerHTML=ok?'⚔️ Retar al Guardián':'🔒 Retar al Guardián<small>Diamante ★★★ con '+LIGA_META+' puntos</small>'}
 function ligaCard(){const c=$('lcard');if(!c)return;
   if(LIGA.fase!=='liga'){const LR=listaReyes(),k=LR.length>=CORONAS?LR[LR.length-1]:null;
     if(soyRey()){c.style.setProperty('--lc','#ffd23f');const n=estRey(LIGA.rp),sig=n<5?(n+1)*100:0;
       const rk=myRank();c.innerHTML=`<img class="lescu lcor" alt="" src="${CROWN[FRAME_OF[tIdx(rk)]]}"><b>Rey ${romano(rk)}</b><span class="est">${n?'★'.repeat(n):'Rey'}</span><div class="lb"><i style="width:${sig?(LIGA.rp%100):100}%"></i></div><small>${LIGA.rp} puntos${sig?' · '+sig+' para '+'★'.repeat(n+1):' · ¡Rey de 5 estrellas!'}</small><small>${myRank()===1?'Rey de Reyes':'Quien te pase en puntos te quita el puesto'}</small>`}
     else{c.style.setProperty('--lc','#ff7a59');c.innerHTML=`<img class="lescu" alt="" src="${ESCUDO_RET}"><b>Retador</b><small>Tienes ${LIGA.rp} puntos</small><small>Rey ${romano(CORONAS)}: ${k?esc(k.n)+' con '+k.pts:'hay coronas libres'}</small><div class="lb"><i style="width:${k?Math.min(100,LIGA.rp/(k.pts+1)*100):100}%"></i></div><small>${k?'Te faltan '+Math.max(1,k.pts+1-LIGA.rp)+' para entrar a las coronas':'¡Juega y entras a las coronas!'}</small>`}
-    $('mchal').textContent='Buscar partida';return}
-  $('mchal').textContent=ligaTope()&&LIGA.serie?'Jugar contra el Guardián':'Buscar partida';
+    $('mchal').textContent='Buscar partida';$('mguard').hidden=true;return}
+  $('mchal').textContent='Buscar partida';guardBoton();
   if(LIGA.l<0){c.style.setProperty('--lc','#ffd23f');c.innerHTML=`<b>Clasificación</b><small>Juega ${LIGA_CAL} partidas para saber en qué liga empiezas</small><div class="lb"><i style="width:${LIGA.cal/LIGA_CAL*100}%"></i></div><small>${LIGA.cal} de ${LIGA_CAL} jugadas · ${plural(LIGA.calW,'ganada','ganadas')}</small>`+(!BLOQUEOS?`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`:'');if($('lprueba'))$('lprueba').onclick=()=>abrirRangoPrueba();return}
   const L=LIGAS[LIGA.l];c.style.setProperty('--lc',L.c);
   let h=(ESCUDO[LIGA.l]?`<img class="lescu" alt="" src="${ESCUDO[LIGA.l]}">`:'')+`<b>${L.n}</b><span class="est">${estrellas(LIGA.e)}</span>`;
   if(LIGA.serie){const sd=[...Array(LIGA.serie.w).fill('w'),...Array(LIGA.serie.l).fill('l')];while(sd.length<3)sd.push('');
-    h+=ligaTope()?`<small>Partida contra el Guardián de ${esc(MYPROV||'tu provincia')}: gánale una vez y tomas una corona</small>`:`<small>Serie para subir: gana 2 de 3</small><div class="sd">${sd.map(x=>`<i class="${x}"></i>`).join('')}</div>`}
-  else h+=`<div class="lb"><i style="width:${LIGA.pts/LIGA_META*100}%"></i></div><small>${LIGA.pts} pts${ligaTope()?' · Al llegar a 100: el Guardián de tu provincia':' · a los 100, serie para subir'}</small>`;
+    h+=`<small>Serie para subir: gana 2 de 3</small><div class="sd">${sd.map(x=>`<i class="${x}"></i>`).join('')}</div>`}
+  else h+=`<div class="lb"><i style="width:${LIGA.pts/LIGA_META*100}%"></i></div><small>${LIGA.pts} pts${ligaTope()?(guardListo()?' · ¡Ya puedes retar al Guardián!':' · a los 100 puedes retar al Guardián'):' · a los 100, serie para subir'}</small>`;
   if((LIGA.racha||0)>=3)h+=`<small style="color:#ffb347">🔥 Racha de ${LIGA.racha} ganadas</small>`;
   if((typeof BLOQUEOS!=='undefined'&&!BLOQUEOS)||(esDueno()))h+=`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`;
   c.innerHTML=h;if($('lprueba'))$('lprueba').onclick=()=>abrirRangoPrueba()}
@@ -3346,8 +3394,7 @@ function ajusteRacha(r){return r>=5?2:r>=3?1:r<=-3?-1:0}
 function escalonRival(mio,racha,tope){const j=Math.random();let t=mio+ajusteRacha(racha)+(j<.15?-1:j>.85?1:0);return Math.max(0,Math.min(tope,t))}
 const dificultadDe=t=>t<=3?0:t<=7?1:t<=11?2:3;  // 3 = experto (Guardián)
 function buscarLiga(){
-  const guard=LIGA.fase==='liga'&&ligaTope()&&LIGA.serie;
-  if(guard&&!MYPROV){toast('Primero escoge tu provincia en el menú (Mi provincia)');return}
+  const guard=false;   // 13 dic 2026: al Guardián se le reta con su propio botón (retarGuardian)
   const real=LIGA.fase!=='liga';
   const mio=miEscalon(),rt=real?mio:escalonRival(mio,LIGA.racha||0,ESC_TOPE),dif=real?3:dificultadDe(rt);
   const jr=real?escogerJugador('esc',ESC_TOPE):escogerJugador('esc',rt);
@@ -3375,11 +3422,11 @@ function ligaOverIn(w){const gano=w===0;let t='',m='';
     const c=revisarCorona(antesR);if(c){t=t||(soyRey()?(antesR?'¡Cambiaste de corona!':'¡Eres Rey!'):'Perdiste la corona');m+=' '+c}
     if(soyRetador()&&!c){const L=listaReyes(),u=L[L.length-1];if(u&&L.length>=CORONAS)m+=' El Rey '+romano(CORONAS)+' ('+u.n+') tiene '+u.pts+'. Pásale para entrar.'}
     saveLiga();ligaCard();return[t,m]}
-  if(ligaTope()&&LIGA.serie){LIGA.serie[gano?'w':'l']++;
-    if(LIGA.serie.w>=1){LIGA.serie=null;LIGA.pts=0;LIGA.rp=REY_INICIO;if(!REINO.elite.some(e=>e.id==='yo'))REINO.elite.push({id:'yo',prov:MYPROV,t:Date.now()});saveReino();const r=rangoId('yo');
+  if(G.liga&&G.liga.guard){   // partida contra el Guardián (13 dic 2026): ganas → corona; pierdes → no pierdes puntos y lo puedes retar otra vez
+    if(gano){LIGA.serie=null;LIGA.pts=0;LIGA.rp=REY_INICIO;if(!REINO.elite.some(e=>e.id==='yo'))REINO.elite.push({id:'yo',prov:MYPROV,t:Date.now()});saveReino();const r=rangoId('yo');
       if(!r){LIGA.fase='retador';const L=listaReyes(),u=L[L.length-1];t='¡Eres Retador!';m='Le ganaste al Guardián, pero las '+CORONAS+' coronas tienen Rey. El Rey '+romano(CORONAS)+' ('+u.n+') tiene '+u.pts+' puntos: pásale y la corona es tuya. Empiezas con '+REY_INICIO+'.'}
       else{LIGA.fase='rey';setMyTable(r);t='¡Eres Rey '+romano(r)+'!';m='Le ganaste al Guardián y te quedaste con la Corona '+romano(r)+'. Empiezas con '+REY_INICIO+' puntos. Ya no juegas contra el Guardián: ahora contra Reyes, Retadores y Diamante ★★★. Quien te pase en puntos te quita el puesto.'}}
-    else{LIGA.serie=null;LIGA.pts=LIGA_VUELVE;t='Ganó el Guardián';m='Vuelves a '+LIGA_VUELVE+' puntos en Diamante ★★★. Llega a 100 y tienes otra oportunidad.'}
+    else{t='Ganó el Guardián';m='No pierdes puntos: sigues con '+LIGA.pts+'. Puedes retarlo otra vez cuando quieras.'}
     saveLiga();ligaCard();return[t,m]}
   if(LIGA.l<0){LIGA.cal++;if(gano)LIGA.calW++;
     if(LIGA.cal>=LIGA_CAL){LIGA.l=ligaDeCal(LIGA.calW);LIGA.e=1;LIGA.pts=0;t='¡Ya tienes liga!';m='Ganaste '+LIGA.calW+' de '+LIGA_CAL+'. Empiezas en '+ligaNombre()+'.'}
@@ -3390,7 +3437,7 @@ function ligaOverIn(w){const gano=w===0;let t='',m='';
     else m='Serie para subir: '+LIGA.serie.w+' ganada'+(LIGA.serie.w===1?'':'s')+', '+LIGA.serie.l+' perdida'+(LIGA.serie.l===1?'':'s')+'.'}
   else{const gana=LIGA_GANA+5*Math.max(0,dif),pierde=LIGA_PIERDE+3*Math.max(0,-dif);LIGA.pts=Math.max(0,Math.min(LIGA_META,LIGA.pts+(gano?gana:-pierde)));
     m=(gano?'+'+gana+' puntos'+(dif>0?' (rival más fuerte)':''):'-'+pierde+' puntos'+(dif<0?' (rival más bajo)':''))+' · tienes '+LIGA.pts+' pts.'+(LIGA.racha>=3?' 🔥 Racha de '+LIGA.racha+': la próxima te toca alguien más fuerte.':'');
-    if(LIGA.pts>=LIGA_META){LIGA.serie={w:0,l:0};m+=ligaTope()?' ¡Llegaste a '+LIGA_META+' en Diamante ★★★! Ahora te toca el Guardián de tu provincia: gánale una partida y tomas una corona.':' ¡Llegaste a '+LIGA_META+'! La próxima es la serie para subir: gana 2 de 3.'}}
+    if(LIGA.pts>=LIGA_META){if(ligaTope())m+=' ¡Llegaste a '+LIGA_META+' en Diamante ★★★! Ya puedes retar al Guardián de tu provincia (botón «Retar al Guardián»).';else{LIGA.serie={w:0,l:0};m+=' ¡Llegaste a '+LIGA_META+'! La próxima es la serie para subir: gana 2 de 3.'}}}
   saveLiga();ligaCard();return[t,m]}
 /* ---------- Reyes y Retadores (regla del dueño, 8 dic 2026) ----------
    Las 32 coronas son de TODO EL PAÍS (la provincia solo dice dónde sale el Rey en el mapa y qué Guardián le toca).
@@ -3581,7 +3628,7 @@ const PANELS={
     <h4>Faltas</h4><p>Es falta meter la blanca, no tocar ninguna bola o tocar primero una bola que no es tuya. El otro jugador recibe bola en mano: pone la blanca donde quiera.</p>
     <h4>La bola 8</h4><p>Cuando metes tu última bola, esa tronera queda parpadeando: ahí tienes que meter la 8. Pierdes si la metes en otra tronera, si haces falta al meterla, o si la metes antes de tiempo.</p>
     <h4>Controles</h4><p>Toca o arrastra en la mesa para apuntar. La rueda de la derecha afina la puntería. Jala la barra de la izquierda y suelta para tirar. El círculo de efecto escoge dónde le pega el taco a la blanca: arriba para seguir, abajo para que se devuelva, a los lados para que gire.</p>
-    <h4>Mapa de Reyes</h4><p>Se abre en el nivel 20. Juegas 10 partidas de clasificación y el juego te pone en Bronce, Plata, Oro, Platino o Diamante. Cada liga tiene de una a tres estrellas: al llegar a 100 puntos juegas una serie de 3 y, si ganas 2, subes.</p><p>En Diamante ★★★ con 100 puntos te toca una partida contra el Guardián de tu provincia. Si le ganas una partida tomas la próxima corona libre (las 32 coronas son de todo el país y van por puntos: el que más tiene es el #1). Si las 32 ya tienen Rey, quedas de Retador hasta que pases en puntos al Rey XXXII; ese Rey baja a Retador. Reyes y Retadores juegan contra Reyes, Retadores y Diamante ★★★: +10 si ganan y −15 si pierden.</p>`],
+    <h4>Mapa de Reyes</h4><p>Se abre en el nivel 20. Juegas 10 partidas de clasificación y el juego te pone en Bronce, Plata, Oro, Platino o Diamante. Cada liga tiene de una a tres estrellas: al llegar a 100 puntos juegas una serie de 3 y, si ganas 2, subes.</p><p>En Diamante ★★★ con 100 puntos se abre «Retar al Guardián» de tu provincia (puedes seguir buscando partida: ganas y pierdes puntos, y si bajas de 100 se cierra). Contra el Guardián, si pierdes no pierdes puntos y lo puedes retar las veces que quieras. Si le ganas una partida tomas la próxima corona libre (las 32 coronas son de todo el país y van por puntos: el que más tiene es el #1). Si las 32 ya tienen Rey, quedas de Retador hasta que pases en puntos al Rey XXXII; ese Rey baja a Retador. Reyes y Retadores juegan contra Reyes, Retadores y Diamante ★★★: +10 si ganan y −15 si pierden.</p>`],
   ajustes:['Ajustes',()=>`<div class="qrow"><div><b>Calidad y fluidez</b><small>${CAL.modo==='auto'?'Ahora: '+(CAL.flojo?'Liviana (tu celular va mejor así)':'Alta'):CAL.modo==='liviana'?'Misma calidad, sin efectos que se mueven':'Se ve mejor; pide más al celular'}</small></div><span class="qseg">${[['auto','Automática'],['alta','Alta'],['liviana','Liviana']].map(([k,n])=>`<button data-cal="${k}" class="${CAL.modo===k?'on':''}">${n}</button>`).join('')}</span></div>
     <div class="trow">Sonido<button class="tg ${OPT.sonido?'on':''}" data-o="sonido" aria-label="Sonido"></button></div>
     <div class="vrow"><span>Volumen de efectos</span><input type="range" min="0" max="100" step="5" value="${OPT.volEfectos}" data-v="volEfectos" aria-label="Volumen de efectos"><b>${OPT.volEfectos}%</b></div>
@@ -4573,7 +4620,7 @@ function reyesDePrueba(cuantos,base){   // Reyes de relleno por encima de ti (m�
 function ponerRangoPrueba(b){const antesV=rangoVis(),pts=Math.max(0,Math.floor(+$('prgpts').value||0)),r=b.dataset.r;let txt='';
   REINO.elite=REINO.elite.filter(e=>!e.prueba);const sinYo=()=>{REINO.elite=REINO.elite.filter(e=>e.id!=='yo')};
   if(r==='cal'){sinYo();Object.assign(LIGA,{cal:0,calW:0,l:-1,e:1,pts:0,serie:null,fase:'liga',rp:0,racha:0});txt='Clasificación'}
-  else if(r==='l'){sinYo();const l=+b.dataset.l,e=+b.dataset.e;Object.assign(LIGA,{cal:LIGA_CAL,calW:Math.max(LIGA.calW,0),l,e,pts:Math.min(99,pts),serie:null,fase:'liga',rp:0,racha:0});txt=LIGAS[l].n+' '+'★'.repeat(e)+' · '+LIGA.pts+' pts'}
+  else if(r==='l'){sinYo();const l=+b.dataset.l,e=+b.dataset.e;Object.assign(LIGA,{cal:LIGA_CAL,calW:Math.max(LIGA.calW,0),l,e,pts:Math.min(l===LIGA_ULT&&e===3?LIGA_META:99,pts),serie:null,fase:'liga',rp:0,racha:0});txt=LIGAS[l].n+' '+'★'.repeat(e)+' · '+LIGA.pts+' pts'}
   else{   // Rey o Retador: tú en la élite y los demás de prueba
     REINO.elite=REINO.elite.filter(e=>e.id==='yo');if(!REINO.elite.length)REINO.elite.push({id:'yo',prov:MYPROV||'',t:1});
     const n=r==='rey'?Math.max(1,Math.min(CORONAS,Math.floor(+$('prgn').value||1))):CORONAS+1;
