@@ -980,8 +980,9 @@ body.liviano :is(#evreg,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.ftit span.
 .mdraw{left:0;width:auto;border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));animation:none}
 /* 11 dic 2026: la ventana sale sólida desde el primer instante (antes entraba transparente y se veía el fondo del inicio
    moviéndose detrás: un parpadeo feo); solo su contenido hace la entrada */
-.mdraw>*{animation:mup .22s ease-out}
-@keyframes mup{from{opacity:0;transform:translateY(16px)}}
+/* 13 dic 2026: tampoco el contenido entra transparente: al cambiar de sección la pantalla nueva sale firme, en su sitio (se veía un parpadeo) */
+.mdraw>*{animation:none}
+body.menuab #hfondo,body.menuab #hfondo *{animation-play-state:paused!important}   /* con una sección abierta, el fondo del inicio (que queda tapado) no se mueve */
 .mdraw>*{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
 #mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-content:start}
 #mlist .mi{min-height:88px}
@@ -1432,9 +1433,12 @@ function randRot(){const u=Math.random()*2-1,t=Math.random()*6.283,s=Math.sqrt(1
 
 /* números pintados */
 const DIGC={},DS=64;
-for(let n=1;n<16;n++){const c=document.createElement('canvas');c.width=c.height=DS;const x=c.getContext('2d');
+// 13 dic 2026: los números se pueden volver a dibujar (hacerDigitos). Al mandar el juego a segundo plano, Android puede borrar
+// los dibujos guardados; al volver, las bolas salían con un punto NEGRO en vez del número. glRehacer los vuelve a dibujar.
+function hacerDigitos(){for(let n=1;n<16;n++){const c=DIGC[n]||document.createElement('canvas');c.width=c.height=DS;const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,DS,DS);x.fillStyle='#111';x.font=`900 ${n>9?34:40}px Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';
-  x.fillText(n,DS/2,DS/2+3);if(n===6||n===9)x.fillRect(DS/2-7,DS/2+21,14,4);DIGC[n]=c}
+  x.fillText(n,DS/2,DS/2+3);if(n===6||n===9)x.fillRect(DS/2-7,DS/2+21,14,4);DIGC[n]=c}}
+hacerDigitos();
 
 /* ---------- mesa ---------- */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -1528,11 +1532,14 @@ function texCrear(c,mip){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D
 // en blanco con una carita triste. Ahora cada textura se apunta con su imagen (TEXREG) y, cuando el celular devuelve la tarjeta,
 // se rehacen las texturas, los programas, el búfer y la mesa, y la partida sigue donde estaba (glRehacer).
 const TEXREG=new Map();let GL_PERDIDO=false;
-function texFrom(c,mip){if(gl.isContextLost()){const k={};TEXREG.set(k,{c,mip,t:null});return k}const t=texCrear(c,mip);TEXREG.set(t,{c,mip,t});return t}
+// los dibujos hechos por el juego (lienzos) de hasta 1 millón de puntos se guardan también como copia en memoria: si Android borra
+// el lienzo mientras el juego está en segundo plano, al volver se rehace la textura desde la copia (las imágenes de archivo no se borran)
+function copiaSegura(c){try{if(c instanceof HTMLCanvasElement&&c.width*c.height<=1048576){const x=c.getContext('2d');if(x)return x.getImageData(0,0,c.width,c.height)}}catch(_){}return c}
+function texFrom(c,mip){c=copiaSegura(c);if(gl.isContextLost()){const k={};TEXREG.set(k,{c,mip,t:null});return k}const t=texCrear(c,mip);TEXREG.set(t,{c,mip,t});return t}
 {const _bt=gl.bindTexture.bind(gl),_dt=gl.deleteTexture.bind(gl);
   gl.bindTexture=(g,t)=>{const r=t&&TEXREG.get(t);_bt(g,r?r.t:t)};
   gl.deleteTexture=t=>{const r=t&&TEXREG.get(t);if(r){TEXREG.delete(t);if(r.t)_dt(r.t)}else _dt(t)}}
-function glRehacer(){for(const P of[PB,PBall]){const n=shader(P.vs,P.fs);P.p=n.p;P.u=n.u}vbuf=gl.createBuffer();
+function glRehacer(){try{hacerDigitos()}catch(_){}for(const P of[PB,PBall]){const n=shader(P.vs,P.fs);P.p=n.p;P.u=n.u}vbuf=gl.createBuffer();
   for(const r of TEXREG.values())r.t=texCrear(r.c,r.mip);STAT.length=0;buildTable()}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GL_PERDIDO=true});
 cv.addEventListener('webglcontextrestored',()=>{try{glRehacer();GL_PERDIDO=false}catch(err){console.error(err);location.reload()}});
@@ -3673,8 +3680,8 @@ let MYPROV='';try{MYPROV=localStorage.getItem('billar_prov')||''}catch(_){}
 window.setMyProv=n=>{MYPROV=n;try{localStorage.setItem('billar_prov',n)}catch(_){}drawHome()};
 let OPT={sonido:true,vibrar:true,musica:true,volMusica:70,volEfectos:100};try{Object.assign(OPT,JSON.parse(localStorage.getItem('billar_opt')||'{}'))}catch(_){}
 window.__opt=OPT;const saveOpt=()=>{try{localStorage.setItem('billar_opt',JSON.stringify(OPT))}catch(_){}};
-function openMenu(){$('menu').hidden=false;delete $('menu').dataset.directo;$('mdraw').classList.remove('enp');$('mpanel').hidden=true;$('mlist').hidden=false;$('miprov').textContent=MYPROV?'Eres de '+MYPROV:'Escoge de dónde eres'}
-function closeMenu(){$('menu').hidden=true}
+function openMenu(){$('menu').hidden=false;document.body.classList.add('menuab');delete $('menu').dataset.directo;$('mdraw').classList.remove('enp');$('mpanel').hidden=true;$('mlist').hidden=false;$('miprov').textContent=MYPROV?'Eres de '+MYPROV:'Escoge de dónde eres'}
+function closeMenu(){$('menu').hidden=true;document.body.classList.remove('menuab')}
 $('hmenu').onclick=openMenu;$('mx').onclick=closeMenu;$('mdim').onclick=closeMenu;
 $('mback').onclick=()=>{if($('menu').dataset.directo){closeMenu();return}$('mpanel').hidden=true;$('mlist').hidden=false;openMenu()};
 const PANELS={
@@ -4171,7 +4178,7 @@ function pvDevolver(){const P=PV_PARTIDA;if(!P)return;PV_PARTIDA=null;
 function verMesa(k,volver){$('pvback').textContent='‹ Volver a la tienda';pvMuestra();prevTipo='m';prevK=k;prevVol=volver;prev3d=view3d;tableTheme=k;buildTable();
   $('pvn').textContent=THEMES[k].n;pvLargo();pvBoton('mesa',k,theme===k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
-  document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
+  document.body.classList.add('prevon');closeMenu();$('home').hidden=true;$('prev').hidden=false}
 // 10 dic 2026: en la vista previa el taco con efecto se ve prendido: sus cuadros se van cambiando y el fuego brilla
 let PV_ANIM=null;
 function pvAnimar(k){const im=$('pvcue');if(PV_ANIM){clearInterval(PV_ANIM);PV_ANIM=null}im.classList.remove('efecto');const A=k!=null&&TACO_ANIM[k];if(!A)return;
@@ -4187,7 +4194,7 @@ function verTaco(k,volver){$('pvback').textContent='‹ Volver a la tienda';pvMu
   $('pvcue').src=CSRC[k];$('pvcue').hidden=false;pvAnimar(k);document.body.classList.add('prevtaco');
   $('pvn').textContent=nombreTaco(k);pvLargo();pvBoton('taco',k,prevTaco===k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
-  document.body.classList.add('prevon');$('menu').hidden=true;$('home').hidden=true;$('prev').hidden=false}
+  document.body.classList.add('prevon');closeMenu();$('home').hidden=true;$('prev').hidden=false}
 $('pvuse').onclick=()=>{const k=prevK,ac=$('pvuse').dataset.accion;if(ac==='entrar'){cerrarVista();abrirEntrar();return}
   if(ac==='comprar'){comprar((prevTipo==='t'?'taco:':'mesa:')+k,()=>pvBoton(prevTipo==='t'?'taco':'mesa',k,false));return}
   if(prevTipo==='t'){prevTaco=k;useTaco(k);toast('Ahora juegas con el taco '+THEMES[k].n);cerrarVista();return}theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}servidorUsar('mesa:'+k);$('mesa').textContent=THEMES[theme].n;toast('Ahora juegas con la mesa '+THEMES[k].n);cerrarVista()};
