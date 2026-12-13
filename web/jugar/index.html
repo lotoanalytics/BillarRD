@@ -1456,8 +1456,8 @@ function drawTable(c){
 
 /* ---------- Calidad y fluidez (13 dic 2026) ----------
    Ajustes → Calidad: Automática (el juego mide el celular), Alta o Liviana.
-   Liviana: la mesa se dibuja con menos puntos (dpr 1) y sin suavizado de bordes, cuando no hay bolas corriendo se dibuja a 30 cuadros,
-   los efectos de los escudos y del fondo del inicio se quedan quietos y se quitan los fondos borrosos (body.liviano).
+   Liviana (cambiado el mismo día a pedido del dueño): la mesa se ve IGUAL de bien que en Alta; lo que se quita es todo lo que se mueve:
+   tacos con efecto quietos, sin rastro de fuego/corazones al tirar, escudos y fondo del inicio quietos y sin fondos borrosos (body.liviano).
    Automática pone Liviana en celulares flojos: 4 núcleos o menos, 3 GB de memoria o menos, gráficos flojos conocidos,
    o si en una partida las bolas corren a menos de unos 38 cuadros por segundo (se guarda en billar_flojo). */
 const CAL={modo:'auto',flojo:false};
@@ -1468,7 +1468,7 @@ const liviano=()=>CAL.modo==='liviana'||(CAL.modo==='auto'&&CAL.flojo);
 function calAplicar(){document.body.classList.toggle('liviano',liviano());try{resize()}catch(_){}}
 /* ---------- motor 3D (tarjeta gráfica) ---------- */
 let view3d=true,camFrozen=false;
-const gl=cv.getContext('webgl',{antialias:!liviano(),alpha:true,premultipliedAlpha:false});
+const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
 if(!gl){setMsg('Tu celular no pudo abrir el 3D.');throw new Error('sin webgl')}
 try{const di=gl.getExtension('WEBGL_debug_renderer_info'),gp=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)):'';   // gráficos flojos conocidos (como el del Helio A22)
   if(/PowerVR.*(GE8|GE7|SGX)|Mali-(4|T6|T7|G31|G51)|Adreno \(TM\) (3|4|50)/i.test(gp))CAL.flojo=true}catch(_){}
@@ -1717,7 +1717,7 @@ function toTable(e){const r=cv.getBoundingClientRect(),nx=(e.clientX-r.left)/r.w
   const k=(R-C.eye[1])/d[1],p=V.add(C.eye,V.mul(d,k));return{x:p[0]+W/2,y:p[2]+H/2}}
 function resize(){
   const r=$('wrap').getBoundingClientRect();if(!r.width||!r.height)return;
-  dpr=liviano()?1:Math.min(window.devicePixelRatio||1,2);cw=Math.round(r.width*dpr);ch=Math.round(r.height*dpr);aspect=r.width/r.height;
+  dpr=Math.min(window.devicePixelRatio||1,2);cw=Math.round(r.width*dpr);ch=Math.round(r.height*dpr);aspect=r.width/r.height;
   cv.style.width=r.width+'px';cv.style.height=r.height+'px';cv.width=cw;cv.height=ch;gl.viewport(0,0,cw,ch);
 }
 
@@ -2903,7 +2903,7 @@ function render(now){if(GL_PERDIDO||gl.isContextLost())return;
   const sh=[];for(const b of balls)if(!b.in){const x=b.x+3,y=b.y+4,s=R*1.25;
     addQuad(sh,[...wp(x-s,y-s,.3),0,0],[...wp(x+s,y-s,.3),1,0],[...wp(x+s,y+s,.3),1,1],[...wp(x-s,y+s,.3),0,1])}
   tris(sh,[1,1,1,1],shadowTex);
-  fuegoGrabar(now);drawFuegoPiso(now);
+  const fxOk=!liviano();if(fxOk){fuegoGrabar(now);drawFuegoPiso(now)}   // liviano: sin rastro de fuego ni corazones
   drawPocketBlink(now);
   if(aiming)drawGuide();
   gl.depthMask(true);
@@ -2911,7 +2911,7 @@ function render(now){if(GL_PERDIDO||gl.isContextLost())return;
     drawBall(b,b.sink.x+(b.sink.px-b.sink.x)*e,b.sink.y+(b.sink.py-b.sink.y)*e,R*(1-t*1.6))}}
   const vis=balls.filter(b=>!b.in).map(b=>{const c=wp(b.x,b.y,R);return[b,V.dot(V.sub(c,C.eye),V.sub(c,C.eye))]}).sort((a,b)=>b[1]-a[1]);
   for(const[b]of vis)drawBall(b,b.x,b.y,R);
-  gl.depthMask(false);drawFuegoLlamas(now);gl.depthMask(true);
+  if(fxOk){gl.depthMask(false);drawFuegoLlamas(now);gl.depthMask(true)}
   if(aiming)drawStick(mine?G.pull*100:G.aiPower);
   else if(GOLPE)drawGolpe(now);
 }
@@ -3004,7 +3004,7 @@ function needTaco(k){if(CSRC[k]&&!CIMG[k].getAttribute('src'))CIMG[k].src=CSRC[k
 // Los cuadros solo se bajan cuando alguien usa ese taco (o le toca al rival que lo usa).
 var TACO_ANIM={39:{n:12,ms:85,tex:null,ok:0},37:{n:8,ms:100,tex:null,ok:0},36:{n:12,ms:80,tex:null,ok:0},35:{n:8,ms:100,tex:null,ok:0},34:{n:8,ms:100,tex:null,ok:0},33:{n:8,ms:100,tex:null,ok:0},32:{n:8,ms:100,tex:null,ok:0},31:{n:8,ms:85,tex:null,ok:0},24:{n:8,ms:85,tex:null,ok:0},25:{n:16,ms:90,tex:null,ok:0}};
 function cargarAnim(k){const A=TACO_ANIM[k];A.tex=[];for(let i=0;i<A.n;i++){const I=new Image();I.onload=()=>{A.tex[i]=texFrom(I,true);A.ok++};I.src='img/taco_t'+k+'_f'+i+'.webp'}}
-function texTaco(k){const A=TACO_ANIM[k];if(A&&A.ok===A.n)return A.tex[Math.floor(performance.now()/A.ms)%A.n];return cueTex[k]}
+function texTaco(k){const A=TACO_ANIM[k];if(A&&A.ok===A.n)return A.tex[liviano()?0:Math.floor(performance.now()/A.ms)%A.n];return cueTex[k]}   // liviano: el taco con efecto se queda quieto (su primer cuadro)
 for(const k of[0,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]){TIMG[k].onload=()=>{if(tableTheme===k)buildTable()};CIMG[k].onload=()=>{const I=CIMG[k],pot=v=>(v&(v-1))===0;cueTex[k]=texFrom(I,pot(I.width)&&pot(I.height));barCue()}}
 CIMG[24].onload=()=>{cueTex[24]=texFrom(CIMG[24],true);barCue()};
 CIMG[25].onload=()=>{cueTex[25]=texFrom(CIMG[25],true);barCue()};CIMG[26].onload=()=>{cueTex[26]=texFrom(CIMG[26],true);barCue()};CIMG[28].onload=()=>{cueTex[28]=texFrom(CIMG[28],true);barCue()};CIMG[29].onload=()=>{cueTex[29]=texFrom(CIMG[29],true);barCue()};CIMG[30].onload=()=>{cueTex[30]=texFrom(CIMG[30],true);barCue()};CIMG[31].onload=()=>{cueTex[31]=texFrom(CIMG[31],true);barCue()};CIMG[32].onload=()=>{cueTex[32]=texFrom(CIMG[32],true);barCue()};CIMG[33].onload=()=>{cueTex[33]=texFrom(CIMG[33],true);barCue()};CIMG[34].onload=()=>{cueTex[34]=texFrom(CIMG[34],true);barCue()};CIMG[35].onload=()=>{cueTex[35]=texFrom(CIMG[35],true);barCue()};CIMG[36].onload=()=>{cueTex[36]=texFrom(CIMG[36],true);barCue()};CIMG[37].onload=()=>{cueTex[37]=texFrom(CIMG[37],true);barCue()};CIMG[39].onload=()=>{cueTex[39]=texFrom(CIMG[39],true);barCue()};   // Amistad (premio)   // Cupido (solo taco)   // Calavera de Fuego (solo taco)
@@ -3042,9 +3042,7 @@ function loop(now){
   if(G.online&&G.state==='rival'&&G.miraMeta)suavizarMira(dt);
   // si la mesa está tapada (inicio, mapa o menú) no se dibuja: el celular descansa y los menús van fluidos
   const tapada=(!HOME_EL.hidden||!MAPA_EL.hidden||!MENU_EL.hidden)&&!document.body.classList.contains('prevon');
-  // modo liviano: con las bolas quietas se dibuja a 30 cuadros por segundo (el celular no se calienta y no se traba)
-  const salta=!tapada&&liviano()&&G.state!=='moving'&&!(G.state==='ai'&&G.aiAnim)&&(loop.k=(loop.k|0)+1)%2;
-  if(!tapada&&!salta){updateCam(dt);render(now)}
+  if(!tapada){updateCam(dt);render(now)}
   // modo automático: si con las bolas corriendo el celular no llega a unos 38 cuadros por segundo, pasa a liviano
   if(CAL.modo==='auto'&&!CAL.flojo&&G.state==='moving'&&!tapada&&!document.hidden){const m=loop.m||(loop.m={n:0,t:0});m.n++;m.t+=now-(m.u||now);m.u=now;
     if(m.n>=120){if(m.t/m.n>26){CAL.flojo=true;try{localStorage.setItem('billar_flojo','1')}catch(_){}calAplicar()}m.n=0;m.t=0}}else if(loop.m)loop.m.u=0;
@@ -3584,7 +3582,7 @@ const PANELS={
     <h4>La bola 8</h4><p>Cuando metes tu última bola, esa tronera queda parpadeando: ahí tienes que meter la 8. Pierdes si la metes en otra tronera, si haces falta al meterla, o si la metes antes de tiempo.</p>
     <h4>Controles</h4><p>Toca o arrastra en la mesa para apuntar. La rueda de la derecha afina la puntería. Jala la barra de la izquierda y suelta para tirar. El círculo de efecto escoge dónde le pega el taco a la blanca: arriba para seguir, abajo para que se devuelva, a los lados para que gire.</p>
     <h4>Mapa de Reyes</h4><p>Se abre en el nivel 20. Juegas 10 partidas de clasificación y el juego te pone en Bronce, Plata, Oro, Platino o Diamante. Cada liga tiene de una a tres estrellas: al llegar a 100 puntos juegas una serie de 3 y, si ganas 2, subes.</p><p>En Diamante ★★★ con 100 puntos te toca una partida contra el Guardián de tu provincia. Si le ganas una partida tomas la próxima corona libre (las 32 coronas son de todo el país y van por puntos: el que más tiene es el #1). Si las 32 ya tienen Rey, quedas de Retador hasta que pases en puntos al Rey XXXII; ese Rey baja a Retador. Reyes y Retadores juegan contra Reyes, Retadores y Diamante ★★★: +10 si ganan y −15 si pierden.</p>`],
-  ajustes:['Ajustes',()=>`<div class="qrow"><div><b>Calidad y fluidez</b><small>${CAL.modo==='auto'?'Ahora: '+(CAL.flojo?'Liviana (tu celular va mejor así)':'Alta'):CAL.modo==='liviana'?'Se mueve más suave en celulares sencillos':'Se ve mejor; pide más al celular'}</small></div><span class="qseg">${[['auto','Automática'],['alta','Alta'],['liviana','Liviana']].map(([k,n])=>`<button data-cal="${k}" class="${CAL.modo===k?'on':''}">${n}</button>`).join('')}</span></div>
+  ajustes:['Ajustes',()=>`<div class="qrow"><div><b>Calidad y fluidez</b><small>${CAL.modo==='auto'?'Ahora: '+(CAL.flojo?'Liviana (tu celular va mejor así)':'Alta'):CAL.modo==='liviana'?'Misma calidad, sin efectos que se mueven':'Se ve mejor; pide más al celular'}</small></div><span class="qseg">${[['auto','Automática'],['alta','Alta'],['liviana','Liviana']].map(([k,n])=>`<button data-cal="${k}" class="${CAL.modo===k?'on':''}">${n}</button>`).join('')}</span></div>
     <div class="trow">Sonido<button class="tg ${OPT.sonido?'on':''}" data-o="sonido" aria-label="Sonido"></button></div>
     <div class="vrow"><span>Volumen de efectos</span><input type="range" min="0" max="100" step="5" value="${OPT.volEfectos}" data-v="volEfectos" aria-label="Volumen de efectos"><b>${OPT.volEfectos}%</b></div>
     <div class="trow">Música<button class="tg ${OPT.musica?'on':''}" data-o="musica" aria-label="Música"></button></div>
@@ -4107,7 +4105,7 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
   if(b.dataset.p==='ajustes')$('mpbody').oninput=e=>{const x=e.target.closest('[data-v]');if(!x)return;OPT[x.dataset.v]=+x.value;x.nextElementSibling.textContent=x.value+'%';saveOpt();volAplicar()};
   if(b.dataset.p==='ajustes')$('mpbody').onclick=e=>{const q=e.target.closest('[data-cal]');if(q){const ant=liviano();CAL.modo=OPT.calidad=q.dataset.cal;saveOpt();calAplicar();
     q.parentNode.querySelectorAll('[data-cal]').forEach(z=>z.classList.toggle('on',z===q));const sm=q.closest('.qrow').querySelector('small');
-    if(sm)sm.textContent=CAL.modo==='auto'?'Ahora: '+(CAL.flojo?'Liviana (tu celular va mejor así)':'Alta'):CAL.modo==='liviana'?'Se mueve más suave en celulares sencillos':'Se ve mejor; pide más al celular';
+    if(sm)sm.textContent=CAL.modo==='auto'?'Ahora: '+(CAL.flojo?'Liviana (tu celular va mejor así)':'Alta'):CAL.modo==='liviana'?'Misma calidad, sin efectos que se mueven':'Se ve mejor; pide más al celular';
     if(ant!==liviano())toast(liviano()?'Calidad liviana: el juego se mueve más suave':'Calidad alta: se ve con más detalle');return}
     const x=e.target.closest('[data-o]');if(!x)return;OPT[x.dataset.o]=!OPT[x.dataset.o];x.classList.toggle('on',OPT[x.dataset.o]);saveOpt();if(x.dataset.o==='musica'){OPT.musica?musicaOn():musicaOff()}};
 });
