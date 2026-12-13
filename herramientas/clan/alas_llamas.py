@@ -17,7 +17,7 @@ import math, sys, os, numpy as np, cv2
 from PIL import Image
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'web', 'jugar', 'img') + '/'
 WA, HA, OFF = 680, 426, 88
-M_IZQ, M_ARR, M_ABA = 40, 150, 30
+M_IZQ, M_ARR, M_ABA = 40, 70, 30
 ESC = .52
 Wf, Hf = WA + 2 * M_IZQ, HA + M_ARR + M_ABA
 w, h = int(round(Wf * ESC)), int(round(Hf * ESC))
@@ -111,118 +111,103 @@ def lengua(p, n, L, W, fase, t_vida):
         c = q + perp * sway; izq.append(c + perp * ancho); der.append(c - perp * ancho)
     return np.array(izq + der[::-1], np.float32)
 
+def lengua2(p, n, L, W, fase, ang, k1, k2):
+    """lengua que se mece en una vuelta cerrada (ang = 2π·cuadro/N): el último cuadro empalma con el primero"""
+    pts = [np.array(p, np.float32)]; d = np.array(n, np.float32); up = np.array([0, -1], np.float32)
+    M = 18; izq = []; der = []
+    for k in range(M + 1):
+        t = k / M
+        dd = d * (1 - .8 * t) + up * (1.3 * t + .3); dd /= np.linalg.norm(dd) + 1e-6
+        if k: pts.append(pts[-1] + dd * (L / M))
+        q = pts[-1]; perp = np.array([-dd[1], dd[0]])
+        sway = (math.sin(t * 4.5 + fase + ang * k1) * 4 * t ** 1.3 + math.sin(t * 9 + fase * 1.7 + ang * k2) * 1.5 * t) * ESCALA
+        ancho = W * (1 - t) ** .8 * (1 + .12 * math.sin(t * 8 + fase * 2.3 + ang * k2))
+        c = q + perp * sway; izq.append(c + perp * ancho); der.append(c - perp * ancho)
+    return np.array(izq + der[::-1], np.float32)
+
 def poner(capa, poly, val):
     tmp = np.zeros_like(capa); cv2.fillPoly(tmp, [(poly * SS).astype(np.int32)], float(val), cv2.LINE_AA)
     np.maximum(capa, tmp, out=capa)
 
 def hacer(nombre):
+    """fuego encendido fijo (13 dic 2026, 2.ª versión): sin golpes ni parpadeo; lenguas cortas y parejas por toda la orilla
+    de afuera de las alas y llamitas por encima de las plumas, todas meciéndose en una vuelta de 40 cuadros que empalma"""
     pintar_alas(nombre)
     pal = PAL[nombre]; rng = np.random.default_rng({'plata': 11, 'diamante': 22, 'platino': 33, 'fuego': 44}[nombre])
-    infernal = nombre == 'fuego'
     NZ = ruido(7 + len(nombre)); nzh, nzw = NZ.shape
-    def punto(arriba=False):
-        while True:
-            i = int(rng.integers(len(P)))
-            if nrm[i][1] < .6 and (not arriba or nrm[i][1] < -.1 or rng.random() < .5): return i
-    atras = []; frente = []
-    for gi, f0 in enumerate(GOLPES):
-        for _ in range(int(rng.integers(5, 8))):                 # racimos repartidos por las dos alas
-            i = punto(True)
-            Lr = rng.uniform(80, 140) * ESCALA * (1.2 if infernal else 1)
-            for j in range(int(rng.integers(4, 7))):
-                k = (i + int(rng.integers(-8, 9))) % len(P)
-                atras.append(dict(f0=f0, p=P[k], n=nrm[k], L=Lr * (1 if j == 0 else rng.uniform(.35, .85)),
-                                  W=rng.uniform(5, 9) * ESCALA * (1 if j == 0 else rng.uniform(.55, .85)), fase=rng.uniform(0, 6.28)))
-        for _ in range(int(rng.integers(5, 8))):                 # llamas que corren por encima de las plumas
-            q = PIN[int(rng.integers(len(PIN)))]
-            frente.append(dict(f0=f0 + int(rng.integers(0, 3)), p=q, n=np.array([0, -1.]), L=rng.uniform(45, 85) * ESCALA, W=rng.uniform(6, 10) * ESCALA, fase=rng.uniform(0, 6.28)))
-    brasas = []
-    for f0 in GOLPES:
-        for _ in range(int(rng.integers(18, 26) * (1.5 if infernal else 1))):
-            i = punto(True); brasas.append((f0 + int(rng.integers(0, 4)), P[i] + nrm[i] * rng.uniform(4, 18) * ESCALA, rng.uniform(-14, 14), rng.uniform(25, 45) * ESCALA, rng.uniform(.6, 1.4)))
-    # entre golpes las alas siguen ardiendo: muchas lengüitas por toda la orilla y algunas sobre las plumas
-    licks = [(f, int(rng.integers(len(P))), rng.uniform(0, 6.28), rng.uniform(16, 38)) for f in range(N) for _ in range(7) if rng.random() < .8]
-    licks_in = [(f, int(rng.integers(len(PIN))), rng.uniform(0, 6.28)) for f in range(N) for _ in range(4) if rng.random() < .7]
-    vida_f = np.zeros(N)
-    for f0 in GOLPES:
-        for d_, v in enumerate(VIDA): vida_f[(f0 + d_) % N] = max(vida_f[(f0 + d_) % N], v)
+    # orilla: una lengua cada tantos px, parejas (solo donde la orilla mira hacia afuera o arriba)
+    paso = max(3, int(9 * ESC / .52))
+    orilla = [i for i in range(0, len(P), paso) if nrm[i][1] < .55]
+    def largo(i):   # más cortas arriba (para que no se salgan del cuadro), un poco más largas por los lados
+        y = P[i][1] / h; return (24 + 14 * min(1, max(0, (y - .25) / .4))) * ESCALA
+    borde = [dict(p=P[i], n=nrm[i], L=largo(i) * rng.uniform(.8, 1.15), W=rng.uniform(4.2, 5.6) * ESCALA, fase=rng.uniform(0, 6.28),
+                  k1=int(rng.integers(1, 3)), k2=int(rng.integers(2, 4)), a=rng.uniform(.25, .4)) for i in orilla]
+    # encima de las plumas: llamitas repartidas parejo (una malla con un poco de movimiento)
+    sel = []; ocup = np.zeros((h, w), bool); r = int(14 * ESC / .52)
+    for q in PIN[rng.permutation(len(PIN))]:
+        x, y = int(q[0]), int(q[1])
+        if not ocup[y, x]:
+            sel.append(q); ocup[max(0, y - r):y + r, max(0, x - r):x + r] = True
+    encima = [dict(p=q, n=np.array([0, -1.]), L=rng.uniform(14, 22) * ESCALA, W=rng.uniform(3.5, 5) * ESCALA, fase=rng.uniform(0, 6.28),
+                   k1=int(rng.integers(1, 3)), k2=int(rng.integers(2, 4)), a=rng.uniform(.2, .35)) for q in sel]
+    chispas = [(int(rng.integers(len(orilla))), rng.uniform(0, 1), rng.uniform(-8, 8), rng.uniform(.7, 1.2)) for _ in range(14)]
 
     def color(capa, f, atras_):
-        g = cv2.resize(cv2.GaussianBlur(capa[0], (0, 0), 6 * SS), (w, h), interpolation=cv2.INTER_AREA)
-        m = cv2.resize(cv2.GaussianBlur(capa[1], (0, 0), 1.5 * SS), (w, h), interpolation=cv2.INTER_AREA)
-        c = cv2.resize(cv2.GaussianBlur(capa[2], (0, 0), 1.1 * SS), (w, h), interpolation=cv2.INTER_AREA)
+        g = cv2.resize(cv2.GaussianBlur(capa[0], (0, 0), 5 * SS), (w, h), interpolation=cv2.INTER_AREA)
+        m = cv2.resize(cv2.GaussianBlur(capa[1], (0, 0), 1.3 * SS), (w, h), interpolation=cv2.INTER_AREA)
+        c = cv2.resize(cv2.GaussianBlur(capa[2], (0, 0), 1.0 * SS), (w, h), interpolation=cv2.INTER_AREA)
         tex = np.tile(NZ, (int(np.ceil(h / nzh)) + 1, int(np.ceil(w / nzw)) + 1))
-        tex = np.roll(tex, -int(f * nzh / N * 2), 0)[:h, :w]
-        veta = .6 + .6 * tex
-        sm = lambda x, a, b_: np.clip((x - a) / (b_ - a), 0, 1) ** 1.2
-        glow = np.clip(g * 1.9, 0, 1); mid = sm(m * veta, .12, .62); core = sm(c * (.65 + .6 * tex), .18, .75)
-        if atras_:
-            halo = np.exp(-Dout / (6 * ESCALA)) * (.35 + .55 * vida_f[f]) * (1 - b)
-            glow = np.maximum(glow, halo)
+        tex = np.roll(tex, -int(f * nzh / N * 3), 0)[:h, :w]
+        sm = lambda x, a, b_: np.clip((x - a) / (b_ - a), 0, 1) ** 1.1
+        glow = np.clip(g * 1.6, 0, 1); mid = sm(m * (.7 + .5 * tex), .12, .6); core = sm(c * (.7 + .5 * tex), .16, .7)
+        if atras_:   # resplandor fijo pegado a la orilla
+            glow = np.maximum(glow, np.exp(-Dout / (5 * ESCALA)) * .55 * (1 - b))
         G_, B_, C_ = (np.array(pal[k], np.float32)[None, None] for k in ('glow', 'body', 'core'))
         rgb = G_ * glow[..., None] * (1 - mid[..., None]) + B_ * mid[..., None]
         rgb = rgb * (1 - core[..., None]) + C_ * core[..., None]
-        al = np.clip(np.maximum.reduce([glow * .8, mid, core]), 0, 1)
-        rgbn = np.where(al[..., None] > 1e-3, np.clip(rgb / np.maximum(al[..., None], 1e-3), 0, 255), 0)
-        return rgbn, al
+        al = np.clip(np.maximum.reduce([glow * .75, mid, core]), 0, 1)
+        return np.where(al[..., None] > 1e-3, np.clip(rgb / np.maximum(al[..., None], 1e-3), 0, 255), 0), al
 
     def tira(eventos, atras_):
         T = np.zeros((h, w * N, 4), np.float32)
         for f in range(N):
+            ang = 2 * math.pi * f / N
             capa = [np.zeros((h * SS, w * SS), np.float32) for _ in range(3)]
             for ev in eventos:
-                k = (f - ev['f0']) % N
-                if k >= len(VIDA): continue
-                v = VIDA[k]; L = ev['L'] * LARGO[k]
-                poner(capa[0], lengua(ev['p'], ev['n'], L * 1.08, ev['W'] * 1.9, ev['fase'], k), v * (1 if atras_ else .6))
-                poner(capa[1], lengua(ev['p'], ev['n'], L, ev['W'], ev['fase'], k), v)
-                poner(capa[2], lengua(ev['p'], ev['n'], L * .5, ev['W'] * .45, ev['fase'], k), v * (1 if k < 7 else .5))
-            if atras_:
-                for (fl, i, fa, ll) in licks:
-                    if fl == f:
-                        L = ll * ESCALA; v = .6 + .35 * vida_f[f]
-                        poner(capa[0], lengua(P[i], nrm[i], L * 1.1, 6.5 * ESCALA, fa, 0), v * .8)
-                        poner(capa[1], lengua(P[i], nrm[i], L, 4.2 * ESCALA, fa, 0), v)
-                        poner(capa[2], lengua(P[i], nrm[i], L * .45, 1.9 * ESCALA, fa, 0), v * .7)
-            else:
-                for (fl, i, fa) in licks_in:
-                    if fl == f:
-                        L = rng.uniform(18, 32) * ESCALA; v = .45 + .35 * vida_f[f]
-                        poner(capa[1], lengua(PIN[i], (0, -1), L, 4 * ESCALA, fa, 0), v)
-                        poner(capa[2], lengua(PIN[i], (0, -1), L * .45, 1.8 * ESCALA, fa, 0), v * .7)
+                L = ev['L'] * (1 + ev['a'] * math.sin(ang * ev['k1'] + ev['fase']))   # la llama crece y baja suave, nunca se apaga
+                arg = (ev['p'], ev['n'])
+                poner(capa[0], lengua2(*arg, L * 1.1, ev['W'] * 1.8, ev['fase'], ang, ev['k1'], ev['k2']), .8 if atras_ else .4)
+                poner(capa[1], lengua2(*arg, L, ev['W'], ev['fase'], ang, ev['k1'], ev['k2']), 1 if atras_ else .7)
+                poner(capa[2], lengua2(*arg, L * .5, ev['W'] * .45, ev['fase'], ang, ev['k1'], ev['k2']), .9 if atras_ else .6)
             rgb, al = color(capa, f, atras_)
-            if atras_:
-                for (fb, p0, dx, vy, sz) in brasas:
-                    k = (f - fb) % N
-                    if k > 9: continue
-                    x = p0[0] + dx * k * .35 * ESCALA + math.sin(k * 1.3 + dx) * 3; y = p0[1] - vy * k * .32
+            if atras_:   # unas pocas chispas que suben despacio, en vuelta
+                for (i, t0, dx, sz) in chispas:
+                    t = (f / N + t0) % 1; p0 = P[orilla[i]]
+                    x = p0[0] + dx * t * ESCALA + math.sin(t * 9 + dx) * 2; y = p0[1] - (8 + 45 * t) * ESCALA
                     if not (2 <= x < w - 2 and 2 <= y < h - 2): continue
-                    a = max(0, 1 - k / 10) * .95
-                    al_tmp = np.zeros((h, w), np.float32)
-                    cv2.circle(al_tmp, (int(x), int(y)), max(1, int(round(sz * 1.3 * ESCALA))), a, -1, cv2.LINE_AA)
-                    al_tmp = cv2.GaussianBlur(al_tmp, (0, 0), .8)
-                    rgb = rgb * (1 - al_tmp[..., None]) + np.array(pal['brasa'], np.float32)[None, None] * al_tmp[..., None]
-                    al = np.maximum(al, al_tmp)
-            else:   # las plumas se encienden del color del fuego con cada golpe
-                luz = (.05 + .12 * vida_f[f]) * cv2.GaussianBlur(b.astype(np.float32), (0, 0), 3)
+                    a = math.sin(math.pi * t) * .85
+                    tmp = np.zeros((h, w), np.float32); cv2.circle(tmp, (int(x), int(y)), max(1, int(round(sz * 1.2 * ESCALA))), a, -1, cv2.LINE_AA)
+                    tmp = cv2.GaussianBlur(tmp, (0, 0), .7)
+                    rgb = rgb * (1 - tmp[..., None]) + np.array(pal['brasa'], np.float32)[None, None] * tmp[..., None]; al = np.maximum(al, tmp)
+            else:        # las plumas con un brillo fijo del color del fuego
+                luz = .09 * cv2.GaussianBlur(b.astype(np.float32), (0, 0), 3)
                 rgb = np.where(al[..., None] > 1e-3, rgb, 0) * al[..., None] + np.array(pal['body'], np.float32)[None, None] * luz[..., None] * (1 - al[..., None])
                 al = np.clip(al + luz * (1 - al), 0, 1)
                 rgb = np.where(al[..., None] > 1e-3, rgb / np.maximum(al[..., None], 1e-3), 0)
             T[:, f * w:(f + 1) * w, :3] = rgb; T[:, f * w:(f + 1) * w, 3] = al * 255
         return T
 
-    for sufijo, ev, atras_ in (('_alas', atras, True), ('_alas_frente', frente, False)):
+    for sufijo, ev, atras_ in (('_alas', borde, True), ('_alas_frente', encima, False)):
         T = tira(ev, atras_)
-        yy_, xx_ = np.mgrid[0:h, 0:w]; orilla = np.clip(np.minimum.reduce([yy_, h - 1 - yy_, xx_, w - 1 - xx_]) / 12, 0, 1)
-        T[..., 3] *= np.tile(orilla, (1, N))
+        yy_, xx_ = np.mgrid[0:h, 0:w]; orl = np.clip(np.minimum.reduce([yy_, h - 1 - yy_, xx_, w - 1 - xx_]) / 10, 0, 1)
+        T[..., 3] *= np.tile(orl, (1, N))
         if not atras_:   # delante: solo sobre las alas, nunca sobre el escudo, las banderas ni los tacos
             msk = cv2.GaussianBlur(cv2.dilate(b, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))).astype(np.float32), (0, 0), 2)
             msk *= 1 - np.clip(cv2.GaussianBlur(cv2.dilate((e_ > .3).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))).astype(np.float32), (0, 0), 2) * 1.3, 0, 1)
-            T[..., 3] *= np.tile(msk, (1, N)) * .9
+            T[..., 3] *= np.tile(msk, (1, N)) * .85
         out = D + f'clan_fx_{nombre}{sufijo}.webp'
         Image.fromarray(np.clip(T, 0, 255).astype(np.uint8), 'RGBA').save(out, quality=82, method=6)
         print(out, os.path.getsize(out) // 1024, 'KB')
-    # filo de luz de las alas (cuadro completo, misma medida que las tiras pero a tamaño grande)
     Sb = (S > .5).astype(np.uint8); K = lambda k: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
     fuera = 1 - (E > .3).astype(np.float32)
     rim = cv2.GaussianBlur((cv2.dilate(Sb, K(5)) - cv2.erode(Sb, K(5))).astype(np.float32), (0, 0), 1.2) * fuera
