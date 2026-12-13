@@ -233,21 +233,10 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 .mb2 button.mguard.lock{background:#101a30;border-color:#2d4a7a;color:#7f93b5;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
 .mb2 button.mguard.lock small{font-size:11px;font-weight:700;color:#6f86ad}
 #pguard{z-index:30;background:radial-gradient(ellipse at 30% 60%,#1a3a7a 0,#070b18 60%,#03050c 100%)}
-.pgw{display:flex;align-items:center;gap:min(4vw,40px);width:min(980px,96vw);height:min(92vh,560px)}
-.pgav{flex:0 0 auto;height:100%;aspect-ratio:638/850;max-width:46vw;position:relative;display:flex;align-items:flex-end;justify-content:center;animation:pgsube .5s cubic-bezier(.2,1.2,.4,1)}
-.pgfig{position:relative;height:100%;aspect-ratio:638/850;border-radius:16px;overflow:hidden;border:2px solid #7fc8ffaa;box-shadow:0 0 34px #4aa3ff77,0 18px 30px #000c}
-.pgcap{position:absolute;width:118.495%;height:158.118%;left:-15.674%;top:-17.647%}   /* se ve de la gorra a las rodillas (x 100–738, y 150–1000) */
+.pgw{display:flex;align-items:center;gap:min(4vw,40px);width:min(980px,96vw);height:min(96vh,600px)}
+.pgav{flex:0 0 auto;height:100%;aspect-ratio:756/1344;max-width:46vw;position:relative;display:flex;align-items:flex-end;justify-content:center}
+.pgfig{position:relative;height:100%;aspect-ratio:756/1344;border-radius:16px;overflow:hidden;border:2px solid #7fc8ffaa;box-shadow:0 0 34px #4aa3ff77,0 18px 30px #000c}
 .pgfig img.pgfoto{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* la tiza: se frota en la punta del taco (3 pasadas y descansa) */
-.pgtiza{position:absolute;left:29.630%;top:33.631%;width:5.556%;height:2.827%;transform-origin:64% 84%;animation:pgfrota 3.2s ease-in-out infinite}
-@keyframes pgfrota{0%,52%,100%{transform:none}6%{transform:translate(-6%,2%) rotate(-9deg)}13%{transform:translate(6%,-2%) rotate(8deg)}20%{transform:translate(-6%,2%) rotate(-9deg)}27%{transform:translate(6%,-2%) rotate(8deg)}34%{transform:translate(-5%,2%) rotate(-7deg)}41%{transform:translate(4%,-1%) rotate(6deg)}}
-.pgpol{position:absolute;left:33%;top:35.6%;width:2.2%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#8fc4ffcc,#4a8fe000 70%);opacity:0;animation:pgpolvo 3.2s ease-out infinite}
-.pgpol.p2{left:31.6%;animation-delay:.25s;width:1.6%}.pgpol.p3{left:34.2%;animation-delay:.5s;width:1.3%}
-@keyframes pgpolvo{0%{opacity:0;transform:none}8%{opacity:.85}40%{opacity:0;transform:translate(-60%,-170%) scale(2)}100%{opacity:0}}
-/* brillitos en el arete, las cadenas, la medalla, el reloj y el anillo (suaves, cada uno a su tiempo) */
-.pgbr{position:absolute;width:calc(3.4% * var(--z,1));aspect-ratio:1;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none;mix-blend-mode:screen;
-  background:radial-gradient(circle,#fff 0 7%,#fff9 14%,#fff0 40%),linear-gradient(90deg,#fff0 47%,#fffc 50%,#fff0 53%),linear-gradient(0deg,#fff0 47%,#fffc 50%,#fff0 53%);animation:pgbri 3.4s ease-in-out infinite}
-@keyframes pgbri{0%,26%,100%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:0}12%{transform:translate(-50%,-50%) scale(1) rotate(45deg);opacity:.85}}
 .pgav .pgsil{position:absolute;inset:6% 8% 4%;border-radius:46% 46% 12% 12%/34% 34% 10% 10%;background:radial-gradient(circle at 50% 30%,#1d4a8a,#0a1730 62%);box-shadow:0 0 40px #4aa3ff88,inset 0 0 40px #7fc8ff44;border:2px solid #7fc8ff99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .pgav .pgsil img{width:44%;filter:drop-shadow(0 0 14px #7fc8ff)}.pgav .pgsil b{font-size:min(16vh,120px);line-height:1;filter:drop-shadow(0 0 18px #7fc8ff)}
 .pgav .pgsil i{font-style:normal;font:900 12px system-ui;letter-spacing:3px;color:#9fd8ff}
@@ -397,7 +386,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
    Cada cuadro tiene margen alrededor del escudo: 70 px a los lados, 140 arriba y 45 abajo (el escudo mide 504 × 426). */
 /* modo liviano (13 dic 2026): sin fondos borrosos y con los adornos que se mueven quietos (los que giran mientras carga siguen) */
 body.liviano *,body.liviano *::before,body.liviano *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body.liviano :is(.pgtiza,.pgpol,.pgbr,.cfx>i,.cbr,#hfondo .hfmov,#hfondo .l0,#hfondo .l1,#hfondo .l2,#hfondo .hflam,.hplay,#evreg,#evreg img,#evreg .evluz,#pinv .ivico,.mb2 button.tem span,.ivc .caja,.ivc.ok .cj,.tmreg.top,.vsrayos,.vsluz,.itepi,.ftit span.elite),
+body.liviano :is(.cfx>i,.cbr,#hfondo .hfmov,#hfondo .l0,#hfondo .l1,#hfondo .l2,#hfondo .hflam,.hplay,#evreg,#evreg img,#evreg .evluz,#pinv .ivico,.mb2 button.tem span,.ivc .caja,.ivc.ok .cj,.tmreg.top,.vsrayos,.vsluz,.itepi,.ftit span.elite),
 body.liviano :is(#evreg,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.ftit span.elite)::before,body.liviano :is(#evreg,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.ftit span.elite)::after{animation-play-state:paused!important}
 .cescw.fuera .cfx>i,.cescw.fuera .cbr{animation-play-state:paused}   /* escudos que no están en pantalla: sus llamas no se mueven */
 .cescw{position:relative;display:block;flex:none;isolation:isolate}.cescw>img.cesc{width:100%;height:100%;margin:0}
@@ -3225,20 +3214,16 @@ $('mchal').onclick=buscarLiga;
 $('mguard').onclick=()=>{if(!guardListo()){toast('Se abre en Diamante ★★★ con '+LIGA_META+' puntos');return}retarGuardian()};
 // Ventana del Guardián: el avatar de frente con su taco y el nombre de tu provincia; «Confirmar» entra a la partida.
 // GUARDIAN_FOTO: la imagen del avatar (la manda el dueño). Mientras no esté, sale un escudo con el ícono de la provincia.
-// 13 dic 2026: el Guardián de Santo Domingo (imagen del dueño). Por ahora sale para todas las provincias hasta que el dueño mande las demás.
-// Se anima: la tiza azul se frota en la punta del taco (img aparte) y brillan suave el arete, las cadenas, la medalla, el reloj y el anillo.
-// Los puntos están en px de la imagen (756 × 1344).
-const GUARDIANES={'Santo Domingo':{img:'img/guardian_santo_domingo.webp',tiza:'img/guardian_santo_domingo_tiza.webp',
-  brillos:[[435,321,.8],[372,432,1],[399,456,.9],[381,479,.8],[377,515,1.2],[392,500,.7],[432,683,1.1],[367,722,.9]]}};
+// 13 dic 2026: el Guardián de Santo Domingo (imagen del dueño), completa y quieta (sin efectos, a pedido del dueño).
+// Por ahora sale para todas las provincias hasta que el dueño mande las demás.
+const GUARDIANES={'Santo Domingo':{img:'img/guardian_santo_domingo_v2.webp'}};
 const GUARDIAN_FOTO=1;   // 1 = ya hay avatar (GUARDIANES); el de la provincia o, si no tiene, el de Santo Domingo
 const guardianDe=prov=>GUARDIANES[prov]||GUARDIANES['Santo Domingo'];
 function vozGuardian(prov){/* aquí va la voz del Guardián cuando el dueño la escoja */}
 function retarGuardian(){if(!MYPROV){toast('Primero escoge tu provincia en el menú (Mi provincia)');return}
   const ic=typeof ICONOS!=='undefined'&&ICONOS[MYPROV]||'';   // el ícono de la provincia (si no tiene, un escudo)
-  const gd=guardianDe(MYPROV),pc=(v,t)=>(v/t*100).toFixed(3)+'%';
-  $('pgav').innerHTML=GUARDIAN_FOTO&&gd?`<div class="pgfig"><div class="pgcap"><img class="pgfoto" src="${gd.img}" alt="Guardián de ${esc(MYPROV)}">`+
-    `<img class="pgtiza" src="${gd.tiza}" alt=""><i class="pgpol"></i><i class="pgpol p2"></i><i class="pgpol p3"></i>`+
-    gd.brillos.map(([x,y,z],k)=>`<i class="pgbr" style="left:${pc(x,756)};top:${pc(y,1344)};--z:${z};animation-delay:${(k*.47%3.4).toFixed(2)}s"></i>`).join('')+`</div></div>`:`<div class="pgsil">${ic?`<img src="${ic}" alt="">`:'<b>🛡️</b>'}<i>GUARDIÁN</i></div>`;
+  const gd=guardianDe(MYPROV);
+  $('pgav').innerHTML=GUARDIAN_FOTO&&gd?`<div class="pgfig"><img class="pgfoto" src="${gd.img}" alt="Guardián de ${esc(MYPROV)}"></div>`:`<div class="pgsil">${ic?`<img src="${ic}" alt="">`:'<b>🛡️</b>'}<i>GUARDIÁN</i></div>`;
   $('pgn').textContent='GUARDIÁN DE '+MYPROV.toUpperCase();
   $('pgdesc').textContent='El Guardián defiende '+MYPROV+'. Para tomar una corona tienes que ganarle una partida.';
   $('pguard').hidden=false;vozGuardian(MYPROV)}
