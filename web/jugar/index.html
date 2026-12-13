@@ -2956,7 +2956,7 @@ function rangoMarcador(i){try{
 function hud(){window.updRival&&window.updRival();
   for(const i of[0,1]){
     $('p'+i).classList.toggle('on',G.turn===i&&G.state!=='over');
-    const g=G.groups[i],name=i===0?(typeof myRank==='function'&&myRank()?'Tú · Rey '+romano(myRank()):'Tú'):G.online?G.online.rival.nombre:(G.challenge?'Guardián #'+G.challenge.rank:G.provGame?'Guardián de '+G.provGame.name:G.liga?G.liga.rival.n:'Máquina');
+    const g=G.groups[i],name=i===0?(typeof myRank==='function'&&myRank()?'Tú · Rey '+romano(myRank()):'Tú'):G.online?G.online.rival.nombre:(G.challenge?'Guardián #'+G.challenge.rank:G.provGame?'Guardián '+(G.provGame.name==='Distrito Nacional'?'del ':'de ')+G.provGame.name:G.liga?G.liga.rival.n:'Máquina');
     $('g'+i).textContent=g?name+' · '+(g==='lisas'?'Lisas':'Rayadas'):name;
     $('s'+i).textContent=G.score[i];
     {const rk=rangoMarcador(i),im=$('r'+i);if(rk&&rk.img){if(im.getAttribute('src')!==rk.img)im.src=rk.img;im.title=rk.n||'';im.hidden=false}else im.hidden=true}
@@ -3216,23 +3216,24 @@ $('mguard').onclick=()=>{if(!guardListo()){toast('Se abre en Diamante ★★★ 
 // GUARDIAN_FOTO: la imagen del avatar (la manda el dueño). Mientras no esté, sale un escudo con el ícono de la provincia.
 // 13 dic 2026: el Guardián de Santo Domingo (imagen del dueño), completa y quieta (sin efectos, a pedido del dueño).
 // Por ahora sale para todas las provincias hasta que el dueño mande las demás.
-const GUARDIANES={'Santo Domingo':{img:'img/guardian_santo_domingo_v2.webp'},'La Altagracia':{img:'img/guardian_la_altagracia.webp'}};   // uno por provincia (el dueño los va mandando)
+const GUARDIANES={'Santo Domingo':{img:'img/guardian_santo_domingo_v2.webp'},'La Altagracia':{img:'img/guardian_la_altagracia.webp'},'Distrito Nacional':{img:'img/guardian_distrito_nacional.webp'}};   // uno por provincia (el dueño los va mandando)
 const GUARDIAN_FOTO=1;   // 1 = ya hay avatar (GUARDIANES); el de la provincia o, si no tiene, el de Santo Domingo
+const deProv=p=>p==='Distrito Nacional'?'del Distrito Nacional':'de '+p,elProv=p=>p==='Distrito Nacional'?'el Distrito Nacional':p;   // «del Distrito Nacional», «de Santiago»
 const guardianDe=prov=>GUARDIANES[prov]||GUARDIANES['Santo Domingo'];
 function vozGuardian(prov){/* aquí va la voz del Guardián cuando el dueño la escoja */}
 function retarGuardian(){if(!MYPROV){toast('Primero escoge tu provincia en el menú (Mi provincia)');return}
   const ic=typeof ICONOS!=='undefined'&&ICONOS[MYPROV]||'';   // el ícono de la provincia (si no tiene, un escudo)
   const gd=guardianDe(MYPROV);
-  $('pgav').innerHTML=GUARDIAN_FOTO&&gd?`<div class="pgfig"><img class="pgfoto" src="${gd.img}" alt="Guardián de ${esc(MYPROV)}"></div>`:`<div class="pgsil">${ic?`<img src="${ic}" alt="">`:'<b>🛡️</b>'}<i>GUARDIÁN</i></div>`;
-  $('pgn').textContent='GUARDIÁN DE '+MYPROV.toUpperCase();
-  $('pgdesc').textContent='El Guardián defiende '+MYPROV+'. Para tomar una corona tienes que ganarle una partida.';
+  $('pgav').innerHTML=GUARDIAN_FOTO&&gd?`<div class="pgfig"><img class="pgfoto" src="${gd.img}" alt="Guardián ${esc(deProv(MYPROV))}"></div>`:`<div class="pgsil">${ic?`<img src="${ic}" alt="">`:'<b>🛡️</b>'}<i>GUARDIÁN</i></div>`;
+  $('pgn').textContent=('GUARDIÁN '+deProv(MYPROV)).toUpperCase();
+  $('pgdesc').textContent='El Guardián defiende '+elProv(MYPROV)+'. Para tomar una corona tienes que ganarle una partida.';
   $('pguard').hidden=false;vozGuardian(MYPROV)}
 $('pgno').onclick=()=>{$('pguard').hidden=true};
-$('pgsi').onclick=()=>{$('pguard').hidden=true;const rival={n:'Guardián de '+MYPROV,prov:MYPROV,guard:true};
+$('pgsi').onclick=()=>{$('pguard').hidden=true;const rival={n:'Guardián '+deProv(MYPROV),prov:MYPROV,guard:true};
   $('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:2,exp:true,rival,guard:true};breaker=0;G.score=[0,0];newGame();
-  setMsg('Partida contra el Guardián de '+MYPROV+'. Gánale y tomas una corona. ¡Tú rompes!')};
+  setMsg('Partida contra el Guardián '+deProv(MYPROV)+'. Gánale y tomas una corona. ¡Tú rompes!')};
 function startGuardian(name){$('mapa').hidden=true;G.liga=null;G.challenge=null;G.provGame={name};breaker=0;G.score=[0,0];newGame();
-  const mine=name===getProv()&&!myRank();setMsg('Partida contra el Guardián de '+name+(mine?'. ¡Gánale y te vuelves Rey de '+name+'!':'. ¡Tú rompes!'))}
+  const mine=name===getProv()&&!myRank();setMsg('Partida contra el Guardián '+deProv(name)+(mine?'. ¡Gánale y te vuelves Rey '+deProv(name)+'!':'. ¡Tú rompes!'))}
 $('mclose').onclick=()=>{if(G.challenge||G.provGame||G.liga){G.challenge=null;G.provGame=null;G.liga=null;breaker=0;G.score=[0,0];newGame()}openHome()};
 /* ---------- Abandonar la partida (13 dic 2026) ----------
    El botón de arriba a la izquierda dice «Abandonar». Jugar con la máquina: te saca de una vez.
@@ -3409,14 +3410,14 @@ function buscarLiga(){
   const mio=miEscalon(),rt=real?mio:escalonRival(mio,LIGA.racha||0,ESC_TOPE),dif=real?3:dificultadDe(rt);
   const jr=real?escogerJugador('esc',ESC_TOPE):escogerJugador('esc',rt);
   let lvl=Math.min(2,dif),exp=dif===3||guard,rival={id:jr.id,n:jr.n,prov:jr.prov,col:jr.col,foto:jr.foto,t:rt,tit:escalonTxt(rt)};
-  if(guard)rival={n:'Guardián de '+MYPROV,prov:MYPROV,guard:true};
+  if(guard)rival={n:'Guardián '+deProv(MYPROV),prov:MYPROV,guard:true};
   else if(real){// Reyes y Retadores: contra otros Reyes, Retadores y Diamante ★★★
     const L=eliteTodos().filter(x=>!x.yo),yoP=LIGA.rp,arriba=L.filter(x=>x.pts>yoP),cerca=L.filter(x=>Math.abs(x.pts-yoP)<=120);
     const pool=(LIGA.racha||0)>=3&&arriba.length?arriba.slice(-3):cerca.length?cerca:L;const pick=pool.length&&Math.random()<.6?pool[Math.random()*pool.length|0]:null;
     if(pick){const rr=rangoId(pick.id);rival={n:pick.n,prov:pick.prov,rey:pick.id,foto:iconoDe(pick.prov,pick.n),tit:rr?'Rey '+romano(rr):'Retador',fuerte:pick.pts>yoP}}
     else rival={id:rival.id,n:rival.n,prov:rival.prov,col:rival.col,foto:rival.foto,t:ESC_TOPE,tit:'Diamante ★★★',fuerte:false}}
   if(guard){$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:2,exp:true,rival,guard:true};breaker=0;G.score=[0,0];newGame();
-    setMsg('Partida contra el Guardián de '+MYPROV+'. Gánale y tomas una corona. ¡Tú rompes!');return}
+    setMsg('Partida contra el Guardián '+deProv(MYPROV)+'. Gánale y tomas una corona. ¡Tú rompes!');return}
   const kVS=real?(soyRey()?'REY '+romano(myRank()):'RETADOR')+' · MAPA DE REYES':LIGA.l<0?'CLASIFICACIÓN '+(LIGA.cal+1)+' DE '+LIGA_CAL:'MAPA DE REYES · '+ligaNombre().toUpperCase()+(LIGA.serie?' · SERIE':'');
   abrirBusca(kVS);
   setTimeout(()=>{const ei=rival.t!=null&&rival.t<=ESC_TOPE?Math.floor(rival.t/3):-1,rr=rival.rey?rangoId(rival.rey):0;
