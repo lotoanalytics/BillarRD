@@ -269,7 +269,8 @@ async function avisarClan(clan, msg, soloJefes) {
 }
 function datosEscudo(b) {
   const tag = String(b.tag || '').toUpperCase().replace(/[^0-9A-ZÑ]/g, '').slice(0, 4);
-  const col = (Array.isArray(b.col) ? b.col : []).slice(0, 5).map(x => Math.max(-1, Math.min(9, Math.round(+x || 0))));
+  // 13 dic 2026: 6 colores (el 6.º son las alas: −1 blancas y doradas, −2 sin alas)
+  const col = (Array.isArray(b.col) ? b.col : []).slice(0, 6).map((x, i) => Math.max(i === 5 ? -2 : -1, Math.min(9, Math.round(+x || 0))));
   const aura = ['', 'plata', 'oro', 'platino', 'diamante', 'fuego', 'rayo'].includes(b.aura) ? b.aura : '';
   return { tag, col: JSON.stringify(col.length >= 2 ? col : [0, 1]), aura };
 }
