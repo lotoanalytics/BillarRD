@@ -4431,7 +4431,7 @@ function abrirEntrar(){const o=$('pentrar');o.hidden=false;$('pentmsg').textCont
     $('gnat').onclick=async()=>{$('pentmsg').textContent='Abriendo Google…';
       try{const c=await api('GET','/api/config');await SL.initialize({google:{webClientId:c.googleClientId,mode:'online'}});
         const r=await SL.login({provider:'google',options:{filterByAuthorizedAccounts:false}}),t=r&&r.result&&r.result.idToken;if(!t)throw new Error('Google no devolvió la cuenta');entrarConGoogle(t)}
-      catch(e){const m=String(e&&e.message||e);$('pentmsg').textContent=/cancel/i.test(m)?'':'No se pudo entrar con Google. Intenta otra vez.'}};return}
+      catch(e){const m=String(e&&(e.code?e.code+' ':'')+(e.message||e));$('pentmsg').textContent='No se pudo entrar con Google. Detalle para Claude: '+m.slice(0,160)}};return}   // 13 dic 2026: se enseña el detalle para poder arreglar el problema
   cargarGoogle().then(()=>{$('gbtn').innerHTML='';google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'es',width:280})}).catch(e=>{$('pentmsg').textContent=e.message})}
 const enAppNativa=!!(window.Capacitor&&(typeof window.Capacitor.isNativePlatform!=='function'||window.Capacitor.isNativePlatform()));
 // comprar (con ventanita para confirmar)

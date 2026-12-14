@@ -515,6 +515,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 - **App solo por Google Play; en la web no se compra nada (13 dic 2026, v209).** Regla del dueño: no puede haber versiones de la app instaladas fuera de Play. Se quitó el APK de la página (`web/descargas/` borrada, botón «Descargar para Android» cambiado por «Muy pronto en Google Play») y GitHub ya no publica el APK (solo deja el paquete .aab para Play en Actions). Por eso no hace falta el ID de cliente Android con la huella de la llave de subida: basta con «Billar RD Android (Play)» (huella SHA-1 de la llave de Google Play). En el juego desde la web o desde la pantalla de inicio la tienda **no vende nada, ni con monedas ni con dinero**: `comprar()` muestra `soloEnApp()` («La tienda solo funciona en la app de Billar RD de Google Play…») y el botón de la vista previa dice «Se compra en la app de Google Play». Lo comprado en la app sí se usa en la web con la misma cuenta. Ojo: mientras el servidor no tenga la v207, la app todavía vende todo con monedas (el servidor viejo manda precios en monedas). CACHE `billar-rd-v209`.
 
+- **Entrar con Google en la app: se enseña el detalle del error (13 dic 2026, v210).** En la app de Play el botón «Continuar con Google» no entraba y no decía nada (los errores con la palabra «cancel» se escondían). Ahora sale «No se pudo entrar con Google. Detalle para Claude: …» para saber la causa. Ya se creó en Google Cloud el ID de cliente Android «Billar RD Android (Play)» (paquete `com.billarrd.app`, huella SHA-1 de la llave de Google Play). CACHE `billar-rd-v210`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
