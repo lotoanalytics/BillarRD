@@ -28,6 +28,7 @@ $PAQ
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
+import android.webkit.WebView;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -38,15 +39,41 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         pantallaCompleta();
+        afinarVisor();
+    }
+
+    // 14 dic 2026: en la app de Play se veían parpadeos al abrir ventanas y al arrancar, y en el navegador (Chrome) no.
+    // El visor de Android (WebView) por defecto solo pinta lo que está en pantalla en ese momento; Chrome pinta por adelantado.
+    // Con «pintar por adelantado» (OffscreenPreRaster) el visor tiene listas las ventanas y las fotos antes de mostrarlas.
+    // El fondo del visor va oscuro como el juego, para que nunca salga un destello claro.
+    private void afinarVisor() {
+        try {
+            WebView w = getBridge().getWebView();
+            w.setBackgroundColor(0xFF04070F);
+            w.getSettings().setOffscreenPreRaster(true);
+        } catch (Exception e) {
+            // si algo falla, la app sigue normal
+        }
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) pantallaCompleta();
+        if (hasFocus && !pantallaLista) pantallaCompleta();
+    }
+
+    // 14 dic 2026: la pantalla completa se pone una vez (y al volver a la app); antes se volvía a poner cada vez que la ventana
+    // recibía el foco, y cada vez el juego tenía que acomodarse de nuevo (otro posible parpadeo).
+    private boolean pantallaLista = false;
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        pantallaLista = false;
     }
 
     private void pantallaCompleta() {
+        pantallaLista = true;
         try {
             if (Build.VERSION.SDK_INT >= 28) {
                 WindowManager.LayoutParams lp = getWindow().getAttributes();
