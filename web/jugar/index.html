@@ -4429,7 +4429,7 @@ function abrirEntrar(){const o=$('pentrar');o.hidden=false;$('pentmsg').textCont
     if(!SL){$('pentmsg').textContent='Actualiza la app desde Google Play para entrar con Google.';return}
     $('gbtn').innerHTML='<button class="gnat" id="gnat"><b>G</b> Continuar con Google</button>';   // 13 dic 2026: entrar con Google dentro de la app (Credential Manager)
     $('gnat').onclick=async()=>{$('pentmsg').textContent='Abriendo Google…';
-      try{const c=await api('GET','/api/config');await SL.initialize({google:{webClientId:c.googleClientId,mode:'online'}});
+      try{const c=await api('GET','/api/config');await SL.initialize({google:{webClientId:c.googleClientId,mode:'online',skipAuthOnlyAuthorizationAfterSignIn:true}});   // 13 dic 2026: solo hace falta la cuenta (idToken); sin el paso extra de permisos que se trancaba en la app
         const r=await SL.login({provider:'google',options:{filterByAuthorizedAccounts:false}}),t=r&&r.result&&r.result.idToken;if(!t)throw new Error('Google no devolvió la cuenta');entrarConGoogle(t)}
       catch(e){const m=String(e&&(e.code?e.code+' ':'')+(e.message||e));$('pentmsg').textContent='No se pudo entrar con Google. Detalle para Claude: '+m.slice(0,160)}};return}   // 13 dic 2026: se enseña el detalle para poder arreglar el problema
   cargarGoogle().then(()=>{$('gbtn').innerHTML='';google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'es',width:280})}).catch(e=>{$('pentmsg').textContent=e.message})}

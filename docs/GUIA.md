@@ -517,6 +517,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 - **Entrar con Google en la app: se enseña el detalle del error (13 dic 2026, v210).** En la app de Play el botón «Continuar con Google» no entraba y no decía nada (los errores con la palabra «cancel» se escondían). Ahora sale «No se pudo entrar con Google. Detalle para Claude: …» para saber la causa. Ya se creó en Google Cloud el ID de cliente Android «Billar RD Android (Play)» (paquete `com.billarrd.app`, huella SHA-1 de la llave de Google Play). CACHE `billar-rd-v210`.
 
+- **Entrar con Google en la app: sin el paso extra de permisos (13 dic 2026, v211).** Con el cliente Android bien puesto (paquete `com.billarrd.app`, SHA-1 de Play `C5:8F:BC:33:C3:8E:74:8F:F6:13:F7:F4:19:50:E0:B5:02:5E:50:69`, pantalla de permisos «En producción», app instalada desde Play) seguía saliendo `USER_CANCELLED`. El plugin `@capgo/capacitor-social-login`, después de elegir la cuenta, hace un segundo paso de permisos (AuthorizationClient) que en una app sin MainActivity modificada se puede trancar. El juego solo necesita la cuenta (idToken), así que en `SL.initialize` se puso `skipAuthOnlyAuthorizationAfterSignIn:true`. Es cambio de la página: la app lo agarra sola, sin subir versión nueva a Play. CACHE `billar-rd-v211`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
