@@ -539,6 +539,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 - **Tienda fluida: mesitas en foto, no en 3D (14 dic 2026, v216).** En el video del dueño (A72) la tienda seguía parpadeando al moverse rápido: tarjetas vacías y se veía el fondo. Era el `content-visibility:auto` de la v215 (deja de dibujar lo que no se ve y al volver tarda) más las mesitas armadas en 3D con CSS. Se quitó `content-visibility` y las mesitas ahora son **fotos** de la misma mesita 3D (`img/tienda_mesa_tK.webp`, 40 fotos con fondo transparente, 283 KB en total, sacadas con el navegador de prueba a doble resolución). `mesa3D(k)` pone la foto; `mesa3D_css(k)` queda para sacar fotos de mesas nuevas (**mesa nueva = sacarle su foto**). La pantalla de carga baja todas esas fotos al principio. CACHE `billar-rd-v216`.
 
+- **Lista de clanes fluida (14 dic 2026, v217).** En el video del dueño (A72) la lista de «Buscar clanes» daba brincos al deslizarla. Cada escudo con efecto movía dos capas de llamas (tiras de 40 cuadros, muy anchas) con mezcla de color (`mix-blend-mode`), y con 8–10 escudos a la vez era demasiado para un celular mediano. Ahora en esa lista (`cesc-f`) el escudo va **quieto** (escudo con alas + su brillo, `.cescw.quieto`); las llamas que se mueven siguen en el clan por dentro, en tu clan, en el perfil y en la columna del inicio (un solo escudo). Además, **mientras deslizas cualquier lista las llamas se pausan** un instante y siguen al soltar (`body.rodando`, se pone con el evento `scroll`). CACHE `billar-rd-v217`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)

@@ -414,6 +414,9 @@ body.liviano :is(#evreg,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.ftit span.
 .au-platino .cfx>i{background-image:url(img/clan_fx_platino_alas.webp)}.au-platino .cfx2>i{background-image:url(img/clan_fx_platino_alas_frente.webp)}.au-platino .cbr{background-image:url(img/clan_fx_platino_alas_borde.webp)}
 .au-fuego .cfx>i{background-image:url(img/clan_fx_fuego_alas.webp)}.au-fuego .cfx2>i{background-image:url(img/clan_fx_fuego_alas_frente.webp)}.au-fuego .cbr{background-image:url(img/clan_fx_fuego_alas_borde.webp)}
 @media (prefers-reduced-motion:reduce){.cfx>i,.cbr{animation:none}}
+.cescw.quieto>.cbr{animation:none;opacity:.9}
+/* 14 dic 2026: mientras deslizas una lista, las llamas se detienen un momento (así el dedo va suave) y siguen al soltar */
+body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 .clau{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
 .clau button{width:auto;flex:0 0 auto;display:inline-block;margin:0;min-height:0;padding:4px 9px;border-radius:999px;border:1px solid #ffffff2a;background:#0b1730;color:#cfe0ff;font:800 11px system-ui;cursor:pointer}
 .clau button.on{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f,0 0 10px #ffd23f88}
@@ -3906,6 +3909,9 @@ function clanEscHTML(c,cls){const col=colClan(c),tag=(c&&c.tag||'').toUpperCase(
   const cal=al?' cal':'';
   const im=`<img class="cesc${cal}${cls&&!au?' '+cls:''}" data-ek="${esc(k)}" src="${ESC.cache[k]||(al?'img/clan_escudo_alas_'+al+'.webp':'img/clan_escudo.webp')}" alt="${esc(tag)}">`;
   if(!au)return im;
+  // 14 dic 2026: en la lista de «Buscar clanes» el escudo va quieto: solo el escudo y su brillo, sin las llamas que se mueven.
+  // Con 8 o 10 escudos moviéndose a la vez la lista daba brincos al deslizarla en celulares medianos. Las llamas se ven al entrar al clan.
+  if(cls==='cesc-f')return `<span class="cescw${cal} au-${au} ${cls} quieto">${im}<i class="cbr"></i></span>`;
   return `<span class="cescw${cal} au-${au}${cls?' '+cls:''}"><span class="cfx"><i></i></span>${im}<i class="cbr"></i><span class="cfx cfx2"><i></i></span></span>`}
 // ventana para crear el clan (o cambiar el escudo del tuyo)
 function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan(CLAN):[0,1],aura=editar&&CLAN?auraDe(CLAN.aura):'';
@@ -4267,6 +4273,7 @@ $('hslist').addEventListener('click',e=>{if(e.target.closest('.fret'))return;con
   verPerfil(x.dataset.j==='yo'?yo():JUGADORES_PRUEBA.find(j=>j.id===x.dataset.j))});
 $('hrango').onclick=()=>verDivisiones();drawSide();
 openHome();
+{let tmRod=0;document.addEventListener('scroll',()=>{document.body.classList.add('rodando');clearTimeout(tmRod);tmRod=setTimeout(()=>document.body.classList.remove('rodando'),220)},{capture:true,passive:true})}   // 14 dic 2026: ver body.rodando
 // 14 dic 2026: se quita la pantalla de carga cuando ya bajaron las imágenes del inicio (o a los 7 s, para no dejar a nadie esperando)
 (function quitarCarga(){const c=$('carga');if(!c)return;const t0=performance.now(),bar=$('cargabar');
   // 14 dic 2026 (pedido del dueño): la barrita espera a TODO lo que se usa al entrar: imágenes del inicio, tu mesa y tu taco, las letras y los datos de tu cuenta.
