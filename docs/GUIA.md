@@ -532,6 +532,11 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 - **Script para crear los productos de Play (14 dic 2026).** `servidor/crear-productos.js` toma del catálogo todo lo que se vende en dólares (16 mesas, 18 tacos, 3 marcos = 37) y lo crea en Google Play con la API (API nueva `onetimeproducts`: la vieja `inappproducts` Google ya no la deja usar —respondió «Please migrate to the new publishing API»—; cada producto con una forma de compra «compra» compatible con la forma vieja, precios de todos los países con `pricing:convertRegionPrices` y se activa con `purchaseOptions:batchUpdateStates`). Sin `--crear` solo enseña la lista. Si un producto ya existe, lo actualiza. Así el dueño no los escribe a mano.
 
+- **Tienda: mesas que salían deformes, se movía lenta y precio de Google (14 dic 2026, v215).** Lo vio el dueño en su Samsung Galaxy A72.
+  1. *Algunas mesas de la tienda salían como un armazón vacío (solo patas y orillas).* Era la imagen de arriba de la mesa que todavía no había bajado. Ahora debajo de la imagen va el color de esa mesa, y la pantalla de carga baja desde el principio **todos los dibujos de la tienda y la colección** (vistas de las mesas, tacos y marcos, unos 4 MB la primera vez; después quedan guardados).
+  2. *La tienda se movía lenta.* Las caras 3D de las mesitas usaban `filter:brightness`, que es pesado en celulares medianos; ahora se oscurecen con una capa de color (se ven igual). Además las tarjetas que no están en pantalla no se dibujan (`content-visibility:auto`).
+  3. *Precio.* Google Play cobra US$4.99 / 2.99 / 1.99 (lo redondea a .99) y el dueño lo dejó así. La tienda ahora lo dice igual en la web, y **dentro de la app enseña el precio que de verdad cobra Google en tu país** (pesos, dólares…), sacado de Google Play (`getProducts` de `@capgo/native-purchases`, `PLAY_PRECIO`, `precioDinero()`); se usa en la tarjeta, la vista previa y la ventana de compra. CACHE `billar-rd-v215`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)

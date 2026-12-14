@@ -1128,10 +1128,12 @@ body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([
 .m3p{position:absolute;left:14px;top:2px;width:142px;height:80px;transform-style:preserve-3d;transform:rotateX(52deg) rotateZ(-14deg);transition:transform .4s}
 .it:active .m3p,.it.on .m3p{transform:rotateX(48deg) rotateZ(-8deg)}
 .m3top{position:absolute;inset:0;border-radius:4px;background-size:100% 100%;box-shadow:0 0 0 1.5px #0008}
-.m3f{position:absolute;left:0;right:0;bottom:0;height:12px;transform-origin:50% 100%;transform:rotateX(90deg);background:linear-gradient(var(--sk),var(--sk2));border-radius:0 0 3px 3px;filter:brightness(.85)}
-.m3r{position:absolute;top:0;bottom:0;right:0;width:12px;transform-origin:100% 50%;transform:rotateY(-90deg);background:linear-gradient(90deg,var(--sk),var(--sk2));filter:brightness(.6)}
+.m3f{position:absolute;left:0;right:0;bottom:0;height:12px;transform-origin:50% 100%;transform:rotateX(90deg);background:linear-gradient(#0002,#0002),linear-gradient(var(--sk),var(--sk2));border-radius:0 0 3px 3px}
+.m3r{position:absolute;top:0;bottom:0;right:0;width:12px;transform-origin:100% 50%;transform:rotateY(-90deg);background:linear-gradient(#0006,#0006),linear-gradient(90deg,var(--sk),var(--sk2))}
 .m3g{position:absolute;width:8px;height:40px;transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(90deg,var(--sk2),var(--sk) 50%,var(--sk2));border-radius:0 0 2px 2px}
-.m3g.a{left:6px;top:calc(100% - 10px)}.m3g.b{right:6px;top:calc(100% - 10px);filter:brightness(.75)}.m3g.c{left:6px;top:2px;filter:brightness(.55)}.m3g.d{right:6px;top:2px;filter:brightness(.5)}
+.m3g.a{left:6px;top:calc(100% - 10px)}.m3g.b{right:6px;top:calc(100% - 10px);box-shadow:inset 0 0 0 20px #0004}.m3g.c{left:6px;top:2px;box-shadow:inset 0 0 0 20px #0007}.m3g.d{right:6px;top:2px;box-shadow:inset 0 0 0 20px #0008}
+/* 14 dic 2026: la tienda se movía lenta en celulares medianos: sin «filter» en las caras 3D (era lo más pesado) y las tarjetas que no se ven no se dibujan */
+#tgrid .it,#cgrid .it{content-visibility:auto;contain-intrinsic-size:auto 230px}
 .m3sh{position:absolute;left:20px;right:14px;bottom:0;height:16px;border-radius:50%;background:radial-gradient(#000a,transparent 70%)}
 /* el taco grande, acostado y con brillo */
 .itcue{width:92%;height:26px;background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--g) 60%,transparent));transform:rotate(-8deg)}
@@ -4178,7 +4180,7 @@ function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch
    esquineros brillantes y la cosa grande. La mesa sale en 3D, completa, con faldón y patas (CSS 3D sobre
    img/vista_mesa_tN.jpg, que se hace con herramientas/vista_mesa.py). */
 function vistaMesa(k){const m=(TSRC[k]||'').match(/(_grok\d*)\.jpg$/);return 'img/vista_mesa_t'+k+(m?m[1]:'')+'.jpg'}   // 11 dic 2026: sale del nombre de la imagen de la mesa (antes era una lista a mano y las mesas nuevas salían vacías)
-function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background-image:url('"+vistaMesa(k)+"')":'background:'+T.top;
+function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background:"+T.top+" url('"+vistaMesa(k)+"') center/100% 100% no-repeat":'background:'+T.top;   // 14 dic 2026: el color de la mesa debajo, para que mientras baja la imagen no se vea la mesa vacía
   return `<div class="m3d" style="--sk:${T.sk0};--sk2:${T.sk1}"><div class="m3p"><div class="m3top" style="${top}"></div><i class="m3f"></i><i class="m3r"></i><i class="m3g a"></i><i class="m3g b"></i><i class="m3g c"></i><i class="m3g d"></i></div><span class="m3sh"></span></div>`}
 function itCard(attr,on,vis,nombre,etiqueta,ver,color){return `<button class="it${on?' on':''}" ${attr} style="--g:${color||'#3fd0ff'}"><span class="itc a"></span><span class="itc b"></span>${on?'<span class="itok">EN USO</span>':''}<div class="itv">${vis}</div><div class="iti"><b>${nombre}</b><em>${on?'Ya lo tienes puesto':etiqueta}</em>${ver?`<span class="itver">${ver}</span>`:''}</div></button>`}
 const itProx=()=>`<div class="it prox"><div class="itv"><span class="itq">?</span></div><div class="iti"><b>Próximamente</b><em>Muy pronto en la tienda</em></div></div>`;
@@ -4224,7 +4226,7 @@ function verTaco(k,volver){$('pvback').textContent='‹ Volver a la tienda';pvMu
 $('pvuse').onclick=()=>{const k=prevK,ac=$('pvuse').dataset.accion;if(ac==='entrar'){cerrarVista();abrirEntrar();return}
   if(ac==='comprar'){comprar((prevTipo==='t'?'taco:':'mesa:')+k,()=>pvBoton(prevTipo==='t'?'taco':'mesa',k,false));return}
   if(prevTipo==='t'){prevTaco=k;useTaco(k);toast('Ahora juegas con el taco '+THEMES[k].n);cerrarVista();return}theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}servidorUsar('mesa:'+k);$('mesa').textContent=THEMES[theme].n;toast('Ahora juegas con la mesa '+THEMES[k].n);cerrarVista()};
-function tiendaGrid(t){const g=$('tgrid'),n=$('tnote');
+var TIENDA_T='m';function tiendaGrid(t){TIENDA_T=t;const g=$('tgrid'),n=$('tnote');
   if(t==='m'){g.innerHTML=STORE.map(x=>tableSlot(x.t,etiTienda('mesa:'+x.t))).join('')+Array(Math.max(0,6-STORE.length)).fill(0).map(itProx).join('');
     n.textContent='Las mesas se compran con las monedas que ganas jugando y apostando. Se venden sin taco: el taco va aparte. Toca una para verla en el juego y, si te gusta, cómprala.'}
   else if(t==='f'){g.innerHTML=PMARCOS.map(x=>pmSlot(x,etiTienda('marco:'+x.id))).join('')+Array(Math.max(0,6-PMARCOS.length)).fill(0).map(itProx).join('');
@@ -4267,7 +4269,13 @@ openHome();
 (function quitarCarga(){const c=$('carga');if(!c)return;const t0=performance.now(),bar=$('cargabar');
   // 14 dic 2026 (pedido del dueño): la barrita espera a TODO lo que se usa al entrar: imágenes del inicio, tu mesa y tu taco, las letras y los datos de tu cuenta.
   // Si algo no baja (sin internet), a los 12 s se entra igual.
-  const lista=()=>{const L=[...document.images].filter(i=>i.getAttribute('src')&&i.loading!=='lazy'&&i.offsetParent!==null||i.closest('#hfondo'));
+  // también se bajan desde el principio los dibujos de la tienda y la colección (mesas, tacos y marcos), así al abrirlas ya están
+  const EXTRA=[];try{const urls=new Set();
+    for(const x of STORE)if(TSRC[x.t]||x.t===22)urls.add(vistaMesa(x.t));
+    for(const k of Object.keys(CSRC)){const m=String(tacoThumb(+k)||'').match(/url\(['"]?([^'")]+)/);if(m)urls.add(m[1])}
+    for(const x of PMARCOS)if(x.mini)urls.add(x.mini);
+    for(const u of urls){const I=new Image();I.decoding='async';I.src=u;EXTRA.push(I)}}catch(_){}
+  const lista=()=>{const L=[...EXTRA,...document.images].filter(i=>i.getAttribute('src')&&i.loading!=='lazy'&&i.offsetParent!==null||i.closest('#hfondo'));
     for(const I of[TIMG[tableTheme],CIMG[tacoSel]])if(I&&I.getAttribute('src'))L.push(I);return L};
   let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';setTimeout(()=>{c.style.opacity='0';setTimeout(()=>c.remove(),380)},200)};
   const listo=i=>i.complete;   // terminó de bajar (o falló: no se espera para siempre)
@@ -4296,7 +4304,15 @@ function guardarYo(){try{localStorage.setItem('billar_cuenta_yo',JSON.stringify(
 function cerrarCuentaLocal(){CUENTA.pase=null;CUENTA.yo=null;try{localStorage.removeItem('billar_pase');localStorage.removeItem('billar_cuenta_yo')}catch(_){}}
 const precioDe=obj=>PRECIOS[obj]?PRECIOS[obj].precio||0:0;
 // 13 dic 2026: casi todo se compra con dinero (Google Play, en la app de Android); solo Amistad y Quisqueya con monedas
-const usdDe=obj=>PRECIOS[obj]?PRECIOS[obj].usd||0:0,usdTxt=c=>'US$'+(c%100?(c/100).toFixed(2):c/100);
+const usdDe=obj=>PRECIOS[obj]?PRECIOS[obj].usd||0:0,usdTxt=c=>'US$'+((c%100?c:c-1)/100).toFixed(2);   // 14 dic 2026: Google Play cobra .99 (US$4.99, 2.99, 1.99); el dueño lo dejó así
+// 14 dic 2026: en la app se enseña el precio que de verdad cobra Google en tu país (pesos, dólares…), sacado de Google Play
+let PLAY_PRECIO={};
+const precioDinero=obj=>{const it=PRECIOS[obj];if(!it||!it.usd)return '';return it.play&&PLAY_PRECIO[it.play]||usdTxt(it.usd)};
+function cargarPreciosPlay(){try{const P=window.Capacitor&&enAppNativaYa()&&Capacitor.Plugins&&Capacitor.Plugins.NativePurchases;if(!P)return;
+  const ids=Object.values(PRECIOS).filter(x=>x&&x.usd&&x.play).map(x=>x.play);if(!ids.length)return;
+  P.getProducts({productIdentifiers:ids,productType:'inapp'}).then(r=>{for(const x of(r&&r.products)||[])if(x&&x.identifier&&x.priceString)PLAY_PRECIO[x.identifier]=x.priceString;
+    try{if($('tgrid')&&$('tgrid').offsetParent)tiendaGrid(TIENDA_T)}catch(_){}}).catch(()=>{})}catch(_){}}
+function enAppNativaYa(){return !!(window.Capacitor&&(typeof window.Capacitor.isNativePlatform!=='function'||window.Capacitor.isNativePlatform()))}
 // ¿es tuyo? gratis para todos, de tu corona, o comprado con tu cuenta
 function esDueno(){try{return !!(CUENTA.yo&&CUENTA.yo.dueno)}catch(_){return false}}   // cuenta del dueño (10 dic 2026): todo abierto, lo dice el servidor
 function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
@@ -4304,7 +4320,7 @@ function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'|
   const vz=CUENTA.yo&&CUENTA.yo.vence&&CUENTA.yo.vence[obj];if(vz&&vz<Date.now())return false;   // premio por tiempo vencido
   return !!(CUENTA.yo&&CUENTA.yo.cosas.includes(obj))}
 function quedan(obj){if(esDueno())return '';const vz=CUENTA.yo&&CUENTA.yo.vence&&CUENTA.yo.vence[obj];if(!vz)return '';const d=Math.ceil((vz-Date.now())/864e5);return d<=0?'':d===1?'Premio · te queda 1 día':'Premio · te quedan '+d+' días'}
-const etiTienda=obj=>quedan(obj)||(esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:usdDe(obj)?`<b class="usd">${usdTxt(usdDe(obj))}</b>`:'Precio cargando…');
+const etiTienda=obj=>quedan(obj)||(esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:usdDe(obj)?`<b class="usd">${precioDinero(obj)}</b>`:'Precio cargando…');
 // lo que te toca: pasa los datos del servidor al juego
 function aplicarCuenta(yo){CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;saveStats();
   NAME=yo.nombre||NAME;try{localStorage.setItem('billar_nombre',NAME)}catch(_){}
@@ -4465,7 +4481,7 @@ const enAppNativa=!!(window.Capacitor&&(typeof window.Capacitor.isNativePlatform
 // comprar (con ventanita para confirmar)
 // 13 dic 2026 (regla del dueño): en la web y en la pantalla de inicio no se compra nada, ni con monedas ni con dinero. Solo en la app de Google Play.
 function soloEnApp(obj){const it=PRECIOS[obj]||{},o=$('pcompra');$('pcnom').textContent=(it.tipo==='mesa'?'Mesa ':it.tipo==='taco'?'Taco ':'Marco ')+(it.n||'');
-  $('pcpre').textContent=precioDe(obj)?fmtM(precioDe(obj)):usdDe(obj)?usdTxt(usdDe(obj)):'';o.classList.toggle('dinero',!precioDe(obj));$('pctiene').parentNode.hidden=true;$('pcok').hidden=true;
+  $('pcpre').textContent=precioDe(obj)?fmtM(precioDe(obj)):usdDe(obj)?precioDinero(obj):'';o.classList.toggle('dinero',!precioDe(obj));$('pctiene').parentNode.hidden=true;$('pcok').hidden=true;
   $('pcfalta').textContent='La tienda solo funciona en la app de Billar RD de Google Play. Lo que compres allá también lo puedes usar aquí con la misma cuenta.';o.hidden=false}
 function comprar(obj,despues){if(!CUENTA.yo){abrirEntrar();return}if(!enAppNativa)return soloEnApp(obj);if(usdDe(obj))return comprarPlay(obj,despues);const p=precioDe(obj),it=PRECIOS[obj];if(!p){toast('Eso no está a la venta');return}
   const o=$('pcompra');o.classList.remove('dinero');$('pctiene').parentNode.hidden=false;$('pcok').hidden=false;$('pcnom').textContent=(it.tipo==='mesa'?'Mesa ':it.tipo==='taco'?'Taco ':'Marco ')+it.n;$('pcpre').textContent=fmtM(p);$('pctiene').textContent=fmtM(STATS.monedas);
@@ -4477,7 +4493,7 @@ function comprar(obj,despues){if(!CUENTA.yo){abrirEntrar();return}if(!enAppNativ
 // 13 dic 2026: compra con dinero (Google Play). Solo en la app de Android; el servidor revisa el pago con Google y entrega.
 const PLAY=()=>enAppNativa&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativePurchases;
 function comprarPlay(obj,despues){const it=PRECIOS[obj],o=$('pcompra');
-  $('pcnom').textContent=(it.tipo==='mesa'?'Mesa ':it.tipo==='taco'?'Taco ':'Marco ')+it.n;$('pcpre').textContent=usdTxt(it.usd);o.classList.add('dinero');
+  $('pcnom').textContent=(it.tipo==='mesa'?'Mesa ':it.tipo==='taco'?'Taco ':'Marco ')+it.n;$('pcpre').textContent=precioDinero(obj);o.classList.add('dinero');
   $('pctiene').parentNode.hidden=true;$('pcok').disabled=false;$('pcok').textContent='Comprar';
   if(!PLAY()){$('pcfalta').textContent='Por ahora se compra en la app de Android de Billar RD (Google Play). En el iPhone y en la página llega pronto.';$('pcok').hidden=true;o.hidden=false;return}
   $('pcok').hidden=false;$('pcfalta').textContent='Pagas con Google Play. Es tuyo para siempre y queda en tu cuenta.';o.hidden=false;
@@ -4501,7 +4517,7 @@ setTimeout(playPendientes,4000);
 function pvBoton(tipo,k,enUso){const obj=tipo+':'+k,b=$('pvuse');b.disabled=false;b.dataset.accion='usar';
   if(enUso){b.textContent=tipo==='mesa'?'Ya la estás usando':'Ya lo estás usando';b.disabled=true;return}
   if(!esMio(obj)){if(!CUENTA.yo){b.textContent='Entra con Google para comprar';b.dataset.accion='entrar';return}
-    const p=precioDe(obj),u=usdDe(obj);b.textContent=!enAppNativa&&(p||u)?'Se compra en la app de Google Play':p?'Comprar por '+fmtM(p)+' monedas':u?'Comprar por '+usdTxt(u):'No está a la venta';b.dataset.accion=p||u?'comprar':'';b.disabled=!p&&!u;return}
+    const p=precioDe(obj),u=usdDe(obj);b.textContent=!enAppNativa&&(p||u)?'Se compra en la app de Google Play':p?'Comprar por '+fmtM(p)+' monedas':u?'Comprar por '+precioDinero(obj):'No está a la venta';b.dataset.accion=p||u?'comprar':'';b.disabled=!p&&!u;return}
   b.textContent=tipo==='mesa'?'Usar esta mesa':'Usar este taco'}
 // ventanas: entrar y comprar
 document.body.insertAdjacentHTML('beforeend',`<div id="pentrar" class="pcta" hidden><div class="card"><span class="pdk">BIENVENIDO A</span><h2>BILLAR <span style="color:#ff5a5a">RD</span></h2>
@@ -4521,7 +4537,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#btnCuenta'))return;
   if(CUENTA.yo){subirProgreso(true);api('POST','/api/salir',{}).catch(()=>{}).finally(()=>{cerrarCuentaLocal();sessionStorage.removeItem('billar_sincuenta');location.reload()})}
   else{closeMenu();abrirEntrar()}});$('pcompra').addEventListener('click',e=>{if(e.target.id==='pcompra')$('pcompra').hidden=true});
 // al abrir: precios, tu cuenta y, si no has entrado, la pantalla de entrar
-api('GET','/api/tienda').then(r=>{PRECIOS=r.catalogo||{}}).catch(()=>{});
+api('GET','/api/tienda').then(r=>{PRECIOS=r.catalogo||{};cargarPreciosPlay()}).catch(()=>{});
 if(CUENTA.pase){if(CUENTA.yo)aplicarCuenta(CUENTA.yo);window.CARGA_CUENTA=1;api('GET','/api/yo').finally(()=>{window.CARGA_CUENTA=0}).then(r=>{aplicarCuenta(r.yo);const b=sessionStorage.getItem('billar_bienvenida');sessionStorage.removeItem('billar_bienvenida');
     if(b)toast(b==='nuevo'?'¡Bienvenido, '+r.yo.nombre+'! Empiezas con '+fmtM(r.yo.monedas)+' monedas':'¡Hola otra vez, '+r.yo.nombre+'!');progUlt=JSON.stringify(datosProgreso())}).catch(()=>{})}
 else if(!sessionStorage.getItem('billar_sincuenta'))setTimeout(abrirEntrar,300);
