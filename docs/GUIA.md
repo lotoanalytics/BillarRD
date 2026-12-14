@@ -566,6 +566,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
   - **Galaxias (`PGAL`, `GALAXIAS[23]`):** el paño de esa mesa se dibuja con otro programa que **gira cada galaxia** alrededor de su centro (más en el centro, nada en la orilla) con la técnica de **mapa de flujo** (dos tomas que se relevan cada 3.5 s): parece que gira siempre y la imagen nunca se enrosca. Más un latido suave de brillo (±13 %). Las 5 galaxias tienen centro, tamaño y sentido de giro (en partes de la imagen de la mesa). Comprobado con la diferencia entre cuadros: lo que se mueve son justo las 5 galaxias y las líneas de la orilla.
   - Si un celular no puede con el programa de las galaxias, se dibuja el paño normal (no se rompe). Al recuperar la tarjeta de video se rehacen (`glRehacer`). CACHE `billar-rd-v223`.
 
+- **Brillo en las orillas de todas las mesas (14 dic 2026, v224).** El dueño mostró otro juego de billar donde la madera brilla por las orillas y la mesa «tiene presencia». Ahora **todas las mesas** llevan, encima de su madera, un programita de luz (`PBRI`, `drawBrillo`, `BRILLO`): una **línea de luz fina en el canto de afuera**, otra en el **canto de adentro** (junto a las gomas) y un **reflejo suave de la lámpara** a lo largo del medio de cada banda (más fuerte en el centro de cada lado). Se suma luz blanca cálida, así cada mesa conserva sus colores (probado en Clásica, Volcán y Galaxia, en 3D y desde arriba). Además una **sombra suave debajo de la mesa** (`sombraMesa`). Para subir o bajar todo: `BRILLO.fuerza` (y `canto`, `adentro`, `lampara`). CACHE `billar-rd-v224`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)

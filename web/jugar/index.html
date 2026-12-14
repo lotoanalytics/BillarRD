@@ -1568,7 +1568,7 @@ function texFrom(c,mip){c=copiaSegura(c);if(gl.isContextLost()){const k={};TEXRE
 {const _bt=gl.bindTexture.bind(gl),_dt=gl.deleteTexture.bind(gl);
   gl.bindTexture=(g,t)=>{const r=t&&TEXREG.get(t);_bt(g,r?r.t:t)};
   gl.deleteTexture=t=>{const r=t&&TEXREG.get(t);if(r){TEXREG.delete(t);if(r.t)_dt(r.t)}else _dt(t)}}
-function glRehacer(){try{hacerDigitos()}catch(_){}for(const P of[PB,PBall]){const n=shader(P.vs,P.fs);P.p=n.p;P.u=n.u}PLUZ=null;PGAL=null;LUZ=null;vbuf=gl.createBuffer();
+function glRehacer(){try{hacerDigitos()}catch(_){}for(const P of[PB,PBall]){const n=shader(P.vs,P.fs);P.p=n.p;P.u=n.u}PLUZ=null;PGAL=null;LUZ=null;PBRI=null;SOMBRA=null;vbuf=gl.createBuffer();
   for(const r of TEXREG.values())r.t=texCrear(r.c,r.mip);STAT.length=0;buildTable()}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GL_PERDIDO=true});
 cv.addEventListener('webglcontextrestored',()=>{try{glRehacer();GL_PERDIDO=false}catch(err){console.error(err);location.reload()}});
@@ -1690,6 +1690,28 @@ function drawLuz(now){if(!LUZ||LUZ.k!==tableTheme||!PLUZ)return;const c=LUZ.cfg,
   gl.uniform1f(P.u.uT,now/1000*c.vel);gl.uniform1f(P.u.uN,c.culebras);gl.uniform1f(P.u.uB,c.base);gl.uniform1f(P.u.uL,c.linea);gl.uniform1f(P.u.uD,c.dia);
   gl.bindBuffer(gl.ARRAY_BUFFER,LUZ.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,LUZ.n);
   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
+/* ---------- Brillo de las orillas: que la mesa resalte (14 dic 2026, pedido del dueño, mirando otro juego de billar) ----------
+   En todas las mesas: una línea de luz fina en la orilla de afuera de la madera y otra en la de adentro (como un canto pulido),
+   y un reflejo suave de la lámpara en el medio de cada banda. Además, una sombra suave debajo de la mesa para que «flote»
+   sobre el fondo. Se suma luz encima de la madera de cada mesa, así cada una conserva sus colores. BRILLO.fuerza lo sube o baja todo. */
+const BRILLO={fuerza:1,canto:1.1,adentro:.75,lampara:.42};
+let PBRI=null,SOMBRA=null;
+function progBri(){if(!PBRI)PBRI=shader(VS,FS_ALTA+`varying vec2 vT;uniform sampler2D uS;uniform vec4 uK;uniform vec4 uF;
+void main(){if(texture2D(uS,vT).a<.5)discard;float W=uK.x,H=uK.y,M=uK.z,CB=uK.w;float X=vT.x*(W+2.*M)-M,Y=vT.y*(H+2.*M)-M;
+float dOut=min(min(X+M,W+M-X),min(Y+M,H+M-Y));
+float dIn=max(max(-CB-X,X-W-CB),max(-CB-Y,Y-H-CB));
+float ancho=M-CB;float u=clamp(dIn/ancho,0.,1.);
+float lado=(Y<-CB||Y>H+CB)?1.-pow(abs(X-W*.5)/(W*.5+M),2.):1.-pow(abs(Y-H*.5)/(H*.5+M),2.);
+float canto=exp(-dOut/2.6)*uF.y;float adentro=exp(-max(dIn,0.)/3.2)*uF.z;float lamp=pow(max(lado,0.),.7)*exp(-pow((u-.45)/.24,2.))*uF.w;
+gl_FragColor=vec4(vec3(1.,.97,.92)*(canto+adentro+lamp)*uF.x,1.);}`);return PBRI}
+function drawBrillo(s){if(!BRILLO.fuerza)return;let P;try{P=progBri()}catch(e){BRILLO.fuerza=0;return}
+  gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uM,false,C.mvp);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.uniform1i(P.u.uS,0);
+  gl.uniform4f(P.u.uK,W,H,M,CB);gl.uniform4f(P.u.uF,BRILLO.fuerza,BRILLO.canto,BRILLO.adentro,BRILLO.lampara);
+  gl.bindBuffer(gl.ARRAY_BUFFER,s.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,s.n);
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
+function sombraMesa(){if(!SOMBRA)SOMBRA=texFrom(cvs(256,256,(c)=>{c.filter='blur(22px)';c.fillStyle='rgba(0,0,0,.85)';c.beginPath();c.roundRect?c.roundRect(48,48,160,160,26):c.rect(48,48,160,160);c.fill()}),false);
+  const q=[],E=M+70,h=-57;addQuad(q,[...wp(-E,-E,h),0,0],[...wp(W+E,-E,h),1,0],[...wp(W+E,H+E,h),1,1],[...wp(-E,H+E,h),0,1]);staticItem(q,[1,1,1,.9],SOMBRA,0)}
 // el paño con galaxias que se mueven: se dibuja con PGAL en vez del normal
 function drawGalaxia(s,now){const G5=GALAXIAS[tableTheme];let P;try{P=progGal()}catch(e){GALAXIAS[tableTheme]=null;return false}
   if(!G5)return false;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uM,false,C.mvp);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.uniform1i(P.u.uS,0);
@@ -1712,7 +1734,8 @@ function buildTable(){needImgs(tableTheme);
   if(railTex)gl.deleteTexture(railTex);
   const railC=cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c);c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle='#000';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r,0,7);c.fill()}});
   railTex=texFrom(railC,true);
-  staticItem(rail,[1,1,1,1],railTex,.5);
+  staticItem(rail,[1,1,1,1],railTex,.5);STAT[STAT.length-1].bri=true;   // 14 dic 2026: brillo de las orillas
+  try{sombraMesa()}catch(_){}
   luzConstruir(railC,rail);   // 14 dic 2026: luces que corren por los grabados de la orilla (mesas de LUZ_MESAS)
   // la bolsa de cada tronera: pared que baja desde la madera (solo por detrás de las gomas) y desde el paño hasta el fondo,
   // con un degradado (cuero oscuro arriba → negro abajo) y un fondo negro
@@ -3082,7 +3105,7 @@ function render(now){if(GL_PERDIDO||gl.isContextLost())return;
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);
   for(const s of STAT){if(s.gal&&drawGalaxia(s,now))continue;useBasic(s.col,s.tex,s.cut);gl.bindBuffer(gl.ARRAY_BUFFER,s.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,s.n)}
-  drawLuz(now);gl.depthMask(true);
+  {const r=STAT.find(x=>x.bri);if(r)drawBrillo(r)}drawLuz(now);gl.depthMask(true);
   // 13 dic 2026: mientras mueves la blanca con la mano, el taco y la guía no salen (salen cuando la sueltas); el rival en línea tampoco los ve
   const moviendo=(typeof drag!=='undefined'&&drag&&drag.mode==='cue')||(G.state==='rival'&&G.miraMeta&&G.miraMeta.mv);
   const mine=G.state==='aim'&&G.turn===0,aiming=(mine||(G.state==='ai'&&G.aiAnim)||(G.state==='rival'&&G.online&&G.online.veo))&&!cue.in&&!moviendo;
