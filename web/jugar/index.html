@@ -1626,6 +1626,41 @@ const THEMES=[{n:'Clásica vieja',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top
   {n:'Rosa',wall:'#1a0a10',sk0:'#c98a98',sk1:'#a86c7a',top:'#dc8999',face:'#c27484',jaw:'#a65f6e',guia:[.45,.06,.2]},
   {n:'(quitada)',wall:'#0b1a2e',sk0:'#3e2a1e',sk1:'#2e1f16',top:'#1f6b3a',face:'#185530',jaw:'#124024'},   // 38: aquí estuvo la mesa Cadenas de Fuego, quitada el 11 dic 2026; se deja el lugar para no mover el número del Taco Láser (39)
   {n:'Láser',wall:'#04101c',sk0:'#1a2a3a',sk1:'#101c28',top:'#1c3a5a',face:'#142c46',jaw:'#0e2034'}];   // 39: Taco Láser (11 dic 2026)   // 37: mesa y taco Rosa (11 dic 2026)   // 36: Taco del Rey I (Corona I), regalo de la Temporada 1 (11 dic 2026)   // 23: hecha sobre la base de la Clásica Pro (10 dic 2026)
+/* ---------- Luces en los grabados de la orilla (14 dic 2026, pedido del dueño) ----------
+   Mesa Galaxia: las líneas de colores grabadas en la madera brillan y una luz corre por ellas dando la vuelta a la mesa,
+   y los diamantes titilan. Suave (no exagerado), del mismo grosor de la línea. Se saca solo de la imagen de la mesa:
+   la línea es lo que brilla más que lo de al lado y tiene color; el diamante es lo muy claro. Sale también en modo liviano (pesa poco).
+   Para ponérselo a otra mesa con grabados: agregarla a LUZ_MESAS. */
+const LUZ_MESAS={23:{vueltas:5,vel:1.1,linea:.85,dia:.9}};
+let LUZ=null;
+function luzBorrar(){if(!LUZ)return;try{gl.deleteBuffer(LUZ.b);for(const t of LUZ.t)gl.deleteTexture(t);gl.deleteTexture(LUZ.d0);gl.deleteTexture(LUZ.d1)}catch(_){}LUZ=null}
+function luzConstruir(src,railVerts){luzBorrar();const cfg=LUZ_MESAS[tableTheme];if(!cfg)return;
+  const I=TIMG[tableTheme];if(!I||!I.complete||!I.naturalWidth)return;   // sin la imagen de verdad todavía, nada
+  try{const w=TX/2,h=TY/2,sc=document.createElement('canvas');sc.width=w;sc.height=h;const x=sc.getContext('2d');x.drawImage(src,0,0,w,h);
+    const bc=document.createElement('canvas');bc.width=w;bc.height=h;const bx=bc.getContext('2d');bx.filter='blur(3px)';bx.drawImage(sc,0,0);
+    const A=x.getImageData(0,0,w,h).data,B=bx.getImageData(0,0,w,h).data,N=w*h,K=4,cl=v=>v<0?0:v>1?1:v;
+    const out=[];for(let k=0;k<K;k++)out.push(new ImageData(w,h));const d0=new ImageData(w,h),d1=new ImageData(w,h);
+    const kx=(W+2*M)/w,ky=(H+2*M)/h;
+    for(let i=0;i<N;i++){const px=i%w,py=(i/w)|0,X=px*kx-M,Y=py*ky-M;
+      if(!(X<-CB+1||X>W+CB-1||Y<-CB+1||Y>H+CB-1))continue;   // solo la madera
+      const o=i*4,r=A[o],g=A[o+1],b=A[o+2],al=A[o+3];if(al<200)continue;
+      const L=.3*r+.59*g+.11*b,Lb=.3*B[o]+.59*B[o+1]+.11*B[o+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=(mx-mn)/(mx+1);
+      const m=cl(1.8*cl((L-Lb-6)/26)*cl((sat-.12)/.2)),d=cl((L-175)/40);
+      const ang=Math.atan2(Y-H/2,X-W/2),p=ang*cfg.vueltas;
+      if(m>0){// el color de la luz es el de la misma línea, más claro
+        const f=255/Math.max(mx,1),cr=Math.min(255,r*f*.85+70),cg=Math.min(255,g*f*.85+70),cb=Math.min(255,b*f*.85+70);
+        for(let k=0;k<K;k++){const c=Math.cos(p-k*Math.PI/2),v=m*(.22+.78*Math.pow(Math.max(0,c),2)),D=out[k].data;D[o]=cr;D[o+1]=cg;D[o+2]=cb;D[o+3]=v*255}}
+      if(d>0){const D=(Math.cos(p*1.7)>0?d0:d1).data;D[o]=235;D[o+1]=250;D[o+2]=255;D[o+3]=d*255}}
+    const tx=im=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(im,0,0);
+      const c2=document.createElement('canvas');c2.width=w;c2.height=h;const q=c2.getContext('2d');q.filter='blur(2px)';q.drawImage(c,0,0);q.drawImage(c,0,0);q.filter='none';q.globalCompositeOperation='lighter';q.drawImage(c,0,0);return texFrom(c2,false)};
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,pack(railVerts),gl.STATIC_DRAW);
+    LUZ={k:tableTheme,cfg,b,n:railVerts.length,t:out.map(tx),d0:tx(d0),d1:tx(d1)}}catch(e){LUZ=null}}
+// también en modo liviano: son pocas capas y no pesan
+function drawLuz(now){if(!LUZ||LUZ.k!==tableTheme)return;const c=LUZ.cfg,t=now/1000*c.vel;
+  gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,LUZ.b);
+  for(let k=0;k<4;k++){const wgt=Math.max(0,Math.cos(t-k*Math.PI/2));if(wgt<.01)continue;useBasic([1,1,1,wgt*c.linea],LUZ.t[k],0);gl.bindBuffer(gl.ARRAY_BUFFER,LUZ.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,LUZ.n)}
+  const tw=t*2.3;for(const [tex,ph] of [[LUZ.d0,0],[LUZ.d1,Math.PI]]){const wgt=.35+.65*Math.pow(.5+.5*Math.sin(tw+ph),2);useBasic([1,1,1,wgt*c.dia],tex,0);gl.bindBuffer(gl.ARRAY_BUFFER,LUZ.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,LUZ.n)}
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
 function buildTable(){needImgs(tableTheme);
   for(const s of STAT)gl.deleteBuffer(s.b);STAT.length=0;if(tableTex)gl.deleteTexture(tableTex);
   // TRONERAS DE VERDAD: el paño lleva el hueco abierto (transparente) y debajo hay un tubo con profundidad;
@@ -1639,8 +1674,10 @@ function buildTable(){needImgs(tableTheme);
   // (al cortar los huecos se pone pintura opaca: si no, el corte usaba la última pintura de la mesa, a veces transparente, y no abría el hueco)
   // la madera levantada lleva las troneras abiertas (si no, su hueco pintado no coincide con el de abajo al verlo en perspectiva)
   if(railTex)gl.deleteTexture(railTex);
-  railTex=texFrom(cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c);c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle='#000';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}),true);
+  const railC=cvs(TX,TY,(c)=>{const sx=TX/(W+2*M),sy=TY/(H+2*M);c.setTransform(sx,0,0,sy,M*sx,M*sy);drawTable(c);c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle='#000';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r,0,7);c.fill()}});
+  railTex=texFrom(railC,true);
   staticItem(rail,[1,1,1,1],railTex,.5);
+  luzConstruir(railC,rail);   // 14 dic 2026: luces que corren por los grabados de la orilla (mesas de LUZ_MESAS)
   // la bolsa de cada tronera: pared que baja desde la madera (solo por detrás de las gomas) y desde el paño hasta el fondo,
   // con un degradado (cuero oscuro arriba → negro abajo) y un fondo negro
   const tubo=[],fondo=[],vh=h=>(RT-h)/(RT-HONDO),r2=x=>esForma(tableTheme)?x+.4:x-.5;   // en la Clásica Pro la bolsa tapa la orilla del corte (sin rayita de luz)
@@ -3009,6 +3046,7 @@ function render(now){if(GL_PERDIDO||gl.isContextLost())return;
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);
   for(const s of STAT){useBasic(s.col,s.tex,s.cut);gl.bindBuffer(gl.ARRAY_BUFFER,s.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,s.n)}
+  drawLuz(now);gl.depthMask(true);
   // 13 dic 2026: mientras mueves la blanca con la mano, el taco y la guía no salen (salen cuando la sueltas); el rival en línea tampoco los ve
   const moviendo=(typeof drag!=='undefined'&&drag&&drag.mode==='cue')||(G.state==='rival'&&G.miraMeta&&G.miraMeta.mv);
   const mine=G.state==='aim'&&G.turn===0,aiming=(mine||(G.state==='ai'&&G.aiAnim)||(G.state==='rival'&&G.online&&G.online.veo))&&!cue.in&&!moviendo;

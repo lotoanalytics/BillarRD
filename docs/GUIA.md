@@ -554,6 +554,13 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 - **«Abandonar» más chiquito (14 dic 2026, v221).** Pedido del dueño: el botón quedaba pegado encima del cuadro del jugador. Ahora letra 11 px, icono 18 px y menos relleno (máx. 104 px de ancho): queda separado del cuadro (medido en 740, 800, 844 y 915 px de ancho: 14 px o más de espacio). CACHE `billar-rd-v221`.
 
+- **Luces en los grabados de la mesa Galaxia (14 dic 2026, v222).** Pedido del dueño: que las líneas de colores grabadas en la orilla y los diamantes incrustados brillen y que las luces se muevan, del mismo grosor de la línea, que se note pero sin exagerar. Cómo está hecho (`LUZ_MESAS`, `luzConstruir`, `drawLuz`):
+  - Al armar la mesa se lee la imagen de la madera (`railC`, a media resolución) y se saca una **máscara**: la línea es lo que brilla más que lo de alrededor y tiene color; el diamante es lo muy claro. Solo la madera (fuera de las gomas).
+  - Con esa máscara se hacen 4 capas de la **luz que corre** (cada una con la luz en otro punto de la vuelta a la mesa, `vueltas:5`) y 2 de **diamantes** (la mitad titila cuando la otra baja). El color de la luz es el de la misma línea, más claro, con un brillo chiquito alrededor (blur 2 px).
+  - En cada cuadro se vuelve a pintar la madera con esas capas sumando luz (`blendFunc(SRC_ALPHA,ONE)`), mezclando las 4 según el tiempo: la luz da la vuelta sola. Siempre queda un brillo base (22 %) para que se note.
+  - Sale también en modo liviano (son 6 pasadas de la madera, pesa poco). **Para ponérselo a otra mesa con grabados: agregarla a `LUZ_MESAS`** (vueltas, velocidad, fuerza de la línea y de los diamantes).
+  - Ojo (error que pasó al hacerlo): un comentario `//` pegado delante del código de `drawLuz` dejó la función rota y la mesa salía sin bolas; ya está arreglado. CACHE `billar-rd-v222`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
