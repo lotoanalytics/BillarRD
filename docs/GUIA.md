@@ -552,6 +552,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 - **El «Turno de …» del medio ya no descuadra la pantalla (14 dic 2026, v220).** En el video del dueño, con un rival de nombre largo («Turno de Yanelis Paulino «Banda 8»») el texto del medio crecía a 4 líneas, empujaba los marcadores contra «Abandonar» y la mesa se movía. Ahora `#turn` tiene **tamaño fijo** (74 px de ancho, 2 líneas) y dice solo el **primer nombre**, cortado si pasa de 10 letras (`nomCorto()`; quita también el apodo entre «»). Probado: con cualquier texto el marcador y la mesa quedan en el mismo sitio. CACHE `billar-rd-v220`.
 
+- **«Abandonar» más chiquito (14 dic 2026, v221).** Pedido del dueño: el botón quedaba pegado encima del cuadro del jugador. Ahora letra 11 px, icono 18 px y menos relleno (máx. 104 px de ancho): queda separado del cuadro (medido en 740, 800, 844 y 915 px de ancho: 14 px o más de espacio). CACHE `billar-rd-v221`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)

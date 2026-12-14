@@ -265,6 +265,8 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
   clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
   background:linear-gradient(135deg,color-mix(in srgb,var(--g) 32%,#0b1630) 0%,#0a1430 75%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 60%,transparent);color:var(--g);text-shadow:0 0 8px color-mix(in srgb,var(--g) 55%,transparent);transition:transform .12s,filter .2s}
 #top #reyes{--g:#ff5a72}#top #view{--g:#5fd8ff}
+/* 14 dic 2026 (pedido del dueño): «Abandonar» más chiquito; antes quedaba pegado encima del cuadro del jugador */
+#top #reyes{padding:0 8px 0 7px;gap:5px;font-size:11px;letter-spacing:.2px;max-width:104px}#top #reyes .abic{width:18px;height:18px;border-radius:6px;font-size:10px}
 #top #reyes::before,#top #view::before{content:"";position:absolute;left:var(--cut);right:16%;top:0;height:2px;background:linear-gradient(90deg,var(--g),transparent);box-shadow:0 0 10px var(--g)}
 #top #reyes:active,#top #view:active{filter:brightness(1.3);transform:translateY(-50%) scale(.95)}
 #top #reyes .abic{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:linear-gradient(#ff8a9a,#c81e3a);box-shadow:0 0 10px #ff4d6a88;font-size:12px;font-style:normal}
