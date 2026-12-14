@@ -954,7 +954,7 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 #mlist .mi[hidden]{display:none}
 @media (orientation:landscape) and (max-width:1150px){.htop{flex-wrap:nowrap;gap:8px}.htop small{display:none}.htop button{flex:0 1 auto;padding:6px 12px 6px 6px;gap:7px}.htop .ic{width:28px;height:28px;border-radius:8px}.htop .ic::after{inset:6px}.htop b{font-size:13px}}
 @media (orientation:landscape) and (max-width:900px){.htop .ic{display:none!important}.htop button{padding:7px 10px!important}#home .hlogo{font-size:16px}.htop{gap:6px}.htop button{--cut:9px;padding:5px 9px 5px 5px}.htop .ic{width:24px;height:24px}.htop .ic::after{inset:5px}.htop b{font-size:11px;letter-spacing:.5px}}
-@keyframes pdin{from{transform:scale(.94) translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pdin{from{transform:scale(.96) translateY(6px)}to{transform:none}}   /* 14 dic 2026: sin transparencia (se veía todo oscuro antes de salir la tarjeta) */
 #pdif .pdk{display:block;font:900 11px system-ui;letter-spacing:2px;color:#ffd23f}
 #pdif h2{margin:2px 0 0;font:900 clamp(20px,5vw,28px) system-ui;color:#fff}
 #pdif p{margin:4px 0 14px;color:#9fb4d6;font-size:13px}
@@ -1241,6 +1241,10 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 .card,.fbox,.dbox,.cmenu,#pvs>:not(.vsrayos),#subida,.mdraw{will-change:transform,opacity;backface-visibility:hidden}
 .mdim{animation:none}   /* el menú es a pantalla completa: esta sombra no se ve, y su animación hacía lo mismo al terminar */
 #carga{will-change:opacity;transform:translateZ(0);contain:strict}   /* la pantalla de carga encima de todo, en su capa: no deja asomar el inicio */
+#menu.prep,#fprof.prep{opacity:.011!important;pointer-events:none!important}
+#menu.prep .card,#fprof.prep .fbox{animation:none}
+#mpanel.prep{position:absolute;inset:0;z-index:3;opacity:.011;pointer-events:none}
+#menu{background:#0a1428}#menu[hidden]{background:transparent}   /* si algo tarda en pintarse se ve azul oscuro, nunca el inicio */
 </style>
 </head>
 <body>
@@ -3997,7 +4001,14 @@ let MYPROV='';try{MYPROV=localStorage.getItem('billar_prov')||''}catch(_){}
 window.setMyProv=n=>{MYPROV=n;try{localStorage.setItem('billar_prov',n)}catch(_){}drawHome()};
 let OPT={sonido:true,vibrar:true,musica:true,volMusica:70,volEfectos:100};try{Object.assign(OPT,JSON.parse(localStorage.getItem('billar_opt')||'{}'))}catch(_){}
 window.__opt=OPT;const saveOpt=()=>{try{localStorage.setItem('billar_opt',JSON.stringify(OPT))}catch(_){}};
-function openMenu(){$('menu').hidden=false;document.body.classList.add('menuab');delete $('menu').dataset.directo;$('mdraw').classList.remove('enp');$('mpanel').hidden=true;$('mlist').hidden=false;$('miprov').textContent=MYPROV?'Eres de '+MYPROV:'Escoge de dónde eres'}
+/* 14 dic 2026 (segundo video del dueño): al abrir Clanes, Tienda o Amigos salían primero el título y la ventana vacía (a veces con el
+   inicio asomándose) y las fotos llegaban después; al abrir el perfil se oscurecía todo antes de salir la tarjeta. El celular mostraba
+   la ventana ANTES de terminar de pintarla y de preparar sus fotos. Ahora se prepara casi invisible (opacidad .011, que el celular sí
+   pinta), se esperan las fotos (decode) y dos cuadros, y entonces se muestra completa de una vez. Máximo 400 ms. */
+function listoParaVer(root,cb){let hecho=false;const fin=()=>{if(hecho)return;hecho=true;requestAnimationFrame(()=>requestAnimationFrame(cb))};
+  try{const ps=[...root.querySelectorAll('img')].filter(i=>i.getAttribute('src')&&i.offsetParent!==null).slice(0,48).map(i=>i.decode?i.decode().catch(()=>{}):0);Promise.all(ps).then(fin)}catch(_){fin()}
+  setTimeout(fin,400)}
+function openMenu(){const m=$('menu');if(m.hidden&&!m.classList.contains('prep')){m.classList.add('prep');setTimeout(()=>listoParaVer(m,()=>m.classList.remove('prep')),0)}m.hidden=false;document.body.classList.add('menuab');delete $('menu').dataset.directo;$('mdraw').classList.remove('enp');$('mpanel').hidden=true;$('mlist').hidden=false;$('miprov').textContent=MYPROV?'Eres de '+MYPROV:'Escoge de dónde eres'}
 function closeMenu(){$('menu').hidden=true;document.body.classList.remove('menuab')}
 $('hmenu').onclick=openMenu;$('mx').onclick=closeMenu;$('mdim').onclick=closeMenu;
 $('mback').onclick=()=>{if($('menu').dataset.directo){closeMenu();return}$('mpanel').hidden=true;$('mlist').hidden=false;openMenu()};
@@ -4437,7 +4448,7 @@ function ligaDePerfil(j){let t=null;
   if(j.ret&&!j.r)return `<div class="hliga"><img alt="" src="${ESCUDO_RET}"><span>Retador</span></div>`;
   if(t===null)return '';const i=Math.floor(t/3);return `<div class="hliga">${escudoHTML(i)}<span>${LIGAS[i].n} ${estrellas(t%3+1)}</span></div>`}
 function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w/(j.w+j.l)*100):0,st=AMIGOS[j.id];
-  let o=$('fprof');if(!o){o=document.createElement('div');o.id='fprof';document.body.appendChild(o)}
+  let o=$('fprof');if(!o){o=document.createElement('div');o.id='fprof';o.hidden=true;document.body.appendChild(o)}
   const rg=rangoDePerfil(j);
   o.innerHTML=`<div class="fbox"><button class="fx" id="fx" aria-label="Cerrar">✕</button><div class="hp fcard">${pfHTML(j.r,'',96,null,j.yo?null:j)}<div class="hinfo"><div class="fn">${esc(j.n)}</div>
       <div class="hlv"><b>Nivel ${nv.n}</b><span class="hxp"><i style="width:${nv.resto/nv.falta*100}%"></i></span></div>
@@ -4448,7 +4459,7 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
     <div class="fstats"><div class="g"><b>${j.w}</b><small>Ganadas</small></div><div class="p"><b>${j.l}</b><small>Perdidas</small></div><div class="e"><b>${pct}%</b><small>Efectividad</small><span class="fbar"><i style="width:${pct}%"></i></span></div></div>
     ${j.yo?'<p class="fnote">Así te ven los demás jugadores cuando te buscan.</p>':`<button class="fbtn" id="fsend" ${st?'disabled':''}>${st==='amigo'?'✓ Ya son amigos':st==='enviada'?'Solicitud enviada…':'Enviar solicitud de amistad'}</button>${st==='amigo'?'<button class="fbtn alt" id="fdel">Quitar de amigos</button>':''}`}
     <button class="fbtn alt" id="fclose">Cerrar</button></div>`;
-  o.hidden=false;paintPM(o.querySelector('.fcard'),j.pm);requestAnimationFrame(()=>paintPM(o.querySelector('.fcard'),j.pm));
+  if(o.hidden){o.classList.add('prep');listoParaVer(o,()=>o.classList.remove('prep'))}o.hidden=false;paintPM(o.querySelector('.fcard'),j.pm);requestAnimationFrame(()=>paintPM(o.querySelector('.fcard'),j.pm));
   const cerrar=()=>{o.hidden=true;alCerrar&&alCerrar()};$('fclose').onclick=cerrar;$('fx').onclick=cerrar;o.onclick=e=>{if(e.target===o)cerrar()};
   if($('fsend'))$('fsend').onclick=()=>{AMIGOS[j.id]='enviada';saveAmigos();verPerfil(j,alCerrar);
     setTimeout(()=>{if(AMIGOS[j.id]==='enviada'){AMIGOS[j.id]='amigo';saveAmigos();if(!o.hidden)verPerfil(j,alCerrar);toast(j.n+' aceptó tu solicitud')}},2200)};
@@ -4542,7 +4553,12 @@ function cosasGrid(c){
     $('cgrid').onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;verTaco(+x.dataset.c,()=>cosasGrid('t'))};return}
   $('cgrid').innerHTML=ks.map(k=>tableSlot(k,quedan('mesa:'+k)||(k===22?'De todos · toca para usar':PASE_COSAS.mesa.includes(k)?'Del Pase Dorado · toca para usar':MESA_PREMIO[k]!=null?'Premio · toca para usar':STORE.some(x=>x.t===k)?'De la tienda · toca para usar':'De tu corona · toca para usar'))).join('');
   $('cgrid').onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;verMesa(+x.dataset.k,()=>cosasGrid('m'))}}
-document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PANELS[b.dataset.p];$('mlist').hidden=true;$('mpanel').hidden=false;$('mdraw').classList.add('enp');$('mptitle').textContent=t;$('mpbody').innerHTML=f();
+document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PANELS[b.dataset.p];
+  // si el menú ya se ve (cambio de sección adentro), la sección nueva se prepara encima, casi invisible, y la lista se quita cuando está lista
+  const dentro=!$('menu').hidden&&!$('menu').classList.contains('prep')&&!$('mlist').hidden;
+  if(dentro){$('mpanel').classList.add('prep');$('mpanel').hidden=false;setTimeout(()=>listoParaVer($('mpanel'),()=>{$('mlist').hidden=true;$('mdraw').classList.add('enp');$('mpanel').classList.remove('prep')}),0)}
+  else{$('mlist').hidden=true;$('mpanel').hidden=false;$('mdraw').classList.add('enp')}
+  $('mptitle').textContent=t;$('mpbody').innerHTML=f();
   if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
     $('ftabs').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;tab=x.dataset.f;$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));amigosList(tab,$('fq').value)};
     $('fme').onclick=()=>verPerfil(yo());montarCodigo()}
@@ -4576,7 +4592,7 @@ openHome();
     for(const k of Object.keys(THEMES))urls.add('img/tienda_mesa_t'+k+'.webp');
     for(const k of Object.keys(CSRC)){const m=String(tacoThumb(+k)||'').match(/url\(['"]?([^'")]+)/);if(m)urls.add(m[1])}
     for(const x of PMARCOS)if(x.mini&&!x.pase)urls.add(x.mini);
-    for(const u of urls){const I=new Image();I.decoding='async';I.src=u;EXTRA.push(I)}}catch(_){}
+    for(const u of urls){const I=new Image();I.decoding='async';I.src=u;EXTRA.push(I);I.onload=()=>{try{I.decode().catch(()=>{})}catch(_){}}}}catch(_){}
   const lista=()=>{const L=[...EXTRA,...document.images].filter(i=>i.getAttribute('src')&&i.loading!=='lazy'&&i.offsetParent!==null||i.closest('#hfondo'));
     for(const I of[TIMG[tableTheme],CIMG[tacoSel]])if(I&&I.getAttribute('src'))L.push(I);return L};
   let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';setTimeout(()=>{c.style.opacity='0';setTimeout(()=>c.remove(),380)},200)};
