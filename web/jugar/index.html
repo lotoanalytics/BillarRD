@@ -1777,23 +1777,20 @@ function drawLuz(now){if(!LUZ||LUZ.k!==tableTheme||!PLUZ)return;const c=LUZ.cfg,
      detrás de la cabeza la rama se queda relampagueando (parpadea) y se apaga despacio.
    - LAS ORILLAS (la madera y los rayos azules de las esquinas): cada pedazo relampaguea a su propio ritmo, de golpe, con parpadeo.
    Siempre queda un brillito suave para que nunca se vea apagado. Pesa poco: sale también en modo liviano. */
-const RAYOS={40:{ciclo:4.2,corre:.6,fuerza:.85,orillaCiclo:2.6}};
+const RAYOS={40:{ciclo:4.5,corre:.28,fuerza:1.1,orillaCiclo:3.1}};
 let RAYO=null,PRAYO=null;
 function progRayo(){if(!PRAYO)PRAYO=shader(VS,FS_ALTA+`varying vec2 vT;uniform sampler2D uS,uP;uniform float uT,uF,uC,uV,uO;
 float h(float x){return fract(sin(x*12.9898)*43758.5453);}
+// destello de un relámpago de verdad: golpe fuerte, baja, vuelve a destellar dos veces más y se apaga
+float pul(float x){if(x<0.)return 0.;return exp(-x*12.)+.75*exp(-pow((x-.16)/.035,2.))+.55*exp(-pow((x-.31)/.04,2.));}
 void main(){vec4 c=texture2D(uS,vT);if(c.a<.004)discard;vec4 p=texture2D(uP,vT);
 float dist=p.r,id=p.g,ori=p.b;
-float ci=floor(uT/uC),t=uT-ci*uC;                       // segundos desde el último rayo
-float del=h(id*7.31+ci)*.14;                            // cada rama sale un poquito distinta
-float lead=(t-del)/uV-dist;                             // >0: la cabeza ya pasó por aquí
-float parp=step(.36,h(floor(uT*20.)+id*53.17));         // parpadeo rápido
-float cab=lead>0.?exp(-lead*7.)*1.5:0.;                  // la cabeza que corre por la rama
-float queda=lead>0.?exp(-max(0.,t-del-dist*uV)*1.5)*(.15+.7*parp):0.;   // se queda relampagueando y se apaga
-float centro=exp(-dist*30.)*exp(-t*5.)*2.2;             // estallido del centro
-float rayo=cab+queda+centro;
-float s=fract(uT/uO+id*3.7);float o=s<.18?(1.-s/.18)*(.25+1.3*step(.3,h(floor(uT*24.)+id*91.3))):0.;   // la orilla relampaguea a su ritmo
-float base=.12+.06*parp;
-float I=base+(1.-ori)*rayo+ori*(1.4*o+.45*rayo);
+float ci=floor(uT/uC),t=uT-ci*uC;                       // segundos desde el último relámpago del centro
+float tt=t-h(id*7.31+ci)*.06;                           // cada rama sale un pelito distinta
+float lead=tt/uV-dist;                                  // >0: la cabeza ya pasó por aquí
+float rayo=lead>0.?exp(-lead*9.)*1.2+pul(tt-dist*uV):0.;  // la cabeza corre del centro a la punta y detrás la rama destella
+float s=uT/uO+id*3.7,k=floor(s);float o=h(k*1.7+id*13.)>.4?pul(fract(s)*uO):0.;   // la orilla: cada pedazo de repente, a su ritmo
+float I=(1.-ori)*rayo+ori*(o+.35*rayo);
 gl_FragColor=vec4(c.rgb*c.a*I*uF,1.);}`);return PRAYO}
 function rayoBorrar(){if(!RAYO)return;try{gl.deleteTexture(RAYO.c);gl.deleteTexture(RAYO.p);gl.deleteBuffer(RAYO.b)}catch(_){}RAYO=null}
 function rayoConstruir(src,railVerts,feltVerts){rayoBorrar();const cfg=RAYOS[tableTheme];if(!cfg)return;
@@ -1810,7 +1807,6 @@ function rayoConstruir(src,railVerts,feltVerts){rayoBorrar();const cfg=RAYOS[tab
       const madera=X<-CB+1||X>W+CB-1||Y<-CB+1||Y>H+CB-1;
       const d=Math.min(1,Math.hypot(X-W/2,Y-H/2)/RD);
       let m=cl((L-Lb-7)/30)*cl((L-70)/70)*Math.max(cl((azul+8)/30),cl((blanco-175)/40));
-      if(d<.08)m=Math.max(m,cl((L-110)/70)*(1-d/.08));   // el centro del estallido (ahí todo brilla y no se distingue de lo de al lado)
       if(madera&&PV.some(([vx,vy,vr])=>Math.hypot(X-vx,Y-vy)<vr+16))continue;   // las tapas de plata de los huecos no son rayo
       if(m<=.02)continue;
       let id,ori;
