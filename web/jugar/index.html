@@ -1245,9 +1245,10 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 #menu.prep .card,#fprof.prep .fbox{animation:none}
 #mpanel.prep{position:absolute;inset:0;z-index:3;opacity:.011;pointer-events:none}
 #menu{background:#0a1428}#menu[hidden]{background:transparent}   /* si algo tarda en pintarse se ve azul oscuro, nunca el inicio */
+body.cargando #home,body.cargando #menu,body.cargando #hfondo{visibility:hidden!important}   /* 14 dic 2026: nada asoma mientras carga */
 </style>
 </head>
-<body>
+<body class="cargando">
 <!-- 14 dic 2026: pantalla de carga. Tapa todo mientras el celular arma el juego (antes se veía un instante la mesa azul con «Máquina» y el inicio a medio cargar). -->
 <div id="carga" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 55%,#04070f 100%);transition:opacity .35s">
   <div style="font:italic 900 clamp(34px,9vw,56px)/1 system-ui,Roboto,sans-serif;letter-spacing:1px;color:#ffd84a;text-shadow:0 3px 14px #000a">BILLAR <span style="color:#ff4d5e">RD</span></div>
@@ -4005,9 +4006,11 @@ window.__opt=OPT;const saveOpt=()=>{try{localStorage.setItem('billar_opt',JSON.s
    inicio asomándose) y las fotos llegaban después; al abrir el perfil se oscurecía todo antes de salir la tarjeta. El celular mostraba
    la ventana ANTES de terminar de pintarla y de preparar sus fotos. Ahora se prepara casi invisible (opacidad .011, que el celular sí
    pinta), se esperan las fotos (decode) y dos cuadros, y entonces se muestra completa de una vez. Máximo 400 ms. */
-function listoParaVer(root,cb){let hecho=false;const fin=()=>{if(hecho)return;hecho=true;requestAnimationFrame(()=>requestAnimationFrame(cb))};
+function listoParaVer(root,cb){let hecho=false,t0=performance.now();const fin=()=>{if(hecho)return;hecho=true;
+    // el celular pinta en otro hilo y no avisa cuando termina: se espera al menos 180 ms (dos cuadros no le alcanzaban al Galaxy A72)
+    setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(cb)),Math.max(0,180-(performance.now()-t0)))};
   try{const ps=[...root.querySelectorAll('img')].filter(i=>i.getAttribute('src')&&i.offsetParent!==null).slice(0,48).map(i=>i.decode?i.decode().catch(()=>{}):0);Promise.all(ps).then(fin)}catch(_){fin()}
-  setTimeout(fin,400)}
+  setTimeout(fin,450)}
 function openMenu(){const m=$('menu');if(m.hidden&&!m.classList.contains('prep')){m.classList.add('prep');setTimeout(()=>listoParaVer(m,()=>m.classList.remove('prep')),0)}m.hidden=false;document.body.classList.add('menuab');delete $('menu').dataset.directo;$('mdraw').classList.remove('enp');$('mpanel').hidden=true;$('mlist').hidden=false;$('miprov').textContent=MYPROV?'Eres de '+MYPROV:'Escoge de dónde eres'}
 function closeMenu(){$('menu').hidden=true;document.body.classList.remove('menuab')}
 $('hmenu').onclick=openMenu;$('mx').onclick=closeMenu;$('mdim').onclick=closeMenu;
@@ -4595,7 +4598,11 @@ openHome();
     for(const u of urls){const I=new Image();I.decoding='async';I.src=u;EXTRA.push(I);I.onload=()=>{try{I.decode().catch(()=>{})}catch(_){}}}}catch(_){}
   const lista=()=>{const L=[...EXTRA,...document.images].filter(i=>i.getAttribute('src')&&i.loading!=='lazy'&&i.offsetParent!==null||i.closest('#hfondo'));
     for(const I of[TIMG[tableTheme],CIMG[tacoSel]])if(I&&I.getAttribute('src'))L.push(I);return L};
-  let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';setTimeout(()=>{c.style.opacity='0';setTimeout(()=>c.remove(),380)},200)};
+  // 14 dic 2026 (tercer video del dueño): mientras carga, el inicio está escondido del todo (antes se asomaba la imagen del bar sola,
+  // y al final el letrero «BILLAR RD» se desvanecía encima del inicio, mezclados). Al terminar: se muestra el inicio DEBAJO de la
+  // pantalla de carga, se espera a que el celular lo tenga pintado y sus fotos preparadas, y la carga se quita rápido (0.15 s).
+  let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';
+    setTimeout(()=>{document.body.classList.remove('cargando');listoParaVer($('home'),()=>{c.style.transition='opacity .15s';c.style.opacity='0';setTimeout(()=>c.remove(),200)})},150)};
   const listo=i=>i.complete;   // terminó de bajar (o falló: no se espera para siempre)
   const mirar=()=>{if(hecho)return;const L=lista(),ok=L.filter(listo).length,fu=!document.fonts||document.fonts.status==='loaded',cu=!window.CARGA_CUENTA;
     const tot=L.length+2,va=ok+(fu?1:0)+(cu?1:0);bar.style.width=Math.max(8,Math.round(95*va/tot))+'%';
