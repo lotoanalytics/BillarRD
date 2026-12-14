@@ -521,6 +521,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 - **Entrar con Google en la app: segundo intento con la ventana de abajo (13 dic 2026, v212).** Con v211 seguía `USER_CANCELLED`. Ahora, si la ventana normal de Google falla, se prueba sola la ventana de abajo (`style:'bottom'`, que usa otra pieza de Google) y el mensaje enseña los dos errores y la versión «(v212)» para saber que el celular cargó lo nuevo. Si las dos fallan, el plan es entrar con Google abriendo el navegador del celular (Custom Tab) y volver a la app con un enlace; eso sí necesita versión nueva de la app en Play. CACHE `billar-rd-v212`.
 
+- **Entrar con Google en la app: la huella verdadera (14 dic 2026).** El error real era `[28444] Developer console is not set up correctly`: ninguna huella registrada coincidía. En Play Console la llave «En uso» es la nueva «preparada para la computación cuántica» (clásica SHA-1 `C5:8F:BC:33:…`), pero su base instalada es 0 %: las apps que Play entrega todavía van firmadas con la **llave anterior** (SHA-256 `B8:B3:5C:C3:CD:B0:…`, **SHA-1 `50:3D:67:09:9D:9B:64:AA:98:48:BA:31:E8:9F:38:87:2F:47:11:2F`**). Se supo leyendo la firma del APK que se baja del Explorador de app bundles (Descargas). Clientes Android en Google Cloud (proyecto billarrd, todos con paquete `com.billarrd.app`): «Play actual» (50:3D…), «Play» (C5:8F…), «Play 2» (poscuántica) y «subida» (`78:44:F7:…`). No borrar ninguno: cuando Google pase a la llave nueva, ya estarán listos.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
