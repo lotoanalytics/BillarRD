@@ -1232,6 +1232,15 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Mapa de Reyes en pantallas bajitas (13 dic 2026): que quepan la tarjeta y los 3 botones */
 @media (orientation:landscape) and (max-height:430px){#mapa .mf{gap:5px;padding-top:7px;padding-bottom:6px}.mb2{gap:5px}.mb2 button{min-height:34px;font-size:13.5px}.mb2 button.mguard.lock small{font-size:10px}#lcard.lcard{padding:5px 10px;margin-bottom:2px}#lcard .lprueba{margin-top:3px;padding:2px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mb2 button.mguard.lock{flex-direction:row;gap:6px}.mb2 button.mguard.lock small{display:none}#lcard .lescu{width:32px!important;height:32px!important;margin-bottom:0}#lcard b{font-size:16px}#lcard .est{font-size:13px}#lcard small{font-size:11px;margin-top:1px}#lcard .lb{margin-top:3px}}
+/* 14 dic 2026: PARPADEO al abrir ventanas (video del dueño: «Ver cómo me ven los demás», la tuerquita, la pantalla de carga).
+   Medido cuadro por cuadro: la ventana entra con su animación y, justo cuando la animación TERMINA, desaparece 2 o 3 cuadros
+   (se ve todo oscuro o el fondo del inicio) y vuelve de golpe. Es cosa de Android: mientras algo se anima, el celular lo pone
+   en una capa aparte; al terminar quita esa capa y tiene que volver a pintar la ventana entera (con marcos e imágenes grandes),
+   y mientras tanto no se ve. Arreglo: estas ventanas se quedan SIEMPRE en su propia capa (will-change), así al terminar
+   la animación no hay que repintar nada. Escondidas (display:none) no gastan nada. */
+.card,.fbox,.dbox,.cmenu,#pvs>:not(.vsrayos),#subida,.mdraw{will-change:transform,opacity;backface-visibility:hidden}
+.mdim{animation:none}   /* el menú es a pantalla completa: esta sombra no se ve, y su animación hacía lo mismo al terminar */
+#carga{will-change:opacity;transform:translateZ(0);contain:strict}   /* la pantalla de carga encima de todo, en su capa: no deja asomar el inicio */
 </style>
 </head>
 <body>
