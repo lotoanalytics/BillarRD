@@ -1,7 +1,9 @@
 /* Crea (o actualiza) en Google Play todos los productos que se compran con dinero: mesas, tacos y marcos.
    14 dic 2026. Así el dueño no tiene que escribir 37 productos a mano en Play Console.
+   Usa la API nueva de Google (productos de compra única, «onetimeproducts»): la vieja («inappproducts») Google ya no la deja usar.
    Precios (decisión del dueño, 13 dic 2026): US$5 mesas Volcán, Dragón Rojo y Galaxia y tacos épicos Cupido, Láser y Calavera de Fuego;
-   US$2 todos los marcos; US$3 todo lo demás. Google pone solo el precio de los otros países a partir del de dólares.
+   US$2 todos los marcos; US$3 todo lo demás. El precio de los otros países lo calcula Google a partir del de dólares (convertRegionPrices).
+   Cada producto tiene una sola forma de compra («compra», compatible con la forma vieja de cobrar, que es la que usa la app) y queda activa.
    Se corre en el servidor (necesita /opt/billar/secreto/play.json montado en el contenedor):
      docker compose exec servidor node crear-productos.js          → enseña la lista, no cambia nada
      docker compose exec servidor node crear-productos.js --crear  → los crea de verdad */
@@ -9,6 +11,7 @@ const crypto = require('crypto'), fs = require('fs');
 const { CATALOGO } = require('./catalogo');
 const APP = process.env.PLAY_APP || 'com.billarrd.app', CREAR = process.argv.includes('--crear');
 const TIPO = { mesa: 'Mesa', taco: 'Taco', marco: 'Marco' };
+const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${APP}`;
 
 async function token() {
   const cta = JSON.parse(fs.readFileSync(process.env.PLAY_CUENTA || '/secreto/play.json', 'utf8'));
@@ -27,18 +30,36 @@ async function token() {
   console.log(lista.length + ' productos con dinero:');
   for (const [, it] of lista) console.log('  ' + it.play.padEnd(14) + ' US$' + (it.usd / 100).toFixed(2) + '  ' + TIPO[it.tipo] + ' ' + it.n);
   if (!CREAR) { console.log('\nNo se cambió nada. Para crearlos: node crear-productos.js --crear'); return; }
-  const tk = await token(), base = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${APP}/inappproducts`;
+  const tk = await token(), h = { authorization: 'Bearer ' + tk, 'content-type': 'application/json' };
+  const pedir = async (metodo, url, cuerpo) => {
+    const r = await fetch(url, { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+    const t = await r.text(); let d = null; try { d = JSON.parse(t); } catch (_) {}
+    if (!r.ok) throw new Error(r.status + ' ' + t.slice(0, 400));
+    return d;
+  };
+  // precios de todos los países a partir del precio en dólares (uno por cada precio distinto: 2, 3 y 5)
+  const precios = {};
+  for (const c of [...new Set(lista.map(([, it]) => it.usd))]) {
+    precios[c] = await pedir('POST', API + '/pricing:convertRegionPrices', { price: { currencyCode: 'USD', units: String(Math.floor(c / 100)), nanos: (c % 100) * 1e7 } });
+    console.log('Precios de US$' + (c / 100).toFixed(2) + ' calculados para ' + Object.keys(precios[c].convertedRegionPrices || {}).length + ' países.');
+  }
   let bien = 0;
   for (const [, it] of lista) {
-    const nombre = (TIPO[it.tipo] + ' ' + it.n).slice(0, 55);
-    const cuerpo = { packageName: APP, sku: it.play, status: 'active', purchaseType: 'managedUser', defaultLanguage: 'es-419',
-      defaultPrice: { priceMicros: String(it.usd * 10000), currency: 'USD' },
-      listings: { 'es-419': { title: nombre, description: (nombre + ' para Billar RD. Es tuyo para siempre y queda en tu cuenta.').slice(0, 200) } } };
-    const h = { authorization: 'Bearer ' + tk, 'content-type': 'application/json' };
-    let r = await fetch(base + '?autoConvertMissingPrices=true', { method: 'POST', headers: h, body: JSON.stringify(cuerpo) });
-    if (r.status === 409) r = await fetch(base + '/' + it.play + '?autoConvertMissingPrices=true', { method: 'PATCH', headers: h, body: JSON.stringify(cuerpo) });   // ya existía: se actualiza
-    if (r.ok) { bien++; console.log('  listo  ' + it.play); }
-    else console.log('  ERROR  ' + it.play + ' → ' + r.status + ' ' + (await r.text()).slice(0, 300));
+    const nombre = (TIPO[it.tipo] + ' ' + it.n).slice(0, 55), P = precios[it.usd], ver = P.regionVersion && P.regionVersion.version || '2022/02';
+    const regiones = Object.values(P.convertedRegionPrices || {}).map(x => ({ regionCode: x.regionCode, price: x.price, availability: 'AVAILABLE' }));
+    const producto = {
+      packageName: APP, productId: it.play,
+      listings: [{ languageCode: 'es-419', title: nombre, description: (nombre + ' para Billar RD. Es tuyo para siempre y queda en tu cuenta.').slice(0, 200) }],
+      purchaseOptions: [{ purchaseOptionId: 'compra', buyOption: { legacyCompatible: true, multiQuantityEnabled: false },
+        regionalPricingAndAvailabilityConfigs: regiones,
+        newRegionsConfig: { usdPrice: P.convertedOtherRegionsPrice.usdPrice, eurPrice: P.convertedOtherRegionsPrice.eurPrice, availability: 'AVAILABLE' } }],
+    };
+    try {
+      await pedir('PATCH', API + '/onetimeproducts/' + it.play + '?allowMissing=true&updateMask=listings,purchaseOptions&regionsVersion.version=' + encodeURIComponent(ver), producto);
+      await pedir('POST', API + '/oneTimeProducts/' + it.play + '/purchaseOptions:batchUpdateStates',
+        { requests: [{ activatePurchaseOptionRequest: { packageName: APP, productId: it.play, purchaseOptionId: 'compra' } }] });
+      bien++; console.log('  listo  ' + it.play + '  (' + regiones.length + ' países)');
+    } catch (e) { console.log('  ERROR  ' + it.play + ' → ' + e.message); if (!bien) { console.log('\nSe paró en el primero para no repetir el mismo error 37 veces.'); break; } }
   }
   console.log('\n' + bien + ' de ' + lista.length + ' productos listos en Google Play.');
 })().catch(e => { console.error('No se pudo:', e.message); process.exit(1); });
