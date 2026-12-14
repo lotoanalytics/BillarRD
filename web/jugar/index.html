@@ -1568,7 +1568,7 @@ function texFrom(c,mip){c=copiaSegura(c);if(gl.isContextLost()){const k={};TEXRE
 {const _bt=gl.bindTexture.bind(gl),_dt=gl.deleteTexture.bind(gl);
   gl.bindTexture=(g,t)=>{const r=t&&TEXREG.get(t);_bt(g,r?r.t:t)};
   gl.deleteTexture=t=>{const r=t&&TEXREG.get(t);if(r){TEXREG.delete(t);if(r.t)_dt(r.t)}else _dt(t)}}
-function glRehacer(){try{hacerDigitos()}catch(_){}for(const P of[PB,PBall]){const n=shader(P.vs,P.fs);P.p=n.p;P.u=n.u}vbuf=gl.createBuffer();
+function glRehacer(){try{hacerDigitos()}catch(_){}for(const P of[PB,PBall]){const n=shader(P.vs,P.fs);P.p=n.p;P.u=n.u}PLUZ=null;PGAL=null;LUZ=null;vbuf=gl.createBuffer();
   for(const r of TEXREG.values())r.t=texCrear(r.c,r.mip);STAT.length=0;buildTable()}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GL_PERDIDO=true});
 cv.addEventListener('webglcontextrestored',()=>{try{glRehacer();GL_PERDIDO=false}catch(err){console.error(err);location.reload()}});
@@ -1626,41 +1626,76 @@ const THEMES=[{n:'Clásica vieja',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top
   {n:'Rosa',wall:'#1a0a10',sk0:'#c98a98',sk1:'#a86c7a',top:'#dc8999',face:'#c27484',jaw:'#a65f6e',guia:[.45,.06,.2]},
   {n:'(quitada)',wall:'#0b1a2e',sk0:'#3e2a1e',sk1:'#2e1f16',top:'#1f6b3a',face:'#185530',jaw:'#124024'},   // 38: aquí estuvo la mesa Cadenas de Fuego, quitada el 11 dic 2026; se deja el lugar para no mover el número del Taco Láser (39)
   {n:'Láser',wall:'#04101c',sk0:'#1a2a3a',sk1:'#101c28',top:'#1c3a5a',face:'#142c46',jaw:'#0e2034'}];   // 39: Taco Láser (11 dic 2026)   // 37: mesa y taco Rosa (11 dic 2026)   // 36: Taco del Rey I (Corona I), regalo de la Temporada 1 (11 dic 2026)   // 23: hecha sobre la base de la Clásica Pro (10 dic 2026)
-/* ---------- Luces en los grabados de la orilla (14 dic 2026, pedido del dueño) ----------
-   Mesa Galaxia: las líneas de colores grabadas en la madera brillan y una luz corre por ellas dando la vuelta a la mesa,
-   y los diamantes titilan. Suave (no exagerado), del mismo grosor de la línea. Se saca solo de la imagen de la mesa:
-   la línea es lo que brilla más que lo de al lado y tiene color; el diamante es lo muy claro. Sale también en modo liviano (pesa poco).
-   Para ponérselo a otra mesa con grabados: agregarla a LUZ_MESAS. */
-const LUZ_MESAS={23:{vueltas:5,vel:1.1,linea:.85,dia:.9}};
-let LUZ=null;
-function luzBorrar(){if(!LUZ)return;try{gl.deleteBuffer(LUZ.b);for(const t of LUZ.t)gl.deleteTexture(t);gl.deleteTexture(LUZ.d0);gl.deleteTexture(LUZ.d1)}catch(_){}LUZ=null}
+/* ---------- Luces en los grabados de la orilla y galaxias vivas (14 dic 2026, pedidos del dueño) ----------
+   GRABADOS: unas luces cortas, como culebritas, corren rápido por encima de las líneas de colores grabadas en la madera
+   (cabeza brillante y una colita que se apaga), dando la vuelta a la mesa; los diamantes titilan y destellan cuando pasa la luz.
+   Se saca solo de la imagen de la mesa: la línea es lo que brilla más que lo de al lado y tiene color; el diamante es lo muy claro.
+   Cada punto de la madera lleva su «posición en la vuelta» (0 a 1) guardada en otra textura, y un programita de la tarjeta de video
+   (PLUZ) prende la luz donde va pasando la culebrita en cada cuadro.
+   GALAXIAS: el paño se pinta con otro programita (PGAL) que hace girar despacio cada galaxia alrededor de su centro (más en el
+   centro, nada en la orilla, así no se ve cortado) y le da un latido suave de brillo. El giro se hace con dos tomas que se
+   relevan (técnica de «mapa de flujo»): parece que gira siempre, pero la imagen nunca se enrosca ni se daña.
+   Salen también en modo liviano (pesan poco). Para otra mesa: agregarla a LUZ_MESAS / GALAXIAS (centro y tamaño de cada galaxia,
+   en partes de la imagen: 0,0 arriba a la izquierda y 1,1 abajo a la derecha). */
+const LUZ_MESAS={23:{culebras:7,vel:.75,base:.3,linea:1.6,dia:1}};   // vel: tramos por segundo (cada culebra recorre su tramo)
+const GALAXIAS={23:[[.5,.5,.27,1],[.69,.19,.15,-1],[.245,.135,.14,1],[.255,.81,.15,-1],[.83,.905,.14,1]]};   // x, y, radio (ancho de la imagen), sentido
+let LUZ=null,PLUZ=null,PGAL=null;
+const FS_ALTA='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+function progLuz(){if(!PLUZ)PLUZ=shader(VS,FS_ALTA+`varying vec2 vT;uniform sampler2D uS,uP;uniform float uT,uN,uB,uL,uD;
+void main(){vec4 c=texture2D(uS,vT);vec4 p=texture2D(uP,vT);float s=p.r+p.g/255.;
+float d=fract(uT-s*uN);float cab=exp(-d*16.)+.55*exp(-d*5.);   // cabeza brillante y colita que se apaga detrás
+float lin=c.a*(uB+cab)*uL;
+float tw=.35+.65*pow(.5+.5*sin(uT*5.+p.a*3.1416),2.);float dia=p.b*(tw+1.2*exp(-d*7.))*uD;
+gl_FragColor=vec4(c.rgb*lin+vec3(.9,.97,1.)*dia,1.);}`);return PLUZ}
+function progGal(){if(!PGAL)PGAL=shader(VS,FS_ALTA+`varying vec2 vT;uniform sampler2D uS;uniform float uT,uA;uniform vec4 uG[5];
+vec2 gira(vec2 uv,float f){for(int i=0;i<5;i++){vec4 g=uG[i];vec2 d=uv-g.xy;d.y*=uA;float r=length(d)/g.z;
+  if(r<1.){float k=(1.-r)*(1.-r);float a=g.w*f*k*1.25;float cs=cos(a),sn=sin(a);d=vec2(cs*d.x-sn*d.y,sn*d.x+cs*d.y);d.y/=uA;uv=g.xy+d;}}return uv;}
+void main(){float t=uT/7.;float f1=fract(t),f2=fract(t+.5);float w=abs(f1*2.-1.);
+vec4 c1=texture2D(uS,gira(vT,f1-.5)),c2=texture2D(uS,gira(vT,f2-.5));vec4 c=mix(c1,c2,w);
+vec4 c0=texture2D(uS,vT);if(c0.a<.5)discard;
+float lat=0.;for(int i=0;i<5;i++){vec4 g=uG[i];vec2 d=vT-g.xy;d.y*=uA;float r=length(d)/g.z;if(r<1.)lat+=(1.-r)*(1.-r)*.13*sin(uT*1.4+float(i)*1.7);}
+gl_FragColor=vec4(c.rgb*(1.+lat),1.);}`);return PGAL}
+function luzBorrar(){if(!LUZ)return;try{gl.deleteTexture(LUZ.c);gl.deleteTexture(LUZ.p);gl.deleteBuffer(LUZ.b)}catch(_){}LUZ=null}
+function texCruda(img,lineal){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  const f=lineal?gl.LINEAR:gl.NEAREST;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);return t}
 function luzConstruir(src,railVerts){luzBorrar();const cfg=LUZ_MESAS[tableTheme];if(!cfg)return;
   const I=TIMG[tableTheme];if(!I||!I.complete||!I.naturalWidth)return;   // sin la imagen de verdad todavía, nada
-  try{const w=TX/2,h=TY/2,sc=document.createElement('canvas');sc.width=w;sc.height=h;const x=sc.getContext('2d');x.drawImage(src,0,0,w,h);
+  try{progLuz();const w=TX/2,h=TY/2,sc=document.createElement('canvas');sc.width=w;sc.height=h;const x=sc.getContext('2d');x.drawImage(src,0,0,w,h);
     const bc=document.createElement('canvas');bc.width=w;bc.height=h;const bx=bc.getContext('2d');bx.filter='blur(3px)';bx.drawImage(sc,0,0);
-    const A=x.getImageData(0,0,w,h).data,B=bx.getImageData(0,0,w,h).data,N=w*h,K=4,cl=v=>v<0?0:v>1?1:v;
-    const out=[];for(let k=0;k<K;k++)out.push(new ImageData(w,h));const d0=new ImageData(w,h),d1=new ImageData(w,h);
-    const kx=(W+2*M)/w,ky=(H+2*M)/h;
+    const A=x.getImageData(0,0,w,h).data,B=bx.getImageData(0,0,w,h).data,N=w*h,cl=v=>v<0?0:v>1?1:v;
+    const col=new ImageData(w,h),fas=new ImageData(w,h),C=col.data,F=fas.data;
+    const kx=(W+2*M)/w,ky=(H+2*M)/h,x0=-M+M*.5,x1=W+M-M*.5,y0=-M+M*.5,y1=H+M-M*.5,RW=x1-x0,RH=y1-y0,PER=2*(RW+RH);
     for(let i=0;i<N;i++){const px=i%w,py=(i/w)|0,X=px*kx-M,Y=py*ky-M;
       if(!(X<-CB+1||X>W+CB-1||Y<-CB+1||Y>H+CB-1))continue;   // solo la madera
-      const o=i*4,r=A[o],g=A[o+1],b=A[o+2],al=A[o+3];if(al<200)continue;
-      const L=.3*r+.59*g+.11*b,Lb=.3*B[o]+.59*B[o+1]+.11*B[o+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=(mx-mn)/(mx+1);
+      const o=i*4;
+      // posición en la vuelta: arriba → derecha → abajo → izquierda (sentido del reloj)
+      const dT=Math.abs(Y-y0),dR=Math.abs(X-x1),dB=Math.abs(Y-y1),dL=Math.abs(X-x0),mn=Math.min(dT,dR,dB,dL);
+      let sp=mn===dT?(Math.min(Math.max(X,x0),x1)-x0):mn===dR?RW+(Math.min(Math.max(Y,y0),y1)-y0):mn===dB?RW+RH+(x1-Math.min(Math.max(X,x0),x1)):2*RW+RH+(y1-Math.min(Math.max(Y,y0),y1));
+      const sv=Math.min(.99999,Math.max(0,sp/PER))*255,sr=Math.floor(sv);F[o]=sr;F[o+1]=Math.round((sv-sr)*255);F[o+3]=255;
+      const r=A[o],g=A[o+1],b=A[o+2];if(A[o+3]<200)continue;
+      const L=.3*r+.59*g+.11*b,Lb=.3*B[o]+.59*B[o+1]+.11*B[o+2],mx=Math.max(r,g,b),mnn=Math.min(r,g,b),sat=(mx-mnn)/(mx+1);
       const m=cl(1.8*cl((L-Lb-6)/26)*cl((sat-.12)/.2)),d=cl((L-175)/40);
-      const ang=Math.atan2(Y-H/2,X-W/2),p=ang*cfg.vueltas;
-      if(m>0){// el color de la luz es el de la misma línea, más claro
-        const f=255/Math.max(mx,1),cr=Math.min(255,r*f*.85+70),cg=Math.min(255,g*f*.85+70),cb=Math.min(255,b*f*.85+70);
-        for(let k=0;k<K;k++){const c=Math.cos(p-k*Math.PI/2),v=m*(.22+.78*Math.pow(Math.max(0,c),2)),D=out[k].data;D[o]=cr;D[o+1]=cg;D[o+2]=cb;D[o+3]=v*255}}
-      if(d>0){const D=(Math.cos(p*1.7)>0?d0:d1).data;D[o]=235;D[o+1]=250;D[o+2]=255;D[o+3]=d*255}}
-    const tx=im=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(im,0,0);
-      const c2=document.createElement('canvas');c2.width=w;c2.height=h;const q=c2.getContext('2d');q.filter='blur(2px)';q.drawImage(c,0,0);q.drawImage(c,0,0);q.filter='none';q.globalCompositeOperation='lighter';q.drawImage(c,0,0);return texFrom(c2,false)};
-    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,pack(railVerts),gl.STATIC_DRAW);
-    LUZ={k:tableTheme,cfg,b,n:railVerts.length,t:out.map(tx),d0:tx(d0),d1:tx(d1)}}catch(e){LUZ=null}}
-// también en modo liviano: son pocas capas y no pesan
-function drawLuz(now){if(!LUZ||LUZ.k!==tableTheme)return;const c=LUZ.cfg,t=now/1000*c.vel;
-  gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,LUZ.b);
-  for(let k=0;k<4;k++){const wgt=Math.max(0,Math.cos(t-k*Math.PI/2));if(wgt<.01)continue;useBasic([1,1,1,wgt*c.linea],LUZ.t[k],0);gl.bindBuffer(gl.ARRAY_BUFFER,LUZ.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,LUZ.n)}
-  const tw=t*2.3;for(const [tex,ph] of [[LUZ.d0,0],[LUZ.d1,Math.PI]]){const wgt=.35+.65*Math.pow(.5+.5*Math.sin(tw+ph),2);useBasic([1,1,1,wgt*c.dia],tex,0);gl.bindBuffer(gl.ARRAY_BUFFER,LUZ.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,LUZ.n)}
+      if(m>0){const f=255/Math.max(mx,1);C[o]=Math.min(255,r*f*.85+60);C[o+1]=Math.min(255,g*f*.85+60);C[o+2]=Math.min(255,b*f*.85+60);C[o+3]=m*255}
+      if(d>0){F[o+2]=d*255;F[o+3]=Math.cos(sp/40)>0?255:0}}
+    // un brillito chiquito alrededor de la línea
+    const c1=document.createElement('canvas');c1.width=w;c1.height=h;c1.getContext('2d').putImageData(col,0,0);
+    const c2=document.createElement('canvas');c2.width=w;c2.height=h;const q=c2.getContext('2d');q.filter='blur(1.6px)';q.drawImage(c1,0,0);q.filter='none';q.globalCompositeOperation='lighter';q.drawImage(c1,0,0);
+    const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,pack(railVerts),gl.STATIC_DRAW);
+    LUZ={k:tableTheme,cfg,b:bf,n:railVerts.length,c:texCruda(c2,true),p:texCruda(fas,false)}}catch(e){console.error(e);LUZ=null}}
+function drawLuz(now){if(!LUZ||LUZ.k!==tableTheme||!PLUZ)return;const c=LUZ.cfg,P=PLUZ;
+  gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uM,false,C.mvp);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,LUZ.p);gl.uniform1i(P.u.uP,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,LUZ.c);gl.uniform1i(P.u.uS,0);
+  gl.uniform1f(P.u.uT,now/1000*c.vel);gl.uniform1f(P.u.uN,c.culebras);gl.uniform1f(P.u.uB,c.base);gl.uniform1f(P.u.uL,c.linea);gl.uniform1f(P.u.uD,c.dia);
+  gl.bindBuffer(gl.ARRAY_BUFFER,LUZ.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,LUZ.n);
   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
+// el paño con galaxias que se mueven: se dibuja con PGAL en vez del normal
+function drawGalaxia(s,now){const G5=GALAXIAS[tableTheme];let P;try{P=progGal()}catch(e){GALAXIAS[tableTheme]=null;return false}
+  if(!G5)return false;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uM,false,C.mvp);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.uniform1i(P.u.uS,0);
+  gl.uniform1f(P.u.uT,now/1000);gl.uniform1f(P.u.uA,(H+2*M)/(W+2*M));
+  const v=[];for(let i=0;i<5;i++){const g=G5[i]||[0,0,.0001,0];v.push(g[0],g[1],g[2],g[3])}gl.uniform4fv(P.u['uG[0]'],v);
+  gl.bindBuffer(gl.ARRAY_BUFFER,s.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,s.n);return true}
 function buildTable(){needImgs(tableTheme);
   for(const s of STAT)gl.deleteBuffer(s.b);STAT.length=0;if(tableTex)gl.deleteTexture(tableTex);
   // TRONERAS DE VERDAD: el paño lleva el hueco abierto (transparente) y debajo hay un tubo con profundidad;
@@ -1669,6 +1704,7 @@ function buildTable(){needImgs(tableTheme);
     c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle='#000';for(const[x,y,r]of PV){c.beginPath();c.arc(x,y,r-.5,0,7);c.fill()}}),true);
   const T=THEMES[tableTheme],RT=20,BOT=-55,HONDO=-36;
   const felt=[];addQuad(felt,tv5(-M,-M,0),tv5(W+M,-M,0),tv5(W+M,H+M,0),tv5(-M,H+M,0));staticItem(felt,[1,1,1,1],tableTex,.5);
+  if(GALAXIAS[tableTheme]&&TIMG[tableTheme]&&TIMG[tableTheme].naturalWidth)STAT[STAT.length-1].gal=true;   // 14 dic 2026: galaxias que se mueven
   const rail=[];const band=(x0,y0,x1,y1)=>addQuad(rail,tv5(x0,y0,RT),tv5(x1,y0,RT),tv5(x1,y1,RT),tv5(x0,y1,RT));
   band(-M,-M,W+M,-CB);band(-M,H+CB,W+M,H+M);band(-M,-CB,-CB,H+CB);band(W+CB,-CB,W+M,H+CB);
   // (al cortar los huecos se pone pintura opaca: si no, el corte usaba la última pintura de la mesa, a veces transparente, y no abría el hueco)
@@ -3045,7 +3081,7 @@ function drawFuegoLlamas(now){if(!FUEGO.p.length&&!FUEGO.on)return;const grupos=
 function render(now){if(GL_PERDIDO||gl.isContextLost())return;
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);
-  for(const s of STAT){useBasic(s.col,s.tex,s.cut);gl.bindBuffer(gl.ARRAY_BUFFER,s.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,s.n)}
+  for(const s of STAT){if(s.gal&&drawGalaxia(s,now))continue;useBasic(s.col,s.tex,s.cut);gl.bindBuffer(gl.ARRAY_BUFFER,s.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,s.n)}
   drawLuz(now);gl.depthMask(true);
   // 13 dic 2026: mientras mueves la blanca con la mano, el taco y la guía no salen (salen cuando la sueltas); el rival en línea tampoco los ve
   const moviendo=(typeof drag!=='undefined'&&drag&&drag.mode==='cue')||(G.state==='rival'&&G.miraMeta&&G.miraMeta.mv);

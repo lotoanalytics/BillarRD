@@ -561,6 +561,11 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
   - Sale también en modo liviano (son 6 pasadas de la madera, pesa poco). **Para ponérselo a otra mesa con grabados: agregarla a `LUZ_MESAS`** (vueltas, velocidad, fuerza de la línea y de los diamantes).
   - Ojo (error que pasó al hacerlo): un comentario `//` pegado delante del código de `drawLuz` dejó la función rota y la mesa salía sin bolas; ya está arreglado. CACHE `billar-rd-v222`.
 
+- **Galaxia: culebritas de luz en los grabados y galaxias que se mueven (14 dic 2026, v223).** El dueño quería algo que se notara más: «como una culebrilla que anda por encima de los grabados», más rápido, y que las galaxias del centro tengan movimiento de verdad, con vida, sin verse dañadas. Se cambió la v222 por dos programitas de la tarjeta de video:
+  - **Grabados (`PLUZ`, `LUZ_MESAS[23]`):** cada punto de la madera tiene guardada su posición en la vuelta a la mesa (textura `LUZ.p`, en dos canales para que sea fino, sin suavizar) y la máscara/color de la línea (`LUZ.c`). En cada cuadro el programa prende la luz donde va la culebra: **7 culebritas** con cabeza brillante y colita que se apaga, recorren su tramo en 1.3 s (`vel:.75`). Los diamantes titilan y destellan cuando pasa una culebra. Brillo base 30 %.
+  - **Galaxias (`PGAL`, `GALAXIAS[23]`):** el paño de esa mesa se dibuja con otro programa que **gira cada galaxia** alrededor de su centro (más en el centro, nada en la orilla) con la técnica de **mapa de flujo** (dos tomas que se relevan cada 3.5 s): parece que gira siempre y la imagen nunca se enrosca. Más un latido suave de brillo (±13 %). Las 5 galaxias tienen centro, tamaño y sentido de giro (en partes de la imagen de la mesa). Comprobado con la diferencia entre cuadros: lo que se mueve son justo las 5 galaxias y las líneas de la orilla.
+  - Si un celular no puede con el programa de las galaxias, se dibuja el paño normal (no se rompe). Al recuperar la tarjeta de video se rehacen (`glRehacer`). CACHE `billar-rd-v223`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
