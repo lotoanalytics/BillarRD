@@ -2627,6 +2627,27 @@ function drawLaser(now){const g=GOLPE,t=now-g.t0,ca=Math.cos(g.a),sa=Math.sin(g.
   brillo(A,R*(1.8+1.6*Math.min(1,t/50)),t<260?1-t/260:0);                                   // fogonazo en la punta
   if(t>=60){brillo(B,R*(2+3*Math.min(1,(t-60)/120)),Math.max(0,1-(t-60)/340));brillo(B,R*(5+5*Math.min(1,(t-60)/200)),.45*Math.max(0,1-(t-60)/300))}           // destello en el impacto
   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.depthMask(true)}
+// 14 dic 2026: tacos que SUELTAN UN RELÁMPAGO al pegarle a la blanca (Taco Relámpago, pedido del dueño). El taco golpea normal
+// (la física es la misma) y en el punto donde le pega salen de golpe 5 a 7 rayos con ramitas alrededor de la blanca, que
+// destellan como un relámpago de verdad (golpe, baja, vuelve dos veces, cada vez con otra forma) y se apagan en medio segundo.
+// Chasquido eléctrico encima del sonido del golpe. Vale para ti, la máquina y el rival en línea (tacoVisto).
+const RAYO_TACOS={40:1};let CHISPA=null;
+function chispaRayos(x,y,a){const ramas=[],zig=(p0,p1,d,it)=>{let pts=[p0,p1];for(let k=0;k<it;k++){const nu=[pts[0]];for(let i=1;i<pts.length;i++){const A=pts[i-1],B=pts[i],vx=B[0]-A[0],vy=B[1]-A[1],L=Math.hypot(vx,vy)||1,g=(Math.random()*2-1)*d;nu.push([(A[0]+B[0])/2-vy/L*g,(A[1]+B[1])/2+vx/L*g],B)}pts=nu;d*=.55}return pts};
+  const n=5+(Math.random()*3|0);for(let i=0;i<n;i++){const an=a+Math.PI+(i/(n-1)-.5)*Math.PI*1.9+(Math.random()-.5)*.35,L=R*(2.6+Math.random()*3.4),b=[x+Math.cos(an)*L,y+Math.sin(an)*L],pts=zig([x,y],b,L*.22,5);ramas.push([pts,1]);
+    for(let j=0;j<2;j++){if(Math.random()<.35)continue;const q=pts[(pts.length*(.3+Math.random()*.4))|0],an2=an+(Math.random()<.5?-1:1)*(.4+Math.random()*.5),L2=L*(.3+Math.random()*.3);ramas.push([zig(q,[q[0]+Math.cos(an2)*L2,q[1]+Math.sin(an2)*L2],L2*.25,4),.55])}}
+  return ramas}
+function chispaGolpe(a,p){const x=cue.x-Math.cos(a)*R*.95,y=cue.y-Math.sin(a)*R*.95;laserTexturas();
+  CHISPA={t0:performance.now(),x,y,a,p,formas:[chispaRayos(x,y,a),chispaRayos(x,y,a),chispaRayos(x,y,a)]};sZap(p/100)}
+function sZap(v){if(!ac||(window.__opt&&!window.__opt.sonido))return;const t=ac.currentTime+.004;
+  hiss(t,.07,.22+.16*v,'highpass',3800,.6);hiss(t+.02,.16,.12+.1*v,'bandpass',2200,1.4);hiss(t+.16,.06,.1+.08*v,'highpass',4200,.6);hiss(t+.31,.05,.07+.05*v,'highpass',4500,.6)}   // chasquido eléctrico que vuelve dos veces
+function drawChispa(now){const c=CHISPA;if(!c)return;const t=(now-c.t0)/1000;if(t>.55){CHISPA=null;return}
+  const pul=x=>x<0?0:Math.exp(-x*12)+.75*Math.exp(-Math.pow((x-.16)/.035,2))+.55*Math.exp(-Math.pow((x-.31)/.04,2)),I=Math.min(1,pul(t))*(.7+.3*c.p/100);if(I<.02)return;
+  const ramas=c.formas[t<.12?0:t<.25?1:2];gl.depthMask(false);gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+  for(const[w,al]of[[9,.4],[3.3,.85],[1.4,1]]){const q=[];for(const[pts,gr]of ramas){for(let i=1;i<pts.length;i++){const A=wp(pts[i-1][0],pts[i-1][1],R),B=wp(pts[i][0],pts[i][1],R);let sd=V.cross(V.sub(B,A),V.sub(C.eye,A));const l=Math.hypot(...sd);if(l<1e-6)continue;sd=V.mul(sd,w*gr/l);
+      addQuad(q,[...V.add(A,sd),0,0],[...V.add(B,sd),1,0],[...V.sub(B,sd),1,1],[...V.sub(A,sd),0,1])}}tris(q,[1,1,1,al*I],LASER.tex)}
+  const fw=V.norm(V.sub(C.at,C.eye));let cr=V.cross(fw,C.up);if(Math.hypot(...cr)<1e-6)cr=[1,0,0];cr=V.norm(cr);const cu=V.norm(V.cross(cr,fw)),P=wp(c.x,c.y,R),tam=R*(2.2+1.5*I);
+  {const q=[],ax=V.mul(cr,tam),ay=V.mul(cu,tam);addQuad(q,[...V.sub(V.sub(P,ax),ay),0,1],[...V.sub(V.add(P,ax),ay),1,1],[...V.add(V.add(P,ax),ay),1,0],[...V.add(V.sub(P,ax),ay),0,0]);tris(q,[1,1,1,.85*I],LASER.flash)}
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.depthMask(true)}
 function shoot(a,p){if(G.state==='over'||G.state==='salio')return;if(GOLPE&&(GOLPE.fase==='va'||GOLPE.fase==='laser'&&!GOLPE.tiro))return;
   if(LASER_TACOS[tacoVisto()]){const desde=G.turn===0?Math.max(p,(G.pullVisto||0)*100):(G.aiPower||p),turno=G.turn;laserTexturas();
     GOLPE={fase:'laser',a,p,desde,t0:performance.now(),x:cue.x,y:cue.y};G.state='golpe';sLaser(p/100);
@@ -2645,7 +2666,7 @@ function shootReal(a,p){if(G.state==='over'||G.state==='salio')return;
   cue.vx=Math.cos(a)*sp;cue.vy=Math.sin(a)*sp;cue.wx=k*cue.vy/R;cue.wy=-k*cue.vx/R;cue.wz=-2.5*side*sp/R;
   const g=G.groups[G.turn];
   shot={shooter:G.turn,firstHit:null,pocketed:[],isBreak:G.isBreak,onEight:!!g&&remaining(g).length===0};
-  G.state='moving';G.ballInHand=false;G.kitchen=false;G.aiAnim=null;if(!LASER_TACOS[tacoVisto()])sCue(p/100);fuegoTiro();if(G.turn===0){G.spin={x:0,y:0};if(typeof spinDot==='function')spinDot()}hud();
+  G.state='moving';G.ballInHand=false;G.kitchen=false;G.aiAnim=null;if(!LASER_TACOS[tacoVisto()])sCue(p/100);if(RAYO_TACOS[tacoVisto()])chispaGolpe(a,p);fuegoTiro();if(G.turn===0){G.spin={x:0,y:0};if(typeof spinDot==='function')spinDot()}hud();
 }
 function endShot(){
   const s=shot,me=s.shooter,ot=1-me,g=G.groups[me],who=me===0?'Tú':OPP()+'';
@@ -3273,6 +3294,7 @@ function render(now){if(GL_PERDIDO||gl.isContextLost())return;
   if(fxOk){gl.depthMask(false);drawFuegoLlamas(now);gl.depthMask(true)}
   if(aiming)drawStick(mine?G.pull*100:G.aiPower);
   else if(GOLPE)drawGolpe(now);
+  if(CHISPA)drawChispa(now);
 }
 
 /* ---------- marcador ---------- */

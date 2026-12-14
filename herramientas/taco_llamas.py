@@ -37,6 +37,7 @@ LLENO = 0.8   # qué tan llena de brillo tiene que estar una pieza para ser cint
 BRUMA = 28   # desde qué brillo se guarda lo suelto de afuera (más bajo = se conserva más el efecto de alrededor)
 AURA = None   # color del fuego radiante alrededor del taco (por ejemplo 'morado'); None = sin aura
 ORILLA = 'negro'   # 'negro': la orilla es donde termina el fondo negro; 'salto': el salto de brillo (fondo con bruma)
+RAYO = False   # modo «rayo» (Taco Relámpago, 14 dic 2026): como neon, pero sin luces que giran; núcleo que quiere reventar y rayitos que brotan
 LEJOS = 95   # (con aura el recorte de la tira se agranda solo)
 
 
@@ -414,6 +415,13 @@ def animar_neon(a, col, alpha, dentro, yy, ytop, ybot, H, W):
         # núcleo del círculo: late fuerte
         d2 = ((X - cx) / 16) ** 2 + ((Y - cy) / 16) ** 2
         nucleo = np.exp(-d2) * (0.55 + 0.45 * math.sin(2 * f)) * 1.2
+        if RAYO:
+            capa, colc = rayo_cuadro(k, n, halo, cx, cy, azul, dentro, alpha, yy, ytop, ybot, H, W)
+            ao = al + capa * (1 - al)
+            out = out + colc * capa[..., None]
+            outc = np.where((ao > 0.01)[..., None], out / np.maximum(ao, 0.01)[..., None], 0)
+            frames.append((np.clip(outc, 0, 255), np.clip(ao, 0, 1)))
+            continue
         # tres luces con estela que giran por el anillo
         orb = np.zeros((H, W), np.float32)
         for j in range(3):
@@ -436,6 +444,91 @@ def animar_neon(a, col, alpha, dentro, yy, ytop, ybot, H, W):
         outc = np.where((ao > 0.01)[..., None], out / np.maximum(ao, 0.01)[..., None], 0)
         frames.append((np.clip(outc, 0, 255), np.clip(ao, 0, 1)))
     return frames
+
+
+# ---------- Taco Relámpago (14 dic 2026, pedido del dueño) ----------
+# El círculo de atrás NO da vueltas: está encendido «como queriendo reventar» (late fuerte y desparejo, con chispazos que
+# le salen alrededor). Y como el efecto «Relámpagos» del escudo del clan, del relámpago del taco BROTAN rayitos cortos
+# (zigzag con ramitas) que salen de las líneas de luz de la orilla, destellan y se apagan; no se alejan mucho del taco.
+_RR = np.random.default_rng(40)
+_EVENTOS = None
+DEST_RAYITO = [1.0, .45, .85, .25]   # brillo de cada cuadro de un rayito (golpe, baja, otro destello, se apaga)
+
+def _rayo_pts(a, b, rough, it=5):
+    pts = [np.array(a, np.float32), np.array(b, np.float32)]; d = rough
+    for _ in range(it):
+        nuevo = [pts[0]]
+        for p0, p1 in zip(pts, pts[1:]):
+            m = (p0 + p1) / 2; v = p1 - p0; nn = np.array([-v[1], v[0]]) / (np.linalg.norm(v) + 1e-6)
+            nuevo += [m + nn * _RR.normal(0, d), p1]
+        pts = nuevo; d *= .55
+    return np.array(pts)
+
+def _arbol(a, b, rough, nivel=0):
+    pts = _rayo_pts(a, b, rough); out = [(pts, [1.0, .55][nivel])]
+    if nivel == 0:
+        L = np.linalg.norm(np.array(b) - np.array(a))
+        for _ in range(_RR.integers(1, 3)):
+            i = _RR.integers(len(pts) // 4, len(pts) * 3 // 4); p = pts[i]
+            v = pts[min(i + 3, len(pts) - 1)] - pts[max(i - 3, 0)]
+            ang = math.atan2(v[1], v[0]) + _RR.choice([-1, 1]) * _RR.uniform(.4, .9)
+            Lr = L * _RR.uniform(.3, .55); q = p + np.array([math.cos(ang), math.sin(ang)]) * Lr
+            out += _arbol(p, q, Lr * .22, 1)
+    return out
+
+def rayo_cuadro(k, n, halo, cx, cy, azul, dentro, alpha, yy, ytop, ybot, H, W):
+    global _EVENTOS
+    import cv2
+    if _EVENTOS is None:
+        # dónde brotan: puntos del relámpago del taco pegados a la orilla del palo
+        borde = dentro & ~ndimage.binary_erosion(dentro, iterations=3)
+        cerca = ndimage.binary_dilation(borde, iterations=4) & (azul > 0.35)
+        largo = ybot - ytop
+        ys, xs = np.where(cerca & (yy[:, None] > ytop + largo * .12) & (yy[:, None] < ybot - largo * .04))
+        cxs = {}
+        _EVENTOS = []
+        for j in range(16):                         # 16 rayitos por vuelta, cada uno empieza en un cuadro
+            i = _RR.integers(0, len(ys)); y0, x0 = float(ys[i]), float(xs[i])
+            fila = np.where(dentro[int(y0)])[0]; mid = (fila.min() + fila.max()) / 2 if len(fila) else W / 2
+            lado = 1 if x0 >= mid else -1
+            ang = _RR.uniform(-1.05, 1.05)           # hacia afuera, inclinado para arriba o para abajo
+            L = _RR.uniform(16, 40)
+            b = (x0 + lado * math.cos(ang) * L, y0 + math.sin(ang) * L)
+            _EVENTOS.append((int(_RR.integers(0, n)), _arbol((x0, y0), b, L * .25)))
+        # chispazos que le salen al núcleo de atrás
+        for j in range(8):
+            ang = _RR.uniform(0, 2 * math.pi); r0 = 8; L = _RR.uniform(18, 34)
+            a0 = (cx + math.cos(ang) * r0, cy + math.sin(ang) * r0); b = (cx + math.cos(ang) * (r0 + L), cy + math.sin(ang) * (r0 + L))
+            _EVENTOS.append((int(_RR.integers(0, n)), _arbol(a0, b, L * .3)))
+    S = 3
+    gl_ = np.zeros((H * S // 2, W * S // 2), np.float32); md = gl_.copy(); co = gl_.copy()   # se dibuja a 1.5x y se achica
+    sc = S / 2
+    for (k0, ramas) in _EVENTOS:
+        e = (k - k0) % n
+        if e >= len(DEST_RAYITO):
+            continue
+        br = DEST_RAYITO[e]
+        for pts, gros in ramas:
+            q = (pts * sc).astype(np.int32).reshape(-1, 1, 2)
+            cv2.polylines(gl_, [q], False, br, max(1, int(9 * sc * gros)), cv2.LINE_AA)
+            cv2.polylines(md, [q], False, br, max(1, int(2.6 * sc * gros)), cv2.LINE_AA)
+            cv2.polylines(co, [q], False, br, max(1, int(1.1 * sc * gros)), cv2.LINE_AA)
+    g = cv2.resize(cv2.GaussianBlur(gl_, (0, 0), 5 * sc), (W, H), interpolation=cv2.INTER_AREA)
+    m = cv2.resize(cv2.GaussianBlur(md, (0, 0), .8 * sc), (W, H), interpolation=cv2.INTER_AREA)
+    c = cv2.resize(co, (W, H), interpolation=cv2.INTER_AREA)
+    glow = np.clip(g * 2.2, 0, 1) * .8; mid = np.clip(m * 1.5, 0, 1); core = np.clip(c * 1.8, 0, 1)
+    # núcleo de atrás: encendido, late fuerte y desparejo, como queriendo reventar (nunca gira)
+    golpe = [1.0, .8, 1.15, .7, .95, 1.3, .75, 1.05, .85, 1.2, .7, 1.1][k % 12]
+    rad = 15 + 4 * (golpe - .9)
+    d2 = ((np.arange(W)[None, :] - cx) / rad) ** 2 + ((np.arange(H)[:, None] - cy) / rad) ** 2
+    nucleo = np.clip(np.exp(-d2) * 1.25 * golpe, 0, 1)
+    nglow = np.clip(np.exp(-d2 / 5.0) * .55 * golpe, 0, 1)
+    capa = np.clip(np.maximum.reduce([halo, nucleo, nglow, glow, mid, core]), 0, 1)
+    blanco = np.clip(np.maximum(core, nucleo * 1.1), 0, 1)[..., None]
+    celeste = np.clip(mid, 0, 1)[..., None]
+    colc = np.array([70, 150, 255], np.float32) * (1 - celeste) + np.array([205, 228, 255], np.float32) * celeste
+    colc = colc * (1 - blanco) + np.array([255, 255, 255], np.float32) * blanco
+    return capa, colc
 
 
 def animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W, cinta_cuerpo):
@@ -494,6 +587,8 @@ def animar_brillo(a, mx, sat, col, alpha, dentro, lejos, yy, ytop, ybot, H, W, c
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 4 and sys.argv[4] == 'rayo':
+        RAYO = True; sys.argv[4] = 'neon'
     if len(sys.argv) > 6:
         ORILLA = sys.argv[6]
     if len(sys.argv) > 7:
