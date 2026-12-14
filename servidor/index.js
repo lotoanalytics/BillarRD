@@ -772,12 +772,12 @@ async function cerrarPartida(pid, ganador) {
   if (p.monto > 0) await liquidar(p, ganador);
 }
 // alguien se fue a la mitad (botón Inicio o se le cayó la conexión): gana el otro
-function seFue(ws) {
+function seFue(ws, motivo) {
   const pid = ws.partida, p = PARTIDAS.get(pid); if (!p) { ws.partida = null; return; }
   const yo = ws.jug.id, otro = p.j.find(x => x !== yo);
   if (p.res[yo] !== undefined) return;                 // ya había terminado y avisado su resultado: no es abandono
   if (p.res[otro] !== undefined) return cerrarPartida(pid, p.res[otro] ? otro : yo);
-  avisar(otro, { t: 'abandono' });
+  avisar(otro, { t: 'abandono', motivo: motivo || 'salio' });   // 14 dic 2026: el otro sabe si el rival se fue o se le cayó la conexión
   cerrarPartida(pid, otro);
 }
 const TURNO_MESA = new Map();   // pareja de jugadores → cuántas partidas han jugado (para turnar la mesa)
@@ -805,7 +805,14 @@ wss.on('connection', ws => {
       if (d.t === 'auth') {
         const j = await quienEs({ headers: { authorization: 'Bearer ' + (d.pase || '') } });
         if (!j) return ws.send(JSON.stringify({ t: 'auth-mal' }));
-        const viejo = SOCK.get(j.id); if (viejo && viejo !== ws) { viejo.jug = null; viejo.close(); }
+        const viejo = SOCK.get(j.id);
+        if (viejo && viejo !== ws) {
+          // 14 dic 2026: si volvió a conectarse a la mitad de una partida (se le cayó la señal), la partida vieja se cierra y al otro se le avisa.
+          // Antes se borraba sin avisar y el otro se quedaba trancado esperando su turno.
+          if (viejo.partida) seFue(viejo, 'conexion');
+          const c = COLA.get(j.id); if (c && c.ws === viejo) COLA.delete(j.id);
+          viejo.jug = null; viejo.close();
+        }
         ws.jug = { id: Number(j.id), nombre: j.nombre, foto: j.foto, codigo: j.codigo };
         SOCK.set(ws.jug.id, ws);
         return ws.send(JSON.stringify({ t: 'auth-ok' }));
@@ -876,13 +883,13 @@ wss.on('connection', ws => {
     } catch (e) { console.error('ws', e); }
   });
   ws.on('close', () => {
-    if (ws.jug) { if (ws.partida) seFue(ws); const c = COLA.get(ws.jug.id); if (c && c.ws === ws) COLA.delete(ws.jug.id); if (SOCK.get(ws.jug.id) === ws) SOCK.delete(ws.jug.id); }
+    if (ws.jug) { if (ws.partida) seFue(ws, 'conexion'); const c = COLA.get(ws.jug.id); if (c && c.ws === ws) COLA.delete(ws.jug.id); if (SOCK.get(ws.jug.id) === ws) SOCK.delete(ws.jug.id); }
   });
   ws.send(JSON.stringify({ t: 'hola', conectados: wss.clients.size }));
 });
-setInterval(() => {   // cada 30 s se sacan las conexiones muertas (celular sin señal, app cerrada)
+setInterval(() => {   // cada 10 s se sacan las conexiones muertas (celular sin señal, app cerrada). 14 dic 2026: antes 30 s; así el rival se entera en 20 s como mucho
   for (const ws of wss.clients) { if (!ws.vivo) { ws.terminate(); continue; } ws.vivo = false; ws.ping(); }
-}, 30000);
+}, 10000);
 setInterval(() => {   // los retos que nadie contestó en 30 s se vencen
   const ahora = Date.now();
   for (const [id, r] of RETOS) if (ahora > r.hasta) { RETOS.delete(id); avisar(r.de, { t: 'reto-expiro', reto: id }); avisar(r.a, { t: 'reto-cancelado', reto: id }); }

@@ -1160,6 +1160,12 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 </style>
 </head>
 <body>
+<!-- 14 dic 2026: pantalla de carga. Tapa todo mientras el celular arma el juego (antes se veía un instante la mesa azul con «Máquina» y el inicio a medio cargar). -->
+<div id="carga" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 55%,#04070f 100%);transition:opacity .35s">
+  <div style="font:italic 900 clamp(34px,9vw,56px)/1 system-ui,Roboto,sans-serif;letter-spacing:1px;color:#ffd84a;text-shadow:0 3px 14px #000a">BILLAR <span style="color:#ff4d5e">RD</span></div>
+  <div style="width:min(240px,50vw);height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden"><i id="cargabar" style="display:block;height:100%;width:8%;border-radius:6px;background:linear-gradient(90deg,#ffd84a,#ff9d2e);transition:width .3s"></i></div>
+  <div style="font:600 14px system-ui,Roboto,sans-serif;color:#9fb2d6">Cargando…</div>
+</div>
 <div id="app">
   <div id="top">
     <button id="reyes"><span class="abic">🚪</span>Abandonar</button>
@@ -3455,7 +3461,12 @@ let VSJ=null;
 function mostrarVS(b,info,ms){const a=yoVS();a.yo=1;VSJ={b};$('vsk').textContent=info&&info.k||'PARTIDA NORMAL';$('vsa').innerHTML=jugVS(a);$('vsb').innerHTML=jugVS(b,1);
   const m=info&&info.monto||0;$('vsap').innerHTML=m?'<i class="coin"></i>Apuesta <b>'+fmtM(m)+'</b> · el que gana se lleva <b>'+fmtM(m*2)+'</b>':'';
   const o=$('pvs');o.classList.remove('sale');o.hidden=false;sUI('modo');try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}
-  clearTimeout(mostrarVS.t);mostrarVS.t=setTimeout(()=>{o.classList.add('sale');setTimeout(()=>{o.hidden=true;o.classList.remove('sale');VSJ=null},340)},ms||2900)}
+  clearTimeout(mostrarVS.t);const t0=performance.now();
+  // 14 dic 2026: en línea, la presentación espera a que la mesa esté lista (la del rival llega por la red y su imagen se baja); así no se ve la mesa sin dibujo. Máximo 7 s más.
+  const mesaLista=()=>{const O=G.online;if(O&&!O.miMesa&&!O.equipo)return false;const I=TIMG[tableTheme];return !TSRC[tableTheme]||!I||!I.getAttribute('src')||(I.complete&&I.naturalWidth>0)};
+  const cerrar=()=>{if(!mesaLista()&&performance.now()-t0<(ms||2900)+7000){$('vsk').textContent='PREPARANDO LA MESA…';mostrarVS.t=setTimeout(cerrar,200);return}
+    o.classList.add('sale');setTimeout(()=>{o.hidden=true;o.classList.remove('sale');VSJ=null},340)};
+  mostrarVS.t=setTimeout(cerrar,ms||2900)}
 function actualizarVS(b){if(!VSJ||$('pvs').hidden)return;Object.assign(VSJ.b,b);$('vsb').innerHTML=jugVS(VSJ.b,1);$('vsb').style.animation='none'}
 function buscarCasual(){if(CUENTA.yo&&enLinea.vivo)return enLinea.buscar(APUESTA_ID?APUESTA:0,APUESTA_ID,buscarCasualMaquina);buscarCasualMaquina()}
 function buscarCasualMaquina(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
@@ -4251,6 +4262,15 @@ $('hslist').addEventListener('click',e=>{if(e.target.closest('.fret'))return;con
   verPerfil(x.dataset.j==='yo'?yo():JUGADORES_PRUEBA.find(j=>j.id===x.dataset.j))});
 $('hrango').onclick=()=>verDivisiones();drawSide();
 openHome();
+// 14 dic 2026: se quita la pantalla de carga cuando ya bajaron las imágenes del inicio (o a los 7 s, para no dejar a nadie esperando)
+(function quitarCarga(){const c=$('carga');if(!c)return;const t0=performance.now(),bar=$('cargabar');
+  const imgs=[...document.querySelectorAll('#hfondo img')].filter(i=>!i.classList.contains('hfl')).concat([...document.querySelectorAll('#home .hp img')]);
+  let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';setTimeout(()=>{c.style.opacity='0';setTimeout(()=>c.remove(),380)},150)};
+  const listo=i=>i.complete&&(i.naturalWidth>0||!i.getAttribute('src'));
+  const mirar=()=>{if(hecho)return;const ok=imgs.filter(listo).length,fu=!document.fonts||document.fonts.status==='loaded';
+    bar.style.width=Math.max(8,Math.round(90*(ok+(fu?1:0))/(imgs.length+1)))+'%';
+    if((ok===imgs.length&&fu&&performance.now()-t0>400)||performance.now()-t0>7000)return fin();setTimeout(mirar,120)};
+  mirar()})();
 /* ===================== CUENTA (entrar con Google) Y SERVIDOR =====================
    El servidor es el dueño de las monedas y de lo que compra cada jugador (decisión del dueño, 8 dic 2026).
    - Al abrir sin cuenta sale «Entrar con Google» (o «Jugar sin cuenta»: modo prueba, no se compra nada).
@@ -4535,7 +4555,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     if(d.t==='empieza')return empezar(d);
     if(d.t==='busqueda-cancelada')return aMaquina();
     if(d.t==='liquidado')return liquidado(d);
-    if(d.t==='abandono'){if(G.online&&G.state!=='over'){G.online.recibido=true;over(0,G.online.rival.nombre+' se fue de la partida. Ganaste.')}return}
+    if(d.t==='abandono'){if(G.online&&G.state!=='over'){G.online.recibido=true;over(0,d.motivo==='conexion'?'A '+G.online.rival.nombre+' se le cayó la conexión y no volvió. Ganaste.':G.online.rival.nombre+' se fue de la partida. Ganaste.')}return}   // 14 dic 2026: se dice por qué
     if(d.t==='p'&&G.online)return jugada(d.d)}
   // ---- retos ----
   function retar(a){if(!CUENTA.yo){abrirEntrar();return}if(!vivo){toast('Conectando… prueba otra vez en un momento');conectar();return}
@@ -4586,7 +4606,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     bih:G.ballInHand,kit:G.kitchen,brk:G.isBreak,falta:G.ultFalta||'',ps:pocketSeq,el:G.elegir||[],ab:G.abierta?1:0,fin})}
   function boca(pOtro,idx){p({k:'boca',p:pOtro,i:idx})}   // pOtro: a quién se le escogió, visto desde el otro celular
   function jugada(d){const O=G.online;
-    if(d.k==='equipo'){const tk=+d.taco,mk=+d.mesa;if(typeof d.pm==='string'&&PMARCOS.some(x=>x.id===d.pm))O.rival.pm=d.pm;
+    if(d.k==='equipo'){O.equipo=true;const tk=+d.taco,mk=+d.mesa;if(typeof d.pm==='string'&&PMARCOS.some(x=>x.id===d.pm))O.rival.pm=d.pm;
       if(typeof d.foto==='string'&&d.foto&&(d.foto.startsWith('img/')||d.foto.startsWith('data:image/')))O.rival.foto=d.foto;
       if(d.rango&&typeof d.rango==='object')O.rivalRango={img:typeof d.rango.img==='string'&&d.rango.img.startsWith('img/')?d.rango.img:'',n:String(d.rango.n||'').slice(0,30),rey:+d.rango.rey||0};
       actualizarVS({foto:O.rival.foto||'',r:O.rivalRango&&O.rivalRango.rey||0,rango:O.rivalRango||null});
