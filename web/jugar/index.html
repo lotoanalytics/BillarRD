@@ -2615,6 +2615,7 @@ function aiTurn(){
   // Guardianes de verdad = maestro. Jugar con la máquina (11 dic 2026): Fácil = Guardián de antes con más error (FACIL_RUIDO), Difícil = Guardián de antes, Élite = maestro.
   if(G.challenge||G.provGame||(G.liga&&G.liga.guard))return guardianTurn(GUARDIAN_MODO);
   if(G.liga&&G.liga.exp)return guardianTurn(false);
+  if(G.liga&&G.liga.casual)return guardianTurn(false,'busca');   // 14 dic 2026: la fácil de Buscar partida piensa como la difícil y solo falla más en los tiros difíciles
   if(!G.liga)return guardianTurn(+$('diff').value===2,+$('diff').value===0);G.aiSpin=0;   // 11 dic 2026: Fácil también piensa como el Guardián, pero falla más (FACIL_RUIDO)
   const lvl=G.liga?G.liga.lvl:+$('diff').value,noise=G.challenge?guardNoise(G.challenge.rank):G.liga&&G.liga.med?RUIDO_NIVEL[Math.min(9,G.liga.med)-1]:G.liga?[.03,.012,.004][lvl]:.004;
   let angle,speed;
@@ -2836,14 +2837,19 @@ function guardianHand(){ // bola en mano: busca el mejor sitio
   let best=null;for(let i=0;i<500;i++){const x=R+Math.random()*(W-2*R),y=R+Math.random()*(H-2*R);if(!free(x,y,cue))continue;
     const cs=candidates(balls,x,y);const s=cs.length?cs[0].geo+.4*(cs[1]?cs[1].geo:0):0;if(!best||s>best.s)best={x,y,s}}
   if(best){cue.x=best.x;cue.y=best.y;cue.px=best.x;cue.py=best.y}}
-const FACIL_RUIDO=.012;   // Fácil de Jugar con la máquina: error de puntería extra (radianes). Medido: con .012 mete ~51 % de sus tiros (con .008 ~60 %; Difícil ~69 %; el Fácil viejo 22 %)
+const FACIL_RUIDO=.012;
+/* 14 dic 2026: error extra de la fácil de Buscar partida. Ya no es parejo para todos los tiros (así fallaba tiros que se veían fáciles):
+   depende de lo difícil que sea el tiro (lo cortado y lo largo). Tiro derecho y corto: casi no falla. Corte fino o tiro largo: falla como la fácil. */
+const BUSCA_RUIDO=.005;   // medido (360 tiros escogidos por la máquina, mismas mesas): fácil de práctica 49 % de acierto, esta 78 %, difícil 94 % (con .003 84 %, .007 68 %, .009 62 %)
+function buscaRuido(j){const cut=j.cd&&j.cd.cs!==undefined?j.cd.cs:1,d=j.cd&&j.cd.d?j.cd.d:300;
+  const dif=Math.min(1,Math.pow(1-cut*cut,.8)*1.4+d/2600);return BUSCA_RUIDO*(.12+.88*dif)}   // Fácil de Jugar con la máquina: error de puntería extra (radianes). Medido: con .012 mete ~51 % de sus tiros (con .008 ~60 %; Difícil ~69 %; el Fácil viejo 22 %)
 function guardianTurn(maestro,facil){
-  G.maestro=!!maestro;G.medio=maestro==='medio';G.facil=!!facil;
+  G.maestro=!!maestro;G.medio=maestro==='medio';G.busca=facil==='busca';G.facil=!!facil&&!G.busca;
   $('turn').textContent=isGuard()?'Guardián pensando…':'Pensando…';
   if(G.isBreak){cue.x=W/2+(Math.random()-.5)*80;cue.y=H*.82;return aimAndShoot(Math.atan2(apex.y-cue.y,apex.x-cue.x)+gauss()*.004,powerToSpeed(100)*.95)}
   if(G.ballInHand)guardianHand();
   guardianPlan(j=>{if(!j){const t=grpTargets(balls,G.groups[1])[0];return aimAndShoot(Math.atan2(t.y-cue.y,t.x-cue.x),2/UNIT,0)}
-    aimAndShoot(j.aim+gauss()*(G.medio?guardianNoise(j)*MEDIO_RUIDO:G.maestro?maestroNoise(j):guardianNoise(j)+(G.facil?FACIL_RUIDO:0)),j.speed*(1+gauss()*(G.medio?.005:G.maestro?.003:G.facil?.04:.006)),G.facil?j.spin*.5:j.spin)})}
+    aimAndShoot(j.aim+gauss()*(G.medio?guardianNoise(j)*MEDIO_RUIDO:G.maestro?maestroNoise(j):guardianNoise(j)+(G.facil?FACIL_RUIDO:G.busca?buscaRuido(j):0)),j.speed*(1+gauss()*(G.medio?.005:G.maestro?.003:G.facil?.04:G.busca?.015:.006)),G.facil?j.spin*.5:G.busca?j.spin*.8:j.spin)})}
 function aimAndShoot(angle,speed,spin){
   if(G.state!=='ai')return;G.aiSpin=spin||0;
   const power=clamp(speedToPower(speed),2,100);let d=angle-G.aim;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
@@ -3477,13 +3483,17 @@ function mostrarVS(b,info,ms){const a=yoVS();a.yo=1;VSJ={b};$('vsk').textContent
   mostrarVS.t=setTimeout(cerrar,ms||2900)}
 function actualizarVS(b){if(!VSJ||$('pvs').hidden)return;Object.assign(VSJ.b,b);$('vsb').innerHTML=jugVS(VSJ.b,1);$('vsb').style.animation='none'}
 function buscarCasual(){if(CUENTA.yo&&enLinea.vivo)return enLinea.buscar(APUESTA_ID?APUESTA:0,APUESTA_ID,buscarCasualMaquina);buscarCasualMaquina()}
+/* 14 dic 2026 (regla del dueño): la máquina de «Buscar partida» (cuando no aparece una persona):
+   - De Platino para arriba (Platino, Diamante, Retador y Reyes): la DIFÍCIL, la misma de «Jugar con la máquina → Difícil».
+   - De Oro para abajo o sin división todavía: una fácil más fuerte que la de práctica (ver BUSCA_RUIDO): no falla a propósito los tiros que se ven fáciles. */
+const maquinaDificil=()=>{try{return soyRey()||soyRetador()||LIGA.l>=3}catch(_){return false}};
 function buscarCasualMaquina(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
   jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,foto:jc.foto,nv:nvr,tit:'Nivel '+nvr,casual:true};
   abrirBusca('PARTIDA NORMAL');const ya=(Date.now()-BUSCA.t0)/1000,espera=ya>=6?500:1800+Math.random()*2400;   // si ya buscó personas, enseguida; si no, unos segundos como una búsqueda
   const ei=typeof jc.esc==='number'?Math.floor(jc.esc/3):-1,ap=APUESTA;
   // 14 dic 2026 (lo vio el dueño): primero sale la pantalla VS tapando todo y DESPUÉS, detrás, se arma la mesa. Antes se veía un instante la mesa y un brinco feo antes del VS.
   setTimeout(()=>{mostrarVS({n:rival.n,foto:rival.foto,col:rival.col,nv:nvr,rango:ei>=0?{img:ESCUDO[ei]||'',n:escalonTxt(jc.esc)}:null},{monto:ap});
-    requestAnimationFrame(()=>setTimeout(()=>{cerrarBusca();$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:MED.nivel>=10,rival,casual:true,apuesta:ap,apuestaId:APUESTA_ID};APUESTA_ID=null;breaker=0;G.score=[0,0];newGame();
+    requestAnimationFrame(()=>setTimeout(()=>{cerrarBusca();$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:maquinaDificil(),rival,casual:true,apuesta:ap,apuestaId:APUESTA_ID};APUESTA_ID=null;breaker=0;G.score=[0,0];newGame();
       setMsg('Partida normal contra '+rival.n+' (nivel '+nvr+'). ¡Tú rompes!')},30))},espera)}
 function casualOver(w){const gano=w===0;CAS.racha=gano?Math.max(0,CAS.racha)+1:Math.min(0,CAS.racha)-1;CAS[gano?'w':'l']++;saveCas();
   return 'Partida normal: no cambia tu liga ni tu puesto en el mapa.'+(CAS.racha>=3?' 🔥 Racha de '+CAS.racha+': la próxima te toca alguien más fuerte.':'')}

@@ -545,6 +545,11 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
   1. *El fondo de rayitas en diagonal detrás de la mesa Clásica se veía feo.* Era el fondo general (`body` azul con dos rayados cruzados en `body::before`), que se ve con la Clásica y las mesas sin fondo propio (las de tema ya lo tapaban con `opacity:0`). Ahora es un **salón oscuro azul** (como el resto del juego) con la **luz de la lámpara** cayendo desde arriba y las orillas más oscuras.
   2. *Al buscar partida y caer con la máquina, antes del VS se veía la mesa y un brinco.* En `buscarCasualMaquina` primero se cerraba la búsqueda y se armaba la mesa, y el VS entraba poco a poco (se veía lo de atrás). Ahora **primero sale el VS tapando todo** y en el cuadro siguiente se arma la mesa detrás; el fondo del VS entra de golpe (solo lo de adentro aparece suave). Probado cuadro por cuadro: búsqueda → VS → mesa. CACHE `billar-rd-v218`.
 
+- **La máquina de «Buscar partida» según tu división (14 dic 2026, v219).** Regla del dueño: cuando no aparece una persona y te toca la máquina:
+  - **De Platino para arriba** (Platino, Diamante, Retador y Reyes; `maquinaDificil()` = `LIGA.l>=3` o retador o rey): la **Difícil**, la misma de «Jugar con la máquina → Difícil» (`guardianTurn(false)`). Antes dependía del medidor escondido (solo al nivel 10).
+  - **De Oro para abajo o sin división:** una **fácil más fuerte** (`guardianTurn(false,'busca')`): piensa igual que la difícil (escoge el mejor tiro probándolo con la física) y su error extra depende de lo difícil del tiro (`buscaRuido`, `BUSCA_RUIDO=.005`). El dueño se quejó de que la de antes fallaba tiros que se veían fáciles.
+  - Medido con 360 tiros en las mismas mesas: **Fácil de práctica 49 %** de acierto, **la de Buscar partida ahora 78 %**, **Difícil 94 %**. La Fácil de «Jugar con la máquina» no se tocó. CACHE `billar-rd-v219`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
