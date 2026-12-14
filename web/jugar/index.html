@@ -1125,6 +1125,7 @@ body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([
 .it.prox{cursor:default;opacity:.55;--g:#5a6f96;animation:none}.itq{font:900 44px system-ui;color:#2d4a7a}
 /* la mesa en 3D: tablero inclinado con faldón al frente y al lado, y cuatro patas */
 .m3d{position:relative;width:170px;height:112px;perspective:560px;perspective-origin:50% 0%}
+.m3img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transition:transform .3s}.it:active .m3img,.it.on .m3img{transform:scale(1.04)}
 .m3p{position:absolute;left:14px;top:2px;width:142px;height:80px;transform-style:preserve-3d;transform:rotateX(52deg) rotateZ(-14deg);transition:transform .4s}
 .it:active .m3p,.it.on .m3p{transform:rotateX(48deg) rotateZ(-8deg)}
 .m3top{position:absolute;inset:0;border-radius:4px;background-size:100% 100%;box-shadow:0 0 0 1.5px #0008}
@@ -1132,8 +1133,6 @@ body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([
 .m3r{position:absolute;top:0;bottom:0;right:0;width:12px;transform-origin:100% 50%;transform:rotateY(-90deg);background:linear-gradient(#0006,#0006),linear-gradient(90deg,var(--sk),var(--sk2))}
 .m3g{position:absolute;width:8px;height:40px;transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(90deg,var(--sk2),var(--sk) 50%,var(--sk2));border-radius:0 0 2px 2px}
 .m3g.a{left:6px;top:calc(100% - 10px)}.m3g.b{right:6px;top:calc(100% - 10px);box-shadow:inset 0 0 0 20px #0004}.m3g.c{left:6px;top:2px;box-shadow:inset 0 0 0 20px #0007}.m3g.d{right:6px;top:2px;box-shadow:inset 0 0 0 20px #0008}
-/* 14 dic 2026: la tienda se movía lenta en celulares medianos: sin «filter» en las caras 3D (era lo más pesado) y las tarjetas que no se ven no se dibujan */
-#tgrid .it,#cgrid .it{content-visibility:auto;contain-intrinsic-size:auto 230px}
 .m3sh{position:absolute;left:20px;right:14px;bottom:0;height:16px;border-radius:50%;background:radial-gradient(#000a,transparent 70%)}
 /* el taco grande, acostado y con brillo */
 .itcue{width:92%;height:26px;background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--g) 60%,transparent));transform:rotate(-8deg)}
@@ -4180,7 +4179,10 @@ function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch
    esquineros brillantes y la cosa grande. La mesa sale en 3D, completa, con faldón y patas (CSS 3D sobre
    img/vista_mesa_tN.jpg, que se hace con herramientas/vista_mesa.py). */
 function vistaMesa(k){const m=(TSRC[k]||'').match(/(_grok\d*)\.jpg$/);return 'img/vista_mesa_t'+k+(m?m[1]:'')+'.jpg'}   // 11 dic 2026: sale del nombre de la imagen de la mesa (antes era una lista a mano y las mesas nuevas salían vacías)
-function mesa3D(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background:"+T.top+" url('"+vistaMesa(k)+"') center/100% 100% no-repeat":'background:'+T.top;   // 14 dic 2026: el color de la mesa debajo, para que mientras baja la imagen no se vea la mesa vacía
+// 14 dic 2026: en la tienda y la colección las mesitas ya no se arman en 3D con CSS (era pesado y se veían a medias al moverse rápido en celulares medianos):
+// se usa una foto de esa misma mesita, sacada una vez (img/tienda_mesa_tK.webp, fondo transparente). mesa3D_css queda para sacar fotos nuevas.
+function mesa3D(k){return `<div class="m3d"><img class="m3img" src="img/tienda_mesa_t${k}.webp" alt="" decoding="async" loading="eager"></div>`}
+function mesa3D_css(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background:"+T.top+" url('"+vistaMesa(k)+"') center/100% 100% no-repeat":'background:'+T.top;   // 14 dic 2026: el color de la mesa debajo, para que mientras baja la imagen no se vea la mesa vacía
   return `<div class="m3d" style="--sk:${T.sk0};--sk2:${T.sk1}"><div class="m3p"><div class="m3top" style="${top}"></div><i class="m3f"></i><i class="m3r"></i><i class="m3g a"></i><i class="m3g b"></i><i class="m3g c"></i><i class="m3g d"></i></div><span class="m3sh"></span></div>`}
 function itCard(attr,on,vis,nombre,etiqueta,ver,color){return `<button class="it${on?' on':''}" ${attr} style="--g:${color||'#3fd0ff'}"><span class="itc a"></span><span class="itc b"></span>${on?'<span class="itok">EN USO</span>':''}<div class="itv">${vis}</div><div class="iti"><b>${nombre}</b><em>${on?'Ya lo tienes puesto':etiqueta}</em>${ver?`<span class="itver">${ver}</span>`:''}</div></button>`}
 const itProx=()=>`<div class="it prox"><div class="itv"><span class="itq">?</span></div><div class="iti"><b>Próximamente</b><em>Muy pronto en la tienda</em></div></div>`;
@@ -4271,7 +4273,7 @@ openHome();
   // Si algo no baja (sin internet), a los 12 s se entra igual.
   // también se bajan desde el principio los dibujos de la tienda y la colección (mesas, tacos y marcos), así al abrirlas ya están
   const EXTRA=[];try{const urls=new Set();
-    for(const x of STORE)if(TSRC[x.t]||x.t===22)urls.add(vistaMesa(x.t));
+    for(const k of Object.keys(THEMES))urls.add('img/tienda_mesa_t'+k+'.webp');
     for(const k of Object.keys(CSRC)){const m=String(tacoThumb(+k)||'').match(/url\(['"]?([^'")]+)/);if(m)urls.add(m[1])}
     for(const x of PMARCOS)if(x.mini)urls.add(x.mini);
     for(const u of urls){const I=new Image();I.decoding='async';I.src=u;EXTRA.push(I)}}catch(_){}

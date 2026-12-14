@@ -537,6 +537,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
   2. *La tienda se movía lenta.* Las caras 3D de las mesitas usaban `filter:brightness`, que es pesado en celulares medianos; ahora se oscurecen con una capa de color (se ven igual). Además las tarjetas que no están en pantalla no se dibujan (`content-visibility:auto`).
   3. *Precio.* Google Play cobra US$4.99 / 2.99 / 1.99 (lo redondea a .99) y el dueño lo dejó así. La tienda ahora lo dice igual en la web, y **dentro de la app enseña el precio que de verdad cobra Google en tu país** (pesos, dólares…), sacado de Google Play (`getProducts` de `@capgo/native-purchases`, `PLAY_PRECIO`, `precioDinero()`); se usa en la tarjeta, la vista previa y la ventana de compra. CACHE `billar-rd-v215`.
 
+- **Tienda fluida: mesitas en foto, no en 3D (14 dic 2026, v216).** En el video del dueño (A72) la tienda seguía parpadeando al moverse rápido: tarjetas vacías y se veía el fondo. Era el `content-visibility:auto` de la v215 (deja de dibujar lo que no se ve y al volver tarda) más las mesitas armadas en 3D con CSS. Se quitó `content-visibility` y las mesitas ahora son **fotos** de la misma mesita 3D (`img/tienda_mesa_tK.webp`, 40 fotos con fondo transparente, 283 KB en total, sacadas con el navegador de prueba a doble resolución). `mesa3D(k)` pone la foto; `mesa3D_css(k)` queda para sacar fotos de mesas nuevas (**mesa nueva = sacarle su foto**). La pantalla de carga baja todas esas fotos al principio. CACHE `billar-rd-v216`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
