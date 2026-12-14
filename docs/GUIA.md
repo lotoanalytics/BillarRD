@@ -583,6 +583,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 9. Pendiente
 
+### 9.00 Ideas que el dueño dejó para después
+- **Google Play Juegos (logros y clasificaciones)** (14 dic 2026, «déjalo pendiente»): el saludo «Bienvenido» al abrir, avisos de «logro desbloqueado» y tablas de clasificación, como en Clash of Clans y 8 Ball Pool. Solo en la app de Play (no en el navegador); necesita app nueva con un complemento de Play Games Services v2, que el dueño lo active en Play Console (Play Games Services → Configuración) y la lista de logros (idea: logros dominicanos, como «Rey de tu provincia» o «Venciste al Guardián de Santiago»). No reemplaza la cuenta del juego: solo logros y clasificaciones.
+
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
 El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya que pasar al servidor de Hetzner se anota aquí** y se deja pendiente. Cuando el dueño diga «vamos a pasar los cambios al servidor» (y que tiene la PC lista), Claude le manda los comandos de esta lista, **un paso a la vez**, y la va tachando. **Regla reforzada (13 dic 2026):** todo lo que tenga que ver con el servidor se programa y se prueba de una vez (con la base de datos de prueba) sin esperar; el juego se publica, y lo del servidor queda en esta lista. Cuando el dueño avise que va a subir, se sube **todo lo que quede pendiente junto**.
 - Los cambios del juego (`web/`) **no** van aquí: Cloudflare los publica solo.
