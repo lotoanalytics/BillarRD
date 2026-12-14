@@ -397,7 +397,7 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 /* modo liviano (13 dic 2026): sin fondos borrosos y con los adornos que se mueven quietos (los que giran mientras carga siguen) */
 body.liviano *,body.liviano *::before,body.liviano *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.liviano :is(.cfx>i,.cbr,#hfondo .hfmov,#hfondo .l0,#hfondo .l1,#hfondo .l2,#hfondo .hflam,.hplay,#evreg,#evreg img,#evreg .evluz,#evpase,#evpase img,#evpase .evluz,.pdcol.sig .pdcel,#pinv .ivico,.mb2 button.tem span,.ivc .caja,.ivc.ok .cj,.tmreg.top,.vsrayos,.vsluz,.itepi,.ftit span.elite),
-body.liviano :is(#evreg,#evpase,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.ftit span.elite)::before,body.liviano :is(#evreg,#evpase,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.ftit span.elite)::after{animation-play-state:paused!important}
+body.liviano :is(#evreg,#evpase,#ppase .card,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.ftit span.elite)::before,body.liviano :is(#evreg,#evpase,#ppase .card,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.ftit span.elite)::after{animation-play-state:paused!important}
 .cescw.fuera .cfx>i,.cescw.fuera .cbr{animation-play-state:paused}   /* escudos que no están en pantalla: sus llamas no se mueven */
 .cescw{position:relative;display:block;flex:none;isolation:isolate}.cescw>img.cesc{width:100%;height:100%;margin:0}
 .clver .cescw{width:100%;aspect-ratio:504/426;max-height:70vh}
@@ -739,37 +739,39 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 @keyframes evflota{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
 @keyframes evbarre{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 /* 14 dic 2026: evento «Pase Dorado · Ruta del Ámbar» (los premios y el precio los dice el dueño; las misiones vienen después) */
-#evpase{position:relative;width:62px;height:68px;padding:4px 0 0;border:1px solid #ffd23f99;cursor:pointer;color:#fff;margin-top:6px;
+#evpase{position:relative;width:62px;height:68px;padding:4px 0 0;border:1px solid #6fd0ff99;cursor:pointer;color:#fff;margin-top:6px;
   clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
-  background:linear-gradient(180deg,#4a2a06cc,#1e1004ee);box-shadow:inset 0 0 14px #ffb52e44;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;animation:evoro 1.8s ease-in-out infinite}
-#evpase::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#fff3b0,#ffb52e,transparent);animation:evbarre 2.4s linear infinite}
-#evpase img{width:46px;height:46px;position:relative;z-index:1;animation:evflota 2.6s ease-in-out infinite;filter:drop-shadow(0 0 6px #ffb52eaa)}
-#evpase b{position:relative;z-index:1;font:900 9px system-ui;letter-spacing:1.2px;color:#ffe680;text-shadow:0 0 6px #ff9a1a}
-#evpase .evluz{position:absolute;left:50%;top:26px;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle,#ffd23faa,#ff8a1a33 50%,transparent 70%);animation:evparpadeo 1.1s ease-in-out infinite}
+  background:linear-gradient(180deg,#123a66cc,#06142aee);box-shadow:inset 0 0 14px #6fd0ff44;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;animation:evrayo 1.8s ease-in-out infinite}
+#evpase::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#eaf8ff,#6fd0ff,transparent);animation:evbarre 2.4s linear infinite}
+#evpase img{width:46px;height:46px;position:relative;z-index:1;animation:evflota 2.6s ease-in-out infinite;filter:drop-shadow(0 0 6px #6fd0ffcc)}
+#evpase b{position:relative;z-index:1;font:900 9px system-ui;letter-spacing:1.2px;color:#eaf8ff;text-shadow:0 0 6px #3fb0ff}
+#evpase .evluz{position:absolute;left:50%;top:26px;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle,#9fe0ffaa,#3f8cff33 50%,transparent 70%);animation:evparpadeo 1.1s ease-in-out infinite}
+@keyframes evrayo{0%,100%{box-shadow:inset 0 0 14px #6fd0ff44,0 0 0 #6fd0ff00;border-color:#6fd0ff99}50%{box-shadow:inset 0 0 18px #9fe0ff77,0 0 16px #3fb0ffaa;border-color:#eaf8ff}}
 @keyframes evoro{0%,100%{box-shadow:inset 0 0 14px #ffb52e44,0 0 0 #ffd23f00;border-color:#ffd23f99}50%{box-shadow:inset 0 0 18px #ffd23f77,0 0 16px #ffb52eaa;border-color:#fff3b0}}
 #ppase{position:fixed;inset:0;z-index:12;background:#000c;display:flex;align-items:center;justify-content:center}#ppase[hidden]{display:none}
 #ppase .card{position:relative;width:min(800px,97vw);max-height:97vh;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:10px 14px 10px;border-radius:22px;border:1px solid #ffd23f66;
-  background:radial-gradient(ellipse at 18% -20%,#6a3a08 0%,#2a1606 42%,#120a04 100%);box-shadow:0 20px 60px #000c,0 0 30px #ffb52e33,inset 0 1px 0 #fff3b033;animation:pdin .22s ease-out}
-#ppase .card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;background:repeating-linear-gradient(135deg,#fff3b0 0 1px,transparent 1px 14px)}
+  background:linear-gradient(180deg,#071a33e0,#040d1ce8),url('img/pmarco_relampago.jpg') center/cover;border-color:#6fd0ff88;box-shadow:0 20px 60px #000c,0 0 34px #3fb0ff55,inset 0 1px 0 #eaf8ff44;animation:pdin .22s ease-out}
+#ppase .card::before{content:"";position:absolute;inset:0;pointer-events:none;background:url('img/pmarco_relampago.jpg') center/cover;mix-blend-mode:screen;opacity:.16;animation:pdflash 5s linear infinite}
+@keyframes pdflash{0%,100%{opacity:.14}46%{opacity:.14}48%{opacity:.55}50%{opacity:.2}52%{opacity:.48}56%{opacity:.14}}
 #ppase .pdc{position:absolute;top:8px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #ffffff33;background:#0008;color:#ffe9b0;font:900 15px system-ui;cursor:pointer;margin:0;padding:0;min-height:0;z-index:2}
 .pdcab{position:relative;display:flex;align-items:center;gap:10px;padding-right:40px}
 .pdcab>img{width:52px;height:52px;filter:drop-shadow(0 0 8px #ffb52e88);animation:evflota 2.6s ease-in-out infinite}
 .pdtit{flex:1;min-width:0}
-.pdtit small{display:block;font:900 10px system-ui;letter-spacing:2px;color:#ffb52e}
-.pdtit h2{margin:0;font:900 clamp(18px,3.6vw,24px) system-ui;letter-spacing:.5px;background:linear-gradient(180deg,#fff7d0,#ffd23f 55%,#d98a0a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #4a2a04)}
-.pdtit p{margin:1px 0 0;font:600 11.5px system-ui;color:#e8cf9a}
+.pdtit small{display:block;font:900 10px system-ui;letter-spacing:2px;color:#9fe0ff;text-shadow:0 0 6px #3fb0ff}
+.pdtit h2{margin:0;font:900 clamp(18px,3.6vw,24px) system-ui;letter-spacing:.5px;background:linear-gradient(180deg,#ffffff,#bfeaff 50%,#5ec8ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px #3fb0ffaa) drop-shadow(0 2px 0 #06203a)}
+.pdtit p{margin:1px 0 0;font:600 11.5px system-ui;color:#bcd8f0}
 .pdniv{display:flex;align-items:center;gap:8px;min-width:200px}
 .pdniv .pdn1{width:44px;height:44px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
   clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(180deg,#ffe680,#c87a0a);color:#3a1d02}
 .pdniv .pdn1 small{font:900 7.5px system-ui;letter-spacing:.8px}.pdniv .pdn1 b{font:900 18px system-ui}
 .pdbar{flex:1}
-.pdbar div{height:9px;border-radius:9px;background:#1a0e04;border:1px solid #7a4a10;overflow:hidden}
+.pdbar div{height:9px;border-radius:9px;background:#06142a;border:1px solid #2c5a8a;overflow:hidden}
 .pdbar div i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a1a,#ffd23f,#fff3b0);box-shadow:0 0 8px #ffb52e}
-.pdbar span{display:flex;align-items:center;gap:4px;margin-top:3px;font:800 11px system-ui;color:#ffe9b0}.pdbar span img{width:14px;height:14px}
+.pdbar span{display:flex;align-items:center;gap:4px;margin-top:3px;font:800 11px system-ui;color:#ffd9a0}.pdbar span img{width:14px;height:14px}
 .pdpista{position:relative;flex:none;display:flex;margin:8px 0 6px}
 .pdlab{flex:none;width:58px;display:grid;grid-template-rows:62px 24px 62px;gap:4px;margin-right:6px}
 .pdlab div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;font:900 9px system-ui;letter-spacing:1px;text-align:center}
-.pdlab .lg{background:#ffffff0d;border:1px solid #ffffff22;color:#cfd8e6}
+.pdlab .lg{background:#0e2440e6;border:1px solid #2c5a8a;color:#cfe6ff}
 .pdlab .ld{background:linear-gradient(180deg,#ffd23f,#c87a0a);color:#3a1d02;box-shadow:0 0 12px #ffb52e66}
 .pdlab .ld i{font-style:normal;font-size:13px}
 .pdscroll{flex:1;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
@@ -777,24 +779,24 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 .pdfila{display:flex;gap:6px;padding:0 4px}
 .pdcol{flex:none;width:62px;display:grid;grid-template-rows:62px 24px 62px;gap:4px;scroll-snap-align:start}
 .pdcel{position:relative;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;
-  background:linear-gradient(180deg,#22180e,#140c06);border:1px solid #5a3a14}
-.pdcel.d{background:linear-gradient(180deg,#4a2c08,#2a1604);border-color:#c88a1a;box-shadow:inset 0 0 12px #ffb52e33}
-.pdcel.ex{border-color:#fff3b0;box-shadow:inset 0 0 14px #ffd23f66,0 0 8px #ffb52e66}
-.pdcel.ex::after{content:"EXCLUSIVO";position:absolute;top:0;left:0;right:0;font:900 6.5px system-ui;letter-spacing:.6px;color:#3a1d02;background:#ffd23f;padding:1px 0;text-align:center}
+  background:linear-gradient(180deg,#0e2440e6,#071629f0);border:1px solid #2c5a8a}
+.pdcel.d{background:linear-gradient(180deg,#1a2c48f0,#0c1830f5);border-color:#d9a032;box-shadow:inset 0 0 12px #ffb52e2a}
+.pdcel.ex{border-color:#bfeaff;box-shadow:inset 0 0 14px #3fb0ff66,0 0 10px #3fb0ff88}
+.pdcel.ex::after{content:"EXCLUSIVO";position:absolute;top:0;left:0;right:0;font:900 6.5px system-ui;letter-spacing:.6px;color:#04182e;background:linear-gradient(90deg,#9fe0ff,#eaf8ff,#9fe0ff);padding:1px 0;text-align:center}
 .pdcel img{max-width:46px;max-height:36px;object-fit:contain}
 .pdcel .pdtaco{width:58px;height:12px;background-size:100% 100%;transform:rotate(-30deg);margin:8px 0 4px}
 .pdcel .pdmon{display:flex;align-items:center;gap:2px}.pdcel .pdmon .coin{width:20px;height:20px}
-.pdcel em{font:800 8.5px system-ui;font-style:normal;color:#ffe9b0;max-width:58px;line-height:1.05;text-align:center;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdcel em{font:800 8.5px system-ui;font-style:normal;color:#e6f4ff;max-width:58px;line-height:1.05;text-align:center;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pdcel .cand{position:absolute;right:2px;top:2px;font-size:9px;line-height:1}.pdcel.ex .cand{top:12px}
-.pdcel.toc{outline:2px solid #fff3b0;outline-offset:-2px}
-.pdnum{display:flex;align-items:center;justify-content:center;font:900 11px system-ui;color:#c8a060;position:relative}
-.pdnum::before{content:"";position:absolute;left:-5px;right:-5px;top:50%;height:4px;margin-top:-2px;background:#3a2410}
-.pdnum b{position:relative;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2a1a08;border:1.5px solid #7a4a10}
-.pdcol.ya .pdnum::before{background:linear-gradient(90deg,#ff9a1a,#ffd23f)}.pdcol.ya .pdnum b{background:linear-gradient(180deg,#ffe680,#c87a0a);color:#3a1d02;border-color:#fff3b0}
-.pdcol.sig .pdcel{animation:evoro 1.8s ease-in-out infinite}
-.pdinfo{position:relative;min-height:16px;text-align:center;font:700 11.5px system-ui;color:#ffe9b0;margin-bottom:5px}
+.pdcel.toc{outline:2px solid #eaf8ff;outline-offset:-2px}
+.pdnum{display:flex;align-items:center;justify-content:center;font:900 11px system-ui;color:#9fc8ea;position:relative}
+.pdnum::before{content:"";position:absolute;left:-5px;right:-5px;top:50%;height:4px;margin-top:-2px;background:#14304e}
+.pdnum b{position:relative;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#0a1c34;border:1.5px solid #2c6aa0}
+.pdcol.ya .pdnum::before{background:linear-gradient(90deg,#3fb0ff,#bfeaff)}.pdcol.ya .pdnum b{background:linear-gradient(180deg,#eaf8ff,#3f9cff);color:#04182e;border-color:#eaf8ff}
+.pdcol.sig .pdcel{animation:evrayo 1.8s ease-in-out infinite}
+.pdinfo{position:relative;min-height:16px;text-align:center;font:700 11.5px system-ui;color:#e6f4ff;margin-bottom:5px}
 .pdpie{position:relative;display:flex;gap:10px;align-items:stretch}
-.pdmis{flex:1;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:#ffffff0a;border:1px dashed #ffd23f55;font:600 11.5px system-ui;color:#e8cf9a}
+.pdmis{flex:1;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:#06142acc;border:1px dashed #6fd0ff55;font:600 11.5px system-ui;color:#bcd8f0}
 .pdmis b{color:#ffd23f;font-weight:900}.pdmis img{width:24px;height:24px;flex:none}
 #ppase .pdcomp{flex:none;width:auto;margin:0;min-height:46px;padding:4px 18px;border:0;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;
   background:linear-gradient(180deg,#fff3b0,#ffd23f 40%,#d98a0a);color:#3a1d02;font:900 14px system-ui;box-shadow:0 4px 16px #ffb52e66,inset 0 1px 0 #fff}
@@ -1322,7 +1324,7 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
     <button data-d="2" style="--c:#ff4d5e;--c2:#7a0f1c"><span class="pdn">Élite</span><span class="pdv"><i class="on"></i><i class="on"></i><i class="on"></i></span><small>Juega como el Guardián</small><span class="pdp"><i class="coin"></i><b>1000</b></span></button>
   </div></div></div>
 <div id="ppase" hidden><div class="card"><button class="pdc" id="ppasex" aria-label="Cerrar">✕</button>
-  <div class="pdcab"><img alt="" src="img/ev_pase.svg"><div class="pdtit"><small>EVENTO · TEMPORADA 1</small><h2>PASE DORADO · RUTA DEL ÁMBAR</h2><p>Junta ámbar con las misiones, sube de nivel y recoge un premio en cada parada.</p></div>
+  <div class="pdcab"><img alt="" src="img/ev_pase.svg"><div class="pdtit"><small>EVENTO · TEMPORADA 1 · RELÁMPAGO</small><h2>PASE DORADO · RUTA DEL ÁMBAR</h2><p>Junta ámbar con las misiones, sube de nivel y recoge un premio en cada parada.</p></div>
     <div class="pdniv"><div class="pdn1"><small>NIVEL</small><b id="pdnv">0</b></div><div class="pdbar"><div><i id="pdfill"></i></div><span><img alt="" src="img/pase_ambar.svg"><b id="pdpt">0 / 100</b> ámbar</span></div></div></div>
   <div class="pdpista"><div class="pdlab"><div class="lg">GRATIS</div><div></div><div class="ld"><i>👑</i>DORADO</div></div>
     <div class="pdscroll" id="pdscroll"><div class="pdfila" id="pdfila"></div></div></div>
@@ -4362,6 +4364,7 @@ function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='
 // Tienda: mesas de diseño (cada una trae su taco). Por ahora gratis y abiertas.
 // 14 dic 2026: lo que SOLO se gana con el Pase Dorado (no va en la Tienda; sale en la Colección solo si es tuyo)
 var PASE_COSAS={mesa:[40],taco:[40],marco:['relampago']};
+var PASE_ABIERTO=true;   // 14 dic 2026: el dueño pidió dejarlo ABIERTO (sin misiones) para probar: todos pueden escoger y jugar con lo del pase. Poner false cuando estén las misiones.
 const MESA_PREMIO={27:7};   // mesa → casilla de «Invita y gana» (7 = casilla 8, 20 amigos). También se vende (50,000).
 const STORE=[{t:37,n:'Rosa'},{t:27,n:'Amistad'},{t:23,n:'Galaxia'},{t:21,n:'Jaguar'},{t:20,n:'Pirata'},{t:19,n:'Diamante'},{t:18,n:'Playa Caribe'},{t:17,n:'Neón Urbano'},{t:16,n:'Cobra'},{t:14,n:'Hielo'},{t:13,n:'Volcán'},{t:12,n:'Tiburón'},{t:11,n:'Águila Real'},{t:10,n:'Cocodrilo'},{t:9,n:'Carnaval'},{t:8,n:'Quisqueya'},{t:7,n:'Dragón Rojo'},{t:1,n:'Futurista'}];
 // Tienda de tacos: cada taco se vende aparte de su mesa
@@ -4521,7 +4524,7 @@ function cargarPreciosPlay(){try{const P=window.Capacitor&&enAppNativaYa()&&Capa
 function enAppNativaYa(){return !!(window.Capacitor&&(typeof window.Capacitor.isNativePlatform!=='function'||window.Capacitor.isNativePlatform()))}
 // ¿es tuyo? gratis para todos, de tu corona, o comprado con tu cuenta
 function esDueno(){try{return !!(CUENTA.yo&&CUENTA.yo.dueno)}catch(_){return false}}   // cuenta del dueño (10 dic 2026): todo abierto, lo dice el servidor
-function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
+function esMio(obj){if(esDueno())return true;if(PASE_ABIERTO){const[t0,v0]=obj.split(':');if((PASE_COSAS[t0]||[]).includes(t0==='marco'?v0:+v0))return true}if(obj==='mesa:0'||obj==='mesa:22'||obj==='taco:0'||obj==='marco:')return true;const[t,v]=obj.split(':');
   if((t==='mesa'||t==='taco')&&+v>=2&&+v<=6){let r=0;try{r=myRank()}catch(_){}return r>0&&tableForRank(r)===+v}
   const vz=CUENTA.yo&&CUENTA.yo.vence&&CUENTA.yo.vence[obj];if(vz&&vz<Date.now())return false;   // premio por tiempo vencido
   return !!(CUENTA.yo&&CUENTA.yo.cosas.includes(obj))}
@@ -4653,7 +4656,10 @@ async function recogerPremio(i){if(!CUENTA.yo)return;
     guardarYo();drawHome&&drawHome();try{sMonedaFin()}catch(_){}pintarPase(yo.invitados||0);
     const t='🎉 ¡Recogiste '+PREMIO_INV[i]+'!'+(DIAS_INV[i]?' Te dura '+DIAS_INV[i]+' días desde hoy.':'');$('ivanimo').textContent=t;setMsg(t)}
   catch(e){$('ivanimo').textContent=e.message||'No se pudo recoger el premio'}}
-$('ivcas').addEventListener('click',e=>{const c=e.target.closest('.ivc.listo');if(c)recogerPremio(+c.dataset.cas)});
+const OBJ_INV=[null,'marco:dragon',null,'taco:24','mesa:7','marco:amistad','taco:26','mesa:27'];   // qué es cada casilla (para verla al tocarla)
+$('ivcas').addEventListener('click',e=>{const c=e.target.closest('.ivc.listo');if(c){recogerPremio(+c.dataset.cas);return}
+  const x=e.target.closest('.ivc');if(!x)return;const o=OBJ_INV[+x.dataset.cas];if(!o)return;const[t,v]=o.split(':');
+  if(t==='mesa'||t==='taco'){verDesde(t,+v,'invita');return}const pm=PMARCOS.find(m=>m.id===v);toast('Marco '+(pm?pm.n:v)+': se pone en la tarjeta de tu perfil')});
 function abrirInvita(){const L=enlaceInv();$('ivqrbox').hidden=true;$('ivsin').hidden=!!L;$('pinv').querySelector('.ivcomp').hidden=!L;
   $('ivlink').textContent=L||'';pintarPase(CUENTA.yo&&CUENTA.yo.invitados||0);$('pinv').hidden=false;
   if(L)api('GET','/api/invitados').then(r=>{CUENTA.yo.invitados=r.n;guardarYo();pintarPase(r.n)}).catch(()=>{})}
@@ -4679,20 +4685,21 @@ function paseCelda(r,dor,i,lado,abierto){const ex=paseSolo(r);let dentro;
   else if(r.marco){const pm=PMARCOS.find(x=>x.id===r.marco);dentro=`<img alt="" src="${pm?pm.mini:'img/pase_cofre.svg'}"><em>${esc(pm?pm.n:'Marco')}</em>`}
   else dentro=`<img alt="" src="img/pase_cofre.svg"><em>${esc(r.ex)}</em>`;
   return `<div class="pdcel${dor?' d':''}${ex?' ex':''}" data-pn="${i}" data-pl="${lado}">${dentro}${dor&&!abierto?'<span class="cand">🔒</span>':''}</div>`}
-function abrirPase(){const yo=CUENTA.yo||{},pts=Number(yo.paseAmbar)||0,dor=!!yo.paseDorado;
+function abrirPase(){const yo=CUENTA.yo||{},pts=Number(yo.paseAmbar)||0,dor=!!yo.paseDorado||PASE_ABIERTO;
   const nv=Math.min(PASE.niveles.length,Math.floor(pts/PASE.porNivel)),resto=nv>=PASE.niveles.length?PASE.porNivel:pts%PASE.porNivel;
   $('pdnv').textContent=nv;$('pdpt').textContent=resto+' / '+PASE.porNivel;$('pdfill').style.width=(resto/PASE.porNivel*100)+'%';
   $('pdfila').innerHTML=PASE.niveles.map(([g,d],i)=>`<div class="pdcol${i<nv?' ya':''}${i===nv?' sig':''}">${paseCelda(g,false,i,0,true)}<div class="pdnum"><b>${i+1}</b></div>${paseCelda(d,true,i,1,dor)}</div>`).join('');
   $('pdinfo').textContent='Toca un premio para ver qué es.';
   $('pdprecio').textContent=PASE.precio?PASE.precio:'Precio: muy pronto';$('pdcomp').hidden=dor;
   $('ppase').hidden=false;$('pdscroll').scrollLeft=Math.max(0,(nv-1)*68)}
+function verDesde(tipo,k,de){const vuelve=()=>{closeMenu();de==='pase'?abrirPase():abrirInvita()};$(de==='pase'?'ppase':'pinv').hidden=true;$('home').hidden=true;
+  if(tipo==='mesa')verMesa(k,vuelve);else verTaco(k,vuelve);$('pvback').textContent=de==='pase'?'‹ Volver al pase':'‹ Volver al evento'}
 $('evpase').onclick=abrirPase;$('ppasex').onclick=()=>{$('ppase').hidden=true};
 $('ppase').addEventListener('click',e=>{if(e.target.id==='ppase'){$('ppase').hidden=true;return}
   const c=e.target.closest('.pdcel');if(!c)return;document.querySelectorAll('#pdfila .pdcel.toc').forEach(x=>x.classList.remove('toc'));c.classList.add('toc');
   const i=+c.dataset.pn,d=c.dataset.pl==='1',r=PASE.niveles[i][d?1:0];
-  if(c.classList.contains('toc2')&&(r.mesa!=null||r.taco!=null)){$('ppase').hidden=true;$('home').hidden=true;const vuelve=()=>{closeMenu();abrirPase()};if(r.mesa!=null)verMesa(r.mesa,vuelve);else verTaco(r.taco,vuelve);$('pvback').textContent='‹ Volver al pase';return}
-  document.querySelectorAll('#pdfila .pdcel.toc2').forEach(x=>x.classList.remove('toc2'));if(r.mesa!=null||r.taco!=null)c.classList.add('toc2');
-  $('pdinfo').textContent=`Nivel ${i+1} · ${d?'Pase Dorado':'Gratis'}: ${paseNombre(r)}${paseSolo(r)?' (exclusivo: solo se gana con el pase)':''}${r.ex?' · todavía en diseño':''}${d&&!(CUENTA.yo&&CUENTA.yo.paseDorado)?' · 🔒 necesitas el Pase Dorado':''}${r.mesa!=null||r.taco!=null?' · toca otra vez para verl'+(r.mesa!=null?'a':'o'):''}`});
+  if(r.mesa!=null||r.taco!=null){verDesde(r.mesa!=null?'mesa':'taco',r.mesa!=null?r.mesa:r.taco,'pase');return}
+  $('pdinfo').textContent=`Nivel ${i+1} · ${d?'Pase Dorado':'Gratis'}: ${paseNombre(r)}${paseSolo(r)?' (exclusivo: solo se gana con el pase)':''}${r.ex?' · todavía en diseño':''}${d&&!(CUENTA.yo&&CUENTA.yo.paseDorado)&&!PASE_ABIERTO?' · 🔒 necesitas el Pase Dorado':''}${r.marco&&esMio('marco:'+r.marco)?' · ya lo puedes escoger en Colección → Marcos':''}`});
 $('pdcomp').onclick=()=>{if(!enAppNativa){toast('El Pase Dorado se activa en la app de Google Play.');return}toast('¡El Pase Dorado sale muy pronto! Estamos preparando las misiones.')};
 $('evreg').onclick=abrirInvita;$('pinvx').onclick=()=>{$('pinv').hidden=true};
 $('pinv').addEventListener('click',e=>{if(e.target.id==='pinv')$('pinv').hidden=true});
