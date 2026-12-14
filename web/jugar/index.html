@@ -4430,8 +4430,12 @@ function abrirEntrar(){const o=$('pentrar');o.hidden=false;$('pentmsg').textCont
     $('gbtn').innerHTML='<button class="gnat" id="gnat"><b>G</b> Continuar con Google</button>';   // 13 dic 2026: entrar con Google dentro de la app (Credential Manager)
     $('gnat').onclick=async()=>{$('pentmsg').textContent='Abriendo Google…';
       try{const c=await api('GET','/api/config');await SL.initialize({google:{webClientId:c.googleClientId,mode:'online',skipAuthOnlyAuthorizationAfterSignIn:true}});   // 13 dic 2026: solo hace falta la cuenta (idToken); sin el paso extra de permisos que se trancaba en la app
-        const r=await SL.login({provider:'google',options:{filterByAuthorizedAccounts:false}}),t=r&&r.result&&r.result.idToken;if(!t)throw new Error('Google no devolvió la cuenta');entrarConGoogle(t)}
-      catch(e){const m=String(e&&(e.code?e.code+' ':'')+(e.message||e));$('pentmsg').textContent='No se pudo entrar con Google. Detalle para Claude: '+m.slice(0,160)}};return}   // 13 dic 2026: se enseña el detalle para poder arreglar el problema
+        let r,e1='';try{r=await SL.login({provider:'google',options:{filterByAuthorizedAccounts:false}})}
+        catch(x){e1=String(x&&(x.code?x.code+' ':'')+(x.message||x));$('pentmsg').textContent='Probando otra forma…';   // 13 dic 2026: si la ventana normal falla, se prueba la de abajo
+          try{r=await SL.login({provider:'google',options:{style:'bottom',filterByAuthorizedAccounts:false,autoSelectEnabled:false,forcePrompt:true}})}
+          catch(y){throw new Error('1) '+e1+' · 2) '+String(y&&(y.code?y.code+' ':'')+(y.message||y)))}}
+        const t=r&&r.result&&r.result.idToken;if(!t)throw new Error('Google no devolvió la cuenta');entrarConGoogle(t)}
+      catch(e){const m=String(e&&(e.code?e.code+' ':'')+(e.message||e));$('pentmsg').textContent='No se pudo entrar con Google (v212). Detalle para Claude: '+m.slice(0,320)}};return}   // 13 dic 2026: se enseña el detalle para poder arreglar el problema
   cargarGoogle().then(()=>{$('gbtn').innerHTML='';google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'es',width:280})}).catch(e=>{$('pentmsg').textContent=e.message})}
 const enAppNativa=!!(window.Capacitor&&(typeof window.Capacitor.isNativePlatform!=='function'||window.Capacitor.isNativePlatform()));
 // comprar (con ventanita para confirmar)

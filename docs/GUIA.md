@@ -519,6 +519,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 - **Entrar con Google en la app: sin el paso extra de permisos (13 dic 2026, v211).** Con el cliente Android bien puesto (paquete `com.billarrd.app`, SHA-1 de Play `C5:8F:BC:33:C3:8E:74:8F:F6:13:F7:F4:19:50:E0:B5:02:5E:50:69`, pantalla de permisos «En producción», app instalada desde Play) seguía saliendo `USER_CANCELLED`. El plugin `@capgo/capacitor-social-login`, después de elegir la cuenta, hace un segundo paso de permisos (AuthorizationClient) que en una app sin MainActivity modificada se puede trancar. El juego solo necesita la cuenta (idToken), así que en `SL.initialize` se puso `skipAuthOnlyAuthorizationAfterSignIn:true`. Es cambio de la página: la app lo agarra sola, sin subir versión nueva a Play. CACHE `billar-rd-v211`.
 
+- **Entrar con Google en la app: segundo intento con la ventana de abajo (13 dic 2026, v212).** Con v211 seguía `USER_CANCELLED`. Ahora, si la ventana normal de Google falla, se prueba sola la ventana de abajo (`style:'bottom'`, que usa otra pieza de Google) y el mensaje enseña los dos errores y la versión «(v212)» para saber que el celular cargó lo nuevo. Si las dos fallan, el plan es entrar con Google abriendo el navegador del celular (Custom Tab) y volver a la app con un enlace; eso sí necesita versión nueva de la app en Play. CACHE `billar-rd-v212`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
