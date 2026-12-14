@@ -541,6 +541,10 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 - **Lista de clanes fluida (14 dic 2026, v217).** En el video del dueño (A72) la lista de «Buscar clanes» daba brincos al deslizarla. Cada escudo con efecto movía dos capas de llamas (tiras de 40 cuadros, muy anchas) con mezcla de color (`mix-blend-mode`), y con 8–10 escudos a la vez era demasiado para un celular mediano. Ahora en esa lista (`cesc-f`) el escudo va **quieto** (escudo con alas + su brillo, `.cescw.quieto`); las llamas que se mueven siguen en el clan por dentro, en tu clan, en el perfil y en la columna del inicio (un solo escudo). Además, **mientras deslizas cualquier lista las llamas se pausan** un instante y siguen al soltar (`body.rodando`, se pone con el evento `scroll`). CACHE `billar-rd-v217`.
 
+- **Fondo nuevo detrás de la mesa y el VS sin brinco (14 dic 2026, v218).** Pedido del dueño:
+  1. *El fondo de rayitas en diagonal detrás de la mesa Clásica se veía feo.* Era el fondo general (`body` azul con dos rayados cruzados en `body::before`), que se ve con la Clásica y las mesas sin fondo propio (las de tema ya lo tapaban con `opacity:0`). Ahora es un **salón oscuro azul** (como el resto del juego) con la **luz de la lámpara** cayendo desde arriba y las orillas más oscuras.
+  2. *Al buscar partida y caer con la máquina, antes del VS se veía la mesa y un brinco.* En `buscarCasualMaquina` primero se cerraba la búsqueda y se armaba la mesa, y el VS entraba poco a poco (se veía lo de atrás). Ahora **primero sale el VS tapando todo** y en el cuadro siguiente se arma la mesa detrás; el fondo del VS entra de golpe (solo lo de adentro aparece suave). Probado cuadro por cuadro: búsqueda → VS → mesa. CACHE `billar-rd-v218`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
