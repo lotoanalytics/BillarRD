@@ -4,7 +4,7 @@ Guía viva del juego **Billar RD**: qué es, cómo está hecho, cada arreglo con
 
 - **Código del juego:** repositorio de GitHub **`lotoanalytics/BillarRD`** (esta guía vive también aquí, en `docs/GUIA.md`, y en el proyecto de Claude como `billar-rd-guia.md`).
 - **Dónde se publica:** Cloudflare (proyecto `billarrd`), conectado a este repositorio. Cada cambio que se sube al repositorio se publica solo.
-- **Link del juego:** https://billarrd.baseballanalytics.workers.dev (página del juego) · `/jugar/` (el juego) · `/descargas/BillarRD.apk` (app de Android).
+- **Link del juego:** https://billar.guaninstudio.com (página del juego) · `/jugar/` (el juego). La app de Android **solo** se instala desde Google Play (`com.billarrd.app`).
 - Copia de prueba en Claude (privada del dueño): https://claude.ai/artifact/ChyepqzvabjhQnPYYNgPRv
 - Guías complementarias (en el proyecto de Claude): `billar-rd-tienda-mesas.md`, `billar-rd-marcos-perfil.md`, `billar-rd-niveles.md`, `billar-rd-monedas.md`, `billar-rd-amigos.md`, `billar-rd-clanes.md`, `billar-rd-ligas.md`, `billar-rd-musica.md`.
 
@@ -17,7 +17,6 @@ Guía viva del juego **Billar RD**: qué es, cómo está hecho, cada arreglo con
 - Estructura (desde el 7 dic 2026):
   - `web/index.html` — **la página del juego** (portada, modos, cómo se juega, Mapa de Reyes, mesas, novedades y botón de descargar).
   - `web/jugar/` — **el juego**: `index.html` (todo el código), `img/` (cada imagen en su archivo), `manifest.webmanifest`, `sw.js`, íconos.
-  - `web/descargas/BillarRD.apk` — la app de Android; la pone GitHub sola cuando la arma.
   - `android/` — la app de Android hecha con **Capacitor** (igual que la app de LotoAnalytics): una cáscara que por dentro abre el juego publicado (`sitio.txt` + `/jugar/`), así cada cambio del juego llega solo sin sacar otra versión. `armar.sh` la arma; `assets/` tiene el ícono y la pantalla de arranque.
   - `.github/workflows/armar-app.yml` — cuando cambia algo en `android/`, GitHub arma el APK y lo pone en `web/descargas/`.
   - `wrangler.jsonc` — le dice a Cloudflare que publique la carpeta `web`.
@@ -513,6 +512,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - Barra JALA mostrando solo el taco (sin el brillo que se veía "como foto").
 
 ---
+
+- **App solo por Google Play; en la web no se compra nada (13 dic 2026, v209).** Regla del dueño: no puede haber versiones de la app instaladas fuera de Play. Se quitó el APK de la página (`web/descargas/` borrada, botón «Descargar para Android» cambiado por «Muy pronto en Google Play») y GitHub ya no publica el APK (solo deja el paquete .aab para Play en Actions). Por eso no hace falta el ID de cliente Android con la huella de la llave de subida: basta con «Billar RD Android (Play)» (huella SHA-1 de la llave de Google Play). En el juego desde la web o desde la pantalla de inicio la tienda **no vende nada, ni con monedas ni con dinero**: `comprar()` muestra `soloEnApp()` («La tienda solo funciona en la app de Billar RD de Google Play…») y el botón de la vista previa dice «Se compra en la app de Google Play». Lo comprado en la app sí se usa en la web con la misma cuenta. Ojo: mientras el servidor no tenga la v207, la app todavía vende todo con monedas (el servidor viejo manda precios en monedas). CACHE `billar-rd-v209`.
 
 ## 9. Pendiente
 

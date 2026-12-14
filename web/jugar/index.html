@@ -4435,7 +4435,11 @@ function abrirEntrar(){const o=$('pentrar');o.hidden=false;$('pentmsg').textCont
   cargarGoogle().then(()=>{$('gbtn').innerHTML='';google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'es',width:280})}).catch(e=>{$('pentmsg').textContent=e.message})}
 const enAppNativa=!!(window.Capacitor&&(typeof window.Capacitor.isNativePlatform!=='function'||window.Capacitor.isNativePlatform()));
 // comprar (con ventanita para confirmar)
-function comprar(obj,despues){if(!CUENTA.yo){abrirEntrar();return}if(usdDe(obj))return comprarPlay(obj,despues);const p=precioDe(obj),it=PRECIOS[obj];if(!p){toast('Eso no está a la venta');return}
+// 13 dic 2026 (regla del dueño): en la web y en la pantalla de inicio no se compra nada, ni con monedas ni con dinero. Solo en la app de Google Play.
+function soloEnApp(obj){const it=PRECIOS[obj]||{},o=$('pcompra');$('pcnom').textContent=(it.tipo==='mesa'?'Mesa ':it.tipo==='taco'?'Taco ':'Marco ')+(it.n||'');
+  $('pcpre').textContent=precioDe(obj)?fmtM(precioDe(obj)):usdDe(obj)?usdTxt(usdDe(obj)):'';o.classList.toggle('dinero',!precioDe(obj));$('pctiene').parentNode.hidden=true;$('pcok').hidden=true;
+  $('pcfalta').textContent='La tienda solo funciona en la app de Billar RD de Google Play. Lo que compres allá también lo puedes usar aquí con la misma cuenta.';o.hidden=false}
+function comprar(obj,despues){if(!CUENTA.yo){abrirEntrar();return}if(!enAppNativa)return soloEnApp(obj);if(usdDe(obj))return comprarPlay(obj,despues);const p=precioDe(obj),it=PRECIOS[obj];if(!p){toast('Eso no está a la venta');return}
   const o=$('pcompra');o.classList.remove('dinero');$('pctiene').parentNode.hidden=false;$('pcok').hidden=false;$('pcnom').textContent=(it.tipo==='mesa'?'Mesa ':it.tipo==='taco'?'Taco ':'Marco ')+it.n;$('pcpre').textContent=fmtM(p);$('pctiene').textContent=fmtM(STATS.monedas);
   const alc=STATS.monedas>=p;$('pcok').disabled=!alc;$('pcfalta').textContent=alc?'Te quedan '+fmtM(STATS.monedas-p)+' monedas':'Te faltan '+fmtM(p-STATS.monedas)+' monedas. Gánalas jugando.';o.hidden=false;
   $('pcok').onclick=async()=>{$('pcok').disabled=true;$('pcok').textContent='Comprando…';
@@ -4469,7 +4473,7 @@ setTimeout(playPendientes,4000);
 function pvBoton(tipo,k,enUso){const obj=tipo+':'+k,b=$('pvuse');b.disabled=false;b.dataset.accion='usar';
   if(enUso){b.textContent=tipo==='mesa'?'Ya la estás usando':'Ya lo estás usando';b.disabled=true;return}
   if(!esMio(obj)){if(!CUENTA.yo){b.textContent='Entra con Google para comprar';b.dataset.accion='entrar';return}
-    const p=precioDe(obj),u=usdDe(obj);b.textContent=p?'Comprar por '+fmtM(p)+' monedas':u?'Comprar por '+usdTxt(u):'No está a la venta';b.dataset.accion=p||u?'comprar':'';b.disabled=!p&&!u;return}
+    const p=precioDe(obj),u=usdDe(obj);b.textContent=!enAppNativa&&(p||u)?'Se compra en la app de Google Play':p?'Comprar por '+fmtM(p)+' monedas':u?'Comprar por '+usdTxt(u):'No está a la venta';b.dataset.accion=p||u?'comprar':'';b.disabled=!p&&!u;return}
   b.textContent=tipo==='mesa'?'Usar esta mesa':'Usar este taco'}
 // ventanas: entrar y comprar
 document.body.insertAdjacentHTML('beforeend',`<div id="pentrar" class="pcta" hidden><div class="card"><span class="pdk">BIENVENIDO A</span><h2>BILLAR <span style="color:#ff5a5a">RD</span></h2>

@@ -188,26 +188,20 @@ footer{padding:40px 0;color:#6d84aa;font-size:13px;text-align:center;border-top:
   <div class="descarga">
     <img class="ic" src="jugar/icono-512.png" alt="Ícono de Billar RD">
     <h2>Descarga <em>Billar RD</em></h2>
-    <p class="sub" style="margin:0 auto">Gratis para Android. Pronto en la Play Store.</p>
+    <p class="sub" style="margin:0 auto">Gratis para Android en Google Play. Muy pronto disponible.</p>
     <div class="btns">
-      <a class="btn oro" id="apk" href="descargas/BillarRD.apk" download><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.4.4 0 1 0-.69-.4l-1.86 3.22a11.4 11.4 0 0 0-9.78 0L5.25 5.9a.4.4 0 1 0-.69.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Descargar para Android</a>
+      <span class="btn oro" id="play" aria-disabled="true" style="cursor:default;opacity:.85"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3.5v17a.8.8 0 0 0 1.2.7L20 12.7a.8.8 0 0 0 0-1.4L5.2 2.8A.8.8 0 0 0 4 3.5z"/></svg>Muy pronto en Google Play</span>
       <a class="btn azul" href="jugar/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Jugar en el navegador</a>
     </div>
     <div class="pasos-inst">
-      <div><b>1.</b> Toca <b>Descargar para Android</b> y espera que baje el archivo.</div>
-      <div><b>2.</b> Ábrelo. Si el celular te dice que no deja instalar apps de fuera de la tienda, toca <b>Configuración</b> y permite <b>"Instalar apps desconocidas"</b> para tu navegador.</div>
-      <div><b>3.</b> Toca <b>Instalar</b> y listo: te sale el ícono de Billar RD.</div>
-      <div><b>¿iPhone?</b> Toca <b>Jugar en el navegador</b>, luego el botón de compartir y <b>"Agregar a inicio"</b>.</div>
+      <div><b>En el navegador</b> juegas gratis con tu cuenta. La tienda solo funciona en la app de Google Play.</div>
+      <div><b>Para tenerlo como app:</b> toca <b>Jugar en el navegador</b>, luego el menú (⋮) o el botón de compartir y <b>"Agregar a pantalla de inicio"</b>.</div>
     </div>
   </div>
 </div></section>
 
 <footer><div class="wrap">Billar RD · Hecho en República Dominicana · 2026</div></footer>
 
-<script>
-// Si todavía no está lista la app de Android, el botón lleva al juego en el navegador.
-fetch('descargas/BillarRD.apk',{method:'HEAD'}).then(r=>{if(!r.ok||!/android|octet|zip/i.test(r.headers.get('content-type')||'')){const a=document.getElementById('apk');a.removeAttribute('download');a.href='jugar/';a.lastChild.textContent='Jugar (la app de Android sale muy pronto)'}}).catch(()=>{});
-</script>
 <script>
 // 11 dic 2026: evento «Invita y gana». Si alguien llega con el enlace de un amigo (…/?r=1234), se guarda el código para que el juego
 // lo cuente al abrirlo (misma página, mismo celular). Los botones de jugar también llevan el código.
