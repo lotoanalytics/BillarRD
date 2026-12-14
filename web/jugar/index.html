@@ -19,6 +19,7 @@
    COLOUR: azul de fondo, paño verde, madera rojiza, plata en troneras, amarillo de acento
    TYPE: system-ui grueso; LAYOUT: marcador, mesa con controles a los lados, opciones */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;min-width:0}
+html{background:#04070f!important}   /* 14 dic 2026: oscuro debajo de todo (al girar el celular se veía una franja azul) */
 html,body{height:100%;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;
   background:#1a5f9e radial-gradient(circle at 50% 40%,#2e86c9 0%,#1a5f9e 55%,#0f3f6e 100%)}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;
@@ -4264,12 +4265,15 @@ $('hrango').onclick=()=>verDivisiones();drawSide();
 openHome();
 // 14 dic 2026: se quita la pantalla de carga cuando ya bajaron las imágenes del inicio (o a los 7 s, para no dejar a nadie esperando)
 (function quitarCarga(){const c=$('carga');if(!c)return;const t0=performance.now(),bar=$('cargabar');
-  const imgs=[...document.querySelectorAll('#hfondo img')].filter(i=>!i.classList.contains('hfl')).concat([...document.querySelectorAll('#home .hp img')]);
-  let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';setTimeout(()=>{c.style.opacity='0';setTimeout(()=>c.remove(),380)},150)};
-  const listo=i=>i.complete&&(i.naturalWidth>0||!i.getAttribute('src'));
-  const mirar=()=>{if(hecho)return;const ok=imgs.filter(listo).length,fu=!document.fonts||document.fonts.status==='loaded';
-    bar.style.width=Math.max(8,Math.round(90*(ok+(fu?1:0))/(imgs.length+1)))+'%';
-    if((ok===imgs.length&&fu&&performance.now()-t0>400)||performance.now()-t0>7000)return fin();setTimeout(mirar,120)};
+  // 14 dic 2026 (pedido del dueño): la barrita espera a TODO lo que se usa al entrar: imágenes del inicio, tu mesa y tu taco, las letras y los datos de tu cuenta.
+  // Si algo no baja (sin internet), a los 12 s se entra igual.
+  const lista=()=>{const L=[...document.images].filter(i=>i.getAttribute('src')&&i.loading!=='lazy'&&i.offsetParent!==null||i.closest('#hfondo'));
+    for(const I of[TIMG[tableTheme],CIMG[tacoSel]])if(I&&I.getAttribute('src'))L.push(I);return L};
+  let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';setTimeout(()=>{c.style.opacity='0';setTimeout(()=>c.remove(),380)},200)};
+  const listo=i=>i.complete;   // terminó de bajar (o falló: no se espera para siempre)
+  const mirar=()=>{if(hecho)return;const L=lista(),ok=L.filter(listo).length,fu=!document.fonts||document.fonts.status==='loaded',cu=!window.CARGA_CUENTA;
+    const tot=L.length+2,va=ok+(fu?1:0)+(cu?1:0);bar.style.width=Math.max(8,Math.round(95*va/tot))+'%';
+    if((va===tot&&document.readyState==='complete'&&performance.now()-t0>500)||performance.now()-t0>12000)return fin();setTimeout(mirar,120)};
   mirar()})();
 /* ===================== CUENTA (entrar con Google) Y SERVIDOR =====================
    El servidor es el dueño de las monedas y de lo que compra cada jugador (decisión del dueño, 8 dic 2026).
@@ -4518,7 +4522,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#btnCuenta'))return;
   else{closeMenu();abrirEntrar()}});$('pcompra').addEventListener('click',e=>{if(e.target.id==='pcompra')$('pcompra').hidden=true});
 // al abrir: precios, tu cuenta y, si no has entrado, la pantalla de entrar
 api('GET','/api/tienda').then(r=>{PRECIOS=r.catalogo||{}}).catch(()=>{});
-if(CUENTA.pase){if(CUENTA.yo)aplicarCuenta(CUENTA.yo);api('GET','/api/yo').then(r=>{aplicarCuenta(r.yo);const b=sessionStorage.getItem('billar_bienvenida');sessionStorage.removeItem('billar_bienvenida');
+if(CUENTA.pase){if(CUENTA.yo)aplicarCuenta(CUENTA.yo);window.CARGA_CUENTA=1;api('GET','/api/yo').finally(()=>{window.CARGA_CUENTA=0}).then(r=>{aplicarCuenta(r.yo);const b=sessionStorage.getItem('billar_bienvenida');sessionStorage.removeItem('billar_bienvenida');
     if(b)toast(b==='nuevo'?'¡Bienvenido, '+r.yo.nombre+'! Empiezas con '+fmtM(r.yo.monedas)+' monedas':'¡Hola otra vez, '+r.yo.nombre+'!');progUlt=JSON.stringify(datosProgreso())}).catch(()=>{})}
 else if(!sessionStorage.getItem('billar_sincuenta'))setTimeout(abrirEntrar,300);
 /* ---------- AMIGOS DE VERDAD Y PARTIDAS EN LÍNEA ----------
