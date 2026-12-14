@@ -568,6 +568,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 - **Brillo en las orillas de todas las mesas (14 dic 2026, v224).** El dueño mostró otro juego de billar donde la madera brilla por las orillas y la mesa «tiene presencia». Ahora **todas las mesas** llevan, encima de su madera, un programita de luz (`PBRI`, `drawBrillo`, `BRILLO`): una **línea de luz fina en el canto de afuera**, otra en el **canto de adentro** (junto a las gomas) y un **reflejo suave de la lámpara** a lo largo del medio de cada banda (más fuerte en el centro de cada lado). Se suma luz blanca cálida, así cada mesa conserva sus colores (probado en Clásica, Volcán y Galaxia, en 3D y desde arriba). Además una **sombra suave debajo de la mesa** (`sombraMesa`). Para subir o bajar todo: `BRILLO.fuerza` (y `canto`, `adentro`, `lampara`). CACHE `billar-rd-v224`.
 
+- **Mesas más nítidas en vez de capa de luz (14 dic 2026, v225).** Al dueño no le gustó el brillo de la v224: «se ve como si tuviera una capa encima de una luz». Quiere que la pintura de la orilla se vea **más nítida y con más presencia, sin alterarla** (como el taco). Se quitó la capa (`PBRI`/`BRILLO` ya no existen). Ahora la madera se dibuja con `PNIT` (`drawNitido`, `NITIDEZ`): **afila** los dibujos (máscara de enfoque con los 4 puntos vecinos), sube un poco el **contraste** (×1.12) y el **color** (×1.2) y deja solo una **rayita de luz muy fina** en el canto de afuera. El **paño** también se afila, más suave (`NITIDEZ.pano:.6`); la Galaxia mantiene su paño con galaxias que giran. Se quedó la sombra suave debajo de la mesa. CACHE `billar-rd-v225`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
