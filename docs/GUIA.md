@@ -530,6 +530,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 - **La pantalla de carga espera todo (14 dic 2026, v214).** Pedido del dueño (video): la barrita tiene que esperar a que el juego cargue todo, para no encontrarse cosas a medio cargar, y al girar el celular se veía una franja azul. Ahora `quitarCarga` espera: todas las imágenes visibles del inicio, la imagen de **tu mesa** (`TIMG[tableTheme]`) y de **tu taco** (`CIMG[tacoSel]`), las letras, la página completa (`readyState`) y, si hay cuenta, la respuesta de `/api/yo` (`window.CARGA_CUENTA`) para que tu nombre, foto y monedas ya estén puestos. La barrita avanza según lo que va llegando. Si algo no baja (sin internet), a los 12 s se entra igual. Debajo de todo el fondo es oscuro (`html{background:#04070f!important}`): la franja azul era el fondo de la partida que se asomaba mientras el celular giraba. CACHE `billar-rd-v214`.
 
+- **Script para crear los productos de Play (14 dic 2026).** `servidor/crear-productos.js` toma del catálogo todo lo que se vende en dólares (16 mesas, 18 tacos, 3 marcos = 37) y lo crea en Google Play con la API (`inappproducts`, compra única, idioma es-419, precio en US$ y `autoConvertMissingPrices` para los otros países). Sin `--crear` solo enseña la lista. Si un producto ya existe, lo actualiza. Así el dueño no los escribe a mano.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
@@ -538,6 +540,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **Productos de Google Play (precios en dólares)** (14 dic 2026, `servidor/crear-productos.js`): después de subir el servidor y poner `play.json`: `docker compose exec servidor node crear-productos.js` (enseña la lista de 37) y luego `docker compose exec servidor node crear-productos.js --crear` (los crea en Play con su precio en US$; Google pone los otros países solo). Antes, en Play Console: perfil de pagos listo y la cuenta de servicio invitada con permiso de productos y pedidos.
 - **Partidas en línea cuando a uno se le cae la conexión** (14 dic 2026, v213, `servidor/index.js`): `git pull` y `docker compose up -d --build servidor`. Va junto con lo de las compras de abajo (es el mismo comando).
 - **Compras con Google Play** (13 dic 2026, v207, `servidor/index.js`, `catalogo.js`, `docker-compose.yml`): `git pull` y `docker compose up -d --build servidor`. Después, cuando esté la cuenta de servicio: `mkdir -p /opt/billar/secreto`, poner ahí `play.json` (`chmod 600`) y `docker compose up -d servidor`. Ojo: hasta que se pase, el servidor viejo sigue vendiendo todo con monedas.
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
