@@ -550,6 +550,8 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
   - **De Oro para abajo o sin división:** una **fácil más fuerte** (`guardianTurn(false,'busca')`): piensa igual que la difícil (escoge el mejor tiro probándolo con la física) y su error extra depende de lo difícil del tiro (`buscaRuido`, `BUSCA_RUIDO=.005`). El dueño se quejó de que la de antes fallaba tiros que se veían fáciles.
   - Medido con 360 tiros en las mismas mesas: **Fácil de práctica 49 %** de acierto, **la de Buscar partida ahora 78 %**, **Difícil 94 %**. La Fácil de «Jugar con la máquina» no se tocó. CACHE `billar-rd-v219`.
 
+- **El «Turno de …» del medio ya no descuadra la pantalla (14 dic 2026, v220).** En el video del dueño, con un rival de nombre largo («Turno de Yanelis Paulino «Banda 8»») el texto del medio crecía a 4 líneas, empujaba los marcadores contra «Abandonar» y la mesa se movía. Ahora `#turn` tiene **tamaño fijo** (74 px de ancho, 2 líneas) y dice solo el **primer nombre**, cortado si pasa de 10 letras (`nomCorto()`; quita también el apodo entre «»). Probado: con cualquier texto el marcador y la mesa quedan en el mismo sitio. CACHE `billar-rd-v220`.
+
 ## 9. Pendiente
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)

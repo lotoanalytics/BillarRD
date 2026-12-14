@@ -57,7 +57,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:1;
 .pl.plpm .nm{text-shadow:0 1px 3px #000,0 0 6px #000}
 .pl.plpm.on{border-color:transparent;box-shadow:0 0 0 2px #ffd23f,0 0 16px #ffd23fcc}
 #top .pl.plpm .av{width:44px;height:44px}
-#turn{text-align:center;font-weight:900;font-size:12px;color:#ffd23f;max-width:70px;line-height:1.15;text-shadow:0 1px 2px #0008}
+#turn{text-align:center;font-weight:900;font-size:12px;color:#ffd23f;flex:none;width:74px;max-width:74px;height:2.3em;line-height:1.15;overflow:hidden;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;text-shadow:0 1px 2px #0008}   /* 14 dic 2026: tamaño fijo (2 líneas); un nombre largo ya no empuja el marcador ni mueve la mesa */
 #main{flex:1;min-height:0;display:flex;gap:6px;margin-top:6px}
 #wrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
 #c{display:block;touch-action:none}
@@ -2571,6 +2571,8 @@ function monedasVuelan(mo){const sal=$('ovsal'),wal=$('ovwal');if(!sal)return;au
     const dx=(Math.random()-.5)*90,dy=-40-Math.random()*50,an=c.animate([{left:x0+'px',top:y0+'px',transform:'scale(.6)',opacity:0},{left:(x0+dx)+'px',top:(y0+dy)+'px',transform:'scale(1.15)',opacity:1,offset:.35},{left:x1+'px',top:y1+'px',transform:'scale(.7)',opacity:1}],{duration:620,easing:'cubic-bezier(.5,0,.6,1)'});
     an.onfinish=()=>{c.remove();llegan++;sMoneda(llegan);sal.textContent=fmtM(mo.antes+mo.neto*llegan/N);wal.classList.remove('pum');void wal.offsetWidth;wal.classList.add('pum');
       if(llegan===N){sal.textContent=fmtM(mo.despues);sMonedaFin()}}},i*70)}}
+// 14 dic 2026: en el «Turno de …» del medio va solo el primer nombre, cortado si es muy largo (así no se descuadra la pantalla)
+const nomCorto=n=>{let x=String(n||'').replace(/«[^»]*»/g,'').trim().split(/\s+/)[0]||'rival';return x.length>10?x.slice(0,9)+'…':x};
 function newGame(){GOLPE=null;if(typeof FUEGO!=="undefined"){FUEGO.p=[];FUEGO.on=false}
   G.mst={tiros:0,bolas:0,faltas:0};
   window.updHA&&window.updHA();
@@ -2853,7 +2855,7 @@ function guardianTurn(maestro,facil){
 function aimAndShoot(angle,speed,spin){
   if(G.state!=='ai')return;G.aiSpin=spin||0;
   const power=clamp(speedToPower(speed),2,100);let d=angle-G.aim;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
-  G.aiAnim=esHumano()?planHumano(angle,power):{from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};hud();$('turn').textContent=isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+G.liga.rival.n:'Turno de la máquina'}
+  G.aiAnim=esHumano()?planHumano(angle,power):{from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};hud();$('turn').textContent=isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+nomCorto(G.liga.rival.n):'Turno de la máquina'}
 /* ---------- dibujo ---------- */
 function castRay(x,y,a){
   const dx=Math.cos(a),dy=Math.sin(a);let bt=Infinity,hit=null;
@@ -3061,7 +3063,7 @@ function hud(){window.updRival&&window.updRival();
     $('t'+i).innerHTML=h;
   }
   const mine=G.state==='aim'&&G.turn===0;
-  $('turn').textContent=G.state==='over'?'Fin':G.state==='moving'?'…':G.turn===0?'Tu turno':G.online?'Turno de '+G.online.rival.nombre:(isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+G.liga.rival.n:'Turno de la máquina');
+  $('turn').textContent=G.state==='over'?'Fin':G.state==='moving'?'…':G.turn===0?'Tu turno':G.online?'Turno de '+nomCorto(G.online.rival.nombre):(isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+nomCorto(G.liga.rival.n):'Turno de la máquina');
   $('diff').disabled=!!G.challenge;
   {const sw=$('spinw');if(sw)sw.classList.toggle('off',!(G.state==='aim'&&G.turn===0))}
   $('pbar').classList.toggle('off',!mine);$('wheel').classList.toggle('off',!mine);
