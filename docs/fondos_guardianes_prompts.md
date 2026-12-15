@@ -106,19 +106,19 @@ Usa esta imagen como referencia. Haz el MISMO billar, con el mismo estilo de dib
 
 Usa esta imagen como referencia. Haz el MISMO billar, con el mismo estilo de dibujo, colores y luz: las paredes de madera con techo de cana, los tacos colgados y la vista a la Iglesia de Santa Cruz de El Seibo (colonial), los potreros con toros y los naranjos. Pero SIN el hombre y SIN la mesa de billar: el salón vacío. Formato HORIZONTAL 16:9 (más ancho que alto), vista de frente a la altura de los ojos, como si estuvieras parado en el salón. Deja el centro y la parte de abajo despejados (sin muebles en el medio), porque ahí va la mesa del juego. Lo bonito (la ventana con la iglesia y los potreros) que quede arriba y a los lados. Cero logos y cero letreros de marcas.
 
+## 25. Dajabón
+
+Usa esta imagen como referencia (el Guardián de Dajabón, ya está en el juego desde el 15 dic 2026). Haz el MISMO billar, con el mismo estilo de dibujo, colores y luz: los muros de piedra de la Fortaleza Beller y por la ventana un mercado con frutas, telas y canastas de colores. Pero SIN el hombre y SIN la mesa de billar: el salón vacío. Formato HORIZONTAL 16:9 (más ancho que alto), vista de frente a la altura de los ojos, como si estuvieras parado en el salón. Deja el centro y la parte de abajo despejados (sin muebles en el medio), porque ahí va la mesa del juego. Lo bonito (los muros de piedra y el mercado) que quede arriba y a los lados. Cero logos y cero letreros de marcas.
+
 ---
 
-## Estos 7 primero necesitan su Guardián
+## Estos 6 primero necesitan su Guardián
 
-Cuando tengas la imagen del Guardián, se la mandas junto con su texto, igual que los demás.
+OJO: el texto de abajo es para el **fondo** (paso 2), por eso dice «sin el hombre y sin la mesa». Primero se hace el **Guardián** (con el hombre y la mesa) usando su texto de la lista de guardianes. Cuando el Guardián ya esté en el juego, a la otra IA se le manda la imagen del Guardián junto con este texto, igual que los demás.
 
-## 25. San José de Ocoa
+## 26. San José de Ocoa
 
 Usa esta imagen como referencia. Haz el MISMO billar, con el mismo estilo de dibujo, colores y luz: la cabaña de montaña con los pinos y la neblina por la ventana, los cafetales y las Pirámides de Valle Nuevo a lo lejos. Pero SIN el hombre y SIN la mesa de billar: el salón vacío. Formato HORIZONTAL 16:9 (más ancho que alto), vista de frente a la altura de los ojos, como si estuvieras parado en el salón. Deja el centro y la parte de abajo despejados (sin muebles en el medio), porque ahí va la mesa del juego. Lo bonito (la ventana con los pinos y la neblina) que quede arriba y a los lados. Cero logos y cero letreros de marcas.
-
-## 26. Dajabón
-
-Usa esta imagen como referencia. Haz el MISMO billar, con el mismo estilo de dibujo, colores y luz: los muros de piedra de la Fortaleza Beller y por la ventana un mercado con frutas, telas y canastas de colores. Pero SIN el hombre y SIN la mesa de billar: el salón vacío. Formato HORIZONTAL 16:9 (más ancho que alto), vista de frente a la altura de los ojos, como si estuvieras parado en el salón. Deja el centro y la parte de abajo despejados (sin muebles en el medio), porque ahí va la mesa del juego. Lo bonito (los muros de piedra y el mercado) que quede arriba y a los lados. Cero logos y cero letreros de marcas.
 
 ## 27. Santiago Rodríguez
 
