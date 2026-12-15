@@ -596,10 +596,15 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - La mesa ahora tiene **cuatro patas** que llegan al piso (`PISO=-360`) y una sombra en el piso. En 3D y Arriba casi no se ven, así que no cambia nada ahí.
 - Apuntar funciona igual en las tres vistas. Las bolas se ven más pequeñas en «Sala», por eso es opcional.
 
+### v246 — 14 dic 2026: se quitó la vista «Sala»
+- Al dueño no le gustó cómo se veía. Se quitó completa (cámara, patas y sombra del piso); el botón vuelve a ser solo **3D / Arriba**, igual que antes de la v245.
+- La idea quedó guardada en 9.00 para mejorarla en el futuro.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
 - **Google Play Juegos (logros y clasificaciones)** (14 dic 2026, «déjalo pendiente»): el saludo «Bienvenido» al abrir, avisos de «logro desbloqueado» y tablas de clasificación, como en Clash of Clans y 8 Ball Pool. Solo en la app de Play (no en el navegador); necesita app nueva con un complemento de Play Games Services v2, que el dueño lo active en Play Console (Play Games Services → Configuración) y la lista de logros (idea: logros dominicanos, como «Rey de tu provincia» o «Venciste al Guardián de Santiago»). No reemplaza la cuenta del juego: solo logros y clasificaciones.
+- **Vista «Sala» (mesa vista de pie, como caminando alrededor)** (14 dic 2026, «quítala... deja la idea guardada a ver si a futuro mejoramos»): se probó en la v245 una tercera vista con la cámara más alta y más atrás y la mesa con cuatro patas hasta el piso. Al dueño le pareció fea y se quitó en la v246. Si se vuelve a intentar: el fondo es una foto fija que no gira con la cámara; para que se vea bien haría falta un salón de verdad en 3D (piso, paredes y patas bien hechas) o fondos hechos para ese ángulo.
 
 ### 9.0 Pendiente en el servidor (regla del dueño, 9 dic 2026)
 El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya que pasar al servidor de Hetzner se anota aquí** y se deja pendiente. Cuando el dueño diga «vamos a pasar los cambios al servidor» (y que tiene la PC lista), Claude le manda los comandos de esta lista, **un paso a la vez**, y la va tachando. **Regla reforzada (13 dic 2026):** todo lo que tenga que ver con el servidor se programa y se prueba de una vez (con la base de datos de prueba) sin esperar; el juego se publica, y lo del servidor queda en esta lista. Cuando el dueño avise que va a subir, se sube **todo lo que quede pendiente junto**.
