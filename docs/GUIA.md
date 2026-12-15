@@ -632,6 +632,10 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - Imagen del dueño instalada: `img/guardian_santiago_rodriguez.webp` y la carita `_cara.webp` (centro 385, 335, 240), con el original en `herramientas/guardian/`. Ya hay 28 Guardianes.
 - Faltan Bahoruco, Independencia, Pedernales y Elías Piña.
 
+### v253 — 15 dic 2026: Guardián de Bahoruco
+- Imagen del dueño instalada: `img/guardian_bahoruco.webp` y la carita `_cara.webp` (centro 390, 345, 240), con el original en `herramientas/guardian/`. Ya hay 29 Guardianes.
+- Faltan Independencia, Pedernales y Elías Piña.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
