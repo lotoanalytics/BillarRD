@@ -757,7 +757,8 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 #pcofre .cfchis{position:absolute;inset:0;pointer-events:none}
 #pcofre .cfchis i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff3b0;box-shadow:0 0 8px #ffd23f,0 0 14px #ff5ad8;animation:cfsube 4s linear infinite;opacity:0}
 @keyframes cfsube{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(-160px) scale(1.1)}}
-#pcofre .cfx{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff33;background:#0008;color:#fff;font:900 16px system-ui;cursor:pointer;margin:0;padding:0;min-height:0}
+/* 15 dic 2026: el botón se llamaba .cfx, igual que el efecto de los escudos de clan (invisible y sin poder tocarse). Ahora es .cfcerrar */
+#pcofre .cfcerrar{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:5;display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:1px solid #ffd23f88;background:#0009;color:#ffe680;font:900 14px system-ui;cursor:pointer;margin:0;min-height:0;box-shadow:0 2px 10px #0008}
 #pcofre .cfin{position:relative;z-index:2;display:flex;align-items:center;gap:clamp(16px,4vw,48px);padding:10px 20px;max-width:960px;width:100%}
 #pcofre .cfizq{flex:0 0 auto;display:flex;flex-direction:column;align-items:center}
 #pcofre .cfcofre{position:relative;width:min(42vh,280px);height:min(42vh,280px);animation:cfflota 3s ease-in-out infinite;cursor:pointer}
@@ -1339,7 +1340,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
     <button data-d="1" style="--c:#4aa3ff;--c2:#173e8c"><span class="pdn">Difícil</span><span class="pdv"><i class="on"></i><i class="on"></i><i></i></span><small>Mete casi todo</small><span class="pdp"><i class="coin"></i><b>200</b></span></button>
     <button data-d="2" style="--c:#ff4d5e;--c2:#7a0f1c"><span class="pdn">Élite</span><span class="pdv"><i class="on"></i><i class="on"></i><i class="on"></i></span><small>Juega como el Guardián</small><span class="pdp"><i class="coin"></i><b>1000</b></span></button>
   </div></div></div>
-<div id="pcofre" hidden><div class="cfrayos"></div><div class="cfchis" id="cfchis"></div><button class="cfx" id="pcofrex" aria-label="Cerrar">✕</button>
+<div id="pcofre" hidden><div class="cfrayos"></div><div class="cfchis" id="cfchis"></div><button class="cfcerrar" id="pcofrex" aria-label="Cerrar">✕ Cerrar</button>
   <div class="cfin"><div class="cfizq"><div class="cfcofre" id="cfcofre"><img alt="" src="img/cofre_caja.svg"><img alt="" class="cftapa" src="img/cofre_tapa.svg"></div></div>
     <div class="cfder"><small>EVENTO</small><h2>COFRE MISTERIOSO</h2><p>Ábrelo y descubre qué te toca. Lo de adentro solo se consigue en este cofre.</p>
       <div class="cfprecio" id="cfprecio">Precio: muy pronto</div>

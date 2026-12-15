@@ -614,6 +614,11 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - Flechitas (`GUIA_FLECHA`) que corren por la línea hacia donde va la blanca.
 - La textura es blanca, así que sigue tomando el color de cada mesa (`guia`, por ejemplo Rosa o Hielo) y el rojo cuando la bola no se puede tocar primero.
 
+### v249 — 15 dic 2026: el Cofre Misterioso ya tiene botón para salir
+- Problema que vio el dueño: en la pantalla del cofre no había cómo salir y tocaba cerrar la app.
+- Causa: el botón de cerrar existía, pero tenía la clase `.cfx`, que es la misma del efecto de los escudos de clan. Esa clase lo volvía invisible y no se podía tocar.
+- Arreglo: el botón ahora se llama `.cfcerrar` y es una pastilla dorada «✕ Cerrar» arriba a la derecha. Probado: se ve y cierra el cofre.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
