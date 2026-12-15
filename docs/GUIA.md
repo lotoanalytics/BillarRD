@@ -686,6 +686,13 @@ Reglas nuevas del dueño:
 - **Jugadores por méritos** (`meritos()`): nivel + rango del Mapa de Reyes (Bronce★ = 1 … Diamante★★★ = 15, Rey 20 o más) × 10 + efectividad × 100 (con menos de 10 partidas cuenta menos) + 50 si es Élite + 100 si tiene corona. El mejor de un clan contra el mejor del otro, hasta el último contra el último.
 - Probado en la computadora: el clan de 1 miembro no pudo entrar (mensaje), el de 17 sí; 73 clanes inscritos se dividieron en 3 grupos de cuadro de 32 con los que pasan directo.
 
+### v261 — 15 dic 2026: el torneo se ve como lista «CLAN VS CLAN» con reloj
+- El dueño confirmó cómo es: **por eliminación**. Son 32 clanes; tu clan juega contra uno, si gana cambia la tabla y juega contra otro de los que clasificaron, y así hasta que quedan 2 y uno gana (así funciona desde la v259; en cada grupo igual).
+- Pedido del dueño (con un dibujo): la ronda se ve como una **lista de cruces «CLAN VS CLAN»** (escudo, nombre y siglas de cada lado, «VS» dorado en el medio), en lugar del cuadro de columnas. Arriba hay botones para cada ronda (Ronda de 32, Octavos… Final); las que todavía no se juegan salen apagadas.
+- El cruce de tu clan va marcado en dorado con «👆 Toca tu cruce…». **Al tocarlo** se abre debajo: con quién te toca jugar (tú contra él y cómo va, a 2 de 3), **un reloj que va para atrás** («EMPIEZA EN 29:35»; cuando ya empezó, en rojo «DALE A ¡ESTOY LISTO! · QUEDAN 08:12»; en el plazo, cuánto falta para que se cierre), el botón «¡Estoy listo!» y todos los duelos de tu clan. El reloj se mueve cada segundo y, al llegar a cero, la pantalla se actualiza sola.
+- «Cómo funciona» explica la eliminación.
+- El aviso «No se pudo cargar el torneo» que vio el dueño es porque el servidor todavía no tiene el torneo (falta pasarlo, v259 y v260).
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
