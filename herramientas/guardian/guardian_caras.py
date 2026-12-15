@@ -8,7 +8,24 @@ from PIL import Image
 A = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(A, '..', '..', 'web', 'jugar', 'img')
 CARA = {'santo_domingo': (378, 290, 230), 'la_altagracia': (378, 305, 230), 'distrito_nacional': (345, 410, 230),
         'santiago': (376, 270, 240), 'la_vega': (376, 290, 230), 'puerto_plata': (376, 290, 230), 'san_juan': (376, 275, 240),
-        'duarte': (388, 200, 230), 'san_pedro_de_macoris': (376, 265, 240)}
+        'duarte': (388, 200, 230), 'san_pedro_de_macoris': (376, 265, 240),
+        # 14 dic 2026: los 16 nuevos
+        'san_cristobal': (385, 395, 240),
+        'monsenor_nouel': (445, 275, 240),
+        'la_romana': (400, 275, 240),
+        'espaillat': (372, 290, 240),
+        'azua': (405, 360, 240),
+        'barahona': (355, 290, 240),
+        'valverde': (405, 360, 240),
+        'monte_plata': (482, 600, 240),
+        'peravia': (330, 300, 240),
+        'hermanas_mirabal': (364, 250, 240),
+        'samana': (455, 335, 240),
+        'maria_trinidad_sanchez': (410, 320, 240),
+        'monte_cristi': (385, 350, 240),
+        'sanchez_ramirez': (362, 445, 240),
+        'hato_mayor': (410, 340, 240),
+        'el_seibo': (412, 360, 240)}
 for k, (x, y, s) in CARA.items():
     im = Image.open(os.path.join(A, f'guardian_{k}_original.jpg')).convert('RGB')
     im.crop((x - s // 2, y - s // 2, x + s // 2, y + s // 2)).resize((256, 256), Image.LANCZOS).save(os.path.join(D, f'guardian_{k}_cara.webp'), quality=88)
