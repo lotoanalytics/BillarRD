@@ -1388,8 +1388,8 @@ body.cargando #home,body.cargando #menu,body.cargando #hfondo{visibility:hidden!
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o subir en el Mapa de Reyes.</p><button id="soonok">Entendido</button></div></div>
 
 <div id="pguard" class="pcta" hidden><div class="pgw"><div class="pgav" id="pgav"></div>
-  <div class="pgtx"><span class="pgk">MAPA DE REYES · DIAMANTE ★★★</span><h2 id="pgn">GUARDIÁN</h2><p id="pgdesc"></p>
-    <div class="pgchs"><span>👑 Gánale una partida y tomas una corona</span><span>🛡️ Si pierdes, no pierdes puntos</span><span>🔁 Puedes retarlo las veces que quieras</span></div>
+  <div class="pgtx"><span class="pgk" id="pgk">MAPA DE REYES · DIAMANTE ★★★</span><h2 id="pgn">GUARDIÁN</h2><p id="pgdesc"></p>
+    <div class="pgchs" id="pgchs"><span>👑 Gánale una partida y tomas una corona</span><span>🛡️ Si pierdes, no pierdes puntos</span><span>🔁 Puedes retarlo las veces que quieras</span></div>
     <div class="pgbt"><button id="pgno" class="pgno">Ahora no</button><button id="pgsi" class="pgsi">⚔️ Confirmar</button></div></div></div></div>
 <div id="pabandona" class="pcta" hidden><div class="card pabc"><div class="pabic"><span>🚪</span></div><span class="pdk">ABANDONAR LA PARTIDA</span><h2>¿Seguro que quieres abandonar?</h2>
   <div class="pabchs" id="pabtx"></div>
@@ -3577,7 +3577,7 @@ function openMap(){cargarReales();ligaCard();$('mapa').hidden=false;$('home').hi
 function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('mview').hidden=t!=='map';$('tview').hidden=t!=='tab';$('mrank').textContent=t==='tab'?'Ver el mapa':'Clasificación';if(t==='map')fitMap()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 // tocar el círculo de un Rey abre su perfil; tocar el escudo de una provincia sin rey abre su tarjeta
-$('mimg').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(!g)return;if(g.classList.contains('me')){callout(g.dataset.p);verPerfil(yo())}else if(g.classList.contains('rey')){callout(g.dataset.p);verPerfil(perfilRey(reyDe(g.dataset.p)))}else{$('mcard').hidden=true;callout(g.dataset.p)}});  // regla del dueño: tocar un Rey abre su perfil; una provincia sin Rey solo muestra el cuadrito de arriba. Al Guardián solo se le juega en la serie de Diamante ★★★
+$('mimg').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(!g)return;if(g.classList.contains('me')){callout(g.dataset.p);verPerfil(yo())}else if(g.classList.contains('rey')){callout(g.dataset.p);verPerfil(perfilRey(reyDe(g.dataset.p)))}else{$('mcard').hidden=true;callout(g.dataset.p);verGuardian(g.dataset.p)}});  // regla del dueño: tocar un Rey abre su perfil; una provincia sin Rey abre el perfil de su Guardián (14 dic 2026). Al Guardián solo se le juega en la serie de Diamante ★★★
 $('tview').addEventListener('click',e=>{if(e.target.closest('#vdiv')){verDivisiones();return}const g=e.target.closest('[data-rp]');if(g){const x=eliteDe(g.dataset.rp);if(x)verPerfil(perfilRey(x));return}const t=e.target.closest('[data-tj]');if(t){const id=t.dataset.tj;if(id.startsWith('real:')){const x=REALES.find(z=>'real:'+z.id===id);if(x)verPerfil(realJ(x));return}verPerfil(id==='yo'?yo():jugador(id))}});
 $('mrank').onclick=()=>setTab($('tview').hidden?'tab':'map');
 // la tarjeta de la provincia va en el panel de los botones
@@ -3601,7 +3601,18 @@ function retarGuardian(){if(!MYPROV){toast('Primero escoge tu provincia en el me
   $('pgav').innerHTML=GUARDIAN_FOTO&&gd?`<div class="pgfig"><img class="pgfoto" src="${gd.img}" alt="Guardián ${esc(deProv(MYPROV))}"></div>`:`<div class="pgsil">${ic?`<img src="${ic}" alt="">`:'<b>🛡️</b>'}<i>GUARDIÁN</i></div>`;
   $('pgn').textContent=('GUARDIÁN '+deProv(MYPROV)).toUpperCase();
   $('pgdesc').textContent='El Guardián defiende '+elProv(MYPROV)+'. Para tomar una corona tienes que ganarle una partida.';
+  $('pgk').textContent='MAPA DE REYES · DIAMANTE ★★★';$('pgchs').innerHTML=PG_CHS;$('pgno').textContent='Ahora no';$('pgsi').hidden=false;
   $('pguard').hidden=false;vozGuardian(MYPROV)}
+const PG_CHS=$('pgchs').innerHTML;
+// 14 dic 2026 (pedido del dueño): en el Mapa de Reyes, tocar una provincia SIN Rey abre el perfil de su Guardián (la misma ventana
+// de «Retar al Guardián», pero solo para verlo: sin el botón de jugar). Si la provincia todavía no tiene Guardián propio, lo dice.
+function verGuardian(prov){const propio=!!GUARDIANES[prov],gd=guardianDe(prov);
+  $('pgav').innerHTML=`<div class="pgfig"><img class="pgfoto" src="${gd.img}" alt="Guardián ${esc(deProv(prov))}"></div>`;
+  $('pgk').textContent='MAPA DE REYES · '+prov.toUpperCase();
+  $('pgn').textContent=('GUARDIÁN '+deProv(prov)).toUpperCase();
+  $('pgdesc').textContent=propio?'Defiende '+elProv(prov)+' mientras no tenga Rey.':'Todavía no tiene Guardián propio: por ahora la defiende el Guardián de Santo Domingo.';
+  $('pgchs').innerHTML='<span>🛡️ Sin Rey todavía: la defiende el Guardián</span><span>💎 Se gana llegando a Diamante ★★★</span><span>👑 El que le gane se queda con la corona</span>';
+  $('pgno').textContent='Cerrar';$('pgsi').hidden=true;$('pguard').hidden=false}
 $('pgno').onclick=()=>{$('pguard').hidden=true};
 $('pgsi').onclick=()=>{$('pguard').hidden=true;const rival={n:'Guardián '+deProv(MYPROV),prov:MYPROV,guard:true};
   $('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:2,exp:true,rival,guard:true};breaker=0;G.score=[0,0];newGame();
