@@ -624,6 +624,10 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - `docs/fondos_guardianes_prompts.md`: Dajabón pasó a la lista de fondos que ya se pueden hacer. Se aclaró que el texto de los 6 que faltan es para el **fondo** («sin el hombre y sin la mesa») y que primero se hace el Guardián con su texto de la lista de guardianes.
 - Faltan los Guardianes de San José de Ocoa, Santiago Rodríguez, Bahoruco, Independencia, Pedernales y Elías Piña.
 
+### v251 — 15 dic 2026: Guardián de San José de Ocoa
+- Imagen del dueño instalada: `img/guardian_san_jose_de_ocoa.webp` y la carita `_cara.webp` (centro 385, 320, 240), con el original en `herramientas/guardian/`. Ya hay 27 Guardianes.
+- Faltan Santiago Rodríguez, Bahoruco, Independencia, Pedernales y Elías Piña.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
