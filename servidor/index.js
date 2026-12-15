@@ -804,7 +804,7 @@ function seCorto(id, pid) {
 const TURNO_MESA = new Map();   // pareja de jugadores → cuántas partidas han jugado (para turnar la mesa)
 function nuevaPartida(a, b, extra) {   // a rompe
   const pid = ++numPartida, semilla = crypto.randomInt(1, 2 ** 31);
-  PARTIDAS.set(pid, { j: [a.jug.id, b.jug.id], monto: 0, ap: {}, res: {}, ...extra });
+  PARTIDAS.set(pid, { j: [a.jug.id, b.jug.id], monto: 0, ap: {}, res: {}, semilla, rompe: a.jug.id, ...extra });
   a.partida = pid; b.partida = pid;
   const pub = w => ({ id: w.jug.id, nombre: w.jug.nombre, foto: w.jug.foto });
   const modo = extra && extra.modo || 'amigo', monto = extra && extra.monto || 0;
@@ -815,6 +815,7 @@ function nuevaPartida(a, b, extra) {   // a rompe
   const tor = extra && extra.torneo;   // 15 dic 2026: partida del Torneo de Clanes: cuál partida del duelo es y cómo va
   avisar(a.jug.id, { t: 'empieza', partida: pid, semilla, rompes: true, rival: pub(b), modo, monto, tuMesa: dueMesa === a.jug.id, torneo: tor ? { n: tor.n, yo: tor.g[a.jug.id] || 0, el: tor.g[b.jug.id] || 0 } : undefined });
   avisar(b.jug.id, { t: 'empieza', partida: pid, semilla, rompes: false, rival: pub(a), modo, monto, tuMesa: dueMesa === b.jug.id, torneo: tor ? { n: tor.n, yo: tor.g[b.jug.id] || 0, el: tor.g[a.jug.id] || 0 } : undefined });
+  if (tor) TORNEO.nueva(pid);   // a los que están mirando ese duelo
 }
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32 * 1024 });
 wss.on('connection', ws => {
@@ -862,7 +863,9 @@ wss.on('connection', ws => {
       }
       if (d.t === 'p') {   // algo de la partida (tiro, estado, apuntar): se le pasa al otro tal cual
         const p = PARTIDAS.get(ws.partida); if (!p) return;
-        const otro = p.j.find(x => x !== yo); return avisar(otro, { t: 'p', d: d.d });
+        const otro = p.j.find(x => x !== yo); avisar(otro, { t: 'p', d: d.d });
+        if (p.duelo) TORNEO.relevo(p, yo, d.d);   // 15 dic 2026: torneo: también a los que están mirando
+        return;
       }
       // «Buscar partida»: primero se busca a otra persona que esté buscando con la misma apuesta
       if (d.t === 'buscar') {
@@ -902,7 +905,9 @@ wss.on('connection', ws => {
         clearTimeout(p.tm); p.tm = setTimeout(() => cerrarPartida(pid, p.res[yo] ? yo : otro), 30000);
         return;
       }
-      if (d.t === 'torneo-listo') return TORNEO.listo(ws);   // 15 dic 2026: «¡Estoy listo!» para el duelo del Torneo de Clanes
+      if (d.t === 'torneo-listo') return TORNEO.listo(ws);
+      if (d.t === 'mirar') return TORNEO.mirar(ws, d);          // mirar un duelo del torneo sin jugar
+      if (d.t === 'mirar-salir') return TORNEO.dejar(ws);   // 15 dic 2026: «¡Estoy listo!» para el duelo del Torneo de Clanes
       if (d.t === 'salir') return seFue(ws);  // se fue a la mitad
       if (d.t === 'volver') {   // 14 dic 2026: se le cayó la conexión y volvió a tiempo: sigue en la misma partida
         const pid = Number(d.partida), p = PARTIDAS.get(pid);
@@ -915,6 +920,7 @@ wss.on('connection', ws => {
     } catch (e) { console.error('ws', e); }
   });
   ws.on('close', () => {
+    TORNEO.dejar(ws);
     if (ws.jug) { if (ws.partida) { const pid = ws.partida; ws.partida = null; seCorto(ws.jug.id, pid); } const c = COLA.get(ws.jug.id); if (c && c.ws === ws) COLA.delete(ws.jug.id); if (SOCK.get(ws.jug.id) === ws) SOCK.delete(ws.jug.id); }
   });
   ws.send(JSON.stringify({ t: 'hola', conectados: wss.clients.size }));

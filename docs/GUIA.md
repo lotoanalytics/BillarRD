@@ -693,6 +693,16 @@ Reglas nuevas del dueño:
 - «Cómo funciona» explica la eliminación.
 - El aviso «No se pudo cargar el torneo» que vio el dueño es porque el servidor todavía no tiene el torneo (falta pasarlo, v259 y v260).
 
+### v262 — 15 dic 2026: todos ven los torneos, se puede mirar una partida (espectador) y hay un torneo de muestra
+Pedido del dueño: que cualquiera vea los torneos que se están jugando, entre al que quiera, vea cómo van los cruces y pueda **mirar una partida sin jugar**; y un torneo de prueba con clanes de prueba para ver cómo funciona.
+- **Pestaña Torneo:** primero sale la **lista de torneos de la semana** (un botón por grupo: «Grupo 1 · Octavos de final · 32 clanes · 🔴 4 en vivo» o el campeón). El grupo de tu clan va marcado. Al tocar uno se abre ese torneo («‹ Todos los torneos» para volver). Arriba sigue tu clan (inscribirse) y, si tienes duelo, una tarjeta con el reloj y «Ver mi cruce».
+- **Cualquier cruce se puede tocar:** se abren sus duelos (jugador contra jugador, cómo van y si terminaron). Los cruces que se están jugando dicen «EN VIVO». Tu cruce sigue mostrando tu duelo, el reloj y «¡Estoy listo!».
+- **👁 Mirar (espectador):** en los duelos que se están jugando sale «Mirar». Se ve la partida de verdad, en vivo, desde el lado del jugador A, sin poder tocar nada; abajo sale una barra «👁 Mirando · A 1 – 0 B · partida 2» con «Salir» (el botón «Abandonar» también solo sale). Si termina una partida, se pasa sola a la siguiente del duelo; al final dice quién ganó el duelo.
+  - Servidor (`torneo.js`): `GET /api/torneos` (los grupos de la semana), `GET /api/torneo?id=` (un torneo cualquiera), `GET /api/torneo/cruce?id=` (los duelos de un cruce). Por la conexión en vivo: `mirar` / `mirar-salir`. A los que miran les llega todo lo que se mandan los dos celulares (`mp`), la partida que sigue (`mirar-nueva`) y el final del duelo (`mirar-fin`). El que llega a la mitad recibe la semilla de la partida y cómo quedó la mesa en el último tiro. `nuevaPartida` ahora guarda `semilla` y `rompe`.
+  - Juego: modo `G.online.espectador`: no manda nada (ni tiros, ni estados, ni «fin»), no escoge la esquina de la 8 y voltea solo lo que manda el jugador B (`jugadaA` para lo del A). Probado con el servidor de prueba: el espectador entró a un duelo en vivo y vio el tiro de salida del jugador A.
+- **Torneo de muestra (solo el dueño, sin servidor):** en el cuadro del dueño, «🧪 Ver torneo de muestra». Son 2 grupos con clanes y jugadores inventados (Grupo 1 en octavos, con cruces terminados, en vivo y por empezar; Grupo 2 en la primera ronda con clanes que pasan directo). Tu clan tiene un cruce por empezar con el reloj. «Mirar» en la muestra pone **la máquina contra la máquina** con los nombres de esos jugadores, a 2 de 3. La máquina siempre juega como el jugador 2, así que en el turno del jugador 1 se voltean los dos lados mientras tira (`mirarIASwap`) y el marcador se pinta siempre al derecho. Esas partidas no cuentan para nada (ni récord, ni XP, ni monedas).
+- Falta pasar al servidor v259–v262 (anotado en 9.0).
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -705,7 +715,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
-- **v259 y v260 (15 dic 2026): Torneo de Clanes** (archivo nuevo `servidor/torneo.js` y tablas nuevas que se crean solas; v260: mínimo 15 miembros, grupos de 32 y jugadores por méritos). `git pull` y `docker compose up -d --build servidor`. Al reiniciar se cortan las partidas en línea que haya en ese momento.
+- **v259 a v262 (15 dic 2026): Torneo de Clanes** (v262: lista de torneos, cruces y espectador) (archivo nuevo `servidor/torneo.js` y tablas nuevas que se crean solas; v260: mínimo 15 miembros, grupos de 32 y jugadores por méritos). `git pull` y `docker compose up -d --build servidor`. Al reiniciar se cortan las partidas en línea que haya en ese momento.
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.

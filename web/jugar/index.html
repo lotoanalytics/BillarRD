@@ -1152,6 +1152,22 @@ body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([
 .treloj{margin:10px auto 0;padding:8px 18px;border-radius:14px;background:#000a;border:1px solid #ffd23f55;display:inline-flex;flex-direction:column;align-items:center}
 .treloj small{font:900 10px system-ui;letter-spacing:1.5px;color:#ffd23f}.treloj b{font:900 32px ui-monospace,Menlo,Consolas,monospace;color:#fff;letter-spacing:1px;font-variant-numeric:tabular-nums}
 .treloj.urge{border-color:#ff5a6a;box-shadow:0 0 14px #ff5a6a55}.treloj.urge b{color:#ffb3bb}.treloj.vivo b{font-size:20px;color:#7dffa8}
+.tordemo{padding:8px 12px;border-radius:12px;background:#ff9df022;border:1px dashed #ff9df0aa;color:#ffd6f6;font:800 12px system-ui;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tordemo button{margin-left:auto;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #ff9df0;background:#0006;color:#fff;font:800 12px system-ui;cursor:pointer}
+.tlis{display:flex;flex-direction:column;gap:6px}
+.tlt{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 12px;border-radius:14px;border:1px solid #ffffff1f;background:linear-gradient(90deg,#1b2d55,#14203f);color:#fff;text-align:left;cursor:pointer;margin:0}
+.tlt.mio{border:2px solid #ffd23f;box-shadow:0 0 12px #ffd23f44}
+.tltn{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:900 20px system-ui;color:#2a1000;background:linear-gradient(180deg,#ffe680,#f0a818)}
+.tltx{flex:1;min-width:0}.tltx b{display:block;font:900 15px system-ui}.tltx small{color:#9fb4d6;font:700 12px system-ui}
+.tltv{flex:none;font:900 12px system-ui;color:#ff8a9a}.tltc{flex:none;font:900 12px system-ui;color:#ffe680;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlt>i{flex:none;font-style:normal;font-size:22px;color:#9fb4d6}
+.torvolver{align-self:flex-start;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff10;color:#ffe680;font:900 13px system-ui;cursor:pointer;margin:0}
+.tvs{cursor:pointer}.tvsx{display:flex;flex-direction:column;align-items:center;line-height:1}.tvsx em{font:900 9px system-ui;font-style:normal;letter-spacing:1px;color:#ff5a6a;-webkit-text-fill-color:#ff5a6a;margin-top:2px;animation:evparpadeo 1.4s ease-in-out infinite}
+.tvtoca.suave{color:#9fb4d6;animation:none}
+.torduelo>.treloj{display:flex;width:max-content}.torduelo .tirmio{display:block;margin:8px auto 0}
+.tmirar{white-space:nowrap;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid #ff5a6a;background:#ff5a6a22;color:#ffd0d5;font:900 11px system-ui;cursor:pointer;margin:0;justify-self:end}
+#mirbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:10px;max-width:92vw;padding:6px 6px 6px 14px;border-radius:999px;background:#000c;border:1px solid #ff5a6a88;color:#fff;font:800 12px system-ui;box-shadow:0 4px 14px #0008}
+#mirbar[hidden]{display:none}#mirbar.fin{border-color:#ffd23f}#mirbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mirbar button{flex:none;min-height:30px;padding:0 14px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffe680,#f0a818);color:#2a1000;font:900 12px system-ui;cursor:pointer;margin:0}
 .torreg{color:#c9d6f0;font-size:12px}.torreg summary{cursor:pointer;font-weight:800;color:#9fd4ff}.torreg p{margin:6px 0}
 .pcta{position:fixed;inset:0;z-index:15;background:#000000d9;display:flex;align-items:center;justify-content:center}.pcta[hidden]{display:none}
 .pcta .card{position:relative;width:min(460px,92vw);max-height:96vh;overflow:auto;text-align:center;padding:18px 20px;border-radius:24px;border:1px solid #ffffff22;
@@ -1588,7 +1604,7 @@ const G={spin:{x:0,y:0},lastPocket:[null,null],challenge:null,turn:0,groups:[nul
 const CUE_HW={40:13.9,39:14.7,37:16.2,36:15.2,35:15.6,34:15.2,33:15.2,32:15.4,31:14.2,30:14,29:14.7,28:14.7,26:16,25:17.6,24:16.4,21:15.2,20:8.3,19:12.5,18:13.2,17:12,16:12.1,15:10.2,14:9.1,13:10.7,12:10.6,11:11.6,10:11.5,9:11.9,8:13.4,7:12.1,0:13.9,2:8,3:9.2,4:16.7,5:10.6,6:12.8},CUE_BW={40:41,39:43,37:47,36:45,35:46,34:45,33:45,32:45,31:42,30:42,29:43,28:43,26:46,25:51,24:47,21:44,20:24,19:36,18:38,17:35,16:35,15:29,14:26,13:31,12:31,11:34,10:33,9:34,8:38,7:35,0:40,2:24,3:26,4:48,5:30,6:37};
 function isGuard(){return !!(G.challenge||G.provGame||(G.liga&&G.liga.guard))}
 // nombre del rival en los mensajes: en Buscar partida es la persona, no «la máquina»
-function OPP(){if(G.online)return G.online.rival.nombre;return isGuard()?'El Guardián':G.liga&&G.liga.rival?G.liga.rival.n:'La máquina'}
+function OPP(){if(G.online)return G.online.rival.nombre;if(G.mirarIA&&MIR)return MIR.b.nombre;return isGuard()?'El Guardián':G.liga&&G.liga.rival?G.liga.rival.n:'La máquina'}
 let RNG=Math.random;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=RNG()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random())}
@@ -2730,8 +2746,8 @@ function drawGolpe(now){const g=GOLPE;if(!g)return;if(g.fase==='laser'){drawLase
   const ox=cue.x,oy=cue.y,oa=G.aim;cue.x=g.x;cue.y=g.y;G.aim=g.a;PALO_AL=clamp(al,0,1);
   try{drawStick(pp)}finally{cue.x=ox;cue.y=oy;G.aim=oa;PALO_AL=1}}
 function shootReal(a,p){if(G.state==='over'||G.state==='salio')return;
-  if(G.online&&G.turn===0)enLinea.tiro(a,p);
-  const sp=powerToSpeed(p),sv=G.turn===0?G.spin:G.online?G.online.spin||{x:0,y:0}:{x:0,y:G.aiSpin||0},top=-sv.y*.5,side=sv.x*.5,k=2.5*top;
+  if(G.online&&G.turn===0&&!G.online.espectador)enLinea.tiro(a,p);
+  const sp=powerToSpeed(p),sv=G.turn===0&&!(G.online&&G.online.espectador)?G.spin:G.online?G.online.spin||{x:0,y:0}:{x:0,y:G.aiSpin||0},top=-sv.y*.5,side=sv.x*.5,k=2.5*top;
   cue.vx=Math.cos(a)*sp;cue.vy=Math.sin(a)*sp;cue.wx=k*cue.vy/R;cue.wy=-k*cue.vx/R;cue.wz=-2.5*side*sp/R;
   const g=G.groups[G.turn];
   shot={shooter:G.turn,firstHit:null,pocketed:[],isBreak:G.isBreak,onEight:!!g&&remaining(g).length===0};
@@ -2796,10 +2812,12 @@ function aiBoca(p){const b8=balls.find(b=>b.n===8);let best=null,bd=-1;   // la 
 function ponerBoca(p,idx){G.lastPocket[p]=idx;G.elegir=(G.elegir||[]).filter(x=>x!==p);G.boca=null;
   setMsg(p===0?'Tu 8 va en la esquina verde.':'Listo: '+oppM()+' tiene que meter la 8 en la esquina roja.');hud()}
 function seguir(){   // después de un tiro: si hay que escoger tronera, primero eso; después el juego sigue
-  if(G.online&&shot&&shot.shooter===0&&!shot.env&&(G.elegir||[]).length){shot.env=true;enLinea.estado(null)}
+  if(G.online&&!G.online.espectador&&shot&&shot.shooter===0&&!shot.env&&(G.elegir||[]).length){shot.env=true;enLinea.estado(null)}
   if(!(G.elegir||[]).length){G.state=G.state==='boca'?'aim':G.state;next();return}
   const p=G.elegir[0],escoge=1-p;
-  if(escoge===0){G.state='boca';G.boca={p,op:OPCIONES_BOCA(p),fin:seguir};hud();
+  // 15 dic 2026: el que está mirando (espectador) no escoge: espera lo que escoja el jugador
+  if(G.online&&G.online.espectador){G.state='boca';G.boca={p,op:[],espera:true,fin:seguir};hud();setMsg((escoge===0?G.online.yoN:G.online.rival.nombre)+' está escogiendo la esquina de la 8…');return}
+  if(escoge===0&&!G.mirarIA){G.state='boca';G.boca={p,op:OPCIONES_BOCA(p),fin:seguir};hud();
     setMsg('Toca la esquina donde '+oppM()+' tiene que meter la 8 (las que brillan).');return}
   if(G.online){G.state='boca';G.boca={p,op:[],espera:true,fin:seguir};hud();setMsg('Esperando que '+G.online.rival.nombre+' te escoja la esquina de la 8…');return}
   G.state='boca';hud();setMsg((OPP()==='La máquina'?'La máquina':OPP())+' está escogiendo la esquina de tu 8…');
@@ -2808,6 +2826,8 @@ function drawBocas(now){const B=G.boca;if(!B||!B.op.length)return;const a=.45+.5
   for(const i of B.op){const[px,py,pr]=PV[i];for(const[h,rr]of[[.7,pr+5],[20.6,pr+14]]){const o=[];for(let k=0;k<40;k++){const a1=k/40*6.2832,a2=(k+1)/40*6.2832;
     flatLine(o,px+Math.cos(a1)*rr,py+Math.sin(a1)*rr,px+Math.cos(a2)*rr,py+Math.sin(a2)*rr,h<1?8:9,h)}tris(o,[.35,.95,1,a],null)}}}
 function next(){
+  if(G.online&&G.online.espectador){G.state='rival';hud();setMsg('Turno de '+(G.turn===0?G.online.yoN:G.online.rival.nombre)+'.');return}   // mirando: solo se espera lo que tiren
+  if(G.mirarIA)return mirarIANext();   // torneo de muestra: la máquina contra la máquina
   if(G.online){if(shot&&shot.shooter===0&&!shot.env){shot.env=true;enLinea.estado(null)}
     G.state=G.turn===0?'aim':'rival';if(G.turn===1)setTimeout(()=>{if(G.online&&G.state==='rival')setMsg('Esperando el tiro de '+G.online.rival.nombre+'…')},1800);hud();return}
   if(G.turn===0){G.state='aim'}else{G.state='ai';setTimeout(aiTurn,G.liga&&!G.liga.guard?600+Math.random()*1400:850)}
@@ -2815,6 +2835,7 @@ function next(){
 }
 function over(w,why){
   if(G.online)return enLinea.over(w,why);
+  if(G.mirarIA)return mirarIAOver(w,why);
   G.state='over';G.score[w]++;if(typeof STATS!=='undefined'){if(w===0)STATS.w++;else STATS.l++;saveStats()}hud();
   $('ot').textContent=w===0?'¡Ganaste!':(isGuard()?'Ganó el Guardián':G.liga?'Ganó '+G.liga.rival.n:'Ganó la máquina');$('op').textContent=why;
   $('tomap').hidden=!G.challenge&&!G.provGame&&(!G.liga||G.liga.casual);
@@ -3190,7 +3211,7 @@ function guardianTurn(maestro,facil){
 function aimAndShoot(angle,speed,spin){
   if(G.state!=='ai')return;G.aiSpin=spin||0;
   const power=clamp(speedToPower(speed),2,100);let d=angle-G.aim;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
-  G.aiAnim=esHumano()?planHumano(angle,power):{from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};hud();$('turn').textContent=isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+nomCorto(G.liga.rival.n):'Turno de la máquina'}
+  G.aiAnim=esHumano()?planHumano(angle,power):{from:G.aim,d,to:angle,power,start:performance.now(),dur:650+Math.abs(d)*260,fired:false};hud();if(G.mirarIA&&MIR){$('turn').textContent='Turno de '+nomCorto(G.swapIA?MIR.a.nombre:MIR.b.nombre)}else $('turn').textContent=isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+nomCorto(G.liga.rival.n):'Turno de la máquina'}
 /* ---------- dibujo ---------- */
 function castRay(x,y,a){
   const dx=Math.cos(a),dy=Math.sin(a);let bt=Infinity,hit=null;
@@ -3398,10 +3419,11 @@ function rangoMarcador(i){try{
     let t=typeof rv.t==='number'?rv.t:null;if(t===null&&rv.id){try{const j=jugador(rv.id);if(j&&typeof j.esc==='number')t=j.esc}catch(_){}}
     if(t!==null){if(t>=ESC_RET)return{img:ESCUDO_RET,n:'Retador'};const l=Math.min(Math.floor(t/3),LIGAS.length-1);if(ESCUDO[l])return{img:ESCUDO[l],n:LIGAS[l].n}}}
 }catch(_){}return null}
-function hud(){window.updRival&&window.updRival();
+function hud(){if(G.swapIA){mirarIASwap();try{hud()}finally{mirarIASwap()}return}   // torneo de muestra: el marcador siempre se pinta al derecho
+  window.updRival&&window.updRival();
   for(const i of[0,1]){
     $('p'+i).classList.toggle('on',G.turn===i&&G.state!=='over');
-    const g=G.groups[i],name=i===0?(typeof myRank==='function'&&myRank()?'Tú · Rey '+romano(myRank()):'Tú'):G.online?G.online.rival.nombre:(G.challenge?'Guardián #'+G.challenge.rank:G.provGame?'Guardián '+(G.provGame.name==='Distrito Nacional'?'del ':'de ')+G.provGame.name:G.liga?G.liga.rival.n:'Máquina');
+    const g=G.groups[i],name=G.online&&G.online.espectador?(i===0?G.online.yoN:G.online.rival.nombre):G.mirarIA&&MIR?(i===0?MIR.a.nombre:MIR.b.nombre):i===0?(typeof myRank==='function'&&myRank()?'Tú · Rey '+romano(myRank()):'Tú'):G.online?G.online.rival.nombre:(G.challenge?'Guardián #'+G.challenge.rank:G.provGame?'Guardián '+(G.provGame.name==='Distrito Nacional'?'del ':'de ')+G.provGame.name:G.liga?G.liga.rival.n:'Máquina');
     $('g'+i).textContent=g?name+' · '+(g==='lisas'?'Lisas':'Rayadas'):name;
     $('s'+i).textContent=G.score[i];
     {const rk=rangoMarcador(i),im=$('r'+i);if(rk&&rk.img){if(im.getAttribute('src')!==rk.img)im.src=rk.img;im.title=rk.n||'';im.hidden=false}else im.hidden=true}
@@ -3417,7 +3439,7 @@ function hud(){window.updRival&&window.updRival();
     $('t'+i).innerHTML=h;
   }
   const mine=G.state==='aim'&&G.turn===0;
-  $('turn').textContent=G.state==='over'?'Fin':G.state==='moving'?'…':G.turn===0?'Tu turno':G.online?'Turno de '+nomCorto(G.online.rival.nombre):(isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+nomCorto(G.liga.rival.n):'Turno de la máquina');
+  $('turn').textContent=G.state==='over'?'Fin':G.state==='moving'?'…':G.online&&G.online.espectador?'Turno de '+nomCorto(G.turn===0?G.online.yoN:G.online.rival.nombre):G.mirarIA&&MIR?'Turno de '+nomCorto(G.turn===0?MIR.a.nombre:MIR.b.nombre):G.turn===0?'Tu turno':G.online?'Turno de '+nomCorto(G.online.rival.nombre):(isGuard()?'Turno del Guardián':G.liga&&G.liga.rival?'Turno de '+nomCorto(G.liga.rival.n):'Turno de la máquina');
   $('diff').disabled=!!G.challenge;
   {const sw=$('spinw');if(sw)sw.classList.toggle('off',!(G.state==='aim'&&G.turn===0))}
   $('pbar').classList.toggle('off',!mine);$('wheel').classList.toggle('off',!mine);
@@ -3511,7 +3533,7 @@ function suavizarMira(dt){const M=G.miraMeta,k=1-Math.exp(-dt/55);let da=M.a-G.a
   if(G.ballInHand){cue.x+=(M.cx-cue.x)*k;cue.y+=(M.cy-cue.y)*k;cue.px=cue.x;cue.py=cue.y}G.aiPower=(G.aiPower||0)+((M.j*100)-(G.aiPower||0))*k}
 function loop(now){
   const dt=Math.min(50,now-last);last=now;
-  if(G.state==='moving'){acc+=dt;while(acc>=16.67){step();acc-=16.67}if(stopped()){acc=0;G.online&&shot&&shot.shooter===1?enLinea.finTiroRival():endShot()}}
+  if(G.state==='moving'){acc+=dt;while(acc>=16.67){step();acc-=16.67}if(stopped()){acc=0;G.online&&shot&&(shot.shooter===1||G.online.espectador)?enLinea.finTiroRival():endShot()}}
   if(G.state==='ai'&&G.aiAnim)aiAnimate(now);
   if(G.online&&G.state==='aim'&&G.turn===0)enLinea.mira(now);
   if(G.online&&G.state==='rival'&&G.miraMeta)suavizarMira(dt);
@@ -3707,6 +3729,7 @@ const partidaSeria=()=>!!(G.online||G.liga||G.challenge||G.provGame);
 function pararPartida(){for(const b of balls){b.vx=b.vy=b.wx=b.wy=0;b.wz=0}G.aiAnim=null;GOLPE=null;if(G.state!=='over')G.state='salio'}
 function salirAlInicio(){pararPartida();if(G.online)enLinea.salir();G.challenge=null;G.provGame=null;G.liga=null;$('pabandona').hidden=true;openHome()}
 $('reyes').onclick=()=>{
+  if(MIR||(G.online&&G.online.espectador)){sUI('cerrar');salirMirar();return}   // estaba mirando un duelo: solo se sale
   if(G.state==='over'||!partidaSeria()){sUI('cerrar');salirAlInicio();return}
   const ap=G.online?G.online.monto||0:G.liga&&G.liga.casual?G.liga.apuesta||0:0,rival=G.online?G.online.rival.nombre:G.liga&&G.liga.rival?G.liga.rival.n:isGuard()?'el Guardián':'tu rival';
   $('pabtx').innerHTML=`<span class="pabch r"><b>✖</b>Pierdes esta partida</span>${ap?`<span class="pabch m"><b>🪙</b>Pierdes las ${fmtM(ap)} monedas que apostaste</span>`:''}${G.liga&&!G.liga.casual?'<span class="pabch r"><b>▼</b>Te cuenta como perdida en tu liga</span>':''}<span class="pabch g"><b>🏆</b>${esc(rival)} gana${G.online?' y sale de la partida':''}</span>`;
@@ -4085,7 +4108,9 @@ window.updRival=updRival;
 // tocar al rival en la partida abre su perfil
 $('p1').addEventListener('click',()=>{if(!G.liga||G.liga.guard)return;const rv=G.liga.rival;
   if(rv.rey){const x=eliteDe(rv.rey);if(x)verPerfil(perfilRey(x));return}const j=jugador(rv.id);if(j)verPerfil(j)});
-function updHA(){updRival();const av=document.querySelector('#p0 .av');if(!av)return;window.__name=NAME;const r=myRank(),key=r+'|'+(FOTO?FOTO.length:0)+'|'+NAME;
+function updHA(){updRival();const av=document.querySelector('#p0 .av');if(!av)return;
+  {const nA=G.online&&G.online.espectador?G.online.yoN:G.mirarIA&&MIR?MIR.a.nombre:null;   // 15 dic 2026: mirando un duelo: a la izquierda va el jugador A, no tú
+   if(nA){const k='mira|'+nA;if(av.dataset.k!==k){av.dataset.k=k;av.classList.add('pfon');av.innerHTML=pfHTML(0,'',52,null,{n:nA,foto:''})}return}}window.__name=NAME;const r=myRank(),key=r+'|'+(FOTO?FOTO.length:0)+'|'+NAME;
   if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.style.backgroundImage='';av.innerHTML=pfHTML(r,'',52)}
 window.updHA=updHA;
 function openHome(){document.body.classList.remove('gfondo');$('mapa').hidden=true;$('over').hidden=true;$('home').hidden=false;drawHome();requestAnimationFrame(()=>goCard(homeMode,false))}
@@ -4485,12 +4510,13 @@ const torAhora=()=>Date.now()+TOR_OFS;
 const torHora=(ms,dia)=>{try{return new Date(ms).toLocaleString('es-DO',{timeZone:'America/Santo_Domingo',...(dia?{weekday:'long',day:'numeric',month:'long'}:{}),hour:'numeric',minute:'2-digit'})}catch(_){return new Date(ms).toLocaleString()}};
 const torRonda=(tam,r)=>{const q=tam/Math.pow(2,r-1);return q<=2?'Final':q===4?'Semifinal':q===8?'Cuartos de final':q===16?'Octavos de final':'Ronda de '+q};
 function abrirTorneo(){openMenu();const b=document.querySelector('#mlist .mi[data-p="clanes"]')||document.querySelector('.mi[data-p="clanes"]');if(!b)return;b.click();setTimeout(()=>{const t=document.querySelector('#cltabs [data-f="t"]');if(t)t.click()},60)}
-async function cargarTorneo(){if(!CUENTA.yo)return null;try{const d=await api('GET','/api/torneo');TOR_OFS=d.ahora-Date.now();TORNEO=d;return d}catch(_){return null}}
+async function cargarTorneo(id){if(!CUENTA.yo)return null;try{const d=await api('GET','/api/torneo'+(id?'?id='+id:''));TOR_OFS=d.ahora-Date.now();if(!id)TORNEO=d;return d}catch(_){return null}}
 function torClan(c,lado,g,gano){if(!c)return`<div class="tcl vacio"><span class="tcesc"></span><b>${lado==='bye'?'Pasa directo':'Por decidir'}</b></div>`;
   return`<div class="tcl${gano===true?' gana':gano===false?' pierde':''}"><span class="tcesc">${clanEscHTML(c)}</span><b>${esc(c.tag||'?')}</b><em>${esc(c.n)}</em>${g!=null?`<i>${g}</i>`:''}</div>`}
-// 15 dic 2026 (pedido del dueño): la ronda se ve como una lista «CLAN VS CLAN». Al tocar el cruce de tu clan
-// se abre con quién te toca jugar y un reloj que va para atrás.
-let TOR_RONDA=0,TOR_ABIERTO=false,TOR_TM=null;
+// 15 dic 2026: la ronda se ve como una lista «CLAN VS CLAN». Cualquiera ve todos los torneos de la semana (cada grupo de 32),
+// entra al que quiera, toca cualquier cruce para ver sus duelos y puede MIRAR una partida que se esté jugando (espectador).
+// El dueño tiene además un «torneo de muestra» con clanes de prueba que funciona sin servidor (la partida que se mira es máquina contra máquina).
+let TOR_RONDA=0,TOR_ABIERTO=null,TOR_TM=null,TOR_VER=null,TOR_DEMO=false,TOR_CRUCE={};
 const torCuenta=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,d2=n=>String(n).padStart(2,'0');
   return h>=24?Math.floor(h/24)+' d '+(h%24)+' h':h?h+':'+d2(m)+':'+d2(x):d2(m)+':'+d2(x)};
 function torReloj(md){if(!md)return'';const a=torAhora();
@@ -4499,41 +4525,70 @@ function torReloj(md){if(!md)return'';const a=torAhora();
   if(md.estado==='plazo')return`<div class="treloj"><small>PLAZO · SE CIERRA EN</small><b data-cuenta="${md.hora+3*3600e3}">${torCuenta(md.hora+3*3600e3-a)}</b></div>`;
   if(a<md.hora)return`<div class="treloj"><small>EMPIEZA EN</small><b data-cuenta="${md.hora}">${torCuenta(md.hora-a)}</b></div>`;
   return`<div class="treloj urge"><small>DALE A «¡ESTOY LISTO!» · QUEDAN</small><b data-cuenta="${md.hora+10*60e3}">${torCuenta(md.hora+10*60e3-a)}</b></div>`}
-function torneoHTML(d){
-  if(!CUENTA.yo)return'<p class="fnone">El Torneo de Clanes es con clanes de verdad. Entra con Google para jugarlo.</p>';
-  if(!d)return'<p class="fnone">No se pudo cargar el torneo. Prueba otra vez en un momento.</p>';
-  const t=d.torneo,ahora=torAhora();let h='<div class="tor">';
-  // cabecera
+const torEstadoTxt=x=>x.estado==='nulo'?'nulo':x.estado==='terminado'?'terminó':x.estado==='jugando'?'🔴 en vivo':x.estado==='plazo'?'en plazo':torHora(x.hora);
+// un duelo en la lista: «Jugador 1 – 0 Jugador 2» y, si se está jugando, «👁 Mirar»
+function torDueloFila(i,a,b,x,ganamos){return`<div class="tdf${ganamos===true?' g':ganamos===false?' p':''}"><span>${i+1}. ${esc(a.n)}</span><b>${a.g} – ${b.g}</b><span>${esc(b.n)}</span>`+
+  (x.estado==='jugando'?`<button class="tmirar" data-mirar="${x.id}" data-an="${esc(a.n)}" data-bn="${esc(b.n)}" data-ag="${a.g}" data-bg="${b.g}">👁 Mirar</button>`:`<em>${torEstadoTxt(x)}</em>`)+'</div>'}
+// ---------- la lista de torneos ----------
+function torListaHTML(lista,d){
+  if(!CUENTA.yo&&!TOR_DEMO)return'<p class="fnone">El Torneo de Clanes es con clanes de verdad. Entra con Google para verlo y jugarlo.</p>';
+  let h='<div class="tor">';
+  if(TOR_DEMO)h+='<div class="tordemo">🧪 TORNEO DE MUESTRA · clanes y jugadores de prueba, solo lo ves tú · <button id="tordemox">Salir de la muestra</button></div>';
   let est;
-  if(t&&t.estado==='jugando'){const c0=t.cuadro[t.ronda-1]&&t.cuadro[t.ronda-1][0];est=`<h3>${torRonda(t.tam,t.ronda)}${d.grupos>1?' · Grupo '+t.grupo+' de '+d.grupos:''}${t.prueba?' · de prueba':''}</h3><p>${c0?(c0.hora>ahora?'Empieza '+torHora(c0.hora,true):'Jugándose ahora · empezó '+torHora(c0.hora)):''}</p>`}
-  else if(t&&t.estado==='terminado'&&t.campeon)est=`<h3>🏆 Campeón: ${esc(t.campeon.n)}</h3><p>El próximo sorteo es el ${torHora(d.proximoSorteo,true)}.</p>`;
-  else est=`<h3>Inscripción abierta</h3><p>El sorteo es el ${torHora(d.proximoSorteo,true)}. Hay ${d.inscritos} ${d.inscritos===1?'clan inscrito':'clanes inscritos'}.</p>`;
+  if(lista&&lista.length){const vivo=lista.find(t=>t.estado==='jugando');est=vivo?`<h3>${torRonda(vivo.tam,vivo.ronda)} · ${lista.length} ${lista.length===1?'torneo':'torneos'}</h3><p>Hay una ronda cada noche a las 8:00 p. m.</p>`:`<h3>Torneos terminados</h3><p>${d?'El próximo sorteo es el '+torHora(d.proximoSorteo,true)+'.':''}</p>`}
+  else est=d?`<h3>Inscripción abierta</h3><p>El sorteo es el ${torHora(d.proximoSorteo,true)}. Hay ${d.inscritos} ${d.inscritos===1?'clan inscrito':'clanes inscritos'}.</p>`:'<h3>Torneo de Clanes</h3><p>No se pudo cargar el torneo. Prueba otra vez en un momento.</p>';
   h+=`<div class="torcab"><span class="tork">⚔️ TORNEO DE CLANES</span>${est}</div>`;
-  if(t&&t.estado==='terminado'&&t.campeon)h+=`<div class="torcamp">${clanEscHTML(t.campeon)}<div><small>CAMPEÓN DEL TORNEO</small><b>${esc(t.campeon.n)}</b><span>${esc(t.campeon.prov||'')}</span></div></div>`;
-  // mi clan
-  if(!d.miClan)h+='<div class="torbox"><p>Para jugar el torneo tienes que estar en un clan. Búscalo en «Buscar clanes» o crea el tuyo.</p></div>';
-  else{const m=d.miClan,min=d.minimo||15,falta=(m.m||0)<min;h+=`<div class="torbox"><p>${m.inscrito?(falta?'⚠️ Tu clan está inscrito, pero para entrar al sorteo necesita mínimo '+min+' miembros. Ahora tiene '+(m.m||0)+'.':'✅ Tu clan está inscrito: entra al sorteo todas las semanas.'):'Tu clan todavía no está inscrito en el torneo. '+(falta?'Necesita mínimo '+min+' miembros para entrar; ahora tiene '+(m.m||0)+'.':'')}</p>`+
-    (m.puede?`<button class="${m.inscrito?'torsal':'torent'}" id="torins">${m.inscrito?'Sacar el clan del torneo':'🏆 Entrar al torneo'}</button>`:`<small>${m.inscrito?'':'Solo el líder o un administrador puede inscribir el clan.'}</small>`)+'</div>'}
-  // las rondas: botones arriba y la lista «CLAN VS CLAN» de la ronda escogida
-  if(t&&t.tam){
-    const R=TOR_RONDA&&TOR_RONDA<=t.cuadro.length?TOR_RONDA:t.ronda,cs=t.cuadro[R-1]||[],mi=d.miClan&&d.miClan.id;
-    h+='<div class="trondas">'+Array.from({length:t.rondas},(_,i)=>{const r=i+1,hay=!!t.cuadro[i];return`<button data-tr="${r}" class="${r===R?'on':''}"${hay?'':' disabled'}>${torRonda(t.tam,r)}</button>`}).join('')+'</div>';
-    h+='<div class="tvsl">';
-    for(const c of cs){const mio=mi&&((c.a&&c.a.id===mi)||(c.b&&c.b.id===mi)),fin=c.estado==='listo';
-      const lado=(x,g,der)=>x?`<div class="tvc${der?' der':''}${fin?(c.ganador===x.id?' gana':' pierde'):''}">${der?'':`<span class="tcesc">${clanEscHTML(x)}</span>`}<div><b>${esc(x.n)}</b><small>${esc(x.tag||'')}${fin||c.da||c.db?' · '+g:''}</small></div>${der?`<span class="tcesc">${clanEscHTML(x)}</span>`:''}</div>`:`<div class="tvc${der?' der':''} vacio"><div><b>Pasa directo</b></div></div>`;
-      h+=`<div class="tvs${mio?' mio':''}${mio&&TOR_ABIERTO?' abierto':''}"${mio?' data-mio="1"':''}>${lado(c.a,c.da,false)}<span class="tvsx">VS</span>${lado(c.b,c.db,true)}</div>`;
-      if(mio&&R===(d.miCruce&&d.miCruce.ronda)){
-        if(!TOR_ABIERTO)h+='<p class="tvtoca">👆 Toca tu cruce para ver con quién te toca y el reloj</p>';
-        else h+=torMiCruce(d)}}
+  // mi clan y mi duelo
+  if(d){
+    if(!d.miClan)h+='<div class="torbox"><p>Para jugar el torneo tienes que estar en un clan. Búscalo en «Buscar clanes» o crea el tuyo. Aunque no tengas clan, puedes ver los torneos y mirar las partidas.</p></div>';
+    else{const m=d.miClan,min=d.minimo||15,falta=(m.m||0)<min;h+=`<div class="torbox"><p>${m.inscrito?(falta?'⚠️ Tu clan está inscrito, pero para entrar al sorteo necesita mínimo '+min+' miembros. Ahora tiene '+(m.m||0)+'.':'✅ Tu clan está inscrito: entra al sorteo todas las semanas.'):'Tu clan todavía no está inscrito en el torneo. '+(falta?'Necesita mínimo '+min+' miembros para entrar; ahora tiene '+(m.m||0)+'.':'')}</p>`+
+      (m.puede&&!TOR_DEMO?`<button class="${m.inscrito?'torsal':'torent'}" id="torins">${m.inscrito?'Sacar el clan del torneo':'🏆 Entrar al torneo'}</button>`:`<small>${m.inscrito||TOR_DEMO?'':'Solo el líder o un administrador puede inscribir el clan.'}</small>`)+'</div>'}
+    const md=d.miDuelo;if(md&&md.estado!=='terminado'&&md.estado!=='nulo'&&d.torneo)h+=`<div class="torduelo"><small>TU DUELO · CONTRA ${esc(md.suyo.n).toUpperCase()}</small>${torReloj(md)}<button class="torent tirmio" data-vert="${d.torneo.id}">Ver mi cruce</button></div>`}
+  // los torneos
+  if(lista&&lista.length){h+='<p class="fsub">TORNEOS DE ESTA SEMANA · TOCA UNO PARA VERLO</p><div class="tlis">';
+    for(const t of lista){const mio=d&&d.torneo&&d.miCruce&&d.torneo.id===t.id;
+      h+=`<button class="tlt${mio?' mio':''}" data-vert="${t.id}"><span class="tltn">${t.grupo}</span><span class="tltx"><b>Grupo ${t.grupo}${t.prueba&&!TOR_DEMO?' · de prueba':''}${mio?' · tu clan':''}</b><small>${t.estado==='terminado'?'Terminado':torRonda(t.tam,t.ronda)} · ${t.clanes} clanes</small></span>`+
+        (t.campeon?`<span class="tltc">🏆 ${esc(t.campeon.n)}</span>`:t.vivos?`<span class="tltv">🔴 ${t.vivos} en vivo</span>`:'')+'<i>›</i></button>'}
     h+='</div>'}
-  if(d.dueno)h+=`<div class="torbox dueno"><small>SOLO TÚ (DUEÑO) VES ESTO</small><p>Torneo de prueba con los clanes inscritos: la primera ronda empieza en 3 minutos y cada ronda siguiente, 5 minutos después de terminar la anterior.</p>
-    <div class="torbtns">${t&&t.estado==='jugando'?(t.prueba?'<button id="torparar" class="torsal">Parar el torneo de prueba</button>':'<small>Hay un torneo de verdad jugándose.</small>'):'<button id="torprueba">🧪 Armar torneo de prueba</button>'}</div></div>`;
-  h+=`<details class="torreg"><summary>Cómo funciona</summary><p>El líder o un administrador inscribe el clan, que necesita mínimo 15 miembros. Cada lunes a las 12:00 p. m. el juego arma los torneos: grupos de 32 clanes, todos los que hagan falta para que no quede ningún clan fuera, juntando clanes de fuerza parecida.</p>
+  else if(d)h+='<p class="fnone">Todavía no hay torneos jugándose esta semana.</p>';
+  if((d&&d.dueno)||esDueno())h+=`<div class="torbox dueno"><small>SOLO TÚ (DUEÑO) VES ESTO</small><p>Torneo de muestra: 2 grupos con clanes y jugadores de prueba para ver cómo se ve todo (no hace falta el servidor; la partida que se mira es máquina contra máquina). Torneo de prueba: uno de verdad con los clanes inscritos, empieza en 3 minutos.</p>
+    <div class="torbtns">${TOR_DEMO?'':'<button id="tordemo">🧪 Ver torneo de muestra</button>'}${!TOR_DEMO&&d?(lista&&lista.some(t=>t.estado==='jugando')?(lista.some(t=>t.prueba&&t.estado==='jugando')?'<button id="torparar" class="torsal">Parar el torneo de prueba</button>':''):'<button id="torprueba">Armar torneo de prueba</button>'):''}</div></div>`;
+  h+=torReglas();
+  return h+'</div>'}
+function torReglas(){return`<details class="torreg"><summary>Cómo funciona</summary><p>El líder o un administrador inscribe el clan, que necesita mínimo 15 miembros. Cada lunes a las 12:00 p. m. el juego arma los torneos: grupos de 32 clanes, todos los que hagan falta para que no quede ningún clan fuera, juntando clanes de fuerza parecida.</p>
     <p>Es por eliminación: tu clan juega contra uno; si gana, pasa a la siguiente ronda contra otro de los que ganaron, y así hasta que quedan 2. El que gane esa final es el campeón. Hay una ronda cada noche a las 8:00 p. m.</p>
     <p>En cada cruce juegan tantos jugadores como tenga el clan más pequeño. Los jugadores se ordenan por méritos (nivel, rango, efectividad, Élite y corona): el mejor contra el mejor, hasta el último contra el último. Cada duelo es a 2 de 3 partidas.</p>
     <p>Dale a «¡Estoy listo!» (se abre 15 minutos antes). Si a los 10 minutos solo llegó uno, gana el que llegó. Si no llegó ninguno, tienen 3 horas de plazo; si nadie llega, el duelo queda nulo.</p>
-    <p>Pasa el clan que ganó más duelos. Si empatan, el que ganó más partidas; si siguen iguales, el de más copas.</p></details>`;
+    <p>Pasa el clan que ganó más duelos. Si empatan, el que ganó más partidas; si siguen iguales, el de más copas.</p>
+    <p>Cualquiera puede ver los torneos y mirar las partidas que se están jugando (👁 Mirar), sin jugar.</p></details>`}
+// ---------- un torneo ----------
+function torneoHTML(d){
+  if(!d||!d.torneo)return'<div class="tor"><button class="torvolver" id="torvolver">‹ Todos los torneos</button><p class="fnone">No se pudo cargar ese torneo.</p></div>';
+  const t=d.torneo,ahora=torAhora();let h='<div class="tor"><button class="torvolver" id="torvolver">‹ Todos los torneos</button>';
+  let est;const c0=t.cuadro[t.ronda-1]&&t.cuadro[t.ronda-1][0];
+  if(t.estado==='jugando')est=`<h3>Grupo ${t.grupo} · ${torRonda(t.tam,t.ronda)}${t.prueba&&!TOR_DEMO?' · de prueba':''}</h3><p>${c0?(c0.hora>ahora?'Empieza '+torHora(c0.hora,true):'Jugándose ahora · empezó '+torHora(c0.hora)):''}</p>`;
+  else est=`<h3>Grupo ${t.grupo} · 🏆 Campeón: ${esc(t.campeon?t.campeon.n:'')}</h3>`;
+  h+=`<div class="torcab"><span class="tork">⚔️ TORNEO DE CLANES</span>${est}</div>`;
+  if(t.estado==='terminado'&&t.campeon)h+=`<div class="torcamp">${clanEscHTML(t.campeon)}<div><small>CAMPEÓN DEL GRUPO ${t.grupo}</small><b>${esc(t.campeon.n)}</b><span>${esc(t.campeon.prov||'')}</span></div></div>`;
+  const R=TOR_RONDA&&TOR_RONDA<=t.cuadro.length?TOR_RONDA:t.ronda,cs=t.cuadro[R-1]||[],mi=d.miClan&&d.miClan.id;
+  h+='<div class="trondas">'+Array.from({length:t.rondas},(_,i)=>{const r=i+1,hay=!!t.cuadro[i];return`<button data-tr="${r}" class="${r===R?'on':''}"${hay?'':' disabled'}>${torRonda(t.tam,r)}</button>`}).join('')+'</div>';
+  h+='<div class="tvsl">';let ayudaMio=false;
+  for(const c of cs){const mio=mi&&((c.a&&c.a.id===mi)||(c.b&&c.b.id===mi)),fin=c.estado==='listo',abierto=TOR_ABIERTO===c.id,vivo=c.estado!=='listo'&&c.hora<=ahora;
+    const lado=(x,g,der)=>x?`<div class="tvc${der?' der':''}${fin?(c.ganador===x.id?' gana':' pierde'):''}">${der?'':`<span class="tcesc">${clanEscHTML(x)}</span>`}<div><b>${esc(x.n)}</b><small>${esc(x.tag||'')}${fin||c.da||c.db?' · '+g:''}</small></div>${der?`<span class="tcesc">${clanEscHTML(x)}</span>`:''}</div>`:`<div class="tvc${der?' der':''} vacio"><div><b>Pasa directo</b></div></div>`;
+    h+=`<div class="tvs${mio?' mio':''}${abierto?' abierto':''}" data-cr="${c.id}">${lado(c.a,c.da,false)}<span class="tvsx">VS${vivo&&c.a&&c.b?'<em>EN VIVO</em>':''}</span>${lado(c.b,c.db,true)}</div>`;
+    if(mio&&!abierto&&!ayudaMio){ayudaMio=true;h+='<p class="tvtoca">👆 Toca tu cruce para ver con quién te toca y el reloj</p>'}
+    if(abierto)h+=mio&&d.miCruce&&d.miCruce.id===c.id?torMiCruce(d):torCruceHTML(TOR_CRUCE[c.id],c)}
+  h+='</div>';
+  if(!mi)h+='<p class="tvtoca suave">Toca cualquier cruce para ver sus duelos y mirar las partidas en vivo.</p>';
   return h+'</div>'}
+// los duelos de un cruce cualquiera
+function torCruceHTML(x,c){if(!c.a||!c.b)return'<div class="tvdet"><p class="fnone">Este clan pasa directo esta ronda.</p></div>';
+  if(!x)return'<div class="tvdet"><p class="fnone">Cargando los duelos…</p></div>';
+  let h=`<div class="tvdet"><div class="torcruce"><small>DUELOS · ${esc(x.a.n).toUpperCase()} ${x.da} – ${x.db} ${esc(x.b.n).toUpperCase()} · A 2 DE 3</small>`;
+  if(x.estado==='listo')h+=`<p class="tdres">🏆 Pasó ${esc(x.ganador===x.a.id?x.a.n:x.b.n)}</p>`;
+  else if(x.hora>torAhora())h+=`<div class="treloj"><small>EMPIEZA EN</small><b data-cuenta="${x.hora}">${torCuenta(x.hora-torAhora())}</b></div>`;
+  h+=x.duelos.length?'<div class="tdl">'+x.duelos.map((y,i)=>torDueloFila(i,y.a,y.b,y,y.ganador==null?null:y.ganador===y.a.id)).join('')+'</div>':'<p class="fnone">Sin duelos.</p>';
+  return h+'</div></div>'}
 // lo que se ve al tocar tu cruce: tu duelo (con quién te toca y el reloj) y los duelos de tu clan
 function torMiCruce(d){const md=d.miDuelo,mc=d.miCruce,ahora=torAhora();let h='<div class="tvdet">';
   if(md){const fin=md.estado==='terminado'||md.estado==='nulo',abre=md.hora-15*60e3,res=md.ganamos===true?'🏆 Ganaste tu duelo':md.ganamos===false?'Perdiste tu duelo':md.estado==='nulo'?'Duelo nulo: no llegó ninguno de los dos':'';
@@ -4546,21 +4601,100 @@ function torMiCruce(d){const md=d.miDuelo,mc=d.miCruce,ahora=torAhora();let h='<
   else if(mc&&mc.duelos.length)h+='<p class="fnone">En este cruce no te tocó jugar: juegan los de más méritos de tu clan.</p>';
   if(mc){const termino=mc.estado==='listo';
     h+=`<div class="torcruce"><small>LOS DUELOS DE ${esc(mc.yo.n).toUpperCase()}</small>`+(termino?`<p class="tdres">${mc.ganador===mc.yo.id?'🏆 ¡Tu clan pasó!':'Tu clan quedó fuera.'}</p>`:'')+
-      (mc.duelos.length?'<div class="tdl">'+mc.duelos.map((x,i)=>`<div class="tdf${x.ganamos===true?' g':x.ganamos===false?' p':''}"><span>${i+1}. ${esc(x.nuestro.n)}</span><b>${x.nuestro.g} – ${x.suyo.g}</b><span>${esc(x.suyo.n)}</span><em>${x.estado==='nulo'?'nulo':x.estado==='terminado'?(x.ganamos?'✔':'✖'):x.estado==='jugando'?'jugando':x.estado==='plazo'?'en plazo':torHora(x.hora)}</em></div>`).join('')+'</div>':'<p class="fnone">Tu clan pasa directo esta ronda.</p>')+'</div>'}
+      (mc.duelos.length?'<div class="tdl">'+mc.duelos.map((x,i)=>torDueloFila(i,x.nuestro,x.suyo,x,x.ganamos)).join('')+'</div>':'<p class="fnone">Tu clan pasa directo esta ronda.</p>')+'</div>'}
   return h+'</div>'}
+// ---------- datos (de verdad o de muestra) ----------
+async function torLista(){if(TOR_DEMO)return torDemo().lista;if(!CUENTA.yo)return null;try{return(await api('GET','/api/torneos')).lista}catch(_){return null}}
+async function torVer(id){if(TOR_DEMO)return torDemo().ver(id);return cargarTorneo(id)}
+async function torCruce(id){if(TOR_DEMO)return torDemo().cruce(id);try{return await api('GET','/api/torneo/cruce?id='+id)}catch(_){return null}}
 async function torneoView(){const L=$('clist');if(!L)return;L.dataset.v='t';if($('cq'))$('cq').hidden=true;
   if(!L.querySelector('.tor'))L.innerHTML='<p class="fnone">Cargando el torneo…</p>';
-  const d=await cargarTorneo();if(L.dataset.v!=='t')return;L.innerHTML=torneoHTML(d);
-  torEventos(L,d);
+  if(TOR_VER==null){const[lista,d]=await Promise.all([torLista(),TOR_DEMO?torDemo().ver(null):cargarTorneo()]);if(L.dataset.v!=='t'||TOR_VER!=null)return;L.innerHTML=torListaHTML(lista,d);torEventos(L,d)}
+  else{const d=await torVer(TOR_VER);if(L.dataset.v!=='t')return;TOR_D=d;
+    if(TOR_ABIERTO!=null&&!(d&&d.miCruce&&d.miCruce.id===TOR_ABIERTO))TOR_CRUCE[TOR_ABIERTO]=await torCruce(TOR_ABIERTO);
+    L.innerHTML=torneoHTML(d);torEventos(L,d)}
   clearInterval(TOR_TM);TOR_TM=setInterval(()=>{if(!torVisible()){clearInterval(TOR_TM);return}const a=torAhora();let vencio=false;
-    L.querySelectorAll('[data-cuenta]').forEach(e=>{const ms=+e.dataset.cuenta-a;e.textContent=torCuenta(ms);if(ms<=0&&!e.dataset.v){e.dataset.v=1;vencio=true}});if(vencio)setTimeout(torneoView,1500)},1000)}
+    L.querySelectorAll('[data-cuenta]').forEach(e=>{const ms=+e.dataset.cuenta-a;e.textContent=torCuenta(ms);if(ms<=0&&!e.dataset.v){e.dataset.v=1;vencio=true}});if(vencio&&!TOR_DEMO)setTimeout(torneoView,1500)},1000)}
+let TOR_D=null;
 function torEventos(L,d){
-  L.querySelectorAll('[data-tr]').forEach(x=>x.onclick=()=>{TOR_RONDA=+x.dataset.tr;L.innerHTML=torneoHTML(TORNEO);torEventos(L,TORNEO)});
-  const mio=L.querySelector('.tvs[data-mio]');if(mio)mio.onclick=()=>{TOR_ABIERTO=!TOR_ABIERTO;sUI('tab');L.innerHTML=torneoHTML(TORNEO);torEventos(L,TORNEO)};
+  const pinta=()=>{L.innerHTML=TOR_VER==null?'':torneoHTML(TOR_D);torEventos(L,TOR_D)};
+  L.querySelectorAll('[data-vert]').forEach(x=>x.onclick=()=>{TOR_VER=TOR_DEMO?x.dataset.vert:+x.dataset.vert;TOR_RONDA=0;TOR_ABIERTO=null;sUI('tab');
+    if(x.classList.contains('tirmio')&&d&&d.miCruce)TOR_ABIERTO=d.miCruce.id;torneoView()});
+  const v=$('torvolver');if(v)v.onclick=()=>{TOR_VER=null;TOR_ABIERTO=null;sUI('cerrar');torneoView()};
+  L.querySelectorAll('[data-tr]').forEach(x=>x.onclick=()=>{TOR_RONDA=+x.dataset.tr;TOR_ABIERTO=null;pinta()});
+  L.querySelectorAll('.tvs[data-cr]').forEach(x=>x.onclick=async()=>{const id=TOR_DEMO?x.dataset.cr:+x.dataset.cr;sUI('tab');
+    if(TOR_ABIERTO===id){TOR_ABIERTO=null;pinta();return}TOR_ABIERTO=id;pinta();
+    if(!(TOR_D&&TOR_D.miCruce&&TOR_D.miCruce.id===id)){TOR_CRUCE[id]=await torCruce(id);if(TOR_ABIERTO===id)pinta()}});
+  L.querySelectorAll('[data-mirar]').forEach(x=>x.onclick=e=>{e.stopPropagation();sUI('go');
+    if(TOR_DEMO)return mirarIAEmpezar(x.dataset.an,x.dataset.bn,[+x.dataset.ag,+x.dataset.bg]);enLinea.mirar(+x.dataset.mirar)});
+  const dm=$('tordemo');if(dm)dm.onclick=()=>{TOR_DEMO=true;TOR_VER=null;TOR_ABIERTO=null;sUI('usar');torneoView()};
+  const dx=$('tordemox');if(dx)dx.onclick=()=>{TOR_DEMO=false;TOR_VER=null;TOR_ABIERTO=null;torneoView()};
   const b=$('torins');if(b)b.onclick=async()=>{b.disabled=true;try{const salir=d.miClan.inscrito;await api('POST','/api/torneo/entrar',salir?{salir:1}:{});sUI('usar');toast(salir?'Sacaste tu clan del torneo':'🏆 ¡Tu clan entró al torneo!')}catch(e){toast(e.message)}torneoView()};
-  const l=$('torlisto');if(l)l.onclick=()=>{if(enLinea.torneoListo()){l.disabled=true;l.textContent='Avisando…'}else toast('Conectando… prueba otra vez en un momento')};
+  const l=$('torlisto');if(l)l.onclick=()=>{if(TOR_DEMO){toast('En el torneo de muestra no se juega de verdad');return}if(enLinea.torneoListo()){l.disabled=true;l.textContent='Avisando…'}else toast('Conectando… prueba otra vez en un momento')};
   const pr=$('torprueba');if(pr)pr.onclick=async()=>{pr.disabled=true;try{await api('POST','/api/torneo/prueba',{min:3});toast('🧪 Torneo de prueba armado: empieza en 3 minutos')}catch(e){toast(e.message)}torneoView()};
   const pa=$('torparar');if(pa)pa.onclick=async()=>{pa.disabled=true;try{await api('POST','/api/torneo/prueba',{parar:1});toast('Paraste el torneo de prueba')}catch(e){toast(e.message)}torneoView()}}
+// ---------- torneo de muestra (solo el dueño; sin servidor) ----------
+let TOR_DEMO_D=null;
+function torDemo(){if(TOR_DEMO_D)return TOR_DEMO_D;let sem=20261215;const rnd=()=>{sem=(sem*1103515245+12345)%2147483648;return sem/2147483648};
+  const pick=a=>a[Math.floor(rnd()*a.length)],ahora=torAhora(),hoy8=ahora+25*60e3,antes=ahora-35*60e3,ayer=ahora-DIA_MS;
+  const ANI=['Tigres','Reyes','Halcones','Toros','Leones','Caimanes','Lobos','Panteras','Gallos','Águilas','Tiburones','Truenos','Ciclones','Piratas','Gigantes','Cóndores'],PRV=PROV.map(p=>p[0]);
+  const NOM=['Yeury','Wascar','Ramón','Pedro','Juan Carlos','Starlin','Yohan','Franklin','Luis Miguel','Rafael','Héctor','Anthony','Joel','Wilkin','Darío','Félix','Jonathan','Manuel','Edwin','Junior','Eury','Robinson','Kelvin','Yunior','Alexis'],APE=['Peña','Reyes','Mota','Batista','Almonte','Cruz','Polanco','Rosario','Tejada','Féliz','Paulino','Ureña'];
+  let k=0;const clan=()=>{k++;const an=ANI[k%ANI.length],pv=pick(PRV);return{id:'dc'+k,n:'Los '+an+' de '+pv,tag:(an.slice(0,2)+pv.replace(/[^A-ZÁÉÍÓÚÑ]/g,'').slice(0,2)).toUpperCase().slice(0,4),prov:pv,col:[Math.floor(rnd()*10),Math.floor(rnd()*10)],aura:rnd()<.3?pick(['oro','plata','fuego','diamante','rayo']):'',m:15+Math.floor(rnd()*20)}};
+  const jug=()=>pick(NOM)+' '+pick(APE);
+  const cruces={},torneos=[];let nc=0;
+  const mkCruce=(tid,r,pos,a,b,hora,estado)=>{const id='dx'+(++nc),n=a&&b?Math.min(a.m,b.m):0,ds=[];let da=0,db=0;
+    for(let i=0;i<n;i++){let st=estado==='listo'?'terminado':estado==='vivo'?(i<6?'terminado':i<11?'jugando':'espera'):'espera',ga=0,gb=0,gan=null;
+      if(st==='terminado'){const w=rnd()<.5;ga=w?2:Math.floor(rnd()*2);gb=w?Math.floor(rnd()*2):2;gan=w?'a':'b';w?da++:db++}else if(st==='jugando'){ga=Math.floor(rnd()*2);gb=Math.floor(rnd()*2)}
+      ds.push({id:id+'d'+i,estado:st,hora,a:{id:id+'a'+i,n:jug(),g:ga},b:{id:id+'b'+i,n:jug(),g:gb},ganador:gan==='a'?id+'a'+i:gan==='b'?id+'b'+i:null})}
+    if(estado==='listo'&&a&&b&&da===db){ds[0].ganador=ds[0].a.id;ds[0].estado='terminado';ds[0].a.g=2;da++}
+    const gan=!a||!b?(a||b):estado==='listo'?(da>db?a:b):null;
+    const c={id,ronda:r,pos,a,b,hora,estado:estado==='listo'||!a||!b?'listo':'espera',ganador:gan?gan.id:null,da:estado==='espera'?0:da,db:estado==='espera'?0:db,duelos:ds};cruces[id]=c;return c};
+  const mkTorneo=(gid,clanes,tam,ronda,mio)=>{const tid='dt'+gid,cuadro=[];let vivos=clanes.slice();
+    for(let r=1;r<=ronda;r++){const n=tam/Math.pow(2,r),cs=[],sig=[];
+      for(let i=0;i<n;i++){const a=r===1?clanes[i]||null:vivos[2*i]||null,b=r===1?clanes[n+i]||null:vivos[2*i+1]||null;
+        const est=r<ronda?'listo':r===ronda?(i<n*.35?'listo':i<n*.7?'vivo':'espera'):'espera';
+        const c=mkCruce(tid,r,i,a,b,r<ronda?ayer:est==='espera'?hoy8:antes,est);cs.push(c);sig.push(c.ganador?(c.ganador===(a&&a.id)?a:b):null)}
+      cuadro.push(cs);vivos=sig}
+    torneos.push({id:tid,grupo:gid,tam,ronda,rondas:Math.round(Math.log2(tam)),estado:'jugando',prueba:true,clanes:clanes.filter(Boolean).length,
+      vivos:cuadro[ronda-1].reduce((s,c)=>s+c.duelos.filter(x=>x.estado==='jugando').length,0),campeon:null,cuadro});return torneos[torneos.length-1]};
+  const g1=Array.from({length:32},clan),g2=Array.from({length:21},clan);
+  const miC=CLAN&&CLAN.n?{...g1[22],n:CLAN.n,tag:CLAN.tag||g1[22].tag,col:CLAN.col||g1[22].col,aura:CLAN.aura||'',m:20}:{...g1[22],m:20};g1[22]=miC;g1[6].m=Math.max(g1[6].m,20);
+  const t1=mkTorneo(1,g1,32,2,true),t2=mkTorneo(2,g2,32,1,false);
+  // mi clan: cruce de la ronda 2 que todavía no empieza, con mi duelo y el reloj
+  let mc=null;for(const c of t1.cuadro[1])if(c.a&&c.a.id===miC.id||c.b&&c.b.id===miC.id)mc=c;
+  if(mc){mc.estado='espera';mc.ganador=null;mc.da=mc.db=0;mc.hora=hoy8;mc.duelos.forEach(x=>{x.estado='espera';x.hora=hoy8;x.a.g=x.b.g=0;x.ganador=null})}
+  const yoN=miNombre?miNombre():'Tú';
+  const miData=()=>{if(!mc)return{};const soyA=mc.a.id===miC.id,ds=mc.duelos.map(x=>{const a=soyA?x.a:x.b,b=soyA?x.b:x.a;return{id:x.id,hora:x.hora,estado:x.estado,motivo:'',nuestro:{...a,listo:false},suyo:{...b,listo:false},ganamos:x.ganador==null?null:x.ganador===a.id}});
+    if(ds[0])ds[0].nuestro={...ds[0].nuestro,n:yoN};
+    return{miCruce:{id:mc.id,ronda:mc.ronda,hora:mc.hora,estado:mc.estado,ganador:mc.ganador,yo:miC,rival:soyA?mc.b:mc.a,duelos:ds},miDuelo:ds[0]}};
+  const base={ahora:Date.now()+TOR_OFS,proximoSorteo:ahora+6*DIA_MS,inscritos:53,minimo:15,dueno:true,miClan:{id:miC.id,inscrito:true,puede:true,m:miC.m}};
+  TOR_DEMO_D={lista:torneos.map(t=>({...t,cuadro:undefined})),
+    ver:id=>{const t=id==null?t1:torneos.find(x=>x.id===id);if(!t)return null;return{...base,grupos:2,torneo:{...t,cuadro:t.cuadro},...(t===t1?miData():{})}},
+    cruce:id=>cruces[id]||null};
+  return TOR_DEMO_D}
+const DIA_MS=864e5;
+// ---------- mirar una partida ----------
+var MIR=null;   // lo que se está mirando: {real, duelo, a, b, g} o {demo, a, b, g}
+function mirarBarra(txt,fin){let b=$('mirbar');if(!txt){if(b)b.hidden=true;return}
+  if(!b){document.body.insertAdjacentHTML('beforeend','<div id="mirbar" hidden><span id="mirbt"></span><button id="mirbx">Salir</button></div>');b=$('mirbar');$('mirbx').onclick=()=>{sUI('cerrar');salirMirar()}}
+  $('mirbt').textContent=txt;b.classList.toggle('fin',!!fin);b.hidden=false}
+function salirMirar(){const real=MIR&&MIR.real;if(real)enLinea.dejarMirar();MIR=null;G.mirarIA=false;if(G.swapIA)mirarIASwap();G.swapIA=false;
+  if(G.online&&G.online.espectador)G.online=null;pararPartida();mirarBarra(null);window.updHA&&window.updHA();openHome();abrirTorneo()}
+// torneo de muestra: la máquina juega por los dos. La máquina siempre juega como el jugador 2, así que en el turno del jugador 1
+// se voltean los dos lados mientras tira y se enderezan después (el marcador se pinta siempre al derecho).
+function mirarIASwap(){G.groups=[G.groups[1],G.groups[0]];G.lastPocket=[G.lastPocket[1],G.lastPocket[0]];G.score=[G.score[1],G.score[0]];G.elegir=(G.elegir||[]).map(x=>1-x);G.turn=1-G.turn;G.swapIA=!G.swapIA}
+function mirarIANext(){if(!MIR){G.mirarIA=false;return}if(G.swapIA)mirarIASwap();
+  const quien=G.turn===0?MIR.a.nombre:MIR.b.nombre;if(G.turn===0)mirarIASwap();
+  G.state='ai';hud();setMsg('Turno de '+quien+'.');setTimeout(aiTurn,1100)}
+function mirarIAOver(w,why){if(G.swapIA){mirarIASwap();w=1-w}G.state='over';MIR.g[w]++;G.score=[MIR.g[0],MIR.g[1]];hud();
+  const n=w===0?MIR.a.nombre:MIR.b.nombre;
+  if(MIR.g[w]>=2){setMsg('🏆 '+n+' ganó el duelo '+MIR.g[w]+' a '+MIR.g[1-w]+'.');mirarBarra('🏆 '+n+' ganó el duelo '+MIR.g[w]+' a '+MIR.g[1-w]+' (muestra)',true);return}
+  setMsg('🏁 '+n+' ganó esta partida. '+(why||'')+' La siguiente empieza en 5 segundos.');const m=MIR;setTimeout(()=>{if(MIR===m)mirarIAPartida()},5000)}
+function mirarIAEmpezar(an,bn,g){MIR={demo:true,a:{nombre:an},b:{nombre:bn},g:g.slice()};mirarIAPartida()}
+function mirarIAPartida(){if(!MIR)return;$('over').hidden=true;for(const id of['fprof','mapa','home','pentrar','pcompra'])if($(id))$(id).hidden=true;closeMenu&&closeMenu();
+  G.online=null;G.challenge=null;G.provGame=null;G.liga=null;G.swapIA=false;G.mirarIA=true;const n=MIR.g[0]+MIR.g[1]+1;breaker=n%2?0:1;
+  mirarBarra('👁 Mirando (muestra) · '+MIR.a.nombre+' '+MIR.g[0]+' – '+MIR.g[1]+' '+MIR.b.nombre+' · partida '+n);
+  newGame();G.score=[MIR.g[0],MIR.g[1]];hud();window.updHA&&window.updHA()}
 const torVisible=()=>{const L=$('clist');return L&&L.dataset.v==='t'&&!$('menu').hidden};
 // avisos del servidor
 function torneoAviso(d){
@@ -5144,6 +5278,12 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     if(d.t==='premio_inv'){STATS.monedas=d.monedas;if(CUENTA.yo){CUENTA.yo.monedas=d.monedas;guardarYo()}saveStats();drawHome&&drawHome();try{sMonedaFin()}catch(_){}setMsg('🎁 ¡Ganaste '+d.cant+' monedas en «Invita y gana»!');return}
     if(d.t==='invitado'){if(CUENTA.yo){CUENTA.yo.invitados=d.n;guardarYo()}if(!$('pinv').hidden)pintarPase(d.n);setMsg('🎁 ¡Un amigo entró con tu enlace! Ya van '+d.n+'.');return}
     if(d.t&&d.t.startsWith('torneo-'))return torneoAviso(d);   // 15 dic 2026: Torneo de Clanes
+    if(d.t==='mirar-ok')return mirarOk(d);
+    if(d.t==='mirar-no'){toast(d.motivo||'No se puede mirar ese duelo');return}
+    if(d.t==='mirar-nueva'){if(MIR&&MIR.real&&d.juego)mirarJuego(d.juego);return}
+    if(d.t==='mirar-partida'){return}
+    if(d.t==='mirar-fin'){if(MIR&&MIR.real)mirarFin(d);return}
+    if(d.t==='mp'){const O=G.online;if(!O||!O.espectador||!MIR)return;if(d.de===MIR.a.id)jugadaA(d.d);else jugada(d.d);return}
     if(d.t==='empieza')return empezar(d);
     if(d.t==='busqueda-cancelada')return aMaquina();
     if(d.t==='liquidado')return liquidado(d);
@@ -5177,7 +5317,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     $('ovpr').innerHTML=(d.gano?'<span class="m"><i class="coin"></i>+'+fmtM(m)+' apuesta</span>':'<span class="n"><i class="coin"></i>−'+fmtM(m)+' apuesta</span>')+(O&&O.xp?'<span class="x">+'+O.xp+' XP</span>':'');
     monedasVuelan(d.gano?{antes:d.monedas-m,neto:m,despues:d.monedas}:{antes:d.monedas+m,neto:-m,despues:d.monedas})}
   // ---- la partida ----
-  function empezar(d){if(busq){clearInterval(busq.tm);clearTimeout(busq.tf);busq=null}$('over').hidden=true;$('ptorn')&&($('ptorn').hidden=true);$('lbusca').hidden=true;$('papu')&&($('papu').hidden=true);cerrarEspera();cerrarRetoIn();closeMenu&&closeMenu();for(const id of['fprof','mapa','home','pentrar','pcompra'])if($(id))$(id).hidden=true;
+  function empezar(d){if(busq){clearInterval(busq.tm);clearTimeout(busq.tf);busq=null}if(MIR){if(MIR.real)mandar({t:'mirar-salir'});MIR=null;G.mirarIA=false;G.swapIA=false;mirarBarra(null)}$('over').hidden=true;$('ptorn')&&($('ptorn').hidden=true);$('lbusca').hidden=true;$('papu')&&($('papu').hidden=true);cerrarEspera();cerrarRetoIn();closeMenu&&closeMenu();for(const id of['fprof','mapa','home','pentrar','pcompra'])if($(id))$(id).hidden=true;
     G.challenge=null;G.provGame=null;G.liga=null;G.online={partida:d.partida,rival:d.rival,spin:{x:0,y:0},pend:null,modo:d.modo||'amigo',monto:d.monto||0,torneo:d.torneo||null};if(d.monto)APUESTA_ID=null;
     if(d.modo==='liga'){G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:false,online:true,rival:{n:d.rival.nombre,foto:d.rival.foto||''}}}   // Mapa de Reyes contra una persona
     breaker=d.rompes?0:1;G.score=[0,0];RNG=semillaRNG(d.semilla);try{newGame()}finally{RNG=Math.random}
@@ -5191,6 +5331,27 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
      const ft=FOTO&&(FOTO.startsWith('img/')||FOTO.length<24000)?FOTO:'';   // la foto o el ícono que escogiste en el juego (si es muy grande, la de Google)
      p({k:'equipo',mesa:theme,taco:tacoSel,foto:ft,rango:rg,pm:PMARCO||''})}
     setMsg(qu+(d.rompes?' Tú rompes.':' Rompe '+d.rival.nombre+'.')+(G.online.miMesa?' Se juega en tu mesa.':' Se juega en la mesa de '+d.rival.nombre+'.'))}
+  // ---- mirar un duelo del torneo (15 dic 2026): se pinta todo desde el lado del jugador A, sin poder tocar nada ----
+  function mirarOk(d){MIR={real:true,duelo:d.duelo,a:d.a,b:d.b,g:[d.ga||0,d.gb||0]};
+    if(!d.juego){mirarBarra('Todavía no empieza la partida de '+d.a.nombre+' contra '+d.b.nombre+'. Espera aquí, empieza sola.');for(const id of['fprof','mapa','home','menu','over'])if($(id))$(id).hidden=true;closeMenu&&closeMenu();return}
+    mirarJuego(d.juego)}
+  function mirarJuego(j){if(!MIR)return;const a=MIR.a,b=MIR.b;if(j.g){MIR.g=[j.g[a.id]||0,j.g[b.id]||0]}
+    $('over').hidden=true;for(const id of['fprof','mapa','home','pentrar','pcompra'])if($(id))$(id).hidden=true;closeMenu&&closeMenu();
+    G.challenge=null;G.provGame=null;G.liga=null;G.mirarIA=false;
+    G.online={partida:0,rival:{id:b.id,nombre:b.nombre,foto:b.foto||''},yoN:a.nombre,espectador:true,spin:{x:0,y:0},pend:null,modo:'mirar',monto:0,miMesa:false,torneo:null};
+    breaker=j.rompe===a.id?0:1;RNG=semillaRNG(j.semilla);try{newGame()}finally{RNG=Math.random}G.score=[MIR.g[0],MIR.g[1]];
+    for(const k in j.eq||{})if(+k===b.id)jugada(j.eq[k]);
+    mirarBarra('👁 Mirando · '+a.nombre+' '+MIR.g[0]+' – '+MIR.g[1]+' '+b.nombre+' · partida '+(j.n||1));window.updHA&&window.updHA();
+    if(j.ult){const d=j.ult.d;if(j.ult.de===a.id)d.__A=true;G.state='espera';aplicar(d)}else{G.turn=breaker;G.state='rival';hud();setMsg('Rompe '+(breaker===0?a.nombre:b.nombre)+'.')}}
+  function jugadaA(d){const O=G.online;
+    if(d.k==='tiro'){O.veo=false;G.miraMeta=null;cue.x=cue.px=d.cx;cue.y=cue.py=d.cy;cue.in=false;O.spin={x:d.sx,y:d.sy};G.aim=d.a;G.turn=0;shoot(d.a,d.p);return}
+    if(d.k==='estado'){d.__A=true;return jugada(d)}
+    if(d.k==='boca')return jugada({...d,p:d.p===0?1:0});
+    if(d.k==='mira')return jugada(d)}
+  function mirarFin(d){if(!MIR)return;const gana=d.ganador==null?null:d.ganador===MIR.a.id?MIR.a.nombre:MIR.b.nombre;
+    mirarBarra(gana?'🏆 '+gana+' ganó el duelo '+Math.max(d.ga,d.gb)+' a '+Math.min(d.ga,d.gb)+'.':'El duelo quedó nulo.',true);if(G.online&&G.online.espectador)G.state='over'}
+  function mirar(duelo){if(!CUENTA.yo){abrirEntrar();return}if(!vivo){toast('Conectando… prueba otra vez en un momento');conectar();return}mandar({t:'mirar',duelo})}
+  function dejarMirar(){mandar({t:'mirar-salir'})}
   function tiro(a,pw){p({k:'tiro',a,p:pw,sx:G.spin.x,sy:G.spin.y,cx:cue.x,cy:cue.y})}
   // 10 dic 2026: la mira se manda más seguido (cada 70 ms) y con lo que se jala el taco; el otro celular la mueve suave (ver suavizarMira)
   function mira(now){if(now-miraUlt<70)return;const k=G.aim.toFixed(3)+'|'+cue.x.toFixed(1)+'|'+cue.y.toFixed(1)+'|'+(G.pull||0).toFixed(2)+'|'+(drag&&drag.mode==='cue'?1:0);if(k===miraK)return;miraUlt=now;miraK=k;p({k:'mira',a:G.aim,cx:cue.x,cy:cue.y,j:+(G.pull||0).toFixed(3),mv:drag&&drag.mode==='cue'?1:0})}
@@ -5206,7 +5367,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
       if(!O.miMesa&&THEMES[mk]&&mk!==0&&mk!==15&&mk!==38&&tableTheme!==mk){tableTheme=mk;needImgs(mk);buildTable()}return}
     if(d.k==='mira'){if(G.state!=='rival')return;if(!O.veo||!G.miraMeta){G.aim=d.a;if(G.ballInHand){cue.x=cue.px=d.cx;cue.y=cue.py=d.cy}G.aiPower=(d.j||0)*100}G.miraMeta={a:d.a,cx:d.cx,cy:d.cy,j:d.j||0,mv:d.mv?1:0};O.veo=true;return}
     if(d.k==='tiro'){O.veo=false;G.miraMeta=null;cue.x=cue.px=d.cx;cue.y=cue.py=d.cy;cue.in=false;O.spin={x:d.sx,y:d.sy};G.aim=d.a;G.turn=1;shoot(d.a,d.p);return}
-    if(d.k==='pideEstado'){if(G.state!=='moving')estado(null);return}
+    if(d.k==='pideEstado'){if(O.espectador)return;if(G.state!=='moving')estado(null);return}
     if(d.k==='boca'){const pp=d.p===0?0:1,i=+d.i;if(!ESQUINAS.includes(i))return;if(G.state==='moving'||O.pend){(O.bocas=O.bocas||[]).push([pp,i]);return}ponerBoca(pp,i);if(G.state==='boca'&&G.boca&&G.boca.espera){const f=G.boca.fin;setTimeout(()=>{if(G.state==='boca')f()},400)}return}
     if(d.k==='estado'){if(G.state==='moving'){O.pend=d;clearTimeout(O.tmPend);O.tmPend=setTimeout(()=>{if(O.pend===d&&G.state==='moving'){G.state='espera';aplicar(d)}},6000);return}aplicar(d)}}
   // 14 dic 2026: cuando el rival vuelve después de un corte, se ponen los dos celulares iguales.
@@ -5218,11 +5379,16 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   function aplicar(d){const O=G.online;O.pend=null;clearTimeout(O.tmPend);
     for(const[n,x,y,i,pi,ps]of d.b){const b=balls.find(q=>q.n===n);if(!b)continue;b.x=b.px=x;b.y=b.py=y;b.vx=b.vy=b.wx=b.wy=b.wz=0;
       if(i){if(!b.in){b.in=true}b.sink=null}else{b.in=false;b.sink=null}if(pi>=0){b.pidx=pi;b.pseq=ps}else{delete b.pidx}}
-    pocketSeq=d.ps;G.groups=[d.groups[1],d.groups[0]];G.lastPocket=[d.lp[1],d.lp[0]];G.elegir=(d.el||[]).map(x=>1-x);G.abierta=!!d.ab;G.boca=null;if(O.bocas){O.bocas.forEach(([pp,i])=>ponerBoca(pp,i));O.bocas=null}G.ballInHand=d.bih;G.kitchen=d.kit;G.isBreak=d.brk;
+    const dA=!!d.__A;   // 15 dic 2026: el que mira recibe también lo del jugador A, que no hay que voltear
+    pocketSeq=d.ps;G.groups=dA?[d.groups[0],d.groups[1]]:[d.groups[1],d.groups[0]];G.lastPocket=dA?[d.lp[0],d.lp[1]]:[d.lp[1],d.lp[0]];G.elegir=(d.el||[]).map(x=>dA?x:1-x);G.abierta=!!d.ab;G.boca=null;if(O.bocas){O.bocas.forEach(([pp,i])=>ponerBoca(pp,i));O.bocas=null}G.ballInHand=d.bih;G.kitchen=d.kit;G.isBreak=d.brk;
+    if(d.fin&&O.espectador){const w=dA?d.fin.w:1-d.fin.w;return over(w,d.fin.why||'')}
     if(d.fin){O.recibido=true;const gano=d.fin.w===1,n=O.rival.nombre;return over(gano?0:1,gano?n+' cometió falta con la 8. ¡La partida es tuya!':n+' metió la 8 en su tronera.')}
+    if(O.espectador){G.turn=dA?d.turn:1-d.turn;seguir();return}
     G.turn=1-d.turn;const n=O.rival.nombre;
     setMsg(d.falta?'Falta de '+n+': '+d.falta+'. Tienes bola en mano.':G.turn===1?n+' metió y sigue.':'Te toca.');seguir()}
-  function fin(w,why){const O=G.online;G.state='over';G.score[w]++;hud();
+  function fin(w,why){const O=G.online;
+    if(O.espectador){G.state='over';G.score[w]++;hud();setMsg('🏁 '+(w===0?O.yoN:O.rival.nombre)+' ganó esta partida. '+(why||''));return}   // mirando: no se manda nada
+    G.state='over';G.score[w]++;hud();
     if(!O.recibido){if(shot&&shot.shooter===0)estado({w,why})}mandar({t:'fin',gano:w===0});O.terminada=true;
     $('ot').textContent=w===0?'¡Le ganaste a '+O.rival.nombre+'!':'Ganó '+O.rival.nombre;$('op').textContent=why;
     $('tomap').hidden=true;let ox=$('oxp');if(ox)ox.textContent='';
@@ -5262,7 +5428,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   $('pretsi').onclick=()=>responder(true);$('pretno').onclick=()=>responder(false);
   $('pespx').onclick=()=>{if(retoOut&&retoOut.reto)mandar({t:'cancelar-reto',reto:retoOut.reto});cerrarEspera()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CUENTA.pase&&!ws)conectar()});
-  return{conectar,buscar,buscarLiga:buscarLigaRed,retar,torneoListo:()=>{if(!vivo){conectar();return false}return mandar({t:'torneo-listo'})},tiro,mira,estado,boca,finTiroRival,over:fin,salir,abandonar,revancha,get vivo(){return vivo}}})();
+  return{conectar,buscar,buscarLiga:buscarLigaRed,retar,mirar,dejarMirar,torneoListo:()=>{if(!vivo){conectar();return false}return mandar({t:'torneo-listo'})},tiro,mira,estado,boca,finTiroRival,over:fin,salir,abandonar,revancha,get vivo(){return vivo}}})();
 
 // ---- panel de Amigos: tu código, buscar por código y tus amigos de verdad ----
 function codigoHTML(){if(!CUENTA.yo)return `<div class="fcod sin"><p>Entra con Google para tener tu <b>código de amigo</b> y jugar con tus amigos.</p><button class="apgo" onclick="closeMenu();abrirEntrar()">Entrar con Google</button></div>`;

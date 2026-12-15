@@ -47,6 +47,7 @@ module.exports = function torneoDeClanes(ctx) {
   const { db, avisar, SOCK, PARTIDAS, nuevaPartida, clanPub, esDueno, mal, leer, miembro } = ctx;
   const PID = new Map();           // duelo → partida en juego
   const SIGUE = new Map();         // duelo → desde cuándo puede empezar la siguiente partida
+  const MIRA = new Map();          // duelo → conexiones de los que están mirando (espectadores)
   const AVISADO = new Set();       // duelos a los que ya se les avisó que abrió
   let ocupado = false;
 
@@ -162,6 +163,7 @@ module.exports = function torneoDeClanes(ctx) {
   async function resultado(p, ganador) {
     const id = p.duelo; PID.delete(id);
     if (ganador == null) { SIGUE.set(id, Date.now() + ENTRE_PARTIDAS); return; }
+    mirones(id, { t: 'mirar-partida', ganador: Number(ganador) });
     const d = (await db.query('select * from torneo_duelos where id=$1', [id])).rows[0];
     if (!d || d.estado !== 'jugando') return;
     const deA = Number(ganador) === Number(d.jug_a), ga = d.ga + (deA ? 1 : 0), gb = d.gb + (deA ? 0 : 1);
@@ -176,6 +178,7 @@ module.exports = function torneoDeClanes(ctx) {
     await db.query(`update torneo_duelos set estado=$2, ganador=$3, ga=$4, gb=$5, motivo=$6 where id=$1`,
       [d.id, ganador ? 'terminado' : 'nulo', ganador, ga, gb, motivo]);
     PID.delete(Number(d.id)); SIGUE.delete(Number(d.id));
+    mirones(Number(d.id), { t: 'mirar-fin', ganador: ganador ? Number(ganador) : null, ga, gb, motivo }); MIRA.delete(Number(d.id));
     for (const j of [d.jug_a, d.jug_b]) {
       const yoA = Number(j) === Number(d.jug_a);
       avisar(j, { t: 'torneo-duelo', fin: true, gane: ganador ? Number(ganador) === Number(j) : null, nulo: !ganador, motivo, ga: yoA ? ga : gb, gb: yoA ? gb : ga });
@@ -206,6 +209,32 @@ module.exports = function torneoDeClanes(ctx) {
     PID.set(Number(d.id), x.partida);
     return true;
   }
+
+  /* ---- espectadores (15 dic 2026, pedido del dueño): cualquiera puede mirar un duelo del torneo sin jugar ----
+     El que mira recibe todo lo que se mandan los dos celulares (tiros, apuntar, cómo quedó la mesa) y lo pinta igual. */
+  function mirones(duelo, msg) { const S = MIRA.get(duelo); if (!S) return; const m = JSON.stringify(msg); for (const w of S) if (w.readyState === 1) w.send(m); }
+  function dejar(ws) { if (ws.mira == null) return; const S = MIRA.get(ws.mira); if (S) { S.delete(ws); if (!S.size) MIRA.delete(ws.mira); } ws.mira = null; }
+  function juegoDe(id) {   // la partida que se está jugando en ese duelo, para el que llega a mirar a la mitad
+    const pid = PID.get(id), p = pid && PARTIDAS.get(pid);
+    return p ? { semilla: p.semilla, rompe: Number(p.rompe), n: p.torneo ? p.torneo.n : 1, ult: p.ult || null, eq: p.eq || {} } : null;
+  }
+  async function mirar(ws, b) {
+    if (ws.partida) return ws.send(JSON.stringify({ t: 'mirar-no', motivo: 'Estás jugando una partida.' }));
+    const id = Number(b.duelo);
+    const d = (await db.query(`select d.*, ja.nombre na, ja.foto fa, jb.nombre nb, jb.foto fb from torneo_duelos d
+      join jugadores ja on ja.id=d.jug_a join jugadores jb on jb.id=d.jug_b where d.id=$1`, [id])).rows[0];
+    if (!d || d.estado === 'terminado' || d.estado === 'nulo') return ws.send(JSON.stringify({ t: 'mirar-no', motivo: 'Ese duelo ya terminó.' }));
+    dejar(ws); ws.mira = id; if (!MIRA.has(id)) MIRA.set(id, new Set()); MIRA.get(id).add(ws);
+    ws.send(JSON.stringify({ t: 'mirar-ok', duelo: id, a: { id: Number(d.jug_a), nombre: d.na, foto: d.fa }, b: { id: Number(d.jug_b), nombre: d.nb, foto: d.fb },
+      ga: d.ga, gb: d.gb, juego: d.estado === 'jugando' ? juegoDe(id) : null }));
+  }
+  function relevo(p, de, d) {   // algo de una partida del torneo: se guarda lo último y se les pasa a los que miran
+    if (!d || typeof d !== 'object') return;
+    if (d.k === 'estado') p.ult = { de: Number(de), d };
+    if (d.k === 'equipo') (p.eq = p.eq || {})[Number(de)] = d;
+    mirones(p.duelo, { t: 'mp', de: Number(de), d });
+  }
+  function nueva(pid) { const p = PARTIDAS.get(pid); if (p && p.duelo) mirones(p.duelo, { t: 'mirar-nueva', juego: juegoDe(p.duelo) }); }
 
   // se revisa todo cada 20 s (y cada vez que alguien da «listo»)
   async function revisar() {
@@ -323,7 +352,7 @@ module.exports = function torneoDeClanes(ctx) {
   }
 
   // lo que ve el juego
-  async function estado(j) {
+  async function estado(j, tid) {
     const ahora = Date.now(), lunes = lunesDe(ahora);
     const proximo = ahora < horaSorteo(lunes) ? horaSorteo(lunes) : horaSorteo(lunes + 7 * DIA);
     const inscritos = (await db.query('select count(*)::int n from torneo_inscritos')).rows[0].n;
@@ -340,8 +369,9 @@ module.exports = function torneoDeClanes(ctx) {
     const ult = (await db.query(`select * from torneos where estado in ('jugando','terminado') order by id desc limit 1`)).rows[0];
     if (t && ult && t.semana !== ult.semana) t = null;   // el de mi clan era de una semana vieja
     if (!t && ult) t = (await db.query(`select * from torneos where semana=$1 order by grupo limit 1`, [ult.semana])).rows[0];
+    if (tid) { const x = (await db.query(`select * from torneos where id=$1 and estado in ('jugando','terminado')`, [tid])).rows[0]; if (x) t = x; }
     if (ult) out.grupos = (await db.query('select count(*)::int n from torneos where semana=$1', [ult.semana])).rows[0].n;
-    if (t && (t.estado === 'jugando' || ahora - Number(t.lunes) < 7 * DIA)) {
+    if (t && (tid || t.estado === 'jugando' || ahora - Number(t.lunes) < 7 * DIA)) {
       const cs = (await db.query('select * from torneo_cruces where torneo=$1 order by ronda, pos', [t.id])).rows;
       const cache = new Map(), pub = async id => {
         if (id == null) return null; id = Number(id);
@@ -379,7 +409,33 @@ module.exports = function torneoDeClanes(ctx) {
   }
 
   const rutas = {
-    'GET /api/torneo': async (req, b, j) => estado(j),   // hace falta cuenta: el torneo es de clanes de verdad
+    'GET /api/torneo': async (req, b, j) => estado(j, Number(new URL(req.url, 'http://x').searchParams.get('id')) || 0),   // hace falta cuenta
+    // todos los torneos (grupos) de la semana: los ve cualquiera
+    'GET /api/torneos': async () => {
+      const ult = (await db.query(`select semana from torneos where estado in ('jugando','terminado') order by id desc limit 1`)).rows[0];
+      if (!ult) return { lista: [] };
+      const ts = (await db.query(`select * from torneos where semana=$1 and estado in ('jugando','terminado') order by grupo`, [ult.semana])).rows, lista = [];
+      for (const t of ts) {
+        const n = (await db.query('select count(*)::int n from (select clan_a c from torneo_cruces where torneo=$1 and ronda=1 union all select clan_b from torneo_cruces where torneo=$1 and ronda=1) x where c is not null', [t.id])).rows[0].n;
+        const vivos = (await db.query(`select count(*)::int n from torneo_duelos d join torneo_cruces c on c.id=d.cruce where c.torneo=$1 and d.estado='jugando'`, [t.id])).rows[0].n;
+        const c = t.campeon == null ? null : await clanPub(t.campeon);
+        lista.push({ id: Number(t.id), grupo: t.grupo, tam: t.tam, ronda: t.ronda, rondas: rondasDe(t.tam), estado: t.estado, prueba: t.prueba, clanes: n, vivos,
+          campeon: c ? { id: c.id, n: c.n, tag: c.tag, col: c.col, aura: c.aura } : null });
+      }
+      return { lista };
+    },
+    // un cruce cualquiera con sus duelos (para ver cómo va y mirar las partidas)
+    'GET /api/torneo/cruce': async req => {
+      const id = Number(new URL(req.url, 'http://x').searchParams.get('id'));
+      const c = (await db.query('select * from torneo_cruces where id=$1', [id])).rows[0]; if (!c) throw mal('No existe', 404);
+      const ds = (await db.query(`select d.*, ja.nombre na, jb.nombre nb from torneo_duelos d join jugadores ja on ja.id=d.jug_a join jugadores jb on jb.id=d.jug_b
+        where d.cruce=$1 order by d.orden`, [id])).rows;
+      const pub = async x => { if (x == null) return null; const k = await clanPub(x); return k ? { id: k.id, n: k.n, tag: k.tag, col: k.col, aura: k.aura } : { id: Number(x), n: 'Clan borrado', tag: '?' }; };
+      return { id: Number(c.id), ronda: c.ronda, hora: Number(c.hora), estado: c.estado, ganador: c.ganador == null ? null : Number(c.ganador), da: c.da, db: c.db,
+        a: await pub(c.clan_a), b: await pub(c.clan_b),
+        duelos: ds.map(d => ({ id: Number(d.id), estado: d.estado, hora: Number(d.hora), a: { id: Number(d.jug_a), n: d.na, g: d.ga }, b: { id: Number(d.jug_b), n: d.nb, g: d.gb },
+          ganador: d.ganador == null ? null : Number(d.ganador), mirando: (MIRA.get(Number(d.id)) || new Set()).size })) };
+    },
     'POST /api/torneo/entrar': async (req, b, j) => {
       const m = await miembro(j.id);
       if (!m) throw mal('Primero tienes que estar en un clan');
@@ -405,7 +461,7 @@ module.exports = function torneoDeClanes(ctx) {
     }
   };
   return {
-    rutas, resultado, listo,
+    rutas, resultado, listo, mirar, dejar, relevo, nueva,
     iniciar: async () => {
       await prepararTablas();
       setInterval(() => revisar().catch(e => console.error('torneo', e)), Math.max(1000, 20000 / ESCALA));
