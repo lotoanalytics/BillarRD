@@ -1246,6 +1246,8 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 #mpanel.prep{position:absolute;inset:0;z-index:3;opacity:.011;pointer-events:none}
 #menu{background:#0a1428}#menu[hidden]{background:transparent}   /* si algo tarda en pintarse se ve azul oscuro, nunca el inicio */
 body.cargando #home,body.cargando #menu,body.cargando #hfondo{visibility:hidden!important}   /* 14 dic 2026: nada asoma mientras carga */
+body.gfondo::before{opacity:0!important}
+body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-repeat,#120a06!important}   /* el establecimiento del Guardián detrás de la mesa */
 </style>
 </head>
 <body class="cargando">
@@ -2849,7 +2851,11 @@ function monedasVuelan(mo){const sal=$('ovsal'),wal=$('ovwal');if(!sal)return;au
       if(llegan===N){sal.textContent=fmtM(mo.despues);sMonedaFin()}}},i*70)}}
 // 14 dic 2026: en el «Turno de …» del medio va solo el primer nombre, cortado si es muy largo (así no se descuadra la pantalla)
 const nomCorto=n=>{let x=String(n||'').replace(/«[^»]*»/g,'').trim().split(/\s+/)[0]||'rival';return x.length>10?x.slice(0,9)+'…':x};
-function newGame(){GOLPE=null;if(typeof FUEGO!=="undefined"){FUEGO.p=[];FUEGO.on=false}
+/* 14 dic 2026 (pedido del dueño): en la partida contra un Guardián, detrás de la mesa se ve SU establecimiento (el mismo billar de
+   su imagen, vacío y en horizontal), como la Futurista tiene su paisaje. Va en GUARDIANES[prov].fondo; si no tiene, queda el fondo de la mesa. */
+function fondoGuardian(){const prov=G.liga&&G.liga.guard&&G.liga.rival?G.liga.rival.prov:G.provGame?G.provGame.name:'',f=prov&&GUARDIANES[prov]&&GUARDIANES[prov].fondo;
+  document.body.classList.toggle('gfondo',!!f);$('wrap').style.setProperty('--gf',f?`url(${f})`:'none')}
+function newGame(){GOLPE=null;try{fondoGuardian()}catch(_){}if(typeof FUEGO!=="undefined"){FUEGO.p=[];FUEGO.on=false}
   G.mst={tiros:0,bolas:0,faltas:0};
   window.updHA&&window.updHA();
   {const want=G.challenge?(G.challenge.rank===1?2:G.challenge.rank<=3?3:G.challenge.rank<=8?4:G.challenge.rank<=16?5:6):theme;if(want!==tableTheme&&typeof buildTable==='function'){tableTheme=want;buildTable()}}
@@ -3601,7 +3607,7 @@ function retarGuardian(){if(!MYPROV){toast('Primero escoge tu provincia en el me
   $('pgav').innerHTML=GUARDIAN_FOTO&&gd?`<div class="pgfig"><img class="pgfoto" src="${gd.img}" alt="Guardián ${esc(deProv(MYPROV))}"></div>`:`<div class="pgsil">${ic?`<img src="${ic}" alt="">`:'<b>🛡️</b>'}<i>GUARDIÁN</i></div>`;
   $('pgn').textContent=('GUARDIÁN '+deProv(MYPROV)).toUpperCase();
   $('pgdesc').textContent='El Guardián defiende '+elProv(MYPROV)+'. Para tomar una corona tienes que ganarle una partida.';
-  $('pgk').textContent='MAPA DE REYES · DIAMANTE ★★★';$('pgchs').innerHTML=PG_CHS;$('pgno').textContent='Ahora no';$('pgsi').hidden=false;
+  PG_PROV=MYPROV;$('pgk').textContent='MAPA DE REYES · DIAMANTE ★★★';$('pgchs').innerHTML=PG_CHS;$('pgno').textContent='Ahora no';$('pgsi').textContent='⚔️ Confirmar';$('pgsi').hidden=false;
   $('pguard').hidden=false;vozGuardian(MYPROV)}
 const PG_CHS=$('pgchs').innerHTML;
 // 14 dic 2026 (pedido del dueño): en el Mapa de Reyes, tocar una provincia SIN Rey abre el perfil de su Guardián (la misma ventana
@@ -3612,11 +3618,12 @@ function verGuardian(prov){const propio=!!GUARDIANES[prov],gd=guardianDe(prov);
   $('pgn').textContent=('GUARDIÁN '+deProv(prov)).toUpperCase();
   $('pgdesc').textContent=propio?'Defiende '+elProv(prov)+' mientras no tenga Rey.':'Todavía no tiene Guardián propio: por ahora la defiende el Guardián de Santo Domingo.';
   $('pgchs').innerHTML='<span>🛡️ Sin Rey todavía: la defiende el Guardián</span><span>💎 Se gana llegando a Diamante ★★★</span><span>👑 El que le gane se queda con la corona</span>';
-  $('pgno').textContent='Cerrar';$('pgsi').hidden=true;$('pguard').hidden=false}
+  PG_PROV=prov;$('pgno').textContent='Cerrar';$('pgsi').textContent='⚔️ Retar (prueba del dueño)';$('pgsi').hidden=!esDueno();$('pguard').hidden=false}   // 14 dic 2026: el dueño puede retar a cualquier Guardián desde el mapa para probar (partida de prueba: no cambia puntos ni coronas)
 $('pgno').onclick=()=>{$('pguard').hidden=true};
-$('pgsi').onclick=()=>{$('pguard').hidden=true;const rival={n:'Guardián '+deProv(MYPROV),prov:MYPROV,guard:true};
+let PG_PROV='';   // provincia del Guardián que está en la ventana (la tuya al retarlo; la del mapa si el dueño lo prueba desde ahí)
+$('pgsi').onclick=()=>{$('pguard').hidden=true;const PP=PG_PROV||MYPROV,rival={n:'Guardián '+deProv(PP),prov:PP,guard:true};
   $('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:2,exp:true,rival,guard:true};breaker=0;G.score=[0,0];newGame();
-  setMsg('Partida contra el Guardián '+deProv(MYPROV)+'. Gánale y tomas una corona. ¡Tú rompes!')};
+  setMsg('Partida contra el Guardián '+deProv(PP)+'. Gánale y tomas una corona. ¡Tú rompes!')};
 function startGuardian(name){$('mapa').hidden=true;G.liga=null;G.challenge=null;G.provGame={name};breaker=0;G.score=[0,0];newGame();
   const mine=name===getProv()&&!myRank();setMsg('Partida contra el Guardián '+deProv(name)+(mine?'. ¡Gánale y te vuelves Rey '+deProv(name)+'!':'. ¡Tú rompes!'))}
 $('mclose').onclick=()=>{if(G.challenge||G.provGame||G.liga){G.challenge=null;G.provGame=null;G.liga=null;breaker=0;G.score=[0,0];newGame()}openHome()};
@@ -4009,7 +4016,7 @@ $('p1').addEventListener('click',()=>{if(!G.liga||G.liga.guard)return;const rv=G
 function updHA(){updRival();const av=document.querySelector('#p0 .av');if(!av)return;window.__name=NAME;const r=myRank(),key=r+'|'+(FOTO?FOTO.length:0)+'|'+NAME;
   if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.style.backgroundImage='';av.innerHTML=pfHTML(r,'',52)}
 window.updHA=updHA;
-function openHome(){$('mapa').hidden=true;$('over').hidden=true;$('home').hidden=false;drawHome();requestAnimationFrame(()=>goCard(homeMode,false))}
+function openHome(){document.body.classList.remove('gfondo');$('mapa').hidden=true;$('over').hidden=true;$('home').hidden=false;drawHome();requestAnimationFrame(()=>goCard(homeMode,false))}
 /* ---------- menú ---------- */
 let MYPROV='';try{MYPROV=localStorage.getItem('billar_prov')||''}catch(_){}
 window.setMyProv=n=>{MYPROV=n;try{localStorage.setItem('billar_prov',n)}catch(_){}drawHome()};
