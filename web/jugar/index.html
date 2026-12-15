@@ -620,6 +620,12 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 /* Élite: se gana venciendo a un Guardián; brilla distinto */
 .ftit span.elite{position:relative;overflow:hidden;padding:6px 14px;color:#2a1400;font-weight:900;letter-spacing:1px;text-transform:uppercase;border:1px solid #fff2b0;
   background:linear-gradient(135deg,#fff1a6 0%,#ffcf3f 35%,#e39b12 65%,#ffe58a 100%);box-shadow:0 0 14px #ffcf3f88,inset 0 1px 0 #fffbe0}
+.ftit span.med{font-weight:900;letter-spacing:.4px}   /* medallas por nivel (15 dic 2026) */
+.ftit span.md1{background:linear-gradient(135deg,#6b4423,#a8703e);border-color:#d79a5f;color:#fff3e4}
+.ftit span.md2{background:linear-gradient(135deg,#5d6878,#a9b4c4);border-color:#dfe7f2;color:#fff}
+.ftit span.md3{background:linear-gradient(135deg,#8a5a00,#e0a21a);border-color:#ffd56a;color:#fff8df}
+.ftit span.md4{background:linear-gradient(135deg,#0d5a73,#1fa6c9);border-color:#7fe6ff;color:#f0fcff;box-shadow:0 0 10px #1fa6c955}
+.ftit span.md5{background:linear-gradient(135deg,#4a1580,#b03ad8 55%,#ff7ad9);border-color:#ffc2f2;color:#fff;box-shadow:0 0 14px #c04fe088}
 .ftit span.elite::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:brillo 2.6s ease-in-out infinite}
 @keyframes brillo{0%,55%{left:-60%}100%{left:130%}}
 .fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.fstats div{position:relative;text-align:center;padding:12px 4px 14px;background:linear-gradient(#ffffff06 1px,transparent 1px) 0 0/100% 8px,linear-gradient(180deg,#13254a,#0a1430);border:1px solid #ffffff1f;--cut:10px}
@@ -4159,9 +4165,12 @@ function titulos(j){const t=[],nv=nivelDe(j.xp).n;
   if(j.ret)t.push(['⚔️','Retador']);
   // Élite: solo quien le ha ganado a un Guardián (los de relleno de Diamante ★★ en adelante cuentan como que ya lo hicieron)
   if(j.elite||(!j.yo&&typeof j.esc==='number'&&j.esc>=13))t.unshift(['🏅','Élite','elite']);
-  if(nv>=10)t.push(['🎱','Jugador en línea']);
-  if(!t.length)t.push(['🎱','Novato']);
+  // 15 dic 2026 (regla del dueño): medalla por nivel; al subir de rango, la nueva reemplaza a la anterior
+  t.push(medallaNivel(nv));
   return t}
+// 1–19 Novato · 20–49 Principiante · 50–99 Experto · 100–149 Veterano · 150 en adelante Leyenda
+const MEDALLAS=[[150,'🌟','Leyenda','md5'],[100,'🎖️','Veterano','md4'],[50,'🥇','Experto','md3'],[20,'🥈','Principiante','md2'],[1,'🥉','Novato','md1']];
+function medallaNivel(nv){const m=MEDALLAS.find(x=>nv>=x[0]);return[m[1],m[2],'med '+m[3]]}
 /* ---------- Clanes ----------
    Grupos de jugadores con nombre y siglas. Sin servidor todavía: los clanes son de PRUEBA
    y te aceptan solos; el clan que crees se guarda solo en tu celular. */

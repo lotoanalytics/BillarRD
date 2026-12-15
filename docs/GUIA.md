@@ -648,6 +648,13 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - Imagen del dueño instalada: `img/guardian_elias_pina.webp` y la carita `_cara.webp` (centro 385, 375, 240), con el original en `herramientas/guardian/`. Ya hay 32 Guardianes.
 - Ya están los 32 Guardianes (todas las provincias y el Distrito Nacional).
 
+### v257 — 15 dic 2026: medallas por nivel en el perfil
+- Regla del dueño: el espacio de títulos del perfil (arriba a la derecha) es para las **medallas**. «Jugador en línea» se quitó.
+- Medalla por nivel (`MEDALLAS`, `medallaNivel`): 1–19 🥉 **Novato** (bronce), 20–49 🥈 **Principiante** (plata), 50–99 🥇 **Experto** (oro), 100–149 🎖️ **Veterano** (azul), 150 en adelante 🌟 **Leyenda** (morado). Al subir de rango, la medalla nueva **reemplaza** a la anterior.
+- **Élite** (🏅, dorada y con brillo) se añade aparte y se queda para siempre cuando le ganas una vez a un Guardián. Ya existía (`STATS.elite`).
+- Los títulos de la liga (Rey de Reyes, Corona, Rey ★, Retador) siguen igual.
+- Se ve en todos los perfiles (el tuyo, el de amigos, clanes, clasificación y mapa), porque todos usan `titulos()` en `verPerfil`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
