@@ -31,7 +31,8 @@ CARA = {'santo_domingo': (378, 290, 230), 'la_altagracia': (378, 305, 230), 'dis
         'san_jose_de_ocoa': (385, 320, 240),
         'santiago_rodriguez': (385, 335, 240),
         'bahoruco': (390, 345, 240),
-        'independencia': (365, 630, 240)}
+        'independencia': (365, 630, 240),
+        'pedernales': (400, 370, 240)}
 for k, (x, y, s) in CARA.items():
     im = Image.open(os.path.join(A, f'guardian_{k}_original.jpg')).convert('RGB')
     im.crop((x - s // 2, y - s // 2, x + s // 2, y + s // 2)).resize((256, 256), Image.LANCZOS).save(os.path.join(D, f'guardian_{k}_cara.webp'), quality=88)

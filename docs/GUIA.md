@@ -640,6 +640,10 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - Imagen del dueño instalada: `img/guardian_independencia.webp` y la carita `_cara.webp` (centro 365, 630, 240), con el original en `herramientas/guardian/`. Ya hay 30 Guardianes.
 - Faltan Pedernales y Elías Piña.
 
+### v255 — 15 dic 2026: Guardián de Pedernales
+- Imagen del dueño instalada: `img/guardian_pedernales.webp` y la carita `_cara.webp` (centro 400, 370, 240), con el original en `herramientas/guardian/`. Ya hay 31 Guardianes.
+- Falta Elías Piña.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
