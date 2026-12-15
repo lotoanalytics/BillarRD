@@ -588,6 +588,7 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - **Fondo del Distrito Nacional (14 dic 2026, v241).** Salón moderno con ventanales al Malecón al atardecer → `img/guardian_distrito_nacional_fondo.webp`. Ojo: el Obelisco quedó en el centro y en la partida lo tapa la mesa; se le sugirió al dueño pedirlo otra vez con el Obelisco a un lado. Fondos hechos: Santiago, Santo Domingo y Distrito Nacional. CACHE `billar-rd-v241`.
 - **Distrito Nacional, segunda versión del fondo (14 dic 2026, v242).** El dueño lo pidió otra vez con el Obelisco a un lado: ahora se ve a la izquierda junto a la mesa y hay más ventanal con el atardecer. Archivo nuevo `img/guardian_distrito_nacional_fondo_v2.webp` (nombre nuevo porque la imagen cambió). CACHE `billar-rd-v242`.
 - **Fondo de La Altagracia (14 dic 2026, v243).** Billar de playa con techo de cana, cuadro de la Basílica de Higüey a la izquierda y la playa con cocoteros a la derecha → `img/guardian_la_altagracia_fondo.webp`. Fondos hechos: Santiago, Santo Domingo, Distrito Nacional y La Altagracia. CACHE `billar-rd-v243`.
+- **Fondo de La Vega (14 dic 2026, v244).** Caretas del Diablo Cojuelo y tacos a la izquierda; balcón con la Catedral de La Vega y las montañas a la derecha → `img/guardian_la_vega_fondo.webp`. Fondos hechos: Santiago, Santo Domingo, Distrito Nacional, La Altagracia y La Vega. CACHE `billar-rd-v244`.
 
 ## 9. Pendiente
 
