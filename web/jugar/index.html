@@ -4111,7 +4111,7 @@ const PANELS={
     <h4>Faltas</h4><p>Es falta meter la blanca, no tocar ninguna bola o tocar primero una bola que no es tuya. El otro jugador recibe bola en mano: pone la blanca donde quiera.</p>
     <h4>La bola 8</h4><p>La 8 solo se mete en una de las 4 esquinas. Cuando cae tu última bola, si cayó en una esquina, esa tronera se queda encendida en verde (la del rival, en rojo): ahí tienes que meter la 8. Si cayó en una tronera del medio (o en la que ya es del otro), el otro jugador te escoge la esquina: toca una de las que brillan. Tú haces lo mismo con él. Pierdes si la metes en otra tronera, si haces falta al meterla, o si la metes antes de tiempo.</p>
     <h4>Controles</h4><p>Toca o arrastra en la mesa para apuntar. La rueda de la derecha afina la puntería. Jala la barra de la izquierda y suelta para tirar. El círculo de efecto escoge dónde le pega el taco a la blanca: arriba para seguir, abajo para que se devuelva, a los lados para que gire.</p>
-    <h4>Torneo de Clanes</h4><p>El líder o un administrador inscribe el clan en Clanes › Torneo. Cada lunes a las 12:00 p. m. el juego escoge hasta 32 clanes y hay una ronda cada noche a las 8:00 p. m. Juegan tantos jugadores como tenga el clan más pequeño, cada uno contra uno del otro clan, a 2 de 3 partidas. Dale a «¡Estoy listo!» a tiempo o pierdes el duelo. Pasa el clan que gane más duelos, hasta que quede un campeón.</p>
+    <h4>Torneo de Clanes</h4><p>El líder o un administrador inscribe el clan en Clanes › Torneo (mínimo 15 miembros). Cada lunes a las 12:00 p. m. el juego arma grupos de hasta 32 clanes y hay una ronda cada noche a las 8:00 p. m. Juegan tantos jugadores como tenga el clan más pequeño, el mejor contra el mejor, a 2 de 3 partidas. Dale a «¡Estoy listo!» a tiempo o pierdes el duelo. Pasa el clan que gane más duelos, hasta que quede un campeón.</p>
     <h4>Mapa de Reyes</h4><p>Se abre en el nivel 20. Juegas 10 partidas de clasificación y el juego te pone en Bronce, Plata, Oro, Platino o Diamante. Cada liga tiene de una a tres estrellas: al llegar a 100 puntos juegas una serie de 3 y, si ganas 2, subes.</p><p>En Diamante ★★★ con 100 puntos se abre «Retar al Guardián» de tu provincia (puedes seguir buscando partida: ganas y pierdes puntos, y si bajas de 100 se cierra). Contra el Guardián, si pierdes no pierdes puntos y lo puedes retar las veces que quieras. Si le ganas una partida tomas la próxima corona libre (las 32 coronas son de todo el país y van por puntos: el que más tiene es el #1). Si las 32 ya tienen Rey, quedas de Retador hasta que pases en puntos al Rey XXXII; ese Rey baja a Retador. Reyes y Retadores juegan contra Reyes, Retadores y Diamante ★★★: +10 si ganan y −15 si pierden.</p>`],
   ajustes:['Ajustes',()=>`<div class="qrow"><div><b>Calidad y fluidez</b><small>${CAL.modo==='auto'?'Ahora: '+(CAL.flojo?'Liviana (tu celular va mejor así)':'Alta'):CAL.modo==='liviana'?'Misma calidad, sin efectos que se mueven':'Se ve mejor; pide más al celular'}</small></div><span class="qseg">${[['auto','Automática'],['alta','Alta'],['liviana','Liviana']].map(([k,n])=>`<button data-cal="${k}" class="${CAL.modo===k?'on':''}">${n}</button>`).join('')}</span></div>
     <div class="trow">Sonido<button class="tg ${OPT.sonido?'on':''}" data-o="sonido" aria-label="Sonido"></button></div>
@@ -4479,14 +4479,14 @@ function torneoHTML(d){
   const t=d.torneo,ahora=torAhora();let h='<div class="tor">';
   // cabecera
   let est;
-  if(t&&t.estado==='jugando'){const c0=t.cuadro[t.ronda-1]&&t.cuadro[t.ronda-1][0];est=`<h3>${torRonda(t.tam,t.ronda)}${t.prueba?' · de prueba':''}</h3><p>${c0?(c0.hora>ahora?'Empieza '+torHora(c0.hora,true):'Jugándose ahora · empezó '+torHora(c0.hora)):''}</p>`}
+  if(t&&t.estado==='jugando'){const c0=t.cuadro[t.ronda-1]&&t.cuadro[t.ronda-1][0];est=`<h3>${torRonda(t.tam,t.ronda)}${d.grupos>1?' · Grupo '+t.grupo+' de '+d.grupos:''}${t.prueba?' · de prueba':''}</h3><p>${c0?(c0.hora>ahora?'Empieza '+torHora(c0.hora,true):'Jugándose ahora · empezó '+torHora(c0.hora)):''}</p>`}
   else if(t&&t.estado==='terminado'&&t.campeon)est=`<h3>🏆 Campeón: ${esc(t.campeon.n)}</h3><p>El próximo sorteo es el ${torHora(d.proximoSorteo,true)}.</p>`;
   else est=`<h3>Inscripción abierta</h3><p>El sorteo es el ${torHora(d.proximoSorteo,true)}. Hay ${d.inscritos} ${d.inscritos===1?'clan inscrito':'clanes inscritos'}.</p>`;
   h+=`<div class="torcab"><span class="tork">⚔️ TORNEO DE CLANES</span>${est}</div>`;
   if(t&&t.estado==='terminado'&&t.campeon)h+=`<div class="torcamp">${clanEscHTML(t.campeon)}<div><small>CAMPEÓN DEL TORNEO</small><b>${esc(t.campeon.n)}</b><span>${esc(t.campeon.prov||'')}</span></div></div>`;
   // mi clan
   if(!d.miClan)h+='<div class="torbox"><p>Para jugar el torneo tienes que estar en un clan. Búscalo en «Buscar clanes» o crea el tuyo.</p></div>';
-  else{const m=d.miClan;h+=`<div class="torbox"><p>${m.inscrito?'✅ Tu clan está inscrito: entra al sorteo todas las semanas.':'Tu clan todavía no está inscrito en el torneo.'}</p>`+
+  else{const m=d.miClan,min=d.minimo||15,falta=(m.m||0)<min;h+=`<div class="torbox"><p>${m.inscrito?(falta?'⚠️ Tu clan está inscrito, pero para entrar al sorteo necesita mínimo '+min+' miembros. Ahora tiene '+(m.m||0)+'.':'✅ Tu clan está inscrito: entra al sorteo todas las semanas.'):'Tu clan todavía no está inscrito en el torneo. '+(falta?'Necesita mínimo '+min+' miembros para entrar; ahora tiene '+(m.m||0)+'.':'')}</p>`+
     (m.puede?`<button class="${m.inscrito?'torsal':'torent'}" id="torins">${m.inscrito?'Sacar el clan del torneo':'🏆 Entrar al torneo'}</button>`:`<small>${m.inscrito?'':'Solo el líder o un administrador puede inscribir el clan.'}</small>`)+'</div>'}
   // mi duelo
   const md=d.miDuelo;
@@ -4514,8 +4514,8 @@ function torneoHTML(d){
     h+='</div>'}
   if(d.dueno)h+=`<div class="torbox dueno"><small>SOLO TÚ (DUEÑO) VES ESTO</small><p>Torneo de prueba con los clanes inscritos: la primera ronda empieza en 3 minutos y cada ronda siguiente, 5 minutos después de terminar la anterior.</p>
     <div class="torbtns">${t&&t.estado==='jugando'?(t.prueba?'<button id="torparar" class="torsal">Parar el torneo de prueba</button>':'<small>Hay un torneo de verdad jugándose.</small>'):'<button id="torprueba">🧪 Armar torneo de prueba</button>'}</div></div>`;
-  h+=`<details class="torreg"><summary>Cómo funciona</summary><p>El líder o un administrador inscribe el clan. Cada lunes a las 12:00 p. m. el juego escoge hasta 32 clanes (primero uno por provincia) y arma los cruces.</p>
-    <p>Hay una ronda cada noche a las 8:00 p. m. En cada cruce juegan tantos jugadores como tenga el clan más pequeño: los de más nivel de cada clan, el mejor contra el mejor. Cada duelo es a 2 de 3 partidas.</p>
+  h+=`<details class="torreg"><summary>Cómo funciona</summary><p>El líder o un administrador inscribe el clan, que necesita mínimo 15 miembros. Cada lunes a las 12:00 p. m. el juego arma los torneos: grupos de hasta 32 clanes, todos los que hagan falta para que no quede ningún clan fuera, juntando clanes de fuerza parecida.</p>
+    <p>Hay una ronda cada noche a las 8:00 p. m. En cada cruce juegan tantos jugadores como tenga el clan más pequeño. Los jugadores se ordenan por méritos (nivel, rango, efectividad, Élite y corona): el mejor contra el mejor, hasta el último contra el último. Cada duelo es a 2 de 3 partidas.</p>
     <p>Dale a «¡Estoy listo!» (se abre 15 minutos antes). Si a los 10 minutos solo llegó uno, gana el que llegó. Si no llegó ninguno, tienen 3 horas de plazo; si nadie llega, el duelo queda nulo.</p>
     <p>Pasa el clan que ganó más duelos. Si empatan, el que ganó más partidas; si siguen iguales, el de más copas. Así hasta que quede un campeón.</p></details>`;
   return h+'</div>'}
@@ -4530,6 +4530,7 @@ const torVisible=()=>{const L=$('clist');return L&&L.dataset.v==='t'&&!$('menu')
 // avisos del servidor
 function torneoAviso(d){
   if(d.t==='torneo-cambio'){if(torVisible())torneoView();return}
+  if(d.t==='torneo-aviso'){toast(d.msg);if(torVisible())torneoView();return}
   if(d.t==='torneo-abre'){torPopup();if(torVisible())torneoView();return}
   if(d.t==='torneo-listo-ok'){sUI('usar');toast('✅ ¡Listo! Cuando tu rival también esté, empieza la partida.');$('ptorn').hidden=true;if(torVisible())torneoView();return}
   if(d.t==='torneo-listo-no'){toast(d.motivo||'Ahora no tienes duelo');if(torVisible())torneoView();return}

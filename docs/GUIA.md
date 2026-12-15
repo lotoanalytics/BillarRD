@@ -679,6 +679,13 @@ Idea y reglas del dueño (respondió las dudas: el «2 de 3» es por jugador, el
   - En «Cómo se juega» hay un párrafo nuevo del Torneo de Clanes.
 - **Falta pasarlo al servidor** (anotado en 9.0). Hasta entonces la pestaña dice que no se pudo cargar el torneo.
 
+### v260 — 15 dic 2026 (tarde): torneo con mínimo de 15 miembros, grupos de 32 y jugadores por méritos
+Reglas nuevas del dueño:
+- **Mínimo 15 miembros** (`MIN_MIEMBROS`). Si el clan tiene menos, al darle a «Entrar al torneo» se le avisa: «Tu clan necesita mínimo 15 miembros… Ahora tiene X». Si se inscribió y el día del sorteo tiene menos, se queda fuera esa semana y a todo el clan le llega el aviso (`torneo-aviso`). En la pestaña se ve cuántos tiene. El dueño puede inscribir su clan sin el mínimo, para probar, y el torneo de prueba no pide mínimo.
+- **Grupos de 32:** con más de 32 clanes se arman varios torneos a la vez, todos los que hagan falta para que no quede ningún clan fuera. Los clanes se ordenan por copas y se reparten parejo (73 clanes = 3 grupos de 24, 25 y 24), así cada grupo junta clanes de fuerza parecida. Dentro del grupo, si se puede, dos clanes de la misma provincia no se tocan en la primera ronda. Cada uno ve el grupo de su clan («Grupo 1 de 3»). Tabla `torneos`: columna `grupo`, única con `semana`.
+- **Jugadores por méritos** (`meritos()`): nivel + rango del Mapa de Reyes (Bronce★ = 1 … Diamante★★★ = 15, Rey 20 o más) × 10 + efectividad × 100 (con menos de 10 partidas cuenta menos) + 50 si es Élite + 100 si tiene corona. El mejor de un clan contra el mejor del otro, hasta el último contra el último.
+- Probado en la computadora: el clan de 1 miembro no pudo entrar (mensaje), el de 17 sí; 73 clanes inscritos se dividieron en 3 grupos de cuadro de 32 con los que pasan directo.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -691,7 +698,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
-- **v259 (15 dic 2026): Torneo de Clanes** (archivo nuevo `servidor/torneo.js` y tablas nuevas que se crean solas). `git pull` y `docker compose up -d --build servidor`. Al reiniciar se cortan las partidas en línea que haya en ese momento.
+- **v259 y v260 (15 dic 2026): Torneo de Clanes** (archivo nuevo `servidor/torneo.js` y tablas nuevas que se crean solas; v260: mínimo 15 miembros, grupos de 32 y jugadores por méritos). `git pull` y `docker compose up -d --build servidor`. Al reiniciar se cortan las partidas en línea que haya en ese momento.
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.
