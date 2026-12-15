@@ -1,5 +1,7 @@
 # Fondos de los establecimientos de los Guardianes
 
+Ya están los 32 Guardianes en el juego: todos los fondos de abajo se pueden hacer.
+
 El fondo sale detrás de la mesa Clásica **solo cuando juegas contra ese Guardián**. Santiago ya está hecho.
 
 ## Cómo usarlo
@@ -130,12 +132,6 @@ Usa esta imagen como referencia (el Guardián de Independencia, ya está en el j
 
 Usa esta imagen como referencia (el Guardián de Pedernales, ya está en el juego desde el 15 dic 2026). Haz el MISMO billar, con el mismo estilo de dibujo, colores y luz: el billar de playa con vista a Bahía de las Águilas (arena blanca, mar turquesa y acantilados), iguanas y cactus. Pero SIN el hombre y SIN la mesa de billar: el salón vacío. Formato HORIZONTAL 16:9 (más ancho que alto), vista de frente a la altura de los ojos, como si estuvieras parado en el salón. Deja el centro y la parte de abajo despejados (sin muebles en el medio), porque ahí va la mesa del juego. Lo bonito (la bahía, los acantilados y las iguanas) que quede arriba y a los lados. Cero logos y cero letreros de marcas.
 
----
-
-## Este 1 primero necesita su Guardián
-
-OJO: el texto de abajo es para el **fondo** (paso 2), por eso dice «sin el hombre y sin la mesa». Primero se hace el **Guardián** (con el hombre y la mesa) usando su texto de la lista de guardianes. Cuando el Guardián ya esté en el juego, a la otra IA se le manda la imagen del Guardián junto con este texto, igual que los demás.
-
 ## 31. Elías Piña
 
-Usa esta imagen como referencia. Haz el MISMO billar, con el mismo estilo de dibujo, colores y luz: el billar de montaña con la vieja iglesia colonial de Bánica por la ventana, el río Artibonito y las lomas verdes de la Cordillera Central. Pero SIN el hombre y SIN la mesa de billar: el salón vacío. Formato HORIZONTAL 16:9 (más ancho que alto), vista de frente a la altura de los ojos, como si estuvieras parado en el salón. Deja el centro y la parte de abajo despejados (sin muebles en el medio), porque ahí va la mesa del juego. Lo bonito (la ventana con la iglesia, el río y las lomas) que quede arriba y a los lados. Cero logos y cero letreros de marcas.
+Usa esta imagen como referencia (el Guardián de Elías Piña, ya está en el juego desde el 15 dic 2026). Haz el MISMO billar, con el mismo estilo de dibujo, colores y luz: el billar de montaña con la vieja iglesia colonial de Bánica por la ventana, el río Artibonito y las lomas verdes de la Cordillera Central. Pero SIN el hombre y SIN la mesa de billar: el salón vacío. Formato HORIZONTAL 16:9 (más ancho que alto), vista de frente a la altura de los ojos, como si estuvieras parado en el salón. Deja el centro y la parte de abajo despejados (sin muebles en el medio), porque ahí va la mesa del juego. Lo bonito (la ventana con la iglesia, el río y las lomas) que quede arriba y a los lados. Cero logos y cero letreros de marcas.
