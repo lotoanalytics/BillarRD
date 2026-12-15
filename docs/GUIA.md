@@ -600,6 +600,14 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - Al dueño no le gustó cómo se veía. Se quitó completa (cámara, patas y sombra del piso); el botón vuelve a ser solo **3D / Arriba**, igual que antes de la v245.
 - La idea quedó guardada en 9.00 para mejorarla en el futuro.
 
+### v247 — 14 dic 2026 (noche): en línea ya no se pierde la partida por un corte corto de conexión
+- **Problema que reportó el dueño:** jugando en línea con otro celular, de repente salía «Ganó Yeuris» y la partida se acababa sin que nadie hubiera ganado jugando.
+- **Causa:** el servidor daba la partida por ganada al otro en cuanto se cortaba la conexión, aunque fuera 1 o 2 segundos (señal floja del wifi o de los datos, bajar la cortina de notificaciones, salir un momento de la app). El celular se reconectaba solo y el servidor cerraba la partida. Además, si un celular no contestaba un solo «ping» (cada 10 s), se cortaba. Había también un error: al volver a conectarse, el servidor buscaba al jugador con el número como texto y nunca lo encontraba.
+- **Arreglo (servidor, `servidor/index.js`):** si a alguien se le cae la conexión, tiene **45 segundos para volver** (`GRACIA`). Al rival le sale «A X se le cortó la conexión. Esperándolo hasta 45 s…». Si vuelve, la partida sigue («X volvió. Sigue la partida.»); si no, gana el que se quedó, como antes. Una conexión se da por muerta solo si no contesta **dos** pings seguidos (20 s). Se arregló la búsqueda del jugador al reconectarse (`Number(j.id)`).
+- **Arreglo (juego):** al reconectarse a la mitad, el celular pide volver a la misma partida (`volver`). Al volver, el que se quedó pone los dos celulares iguales: manda cómo está la mesa o, si estaba esperando el resultado del tiro del otro, se lo pide (`pideEstado`). Si el servidor no contesta en 5 s (servidor viejo), se termina como antes.
+- Probado con dos jugadores de prueba: corte de 5 s y vuelve (sigue), reconexión sin que el servidor viera el corte (sigue), corte sin volver (gana el otro a los 45 s), vuelve tarde (se le dice que la partida terminó).
+- **Falta pasarlo al servidor** (anotado en 9.0). Mientras tanto, el juego nuevo funciona igual que antes con el servidor viejo.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -612,6 +620,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v247 (14 dic 2026, noche): 45 s para volver a la partida en línea si se corta la conexión.** `git pull` y `docker compose up -d --build servidor` (la base de datos sigue encendida). OJO: al reiniciar el servidor se cortan las partidas en línea que haya en ese momento; hacerlo cuando nadie esté jugando.
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.

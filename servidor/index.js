@@ -780,6 +780,25 @@ function seFue(ws, motivo) {
   avisar(otro, { t: 'abandono', motivo: motivo || 'salio' });   // 14 dic 2026: el otro sabe si el rival se fue o se le cayó la conexión
   cerrarPartida(pid, otro);
 }
+// 14 dic 2026: si a alguien se le cae la conexión a la mitad, NO pierde enseguida: tiene GRACIA para volver.
+// Antes cualquier corte de 1 o 2 segundos (señal floja, salir un momento de la app) daba la partida por ganada al otro.
+const GRACIA = 45000;
+function seCorto(id, pid) {
+  const p = PARTIDAS.get(pid); if (!p) return;
+  const otro = p.j.find(x => x !== id);
+  if (p.res[id] !== undefined || p.res[otro] !== undefined) {   // ya habían terminado: se cierra como antes
+    if (p.res[id] !== undefined) return;
+    return cerrarPartida(pid, p.res[otro] ? otro : id);
+  }
+  p.fuera = p.fuera || {}; clearTimeout(p.fuera[id]);
+  avisar(otro, { t: 'rival-cortado', seg: GRACIA / 1000 });
+  p.fuera[id] = setTimeout(() => {
+    if (PARTIDAS.get(pid) !== p) return;
+    delete p.fuera[id];
+    avisar(otro, { t: 'abandono', motivo: 'conexion' });
+    cerrarPartida(pid, otro);
+  }, GRACIA);
+}
 const TURNO_MESA = new Map();   // pareja de jugadores → cuántas partidas han jugado (para turnar la mesa)
 function nuevaPartida(a, b, extra) {   // a rompe
   const pid = ++numPartida, semilla = crypto.randomInt(1, 2 ** 31);
@@ -805,12 +824,13 @@ wss.on('connection', ws => {
       if (d.t === 'auth') {
         const j = await quienEs({ headers: { authorization: 'Bearer ' + (d.pase || '') } });
         if (!j) return ws.send(JSON.stringify({ t: 'auth-mal' }));
-        const viejo = SOCK.get(j.id);
+        const viejo = SOCK.get(Number(j.id));   // 14 dic 2026: con Number (la base devuelve el número como texto y antes nunca lo encontraba)
         if (viejo && viejo !== ws) {
           // 14 dic 2026: si volvió a conectarse a la mitad de una partida (se le cayó la señal), la partida vieja se cierra y al otro se le avisa.
           // Antes se borraba sin avisar y el otro se quedaba trancado esperando su turno.
-          if (viejo.partida) seFue(viejo, 'conexion');
-          const c = COLA.get(j.id); if (c && c.ws === viejo) COLA.delete(j.id);
+          // Desde la tarde: no se cierra; tiene GRACIA para pedir volver a la partida (mensaje 'volver').
+          if (viejo.partida) { const pid = viejo.partida; viejo.partida = null; seCorto(Number(j.id), pid); }
+          const c = COLA.get(Number(j.id)); if (c && c.ws === viejo) COLA.delete(Number(j.id));
           viejo.jug = null; viejo.close();
         }
         ws.jug = { id: Number(j.id), nombre: j.nombre, foto: j.foto, codigo: j.codigo };
@@ -880,15 +900,24 @@ wss.on('connection', ws => {
         return;
       }
       if (d.t === 'salir') return seFue(ws);  // se fue a la mitad
+      if (d.t === 'volver') {   // 14 dic 2026: se le cayó la conexión y volvió a tiempo: sigue en la misma partida
+        const pid = Number(d.partida), p = PARTIDAS.get(pid);
+        if (!p || !p.j.includes(yo) || ws.partida || p.res[yo] !== undefined) return ws.send(JSON.stringify({ t: 'sin-partida' }));
+        if (p.fuera) { clearTimeout(p.fuera[yo]); delete p.fuera[yo]; }
+        ws.partida = pid;
+        ws.send(JSON.stringify({ t: 'volviste' }));
+        return avisar(p.j.find(x => x !== yo), { t: 'rival-volvio' });
+      }
     } catch (e) { console.error('ws', e); }
   });
   ws.on('close', () => {
-    if (ws.jug) { if (ws.partida) seFue(ws, 'conexion'); const c = COLA.get(ws.jug.id); if (c && c.ws === ws) COLA.delete(ws.jug.id); if (SOCK.get(ws.jug.id) === ws) SOCK.delete(ws.jug.id); }
+    if (ws.jug) { if (ws.partida) { const pid = ws.partida; ws.partida = null; seCorto(ws.jug.id, pid); } const c = COLA.get(ws.jug.id); if (c && c.ws === ws) COLA.delete(ws.jug.id); if (SOCK.get(ws.jug.id) === ws) SOCK.delete(ws.jug.id); }
   });
   ws.send(JSON.stringify({ t: 'hola', conectados: wss.clients.size }));
 });
 setInterval(() => {   // cada 10 s se sacan las conexiones muertas (celular sin señal, app cerrada). 14 dic 2026: antes 30 s; así el rival se entera en 20 s como mucho
-  for (const ws of wss.clients) { if (!ws.vivo) { ws.terminate(); continue; } ws.vivo = false; ws.ping(); }
+  // 14 dic 2026 (noche): se corta solo si no contesta dos veces seguidas (20 s), no a la primera
+  for (const ws of wss.clients) { if (!ws.vivo) { ws.faltas = (ws.faltas || 0) + 1; if (ws.faltas >= 2) { ws.terminate(); continue; } } else ws.faltas = 0; ws.vivo = false; ws.ping(); }
 }, 10000);
 setInterval(() => {   // los retos que nadie contestó en 30 s se vencen
   const ahora = Date.now();

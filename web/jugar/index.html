@@ -4935,11 +4935,20 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   const p=d=>mandar({t:'p',d});
   function conectar(){if(!CUENTA.pase||ws)return;try{ws=new WebSocket(SERVIDOR.replace(/^http/,'ws')+'/ws')}catch(_){ws=null;return}
     ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}recibir(d)};
-    ws.onclose=()=>{ws=null;vivo=false;if(G.online&&G.state!=='over')G.online.cortado=Date.now();setTimeout(conectar,espera);espera=Math.min(espera*2,20000)};
+    ws.onclose=()=>{ws=null;vivo=false;const enJuego=G.online&&!G.online.terminada&&G.state!=='over';
+      if(enJuego){G.online.cortado=G.online.cortado||Date.now();setMsg('Se cortó tu conexión. Reconectando…')}
+      setTimeout(conectar,enJuego?Math.min(espera,2000):espera);espera=Math.min(espera*2,enJuego?3000:20000)};   // 14 dic 2026: en partida se reintenta rápido
     ws.onerror=()=>{}}
   function recibir(d){
     if(d.t==='hola')return mandar({t:'auth',pase:CUENTA.pase});
-    if(d.t==='auth-ok'){vivo=true;espera=1000;if(G.online&&G.online.cortado&&!G.online.terminada){G.online.recibido=true;over(1,'Se cortó tu conexión y la partida se terminó.')}return}
+    if(d.t==='auth-ok'){vivo=true;espera=1000;const O=G.online;
+      // 14 dic 2026: si se cortó a la mitad, se pide volver a la misma partida (el servidor la guarda 45 s). Si el servidor no contesta, se termina como antes.
+      if(O&&O.cortado&&!O.terminada){mandar({t:'volver',partida:O.partida});clearTimeout(O.tmVolver);
+        O.tmVolver=setTimeout(()=>{if(G.online===O&&O.cortado&&!O.terminada){O.recibido=true;over(1,'Se cortó tu conexión y la partida se terminó.')}},5000)}return}
+    if(d.t==='volviste'){const O=G.online;if(O){clearTimeout(O.tmVolver);O.cortado=null;setMsg('Volviste a la partida.')}return}
+    if(d.t==='sin-partida'){const O=G.online;if(O&&!O.terminada){clearTimeout(O.tmVolver);O.recibido=true;over(1,'Se cortó tu conexión por mucho rato y la partida se terminó.')}return}
+    if(d.t==='rival-cortado'){if(G.online&&!G.online.terminada)setMsg('A '+G.online.rival.nombre+' se le cortó la conexión. Esperándolo hasta '+(d.seg||45)+' s…');return}
+    if(d.t==='rival-volvio'){if(G.online&&!G.online.terminada){setMsg(G.online.rival.nombre+' volvió. Sigue la partida.');resincronizar(0)}return}
     if(d.t==='auth-mal')return;
     if(d.t==='amigo-nuevo'){toast('👥 '+d.de.nombre+' te agregó de amigo');refrescarAmigos();amigosHome();return}
     if(d.t==='reto')return retoRecibido(d);
@@ -5014,8 +5023,14 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
       if(!O.miMesa&&THEMES[mk]&&mk!==0&&mk!==15&&mk!==38&&tableTheme!==mk){tableTheme=mk;needImgs(mk);buildTable()}return}
     if(d.k==='mira'){if(G.state!=='rival')return;if(!O.veo||!G.miraMeta){G.aim=d.a;if(G.ballInHand){cue.x=cue.px=d.cx;cue.y=cue.py=d.cy}G.aiPower=(d.j||0)*100}G.miraMeta={a:d.a,cx:d.cx,cy:d.cy,j:d.j||0,mv:d.mv?1:0};O.veo=true;return}
     if(d.k==='tiro'){O.veo=false;G.miraMeta=null;cue.x=cue.px=d.cx;cue.y=cue.py=d.cy;cue.in=false;O.spin={x:d.sx,y:d.sy};G.aim=d.a;G.turn=1;shoot(d.a,d.p);return}
+    if(d.k==='pideEstado'){if(G.state!=='moving')estado(null);return}
     if(d.k==='boca'){const pp=d.p===0?0:1,i=+d.i;if(!ESQUINAS.includes(i))return;if(G.state==='moving'||O.pend){(O.bocas=O.bocas||[]).push([pp,i]);return}ponerBoca(pp,i);if(G.state==='boca'&&G.boca&&G.boca.espera){const f=G.boca.fin;setTimeout(()=>{if(G.state==='boca')f()},400)}return}
     if(d.k==='estado'){if(G.state==='moving'){O.pend=d;clearTimeout(O.tmPend);O.tmPend=setTimeout(()=>{if(O.pend===d&&G.state==='moving'){G.state='espera';aplicar(d)}},6000);return}aplicar(d)}}
+  // 14 dic 2026: cuando el rival vuelve después de un corte, se ponen los dos celulares iguales.
+  // El que se quedó manda cómo está la mesa; si estaba esperando el resultado del tiro del otro, se lo pide.
+  function resincronizar(n){const O=G.online;if(!O||O.terminada||n>15)return;
+    if(G.state==='moving'||G.state==='boca'){setTimeout(()=>resincronizar(n+1),800);return}
+    if(G.state==='espera')p({k:'pideEstado'});else if(G.state==='aim'||G.state==='rival')estado(null)}
   function finTiroRival(){G.state='espera';const d=G.online.pend;if(d)aplicar(d)}
   function aplicar(d){const O=G.online;O.pend=null;clearTimeout(O.tmPend);
     for(const[n,x,y,i,pi,ps]of d.b){const b=balls.find(q=>q.n===n);if(!b)continue;b.x=b.px=x;b.y=b.py=y;b.vx=b.vy=b.wx=b.wy=b.wz=0;
