@@ -1621,7 +1621,8 @@ if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3)CAL.flo
 const liviano=()=>CAL.modo==='liviana'||(CAL.modo==='auto'&&CAL.flojo);
 function calAplicar(){document.body.classList.toggle('liviano',liviano());try{resize()}catch(_){}}
 /* ---------- motor 3D (tarjeta gráfica) ---------- */
-let view3d=true,camFrozen=false;
+let view3d=true,camFrozen=false,vistaSala=false;   // 14 dic 2026: vistaSala = vista «Sala» (de pie al lado de la mesa)
+const PISO=-360;   // el piso del salón (las patas llegan hasta aquí)
 const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
 if(!gl){setMsg('Tu celular no pudo abrir el 3D.');throw new Error('sin webgl')}
 try{const di=gl.getExtension('WEBGL_debug_renderer_info'),gp=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)):'';   // gráficos flojos conocidos (como el del Helio A22)
@@ -1868,7 +1869,8 @@ function drawNitido(s,k){if(!NITIDEZ.on)return false;k=k||1;let P;try{P=progNit(
   gl.uniform2f(P.u.uPx,1.25/TX,1.25/TY);gl.uniform4f(P.u.uK,W,H,M,CB);gl.uniform4f(P.u.uF,NITIDEZ.afilar*k,1+(NITIDEZ.contraste-1)*k,1+(NITIDEZ.color-1)*k,k<1?0:NITIDEZ.canto);
   gl.bindBuffer(gl.ARRAY_BUFFER,s.b);setAttr();gl.drawArrays(gl.TRIANGLES,0,s.n);return true}
 function sombraMesa(){if(!SOMBRA)SOMBRA=texFrom(cvs(256,256,(c)=>{c.filter='blur(22px)';c.fillStyle='rgba(0,0,0,.85)';c.beginPath();c.roundRect?c.roundRect(48,48,160,160,26):c.rect(48,48,160,160);c.fill()}),false);
-  const q=[],E=M+70,h=-57;addQuad(q,[...wp(-E,-E,h),0,0],[...wp(W+E,-E,h),1,0],[...wp(W+E,H+E,h),1,1],[...wp(-E,H+E,h),0,1]);staticItem(q,[1,1,1,.9],SOMBRA,0)}
+  const q=[],E=M+70,h=-57;addQuad(q,[...wp(-E,-E,h),0,0],[...wp(W+E,-E,h),1,0],[...wp(W+E,H+E,h),1,1],[...wp(-E,H+E,h),0,1]);staticItem(q,[1,1,1,.9],SOMBRA,0);
+  const q2=[],E2=M+150,h2=PISO+1;addQuad(q2,[...wp(-E2,-E2,h2),0,0],[...wp(W+E2,-E2,h2),1,0],[...wp(W+E2,H+E2,h2),1,1],[...wp(-E2,H+E2,h2),0,1]);staticItem(q2,[1,1,1,.75],SOMBRA,0)}   // y la sombra en el piso, debajo de las patas
 // el paño con galaxias que se mueven: se dibuja con PGAL en vez del normal
 function drawGalaxia(s,now){const G5=GALAXIAS[tableTheme];let P;try{P=progGal()}catch(e){GALAXIAS[tableTheme]=null;return false}
   if(!G5)return false;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uM,false,C.mvp);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.uniform1i(P.u.uS,0);
@@ -1916,6 +1918,10 @@ function buildTable(){needImgs(tableTheme);
   const skirt=(o,h0,h1,k)=>{const a=[],b=[],q=(L,x0,y0,x1,y1)=>addQuad(L,[...wp(x0,y0,h0),0,0],[...wp(x1,y1,h0),0,0],[...wp(x1,y1,h1),0,0],[...wp(x0,y0,h1),0,0]);
     q(a,-M+8,H+M+o,W+M-8,H+M+o);q(a,-M+8,-M-o,W+M-8,-M-o);q(b,-M-o,-M+8,-M-o,H+M-8);q(b,W+M+o,-M+8,W+M+o,H+M-8);return[a,b]};
   const[s0,s1]=skirt(0,RT,BOT);staticItem(s0,hexC(T.sk0),null,0);staticItem(s1,hexC(T.sk1),null,0);
+  // 14 dic 2026 (vista «Sala»): cuatro patas hasta el piso (PISO), para que la mesa se vea como un mueble parado en el salón.
+  {const L=38,pa=[],pb=[],cara=(Lq,x0,y0,x1,y1)=>addQuad(Lq,[...wp(x0,y0,BOT),0,0],[...wp(x1,y1,BOT),0,0],[...wp(x1,y1,PISO),0,0],[...wp(x0,y0,PISO),0,0]);
+    for(const[x,y]of[[-M+14,-M+14],[W+M-14-L,-M+14],[-M+14,H+M-14-L],[W+M-14-L,H+M-14-L]]){cara(pa,x,y+L,x+L,y+L);cara(pa,x,y,x+L,y);cara(pb,x,y,x,y+L);cara(pb,x+L,y,x+L,y+L)}
+    staticItem(pa,hexC(T.sk0),null,0);staticItem(pb,hexC(T.sk1),null,0)}
   if(tableTheme===2){const[g0,g1]=skirt(.4,RT,RT-5);staticItem(g0.concat(g1),hexC('#f3d27a'),null,0);
     const[c0,c1]=skirt(.4,-44,-47);staticItem(c0.concat(c1),hexC('#c9a24a'),null,0)}
   if(tableTheme===19){const[g0,g1]=skirt(.4,RT,RT-5);staticItem(g0.concat(g1),hexC('#e8eef8'),null,0);
@@ -2013,7 +2019,11 @@ function camTarget(){
   if(!view3d){const fov=3,t=Math.tan(fov*Math.PI/360),hx=(land?H:W)/2+M,hy=(land?W:H)/2+M;
     return{eye:[0,Math.max(hy/t,hx/(t*aspect))*1.03+25,0],at:[0,0,0],up:land?[-1,0,0]:[0,0,-1],fov}}
   if(G.state==='moving'||G.state==='over'||cue.in){const f=clamp(.62/aspect,.75,1.5),s=sa>=0?-1:1;
+    if(vistaSala)return{eye:[0,900*f,s*1050*f],at:[0,-60,-s*20],up:[0,1,0],fov:land?40:48};
     return{eye:[0,860*f,s*600*f],at:[0,0,-s*40],up:[0,1,0],fov:land?42:50}}
+  // vista «Sala»: como una persona de pie detrás de la blanca (más alta y más atrás): se ve la mesa entera con sus patas
+  if(vistaSala){const c=wp(cue.x,cue.y,0),back=land?900:960,ht=land?470:500,ah=land?220:200;
+    return{eye:[c[0]-ca*back,ht,c[2]-sa*back],at:[c[0]+ca*ah,-90,c[2]+sa*ah],up:[0,1,0],fov:land?40:48}}
   const c=wp(cue.x,cue.y,0),back=land?300:340,ht=land?150:185,ah=land?240:220;
   return{eye:[c[0]-ca*back,ht,c[2]-sa*back],at:[c[0]+ca*ah,0,c[2]+sa*ah],up:[0,1,0],fov:land?44:54}
 }
@@ -3396,7 +3406,8 @@ wh.addEventListener('pointerdown',e=>{audio();if(!(G.state==='aim'&&G.turn===0))
 wh.addEventListener('pointermove',e=>{if(!wd)return;const dy=e.clientY-wd.y;wd.y=e.clientY;G.aim+=dy*.0012;wpos+=dy;wh.style.backgroundPosition='0 '+wpos+'px'});
 const wu=()=>{wd=null};wh.addEventListener('pointerup',wu);wh.addEventListener('pointercancel',wu);
 
-$('view').addEventListener('click',()=>{view3d=!view3d;$('view').textContent='Vista: '+(view3d?'3D':'Arriba');hud()});
+$('view').addEventListener('click',()=>{if(view3d&&!vistaSala)vistaSala=true;else if(vistaSala){vistaSala=false;view3d=false}else view3d=true;   // 3D → Sala → Arriba → 3D
+  $('view').textContent='Vista: '+(vistaSala?'Sala':view3d?'3D':'Arriba');hud()});
 window.allowedTacos=()=>{let r=0;try{r=myRank()}catch(_){}const st=[...STORE_T.map(x=>x.t),...TACO_TEMP,...COFRE_COSAS.taco].filter(t=>typeof esMio!=='function'||esMio('taco:'+t));if(esDueno())return [0,...st,2,3,4,5,6];return r>0?[0,...st,tableForRank(r)]:[0,...st]};
 window.allowedThemes=()=>{let r=0;try{r=myRank()}catch(_){}const st=[...STORE.map(x=>x.t),...COFRE_COSAS.mesa].filter(t=>typeof esMio!=='function'||esMio('mesa:'+t));if(esDueno())return [22,...st,2,3,4,5,6];return r>0?[22,...st,tableForRank(r)]:[22,...st]};
 setTimeout(()=>{if(!allowedTacos().includes(tacoSel)){tacoSel=0;try{localStorage.setItem('billar_taco',0)}catch(_){}barCue()}},0);

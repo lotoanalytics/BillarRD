@@ -590,6 +590,12 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - **Fondo de La Altagracia (14 dic 2026, v243).** Billar de playa con techo de cana, cuadro de la Basílica de Higüey a la izquierda y la playa con cocoteros a la derecha → `img/guardian_la_altagracia_fondo.webp`. Fondos hechos: Santiago, Santo Domingo, Distrito Nacional y La Altagracia. CACHE `billar-rd-v243`.
 - **Fondo de La Vega (14 dic 2026, v244).** Caretas del Diablo Cojuelo y tacos a la izquierda; balcón con la Catedral de La Vega y las montañas a la derecha → `img/guardian_la_vega_fondo.webp`. Fondos hechos: Santiago, Santo Domingo, Distrito Nacional, La Altagracia y La Vega. CACHE `billar-rd-v244`.
 
+### v245 — 14 dic 2026: nueva vista «Sala» (mesa vista de pie, con patas)
+- El botón de vista ahora cambia en ciclo: **3D → Sala → Arriba → 3D**. La vista 3D de siempre y la de arriba **no cambiaron**.
+- «Sala»: la cámara está más alta y más atrás (como una persona de pie detrás de la blanca), se ve la mesa entera parada en el piso del salón.
+- La mesa ahora tiene **cuatro patas** que llegan al piso (`PISO=-360`) y una sombra en el piso. En 3D y Arriba casi no se ven, así que no cambia nada ahí.
+- Apuntar funciona igual en las tres vistas. Las bolas se ven más pequeñas en «Sala», por eso es opcional.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
