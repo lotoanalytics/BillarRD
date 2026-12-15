@@ -3944,8 +3944,10 @@ const fmtM=n=>Math.round(n).toLocaleString('es-DO');
 function pagoPartida(gano){return gano?(isGuard()?PAGO_GUARDIAN:(G.liga?PAGO_LIGA[G.liga.lvl]:PAGO_MAQUINA[+$('diff').value])||100):0}
 const BLOQUEOS=true,NIVEL_ONLINE=1,NIVEL_REYES=20;   // 13 dic 2026 (dueño): Buscar partida abierto desde el principio; el Mapa de Reyes en el nivel 20; sin el modo prueba de escoger rango
 if(STATS.xp==null)STATS.xp=(STATS.w||0)*150+(STATS.l||0)*45;
-const xpPara=n=>60+20*(n-1); // XP para pasar del nivel n al n+1
-function nivelDe(xp){let n=1;while(xp>=xpPara(n)){xp-=xpPara(n);n++}return{n,resto:xp,falta:xpPara(n)}}
+// XP para pasar del nivel n al n+1. 15 dic 2026 (regla del dueño): desde el nivel 50 cada nivel pide un poco más
+// (cada nivel sube 35 en vez de 20) y el juego llega hasta el nivel 200 (NIVEL_MAX), donde la barra se queda llena.
+const NIVEL_MAX=200,xpPara=n=>60+20*(n-1)+(n>=50?15*(n-49):0);
+function nivelDe(xp){let n=1;while(n<NIVEL_MAX&&xp>=xpPara(n)){xp-=xpPara(n);n++}if(n>=NIVEL_MAX)return{n:NIVEL_MAX,resto:1,falta:1,max:true};return{n,resto:xp,falta:xpPara(n)}}
 function nivelNec(m){return m==='online'?NIVEL_ONLINE:m==='reyes'?NIVEL_REYES:1}
 function bloqueado(m){return BLOQUEOS&&nivelDe(STATS.xp).n<nivelNec(m)}
 function ganarXP(gano,bolas){if(G.abandono)return{x:0,sube:0};const mult=isGuard()?2:[1,1.5,2][+$('diff').value]||1;
@@ -3960,7 +3962,7 @@ function drawRango(){const I=$('hrimg');if(!I)return;let v;try{v=rangoVis()}catc
 function drawHome(){window.__name=NAME;try{drawRango()}catch(_){}
   $('hname').value=NAME;
 
-  const nv=nivelDe(STATS.xp);$('hlvl').textContent='Nivel '+nv.n;$('hxp').style.width=(nv.resto/nv.falta*100)+'%';$('hxp').parentNode.title=nv.resto+' / '+nv.falta+' XP';$('hw').textContent=STATS.w;$('hcoin').textContent=fmtM(STATS.monedas);
+  const nv=nivelDe(STATS.xp);$('hlvl').textContent='Nivel '+nv.n;$('hxp').style.width=(nv.resto/nv.falta*100)+'%';$('hxp').parentNode.title=nv.max?'Nivel máximo':nv.resto+' / '+nv.falta+' XP';$('hw').textContent=STATS.w;$('hcoin').textContent=fmtM(STATS.monedas);
   hcards.forEach(c=>{const m=c.dataset.m,need=nivelNec(m),lk=c.querySelector('.hlock');c.classList.toggle('lock',bloqueado(m));
     if(lk)lk.textContent=need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
   const r=myRank();$('hking').hidden=!r&&!soyRetador();if(r)$('hking').textContent='Rey '+romano(r)+(r===1?' · Rey de Reyes':'');else if(soyRetador())$('hking').textContent='Retador · '+LIGA.rp+' pts';
@@ -4168,8 +4170,8 @@ function titulos(j){const t=[],nv=nivelDe(j.xp).n;
   // 15 dic 2026 (regla del dueño): medalla por nivel; al subir de rango, la nueva reemplaza a la anterior
   t.push(medallaNivel(nv));
   return t}
-// 1–19 Novato · 20–49 Principiante · 50–99 Experto · 100–149 Veterano · 150 en adelante Leyenda
-const MEDALLAS=[[150,'🌟','Leyenda','md5'],[100,'🎖️','Veterano','md4'],[50,'🥇','Experto','md3'],[20,'🥈','Principiante','md2'],[1,'🥉','Novato','md1']];
+// 1–19 Principiante · 20–49 Novato · 50–99 Experto · 100–149 Veterano · 150 en adelante Leyenda
+const MEDALLAS=[[150,'🌟','Leyenda','md5'],[100,'🎖️','Veterano','md4'],[50,'🥇','Experto','md3'],[20,'🥈','Novato','md2'],[1,'🥉','Principiante','md1']];
 function medallaNivel(nv){const m=MEDALLAS.find(x=>nv>=x[0]);return[m[1],m[2],'med '+m[3]]}
 /* ---------- Clanes ----------
    Grupos de jugadores con nombre y siglas. Sin servidor todavía: los clanes son de PRUEBA

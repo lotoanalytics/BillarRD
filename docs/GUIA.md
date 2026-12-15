@@ -650,10 +650,15 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ### v257 — 15 dic 2026: medallas por nivel en el perfil
 - Regla del dueño: el espacio de títulos del perfil (arriba a la derecha) es para las **medallas**. «Jugador en línea» se quitó.
-- Medalla por nivel (`MEDALLAS`, `medallaNivel`): 1–19 🥉 **Novato** (bronce), 20–49 🥈 **Principiante** (plata), 50–99 🥇 **Experto** (oro), 100–149 🎖️ **Veterano** (azul), 150 en adelante 🌟 **Leyenda** (morado). Al subir de rango, la medalla nueva **reemplaza** a la anterior.
+- Medalla por nivel (`MEDALLAS`, `medallaNivel`) — corregido en v258: 1–19 🥉 **Principiante** (bronce), 20–49 🥈 **Novato** (plata), 50–99 🥇 **Experto** (oro), 100–149 🎖️ **Veterano** (azul), 150 en adelante 🌟 **Leyenda** (morado). Al subir de rango, la medalla nueva **reemplaza** a la anterior.
 - **Élite** (🏅, dorada y con brillo) se añade aparte y se queda para siempre cuando le ganas una vez a un Guardián. Ya existía (`STATS.elite`).
 - Los títulos de la liga (Rey de Reyes, Corona, Rey ★, Retador) siguen igual.
 - Se ve en todos los perfiles (el tuyo, el de amigos, clanes, clasificación y mapa), porque todos usan `titulos()` en `verPerfil`.
+
+### v258 — 15 dic 2026: medallas al derecho, tope de nivel 200 y experiencia más lenta desde el 50
+- Corrección del dueño: va **Principiante primero y después Novato**. Ahora: 1–19 🥉 Principiante, 20–49 🥈 Novato, 50–99 🥇 Experto, 100–149 🎖️ Veterano, 150–200 🌟 Leyenda.
+- **El juego llega hasta el nivel 200** (`NIVEL_MAX`). En el 200 la barra se queda llena y dice «Nivel máximo».
+- **Desde el nivel 50 cada nivel pide un poco más de experiencia**: `xpPara(n)=60+20·(n−1)+15·(n−49)` desde el 50, o sea que cada nivel sube 35 XP en vez de 20. Del 1 al 49 no cambió nada. Ejemplo: pasar del 100 al 101 pide 2805 XP (antes 2040). Para llegar al 200 hacen falta unos 576 mil XP en total (antes 406 mil).
 
 ## 9. Pendiente
 
