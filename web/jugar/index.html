@@ -3213,17 +3213,34 @@ function drawPocketBlink(now){if(G.state==='over')return;const resp=.82+.18*Math
     const[px,py,pr]=PV[idx],col=t===0?[.2,1,.35,resp]:[1,.22,.22,resp];
     for(const[h,rr,w]of[[.7,pr+3,6],[20.6,pr+9,7]]){const o=[];for(let i=0;i<40;i++){const a1=i/40*6.2832,a2=(i+1)/40*6.2832;
       flatLine(o,px+Math.cos(a1)*rr,py+Math.sin(a1)*rr,px+Math.cos(a2)*rr,py+Math.sin(a2)*rr,w,h)}tris(o,col,null)}}}
-function drawGuide(){
-  const a=G.aim,ca=Math.cos(a),sa=Math.sin(a),r=castRay(cue.x,cue.y,a),ex=cue.x+ca*r.t,ey=cue.y+sa*r.t,v=[],v2=[];
-  flatLine(v,cue.x+ca*R,cue.y+sa*R,ex-ca*R,ey-sa*R,1.6,.9);
+// 15 dic 2026 (pedido del dueño): la línea de apuntar más gruesa y con textura: orilla oscura fina, centro claro con brillo
+// y unas flechitas suaves que corren hacia donde va la blanca. La textura es blanca para que tome el color de cada mesa.
+let GUIA_TEX=null,GUIA_FLECHA=null;
+function guiaTexturas(){if(GUIA_TEX)return;
+  GUIA_TEX=texFrom(cvs(64,8,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);
+    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.1,'rgba(0,0,0,.35)');g.addColorStop(.2,'rgba(0,0,0,.6)');
+    g.addColorStop(.3,'rgba(235,235,235,1)');g.addColorStop(.45,'rgba(255,255,255,1)');g.addColorStop(.55,'rgba(255,255,255,1)');g.addColorStop(.7,'rgba(220,220,220,1)');
+    g.addColorStop(.8,'rgba(0,0,0,.6)');g.addColorStop(.9,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}),false);
+  GUIA_FLECHA=texFrom(cvs(64,64,(c,w,h)=>{c.lineCap='round';c.lineJoin='round';
+    c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=13;c.beginPath();c.moveTo(18,12);c.lineTo(44,32);c.lineTo(18,52);c.stroke();
+    c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.moveTo(18,12);c.lineTo(44,32);c.lineTo(18,52);c.stroke()}),false)}
+function lineaTex(out,x1,y1,x2,y2,w,h){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l*w/2,ny=dx/l*w/2;
+  addQuad(out,[...wp(x1+nx,y1+ny,h),0,.5],[...wp(x2+nx,y2+ny,h),0,.5],[...wp(x2-nx,y2-ny,h),1,.5],[...wp(x1-nx,y1-ny,h),1,.5])}
+function drawGuide(){guiaTexturas();
+  const a=G.aim,ca=Math.cos(a),sa=Math.sin(a),r=castRay(cue.x,cue.y,a),ex=cue.x+ca*r.t,ey=cue.y+sa*r.t,v=[],v2=[],fl=[];
+  lineaTex(v,cue.x+ca*R,cue.y+sa*R,ex-ca*R,ey-sa*R,7.5,.9);
+  {const L=r.t-2*R,paso=42,des=(performance.now()/24)%paso;   // flechitas que corren por la línea
+    for(let d=des;d<L-6;d+=paso){const px=cue.x+ca*(R+d),py=cue.y+sa*(R+d),s2=8;
+      fl.push([...wp(px-ca*s2+sa*s2,py-sa*s2-ca*s2,1),0,0],[...wp(px+ca*s2+sa*s2,py+sa*s2-ca*s2,1),1,0],[...wp(px+ca*s2-sa*s2,py+sa*s2+ca*s2,1),1,1],
+              [...wp(px-ca*s2+sa*s2,py-sa*s2-ca*s2,1),0,0],[...wp(px+ca*s2-sa*s2,py+sa*s2+ca*s2,1),1,1],[...wp(px-ca*s2-sa*s2,py-sa*s2+ca*s2,1),0,1])}}
   if(r.hit){let nx=r.hit.x-ex,ny=r.hit.y-ey;const d=Math.hypot(nx,ny);nx/=d;ny/=d;
-    flatLine(v,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*(R+80),r.hit.y+ny*(R+80),2.2,.9);
+    lineaTex(v,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*(R+80),r.hit.y+ny*(R+80),8,.9);
     const dt=ca*nx+sa*ny,tx=ca-dt*nx,ty=sa-dt*ny,tl=Math.hypot(tx,ty);
-    if(tl>.05)flatLine(v2,ex+tx/tl*R,ey+ty/tl*R,ex+tx/tl*(R+40),ey+ty/tl*(R+40),1.4,.9)}
+    if(tl>.05)lineaTex(v2,ex+tx/tl*R,ey+ty/tl*R,ex+tx/tl*(R+40),ey+ty/tl*(R+40),5.6,.9)}
   // color de la línea: blanca, salvo en mesas de paño claro (Hielo), donde va oscura para que se vea
   const gc=THEMES[tableTheme].guia||[1,1,1];
   const bad=G.turn===0&&r.hit&&!legalFirst(r.hit.n),lc=bad?[1,.25,.25,.95]:[...gc,.9];
-  tris(v,lc,null);if(!bad)tris(v2,[...gc,.55],null);
+  tris(v,lc,GUIA_TEX);if(!bad)tris(v2,[...gc,.6],GUIA_TEX);if(fl.length)tris(fl,bad?[1,.6,.6,.8]:[...gc,.75],GUIA_FLECHA);
   const g=[];billboard(g,wp(ex,ey,R),bad?R*1.25:R);tris(g,bad?[1,1,1,1]:[...gc,.95],bad?forbidTex:ringTex);
 }
 

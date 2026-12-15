@@ -608,6 +608,12 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - Probado con dos jugadores de prueba: corte de 5 s y vuelve (sigue), reconexión sin que el servidor viera el corte (sigue), corte sin volver (gana el otro a los 45 s), vuelve tarde (se le dice que la partida terminó).
 - **Falta pasarlo al servidor** (anotado en 9.0). Mientras tanto, el juego nuevo funciona igual que antes con el servidor viejo.
 
+### v248 — 15 dic 2026: línea de apuntar más gruesa y con textura
+- Pedido del dueño: «la flechita de apuntar la quiero con más textura y un poco más gruesa».
+- `drawGuide` ahora usa `lineaTex` con la textura `GUIA_TEX`: orilla oscura fina, centro claro con brillo. La línea principal es de 7.5 (antes 1.6), la del rebote de la bola 8 (antes 2.2) y la de la blanca después del golpe 5.6 (antes 1.4).
+- Flechitas (`GUIA_FLECHA`) que corren por la línea hacia donde va la blanca.
+- La textura es blanca, así que sigue tomando el color de cada mesa (`guia`, por ejemplo Rosa o Hielo) y el rojo cuando la bola no se puede tocar primero.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
