@@ -5,6 +5,7 @@ const http = require('http');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const { Pool } = require('pg');
+const torneoDeClanes = require('./torneo');
 const { CATALOGO, DE_PLAY, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, META_INV, PREMIOS_INV } = require('./catalogo');
 
 const PUERTO = process.env.PUERTO || 3000;
@@ -770,6 +771,7 @@ async function cerrarPartida(pid, ganador) {
   PARTIDAS.delete(pid); clearTimeout(p.tm);
   for (const id of p.j) { const w = SOCK.get(Number(id)); if (w && w.partida === pid) w.partida = null; }
   if (p.monto > 0) await liquidar(p, ganador);
+  if (p.duelo) await TORNEO.resultado(p, ganador).catch(e => console.error('torneo', e));   // 15 dic 2026: partida del Torneo de Clanes
 }
 // alguien se fue a la mitad (botón Inicio o se le cayó la conexión): gana el otro
 function seFue(ws, motivo) {
@@ -810,8 +812,9 @@ function nuevaPartida(a, b, extra) {   // a rompe
   const llave = [a.jug.id, b.jug.id].map(Number).sort((x, y) => x - y).join('-'), n = TURNO_MESA.get(llave) || 0;
   TURNO_MESA.set(llave, n + 1);
   const dueMesa = n % 2 === 0 ? a.jug.id : b.jug.id;
-  avisar(a.jug.id, { t: 'empieza', partida: pid, semilla, rompes: true, rival: pub(b), modo, monto, tuMesa: dueMesa === a.jug.id });
-  avisar(b.jug.id, { t: 'empieza', partida: pid, semilla, rompes: false, rival: pub(a), modo, monto, tuMesa: dueMesa === b.jug.id });
+  const tor = extra && extra.torneo;   // 15 dic 2026: partida del Torneo de Clanes: cuál partida del duelo es y cómo va
+  avisar(a.jug.id, { t: 'empieza', partida: pid, semilla, rompes: true, rival: pub(b), modo, monto, tuMesa: dueMesa === a.jug.id, torneo: tor ? { n: tor.n, yo: tor.g[a.jug.id] || 0, el: tor.g[b.jug.id] || 0 } : undefined });
+  avisar(b.jug.id, { t: 'empieza', partida: pid, semilla, rompes: false, rival: pub(a), modo, monto, tuMesa: dueMesa === b.jug.id, torneo: tor ? { n: tor.n, yo: tor.g[b.jug.id] || 0, el: tor.g[a.jug.id] || 0 } : undefined });
 }
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32 * 1024 });
 wss.on('connection', ws => {
@@ -892,13 +895,14 @@ wss.on('connection', ws => {
       if (d.t === 'dejar-buscar') { if (COLA.get(yo) && COLA.get(yo).ws === ws) { COLA.delete(yo); ws.send(JSON.stringify({ t: 'busqueda-cancelada' })); } return; }
       if (d.t === 'fin') {   // terminó normal: cada celular dice si ganó
         const pid = ws.partida, p = PARTIDAS.get(pid); if (!p) return;
-        if (!(p.monto > 0)) return cerrarPartida(pid);
+        if (!(p.monto > 0) && !p.duelo) return cerrarPartida(pid);   // 15 dic 2026: en el torneo también se espera lo que dicen los dos
         const otro = p.j.find(x => x !== yo); p.res[yo] = !!d.gano;
         if (p.res[otro] !== undefined)   // los dos dijeron: si están de acuerdo se paga; si no, se devuelve a cada uno
           return cerrarPartida(pid, p.res[yo] !== p.res[otro] ? (p.res[yo] ? yo : otro) : null);
         clearTimeout(p.tm); p.tm = setTimeout(() => cerrarPartida(pid, p.res[yo] ? yo : otro), 30000);
         return;
       }
+      if (d.t === 'torneo-listo') return TORNEO.listo(ws);   // 15 dic 2026: «¡Estoy listo!» para el duelo del Torneo de Clanes
       if (d.t === 'salir') return seFue(ws);  // se fue a la mitad
       if (d.t === 'volver') {   // 14 dic 2026: se le cayó la conexión y volvió a tiempo: sigue en la misma partida
         const pid = Number(d.partida), p = PARTIDAS.get(pid);
@@ -924,6 +928,9 @@ setInterval(() => {   // los retos que nadie contestó en 30 s se vencen
   for (const [id, r] of RETOS) if (ahora > r.hasta) { RETOS.delete(id); avisar(r.de, { t: 'reto-expiro', reto: id }); avisar(r.a, { t: 'reto-cancelado', reto: id }); }
 }, 5000);
 
-prepararDB();
+// 15 dic 2026: Torneo de Clanes (servidor/torneo.js)
+const TORNEO = torneoDeClanes({ db, avisar, SOCK, PARTIDAS, nuevaPartida, clanPub, esDueno, mal, leer, miembro });
+Object.assign(RUTAS, TORNEO.rutas);
+prepararDB().then(() => TORNEO.iniciar()).catch(e => console.error('torneo', e));
 server.listen(PUERTO, () => console.log('Servidor de Billar RD en el puerto', PUERTO, GOOGLE_ID ? '(Google listo)' : '(falta GOOGLE_CLIENT_ID)'));
 process.on('SIGTERM', () => { server.close(); db.end(); process.exit(0); });

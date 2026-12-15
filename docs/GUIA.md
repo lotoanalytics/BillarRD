@@ -660,6 +660,25 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 - **El juego llega hasta el nivel 200** (`NIVEL_MAX`). En el 200 la barra se queda llena y dice «Nivel máximo».
 - **Desde el nivel 50 cada nivel pide un poco más de experiencia**: `xpPara(n)=60+20·(n−1)+15·(n−49)` desde el 50, o sea que cada nivel sube 35 XP en vez de 20. Del 1 al 49 no cambió nada. Ejemplo: pasar del 100 al 101 pide 2805 XP (antes 2040). Para llegar al 200 hacen falta unos 576 mil XP en total (antes 406 mil).
 
+### v259 — 15 dic 2026: Torneo de Clanes
+Idea y reglas del dueño (respondió las dudas: el «2 de 3» es por jugador, el empate se rompe con más partidas ganadas, hay uno por semana con una ronda cada noche y el premio lo decide después).
+- **Servidor (`servidor/torneo.js`, nuevo; conectado en `index.js`):**
+  - Inscripción: el líder o un administrador le da a «Entrar al torneo» (`POST /api/torneo/entrar`). El clan queda inscrito todas las semanas hasta que lo saquen (`torneo_inscritos`).
+  - **Sorteo los lunes a las 12:00 p. m. (hora de RD).** Se escogen hasta 32 clanes con jugadores: primero el de más copas de cada provincia, después los demás por copas. Si no son 32 justos, el cuadro es del tamaño que toque (4, 8, 16 o 32) y algunos **pasan directo** la primera ronda. Si a las 7:30 p. m. del lunes no se pudo sortear, esa semana no hay torneo.
+  - **Una ronda cada noche a las 8:00 p. m.** (lunes, martes…; con 32 clanes, de lunes a viernes).
+  - En cada cruce juegan tantos jugadores como tenga el clan más pequeño: los de más nivel de cada clan, el mejor contra el mejor. **Cada duelo es a 2 de 3 partidas** y se turnan para romper.
+  - **«¡Estoy listo!»** se abre 15 minutos antes. A los 10 minutos de la hora: si solo uno está listo, gana él 2–0. Si no está ninguno, hay **3 horas de plazo**: el primero que llega espera 15 minutos al otro y, si no llega, gana. Si en 3 horas no llega nadie, el duelo queda **nulo**. Entre partidas del duelo, si uno se va, tiene 10 minutos para volver.
+  - **Pasa el clan con más duelos ganados**; si empatan, el de más partidas ganadas; si siguen iguales, el de más copas. Así hasta que queda un campeón.
+  - Las partidas del torneo usan la misma conexión en vivo (`modo:'torneo'`); el resultado se toma cuando los dos celulares dicen quién ganó (igual que con apuesta). Las tablas son `torneos`, `torneo_cruces` y `torneo_duelos`.
+  - **Dueño:** `POST /api/torneo/prueba` arma un torneo de prueba con los clanes inscritos (empieza en 3 minutos; cada ronda siguiente, 5 minutos después) o lo para.
+  - Para probar en la computadora, `TORNEO_ESCALA=60` hace que cada minuto dure un segundo. Probado con 3 clanes y 6 jugadores: inscripción, sorteo con uno que pasa directo, duelos 2–0, un jugador que no llegó (gana el otro), segunda ronda y campeón.
+- **Juego:**
+  - Clanes tiene una pestaña nueva **«🏆 Torneo»**. Muestra cómo va el torneo (inscripción, ronda de hoy y campeón), el botón para inscribir el clan (solo líder o administrador), **tu duelo** con el botón «¡Estoy listo!», el cruce de tu clan con todos los duelos, el **cuadro** completo y «Cómo funciona». El dueño ve además el botón del torneo de prueba.
+  - Cuando abre tu duelo, o al entrar al juego si ya está abierto, sale la ventana **«¡Tu duelo ya abrió!»** con «¡Estoy listo!».
+  - La partida dice «TORNEO DE CLANES · PARTIDA n» y cómo va el duelo. Al terminar se ve «vas 1 a 0»; la siguiente partida empieza sola a los 8 segundos. Cuenta para el récord y da experiencia, pero no da monedas (el premio lo decide el dueño).
+  - En «Cómo se juega» hay un párrafo nuevo del Torneo de Clanes.
+- **Falta pasarlo al servidor** (anotado en 9.0). Hasta entonces la pestaña dice que no se pudo cargar el torneo.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -672,6 +691,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v259 (15 dic 2026): Torneo de Clanes** (archivo nuevo `servidor/torneo.js` y tablas nuevas que se crean solas). `git pull` y `docker compose up -d --build servidor`. Al reiniciar se cortan las partidas en línea que haya en ese momento.
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.
