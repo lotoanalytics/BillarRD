@@ -114,15 +114,15 @@ Usa esta imagen como referencia (el Guardián de Dajabón, ya está en el juego 
 
 Usa esta imagen como referencia (el Guardián de San José de Ocoa, ya está en el juego desde el 15 dic 2026). Haz el MISMO billar, con el mismo estilo de dibujo, colores y luz: la cabaña de montaña con los pinos y la neblina por la ventana, los cafetales y las Pirámides de Valle Nuevo a lo lejos. Pero SIN el hombre y SIN la mesa de billar: el salón vacío. Formato HORIZONTAL 16:9 (más ancho que alto), vista de frente a la altura de los ojos, como si estuvieras parado en el salón. Deja el centro y la parte de abajo despejados (sin muebles en el medio), porque ahí va la mesa del juego. Lo bonito (la ventana con los pinos y la neblina) que quede arriba y a los lados. Cero logos y cero letreros de marcas.
 
----
-
-## Estos 5 primero necesitan su Guardián
-
-OJO: el texto de abajo es para el **fondo** (paso 2), por eso dice «sin el hombre y sin la mesa». Primero se hace el **Guardián** (con el hombre y la mesa) usando su texto de la lista de guardianes. Cuando el Guardián ya esté en el juego, a la otra IA se le manda la imagen del Guardián junto con este texto, igual que los demás.
-
 ## 27. Santiago Rodríguez
 
-Usa esta imagen como referencia. Haz el MISMO billar, con el mismo estilo de dibujo, colores y luz: el billar de pueblo con la Presa de Monción (lago entre montañas) por la ventana y un fogón con casabe en una esquina. Pero SIN el hombre y SIN la mesa de billar: el salón vacío. Formato HORIZONTAL 16:9 (más ancho que alto), vista de frente a la altura de los ojos, como si estuvieras parado en el salón. Deja el centro y la parte de abajo despejados (sin muebles en el medio), porque ahí va la mesa del juego. Lo bonito (la ventana con la presa y el fogón) que quede arriba y a los lados. Cero logos y cero letreros de marcas.
+Usa esta imagen como referencia (el Guardián de Santiago Rodríguez, ya está en el juego desde el 15 dic 2026). Haz el MISMO billar, con el mismo estilo de dibujo, colores y luz: el billar de pueblo con la Presa de Monción (lago entre montañas) por la ventana y un fogón con casabe en una esquina. Pero SIN el hombre y SIN la mesa de billar: el salón vacío. Formato HORIZONTAL 16:9 (más ancho que alto), vista de frente a la altura de los ojos, como si estuvieras parado en el salón. Deja el centro y la parte de abajo despejados (sin muebles en el medio), porque ahí va la mesa del juego. Lo bonito (la ventana con la presa y el fogón) que quede arriba y a los lados. Cero logos y cero letreros de marcas.
+
+---
+
+## Estos 4 primero necesitan su Guardián
+
+OJO: el texto de abajo es para el **fondo** (paso 2), por eso dice «sin el hombre y sin la mesa». Primero se hace el **Guardián** (con el hombre y la mesa) usando su texto de la lista de guardianes. Cuando el Guardián ya esté en el juego, a la otra IA se le manda la imagen del Guardián junto con este texto, igual que los demás.
 
 ## 28. Bahoruco
 
