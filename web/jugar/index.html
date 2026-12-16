@@ -21,11 +21,11 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;min-width:0}
 html{background:#04070f!important}   /* 14 dic 2026: oscuro debajo de todo (al girar el celular se veía una franja azul) */
 html,body{height:100%;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;
-  background:#0b1830 radial-gradient(ellipse 85% 75% at 50% 45%,#173556 0%,#0e2240 48%,#07101f 100%)}
+  background:#10223f radial-gradient(ellipse 85% 75% at 50% 45%,#23507e 0%,#163460 48%,#0b1a33 100%)}   /* 16 dic 2026: más claro (antes #173556/#0e2240/#07101f) */
 /* 14 dic 2026 (pedido del dueño): fuera las rayitas en diagonal del fondo (se veían feas con la mesa Clásica y las demás sin fondo propio).
    Ahora es un salón oscuro azul, como el resto del juego, con la luz de la lámpara cayendo desde arriba sobre la mesa. */
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:1;
-  background:radial-gradient(ellipse 55% 40% at 50% -6%,#ffd98a26 0%,#ffd98a0d 45%,transparent 75%),radial-gradient(ellipse 120% 90% at 50% 50%,transparent 55%,#0008 100%)}
+  background:radial-gradient(ellipse 55% 40% at 50% -6%,#ffd98a3d 0%,#ffd98a14 45%,transparent 75%),radial-gradient(ellipse 120% 90% at 50% 50%,transparent 60%,#0005 100%)}
 #app{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;padding:6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));max-width:1100px;margin:0 auto}
 #top{position:relative;display:flex;justify-content:center;align-items:center;gap:10px;min-height:60px;padding:0 118px}
 #top .pl{width:min(270px,34vw)}
@@ -59,7 +59,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:1;
 #top .pl.plpm .av{width:44px;height:44px}
 #turn{text-align:center;font-weight:900;font-size:12px;color:#ffd23f;flex:none;width:74px;max-width:74px;height:2.3em;line-height:1.15;overflow:hidden;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;text-shadow:0 1px 2px #0008}   /* 14 dic 2026: tamaño fijo (2 líneas); un nombre largo ya no empuja el marcador ni mueve la mesa */
 #main{flex:1;min-height:0;display:flex;gap:6px;margin-top:6px}
-#wrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+#wrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate}
+/* 16 dic 2026: una luz suave detrás de la mesa en todos los fondos (debajo de la mesa, encima del color del fondo) */
+#wrap::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 70% 62% at 50% 46%,#ffffff1c,#ffffff08 55%,transparent 78%)}
 #c{display:block;touch-action:none}
 #msg{position:absolute;top:56px;left:50%;transform:translateX(-50%);max-width:90%;background:#000a;border-radius:20px;padding:6px 14px;font-size:13px;text-align:center;line-height:1.3;pointer-events:none;opacity:0;transition:opacity .3s}
 #msg.show{opacity:1}
@@ -337,7 +339,8 @@ body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center
 #hfondo .l0{animation:hfluz 1.6s ease-in-out infinite}#hfondo .l1{animation:hfluz 2.1s ease-in-out .5s infinite}#hfondo .l2{animation:hfluz 1.3s ease-in-out .9s infinite}
 #hfondo .hflam{position:absolute;width:var(--r);height:var(--r);margin:calc(var(--r)/-2) 0 0 calc(var(--r)/-2);border-radius:50%;mix-blend-mode:screen;
   background:radial-gradient(circle,#ffe7a8cc,#ffb34a55 35%,transparent 70%);animation:hflam var(--t) ease-in-out infinite alternate}
-#hfondo .hfosc{position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at 50% 55%,#0a0f22a6,#0a0f2266 70%),linear-gradient(180deg,#05081a99,#05081a33 30%,#05081a33 70%,#05081acc)}
+/* 16 dic 2026 (pedido del dueño: «el juego está muy oscuro»): la capa oscura del inicio, más suave (antes a6/66 y 99/33/cc) */
+#hfondo .hfosc{position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at 50% 55%,#0a0f2259,#0a0f2224 70%),linear-gradient(180deg,#05081a66,#05081a10 30%,#05081a10 70%,#05081a99)}
 @keyframes hfcam{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-51.2%,-49.5%) scale(1.05)}100%{transform:translate(-49%,-50.6%) scale(1.08)}}
 @keyframes hfluz{0%,100%{opacity:0}45%,60%{opacity:1}}
 @keyframes hflam{0%{opacity:.25;transform:scale(.85)}100%{opacity:.75;transform:scale(1.08)}}
@@ -1703,7 +1706,7 @@ function shader(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SH
   const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}
   return{p,u,vs,fs}}
 const VS='attribute vec3 aP;attribute vec2 aT;uniform mat4 uM;varying vec2 vT;void main(){vT=aT;gl_Position=uM*vec4(aP,1.);}';
-const PB=shader(VS,'precision mediump float;varying vec2 vT;uniform sampler2D uS;uniform vec4 uC;uniform float uU,uCut;void main(){vec4 c=uU>.5?texture2D(uS,vT)*uC:uC;if(c.a<uCut)discard;if(uCut>0.)c.a=1.;gl_FragColor=c;}');
+const PB=shader(VS,'precision mediump float;varying vec2 vT;uniform sampler2D uS;uniform vec4 uC;uniform float uU,uCut;void main(){vec4 c=uU>.5?texture2D(uS,vT)*uC:uC;if(c.a<uCut)discard;if(uCut>0.)c.a=1.;c.rgb=min(c.rgb*1.3,1.);gl_FragColor=c;}');
 const PBall=shader(VS,`precision highp float;varying vec2 vT;uniform sampler2D uS;uniform vec3 uB,uR,uUp,uF;uniform float uK,uE;uniform mat3 uRot;
 void main(){float d2=dot(vT,vT);if(d2>1.)discard;float nz=sqrt(1.-d2);vec3 nv=vec3(vT,nz);
 vec3 w=uR*vT.x+uUp*vT.y-uF*nz;vec3 l=uRot*vec3(w.x,w.z,-w.y);vec3 col=uB;
@@ -1711,7 +1714,7 @@ if(uK<.5){if(abs(l.z)>.975)col=vec3(.82,.16,.16);}
 else{if(uK>1.5&&abs(l.z)>.56)col=vec3(.957,.945,.91);
  if(abs(l.x)>.72){vec2 q=vec2(l.x>0.?l.y:-l.y,-l.z)/.43;if(dot(q,q)<1.)col=texture2D(uS,q*.5+.5).rgb;}}
 vec3 L=normalize(vec3(-.36,.52,.78)),Hh=normalize(L+vec3(0.,0.,1.));
-float df=max(0.,dot(nv,L)),sp=pow(max(0.,dot(nv,Hh)),60.),sh=.38+.72*df-.18*d2*d2*d2;
+float df=max(0.,dot(nv,L)),sp=pow(max(0.,dot(nv,Hh)),60.),sh=.5+.72*df-.18*d2*d2*d2;
 gl_FragColor=vec4(col*sh+vec3(sp*.95),clamp((1.-sqrt(d2))*uE,0.,1.));}`);
 let vbuf=gl.createBuffer();
 function texCrear(c,mip){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
@@ -1932,7 +1935,7 @@ col=(col-.5)*uF.y+.5;                // contraste
 float l=dot(col,vec3(.3,.59,.11));col=mix(vec3(l),col,uF.z);   // color
 float W=uK.x,H=uK.y,M=uK.z;float X=vT.x*(W+2.*M)-M,Y=vT.y*(H+2.*M)-M;float dOut=min(min(X+M,W+M-X),min(Y+M,H+M-Y));
 col+=vec3(1.,.97,.92)*exp(-dOut/1.1)*uF.w;   // rayita de luz en el canto de afuera
-gl_FragColor=vec4(clamp(col,0.,1.),1.);}`);return PNIT}
+gl_FragColor=vec4(clamp(col*1.32,0.,1.),1.);}`);return PNIT}   // 16 dic 2026: 32 % más clara (el dueño la veía muy oscura)
 function drawNitido(s,k){if(!NITIDEZ.on)return false;k=k||1;let P;try{P=progNit()}catch(e){NITIDEZ.on=false;return false}
   gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uM,false,C.mvp);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.uniform1i(P.u.uS,0);
   gl.uniform2f(P.u.uPx,1.25/TX,1.25/TY);gl.uniform4f(P.u.uK,W,H,M,CB);gl.uniform4f(P.u.uF,NITIDEZ.afilar*k,1+(NITIDEZ.contraste-1)*k,1+(NITIDEZ.color-1)*k,k<1?0:NITIDEZ.canto);

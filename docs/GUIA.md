@@ -708,6 +708,14 @@ Pedido del dueño: que cualquiera vea los torneos que se están jugando, entre a
 - **Causa:** el escudo del torneo se metía en un cuadrito de 38×38. El escudo con alas es más ancho (680 de ancho por 426 de alto), así que salía aplastado. Además llevaba las llamas que se mueven, muy encogidas, y se veían como una mancha.
 - **Arreglo:** clase nueva `cesc-t` (escudo del torneo, quieto como en «Buscar clanes»): 52×44 el escudo normal y 70×44 el de alas, con sus proporciones. Se usa en la lista de cruces, en el cuadro chiquito y en la tarjeta del campeón (76×64 o 102×64).
 
+### v264 — 16 dic 2026: el juego más claro
+- Pedido del dueño: «el juego está muy oscuro… quiero un poco más de claridad, de iluminación, todo el juego».
+- **Inicio:** la capa oscura que va encima del salón (`#hfondo .hfosc`) se bajó a más o menos la mitad, así se ve más el salón de fondo.
+- **Fondo general** (el que va detrás de la mesa cuando no hay fondo propio): azul más claro (`#23507e` en el centro, antes `#173556`), más luz de lámpara arriba y menos oscuro en las orillas.
+- **Detrás de la mesa,** en todos los fondos, una luz suave nueva (`#wrap::before`, debajo de la mesa y encima del color del fondo).
+- **La mesa (WebGL):** la madera y el paño (programa PNIT) salen 32 % más claros y todo lo que pinta el programa básico (PB) 30 % más claro, sin pasarse del blanco. Las bolas tienen más luz (`sh=.5+…`, antes `.38`). El paño de la Clásica pasó de verde 73 a 96 más o menos.
+- Probado: inicio, partida contra el Guardián de Azua (fondo azul) y contra el de La Vega (con su establecimiento). Las capturas de antes y después se le mandaron al dueño.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
