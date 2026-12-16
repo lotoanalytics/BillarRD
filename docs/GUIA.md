@@ -716,6 +716,12 @@ Pedido del dueño: que cualquiera vea los torneos que se están jugando, entre a
 - **La mesa (WebGL):** la madera y el paño (programa PNIT) salen 32 % más claros y todo lo que pinta el programa básico (PB) 30 % más claro, sin pasarse del blanco. Las bolas tienen más luz (`sh=.5+…`, antes `.38`). El paño de la Clásica pasó de verde 73 a 96 más o menos.
 - Probado: inicio, partida contra el Guardián de Azua (fondo azul) y contra el de La Vega (con su establecimiento). Las capturas de antes y después se le mandaron al dueño.
 
+### v265 — 16 dic 2026: sin el cuadro de otro color detrás de la mesa
+- El dueño marcó en rojo el rectángulo con esquinas redondeadas que se veía detrás de la mesa (entre las barras de los lados), de un tono distinto al del resto de la pantalla. Quería que el color de fondo se viera parejo en toda la pantalla.
+- **Causa:** el color de cada mesa (Relámpago, Galaxia, Rosa…) estaba en el cuadro de la mesa (`#wrap`, con esquinas de 16 px), y el resto de la pantalla tenía otro color más oscuro.
+- **Arreglo:** en las 23 mesas con fondo de color, ese color pasó del cuadro a **toda la pantalla** (`body.<mesa>{background:… fixed}`), así no queda ningún cuadro. Como confirmó el dueño, siguen en el cuadro las fotos: el fondo de la Futurista y los establecimientos de los Guardianes.
+- Probado con Relámpago y Galaxia en vista de arriba, antes y después.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

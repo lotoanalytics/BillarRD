@@ -132,33 +132,35 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:1;
 @keyframes girarCel{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (orientation:portrait) and (pointer:coarse){#girar{display:flex}}
 body.guard{background:#05070a}body.guard::before{opacity:0}
-body.guard #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#2a3646 0%,#0f141c 55%,#04060a 100%)}
+/* 16 dic 2026 (pedido del dueño): el color de cada mesa va en TODA la pantalla, no en un cuadro con esquinas redondeadas detrás de la mesa
+   (antes estaba en #wrap y se veía como un borde de otro tono). Las fotos (Futurista y los establecimientos de los Guardianes) siguen en el cuadro. */
+body.guard{background:radial-gradient(ellipse at 50% 20%,#2a3646 0%,#0f141c 55%,#04060a 100%) fixed}
 body.neon{background:#070803}body.neon::before{opacity:0}
-body.neon #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#4a4118 0%,#16170a 55%,#060603 100%)}
+body.neon{background:radial-gradient(ellipse at 50% 20%,#4a4118 0%,#16170a 55%,#060603 100%) fixed}
 body.bron{background:#0a0610}body.bron::before{opacity:0}
-body.bron #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#4a2a72 0%,#1a0e2c 55%,#07040c 100%)}
+body.bron{background:radial-gradient(ellipse at 50% 20%,#4a2a72 0%,#1a0e2c 55%,#07040c 100%) fixed}
 body.plat{background:#070b14}body.plat::before{opacity:0}
-body.plat #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#3a4a66 0%,#141c2c 55%,#05080f 100%)}
-body.diam{background:#030303}body.diam::before{opacity:0}body.diam #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#4a4e58 0%,#15161a 55%,#030303 100%)}
-body.pira{background:#04070f}body.pira::before{opacity:0}body.pira #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#3a3020 0%,#141a2a 55%,#04070f 100%)}
-body.rayo{background:#040a14}body.rayo::before{opacity:0}body.rayo #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#1e4a74 0%,#0c1e34 55%,#040a14 100%)}
-body.rosa{background:#1a0a10}body.rosa::before{opacity:0}body.rosa #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#7a3a4c 0%,#3a1622 55%,#1a0a10 100%)}
-body.amis{background:#04100a}body.amis::before{opacity:0}body.amis #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#1f5a3a 0%,#0c2a1a 55%,#04100a 100%)}
-body.gala{background:#05030c}body.gala::before{opacity:0}body.gala #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#3a2a6e 0%,#140e30 55%,#05030c 100%)}
-body.jagu{background:#030a04}body.jagu::before{opacity:0}body.jagu #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#2f6a2a 0%,#0e2a10 55%,#030a04 100%)}
-body.cobr{background:#020502}body.cobr::before{opacity:0}body.cobr #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#1f4a2a 0%,#0a1a0e 55%,#020502 100%)}
-body.neou{background:#05030a}body.neou::before{opacity:0}body.neou #wrap{border-radius:16px;background:radial-gradient(ellipse at 30% 20%,#5a1a5a 0%,#140a2a 50%,#05030a 100%)}
-body.play{background:#06303a}body.play::before{opacity:0}body.play #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#5fd8e0 0%,#1a7a8c 55%,#06303a 100%)}
-body.volc{background:#080302}body.volc::before{opacity:0}body.volc #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#5a2410 0%,#200b05 55%,#080302 100%)}
-body.hiel{background:#0a1826}body.hiel::before{opacity:0}body.hiel #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#7fb4d8 0%,#2a5478 55%,#0a1826 100%)}
-body.tibu{background:#030814}body.tibu::before{opacity:0}body.tibu #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#1f4a86 0%,#0a1c3c 55%,#030814 100%)}
-body.agui{background:#0a0504}body.agui::before{opacity:0}body.agui #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#5a3a22 0%,#24140c 55%,#0a0504 100%)}
-body.coco{background:#050a05}body.coco::before{opacity:0}body.coco #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#2f4a26 0%,#132010 55%,#050a05 100%)}
-body.carn{background:#0e0518}body.carn::before{opacity:0}body.carn #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#5a2a86 0%,#26103c 55%,#0e0518 100%)}
-body.quis{background:#040a18}body.quis::before{opacity:0}body.quis #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#1d3f86 0%,#0b1a3c 55%,#040a18 100%)}
+body.plat{background:radial-gradient(ellipse at 50% 20%,#3a4a66 0%,#141c2c 55%,#05080f 100%) fixed}
+body.diam::before{opacity:0}body.diam{background:radial-gradient(ellipse at 50% 20%,#4a4e58 0%,#15161a 55%,#030303 100%) fixed}
+body.pira::before{opacity:0}body.pira{background:radial-gradient(ellipse at 50% 20%,#3a3020 0%,#141a2a 55%,#04070f 100%) fixed}
+body.rayo::before{opacity:0}body.rayo{background:radial-gradient(ellipse at 50% 20%,#1e4a74 0%,#0c1e34 55%,#040a14 100%) fixed}
+body.rosa::before{opacity:0}body.rosa{background:radial-gradient(ellipse at 50% 20%,#7a3a4c 0%,#3a1622 55%,#1a0a10 100%) fixed}
+body.amis::before{opacity:0}body.amis{background:radial-gradient(ellipse at 50% 20%,#1f5a3a 0%,#0c2a1a 55%,#04100a 100%) fixed}
+body.gala::before{opacity:0}body.gala{background:radial-gradient(ellipse at 50% 20%,#3a2a6e 0%,#140e30 55%,#05030c 100%) fixed}
+body.jagu::before{opacity:0}body.jagu{background:radial-gradient(ellipse at 50% 20%,#2f6a2a 0%,#0e2a10 55%,#030a04 100%) fixed}
+body.cobr::before{opacity:0}body.cobr{background:radial-gradient(ellipse at 50% 20%,#1f4a2a 0%,#0a1a0e 55%,#020502 100%) fixed}
+body.neou::before{opacity:0}body.neou{background:radial-gradient(ellipse at 30% 20%,#5a1a5a 0%,#140a2a 50%,#05030a 100%) fixed}
+body.play::before{opacity:0}body.play{background:radial-gradient(ellipse at 50% 20%,#5fd8e0 0%,#1a7a8c 55%,#06303a 100%) fixed}
+body.volc::before{opacity:0}body.volc{background:radial-gradient(ellipse at 50% 20%,#5a2410 0%,#200b05 55%,#080302 100%) fixed}
+body.hiel::before{opacity:0}body.hiel{background:radial-gradient(ellipse at 50% 20%,#7fb4d8 0%,#2a5478 55%,#0a1826 100%) fixed}
+body.tibu::before{opacity:0}body.tibu{background:radial-gradient(ellipse at 50% 20%,#1f4a86 0%,#0a1c3c 55%,#030814 100%) fixed}
+body.agui::before{opacity:0}body.agui{background:radial-gradient(ellipse at 50% 20%,#5a3a22 0%,#24140c 55%,#0a0504 100%) fixed}
+body.coco::before{opacity:0}body.coco{background:radial-gradient(ellipse at 50% 20%,#2f4a26 0%,#132010 55%,#050a05 100%) fixed}
+body.carn::before{opacity:0}body.carn{background:radial-gradient(ellipse at 50% 20%,#5a2a86 0%,#26103c 55%,#0e0518 100%) fixed}
+body.quis::before{opacity:0}body.quis{background:radial-gradient(ellipse at 50% 20%,#1d3f86 0%,#0b1a3c 55%,#040a18 100%) fixed}
 body.king{background:#0d0a05}body.king::before{opacity:0}
-body.king #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#5a4316 0%,#1f1708 55%,#0a0703 100%)}
-body.drag{background:#080202}body.drag::before{opacity:0}body.drag #wrap{border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#5a1410 0%,#1c0605 55%,#080202 100%)}
+body.king{background:radial-gradient(ellipse at 50% 20%,#5a4316 0%,#1f1708 55%,#0a0703 100%) fixed}
+body.drag::before{opacity:0}body.drag{background:radial-gradient(ellipse at 50% 20%,#5a1410 0%,#1c0605 55%,#080202 100%) fixed}
 body.fut{background:#0b1220}body.fut::before{opacity:0}
 body.fut #wrap{border-radius:16px;background:url(img/fondo_futurista.jpg) center top/auto 46% repeat-x,linear-gradient(#c98a5c 0 45%,#7a5a44 45%,#4a3427 70%,#1f1611)}
 @media (min-aspect-ratio:1/1){body.fut #wrap{background-size:max(100%,170vh) auto,auto}}
