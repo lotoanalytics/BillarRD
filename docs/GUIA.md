@@ -722,6 +722,11 @@ Pedido del dueño: que cualquiera vea los torneos que se están jugando, entre a
 - **Arreglo:** en las 23 mesas con fondo de color, ese color pasó del cuadro a **toda la pantalla** (`body.<mesa>{background:… fixed}`), así no queda ningún cuadro. Como confirmó el dueño, siguen en el cuadro las fotos: el fondo de la Futurista y los establecimientos de los Guardianes.
 - Probado con Relámpago y Galaxia en vista de arriba, antes y después.
 
+### v266 — 16 dic 2026: las bolas se ven más grandes (como en 8 Ball Pool)
+- El dueño comparó con 8 Ball Pool: allá las bolas se ven con más volumen. Medido en sus dos capturas: en 8 Ball Pool la bola mide como el 3,0 % del largo del paño y aquí el 2,7 %.
+- **Arreglo:** `BOLA_VISTA=1.1`. Las bolas se dibujan un 10 % más grandes, igual que su sombra y el círculo del choque en la guía. **La física no cambia** (R sigue en 15): entran en las bocas, rebotan y chocan exactamente igual.
+- Lo que se nota: como las bolas siguen pegadas a la misma distancia, en el triángulo del principio se ven un poquito montadas una sobre otra, y al tocar la banda se meten un poquito en ella. Si al dueño no le gusta, se baja a 1.06–1.08.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

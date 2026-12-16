@@ -3244,8 +3244,11 @@ function flatLine(out,x1,y1,x2,y2,w,h){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,d
   addQuad(out,[...wp(x1+nx,y1+ny,h),0,0],[...wp(x2+nx,y2+ny,h),0,0],[...wp(x2-nx,y2-ny,h),0,0],[...wp(x1-nx,y1-ny,h),0,0])}
 function billboard(out,c,s){const r=V.mul(C.r,s),u=V.mul(C.u,s);
   addQuad(out,[...V.sub(V.sub(c,r),u),0,1],[...V.sub(V.add(c,r),u),1,1],[...V.add(V.add(c,r),u),1,0],[...V.add(V.sub(c,r),u),0,0])}
-function drawBall(b,x,y,h){
-  const c=wp(x,y,h),toE=V.sub(C.eye,c),dist=Math.hypot(...toE),k=.9*R,cc=V.add(c,V.mul(toE,k/dist)),rr=R*(dist-k)/dist;
+// 16 dic 2026 (pedido del dueño, comparando con 8 Ball Pool): las bolas se VEN un 10 % más grandes (BOLA_VISTA).
+// Es solo el dibujo: la física (R) no cambia, así que entran en las bocas igual que antes.
+const BOLA_VISTA=1.1;
+function drawBall(b,x,y,h){const RV=R*BOLA_VISTA;
+  const c=wp(x,y,h*BOLA_VISTA),toE=V.sub(C.eye,c),dist=Math.hypot(...toE),k=.9*RV,cc=V.add(c,V.mul(toE,k/dist)),rr=RV*(dist-k)/dist;
   const r=V.mul(C.r,rr),u=V.mul(C.u,rr),v=[];
   addQuad(v,[...V.sub(V.sub(cc,r),u),-1,-1],[...V.sub(V.add(cc,r),u),1,-1],[...V.add(V.add(cc,r),u),1,1],[...V.add(V.sub(cc,r),u),-1,1]);
   const P=PBall;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uM,false,C.mvp);
@@ -3321,7 +3324,7 @@ function drawGuide(){guiaTexturas();
   const gc=THEMES[tableTheme].guia||[1,1,1];
   const bad=G.turn===0&&r.hit&&!legalFirst(r.hit.n),lc=bad?[1,.25,.25,.95]:[...gc,.9];
   tris(v,lc,GUIA_TEX);if(!bad)tris(v2,[...gc,.6],GUIA_TEX);if(fl.length)tris(fl,bad?[1,.6,.6,.8]:[...gc,.75],GUIA_FLECHA);
-  const g=[];billboard(g,wp(ex,ey,R),bad?R*1.25:R);tris(g,bad?[1,1,1,1]:[...gc,.95],bad?forbidTex:ringTex);
+  const g=[];billboard(g,wp(ex,ey,R*BOLA_VISTA),(bad?R*1.25:R)*BOLA_VISTA);   // el círculo del choque, del mismo tamaño que se ven las bolastris(g,bad?[1,1,1,1]:[...gc,.95],bad?forbidTex:ringTex);
 }
 
 // 10 dic 2026: rastro de fuego (idea del dueño, como la llanta del motor de la calavera de fuego). Si el taco que se ve
@@ -3399,7 +3402,7 @@ function render(now){if(GL_PERDIDO||gl.isContextLost())return;
       f.push([...c,0,0],[...wp(cue.x+Math.cos(a1)*R*3,cue.y+Math.sin(a1)*R*3,.5),0,0],[...wp(cue.x+Math.cos(a2)*R*3,cue.y+Math.sin(a2)*R*3,.5),0,0]);
       flatLine(o,cue.x+Math.cos(a1)*R*3,cue.y+Math.sin(a1)*R*3,cue.x+Math.cos(a2)*R*3,cue.y+Math.sin(a2)*R*3,1.3,.6)}
     tris(f,[1,1,1,.16],null);tris(o,[1,1,1,.7],null)}
-  const sh=[];for(const b of balls)if(!b.in){const x=b.x+3,y=b.y+4,s=R*1.25;
+  const sh=[];for(const b of balls)if(!b.in){const x=b.x+3,y=b.y+4,s=R*1.25*BOLA_VISTA;
     addQuad(sh,[...wp(x-s,y-s,.3),0,0],[...wp(x+s,y-s,.3),1,0],[...wp(x+s,y+s,.3),1,1],[...wp(x-s,y+s,.3),0,1])}
   tris(sh,[1,1,1,1],shadowTex);
   const fxOk=!liviano();if(fxOk){fuegoGrabar(now);drawFuegoPiso(now)}   // liviano: sin rastro de fuego ni corazones
