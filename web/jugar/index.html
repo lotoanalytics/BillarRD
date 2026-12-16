@@ -431,6 +431,8 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 /* escudo del clan (11 dic 2026) */
 .cesc{display:block;flex:none;object-fit:contain;filter:drop-shadow(0 3px 6px #000a)}
 .cesc-f{width:58px;height:50px;margin:-4px 0}.cesc-f.cal{width:79px}
+/* 16 dic 2026: escudo del Torneo de Clanes. Antes se metía en un cuadrito de 38×38 y el de alas (más ancho) salía aplastado y borroso */
+.cesc-t{width:52px;height:44px}.cesc-t.cal{width:70px}
 .cesc-m{width:150px;height:127px;margin:0 auto 4px}.cesc-m.cal{width:203px}
 .cesc-p{width:74px;height:63px}.cesc-p.cal{width:100px}
 .cesc-h{width:56px;height:47px;margin-bottom:2px}.cesc-h.cal{width:76px}
@@ -1113,7 +1115,7 @@ body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([
 .torcab{padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#3a1460,#14244a);border:1px solid #ffd23f55}
 .torcab .tork{font:900 11px system-ui;letter-spacing:2px;color:#ffd23f}.torcab h3{margin:4px 0 2px;font:900 20px system-ui;color:#fff}.torcab p{margin:0;color:#c9d6f0;font-size:13px}
 .torcamp{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,#ffe58a,#e39b12);color:#2a1400}
-.torcamp .cesc,.torcamp .cescw{width:64px;height:64px}.torcamp small{display:block;font:900 10px system-ui;letter-spacing:1.5px}.torcamp b{display:block;font:900 20px system-ui}.torcamp span{font-size:12px}
+.torcamp .cesc-t{width:76px;height:64px}.torcamp .cesc-t.cal{width:102px}.torcamp small{display:block;font:900 10px system-ui;letter-spacing:1.5px}.torcamp b{display:block;font:900 20px system-ui}.torcamp span{font-size:12px}
 .torbox{padding:10px 14px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff1a}.torbox p{margin:0 0 8px;color:#dbe6fa;font-size:13px}.torbox small{color:#9fb4d6;font-size:11px}
 .torbox.dueno{border-color:#ff9df066;background:#3a146033}.torbox.dueno small{display:block;color:#ff9df0;font-weight:900;letter-spacing:1px;margin-bottom:4px}
 .torbtns{display:flex;gap:8px;flex-wrap:wrap}
@@ -1134,7 +1136,7 @@ body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([
 .tcol{flex:0 0 150px;display:flex;flex-direction:column;justify-content:space-around;gap:6px}.tcol>small{font:900 10px system-ui;letter-spacing:1px;color:#ffd23f;text-align:center}
 .tcr{display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:10px;background:#ffffff0a;border:1px solid #ffffff14}.tcr.ahora{border-color:#ffd23f88;box-shadow:0 0 10px #ffd23f33}
 .tcl{display:flex;align-items:center;gap:5px;padding:3px 5px;border-radius:7px;font-size:11px;color:#dbe6fa;min-width:0}
-.tcl .tcesc{flex:none;width:20px;height:20px}.tcl .tcesc .cesc,.tcl .tcesc .cescw{width:20px;height:20px}
+.tcl .tcesc{flex:none;display:flex;justify-content:center;width:32px;height:20px}.tcl .cesc-t{width:24px;height:20px}.tcl .cesc-t.cal{width:32px}
 .tcl b{flex:none;font:900 11px system-ui;color:#fff}.tcl em{flex:1;min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9fb4d6}
 .tcl i{font-style:normal;font-weight:900;color:#ffe680}.tcl.gana{background:#1e7a3c55}.tcl.pierde{opacity:.45}.tcl.vacio{opacity:.4}
 .trondas{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.trondas button{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff0d;color:#c9d6f0;font:800 12px system-ui;cursor:pointer}
@@ -1144,7 +1146,7 @@ body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([
 .tvs.mio{border:2px solid #ffd23f;box-shadow:0 0 14px #ffd23f44;cursor:pointer}.tvs.mio.abierto{border-radius:14px 14px 4px 4px}
 .tvsx{font:italic 900 20px system-ui;background:linear-gradient(180deg,#fff3a6,#f0a818 60%,#b3560a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 2px #000a)}
 .tvc{display:flex;align-items:center;gap:8px;min-width:0}.tvc.der{justify-content:flex-end;text-align:right}
-.tvc .tcesc{flex:none;width:38px;height:38px}.tvc .tcesc .cesc,.tvc .tcesc .cescw{width:38px;height:38px}
+.tvc .tcesc{flex:none;display:flex;align-items:center;justify-content:center;width:70px;height:44px}
 .tvc div{min-width:0}.tvc b{display:block;font:900 14px system-ui;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tvc small{font:800 11px system-ui;color:#9fb4d6}
 .tvc.gana b{color:#7dffa8}.tvc.pierde{opacity:.4}.tvc.vacio{opacity:.45}
 .tvtoca{margin:-2px 0 2px;text-align:center;font:800 12px system-ui;color:#ffe680;animation:evparpadeo 1.6s ease-in-out infinite}
@@ -4336,7 +4338,7 @@ function clanEscHTML(c,cls){const col=colClan(c),tag=(c&&c.tag||'').toUpperCase(
   if(!au)return im;
   // 14 dic 2026: en la lista de «Buscar clanes» el escudo va quieto: solo el escudo y su brillo, sin las llamas que se mueven.
   // Con 8 o 10 escudos moviéndose a la vez la lista daba brincos al deslizarla en celulares medianos. Las llamas se ven al entrar al clan.
-  if(cls==='cesc-f')return `<span class="cescw${cal} au-${au} ${cls} quieto">${im}<i class="cbr"></i></span>`;
+  if(cls==='cesc-f'||cls==='cesc-t')return `<span class="cescw${cal} au-${au} ${cls} quieto">${im}<i class="cbr"></i></span>`;   // cesc-t: el del torneo, también quieto
   return `<span class="cescw${cal} au-${au}${cls?' '+cls:''}"><span class="cfx"><i></i></span>${im}<i class="cbr"></i><span class="cfx cfx2"><i></i></span></span>`}
 // ventana para crear el clan (o cambiar el escudo del tuyo)
 function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan(CLAN):[0,1],aura=editar&&CLAN?auraDe(CLAN.aura):'';
@@ -4512,7 +4514,7 @@ const torRonda=(tam,r)=>{const q=tam/Math.pow(2,r-1);return q<=2?'Final':q===4?'
 function abrirTorneo(){openMenu();const b=document.querySelector('#mlist .mi[data-p="clanes"]')||document.querySelector('.mi[data-p="clanes"]');if(!b)return;b.click();setTimeout(()=>{const t=document.querySelector('#cltabs [data-f="t"]');if(t)t.click()},60)}
 async function cargarTorneo(id){if(!CUENTA.yo)return null;try{const d=await api('GET','/api/torneo'+(id?'?id='+id:''));TOR_OFS=d.ahora-Date.now();if(!id)TORNEO=d;return d}catch(_){return null}}
 function torClan(c,lado,g,gano){if(!c)return`<div class="tcl vacio"><span class="tcesc"></span><b>${lado==='bye'?'Pasa directo':'Por decidir'}</b></div>`;
-  return`<div class="tcl${gano===true?' gana':gano===false?' pierde':''}"><span class="tcesc">${clanEscHTML(c)}</span><b>${esc(c.tag||'?')}</b><em>${esc(c.n)}</em>${g!=null?`<i>${g}</i>`:''}</div>`}
+  return`<div class="tcl${gano===true?' gana':gano===false?' pierde':''}"><span class="tcesc">${clanEscHTML(c,'cesc-t')}</span><b>${esc(c.tag||'?')}</b><em>${esc(c.n)}</em>${g!=null?`<i>${g}</i>`:''}</div>`}
 // 15 dic 2026: la ronda se ve como una lista «CLAN VS CLAN». Cualquiera ve todos los torneos de la semana (cada grupo de 32),
 // entra al que quiera, toca cualquier cruce para ver sus duelos y puede MIRAR una partida que se esté jugando (espectador).
 // El dueño tiene además un «torneo de muestra» con clanes de prueba que funciona sin servidor (la partida que se mira es máquina contra máquina).
@@ -4569,12 +4571,12 @@ function torneoHTML(d){
   if(t.estado==='jugando')est=`<h3>Grupo ${t.grupo} · ${torRonda(t.tam,t.ronda)}${t.prueba&&!TOR_DEMO?' · de prueba':''}</h3><p>${c0?(c0.hora>ahora?'Empieza '+torHora(c0.hora,true):'Jugándose ahora · empezó '+torHora(c0.hora)):''}</p>`;
   else est=`<h3>Grupo ${t.grupo} · 🏆 Campeón: ${esc(t.campeon?t.campeon.n:'')}</h3>`;
   h+=`<div class="torcab"><span class="tork">⚔️ TORNEO DE CLANES</span>${est}</div>`;
-  if(t.estado==='terminado'&&t.campeon)h+=`<div class="torcamp">${clanEscHTML(t.campeon)}<div><small>CAMPEÓN DEL GRUPO ${t.grupo}</small><b>${esc(t.campeon.n)}</b><span>${esc(t.campeon.prov||'')}</span></div></div>`;
+  if(t.estado==='terminado'&&t.campeon)h+=`<div class="torcamp">${clanEscHTML(t.campeon,'cesc-t')}<div><small>CAMPEÓN DEL GRUPO ${t.grupo}</small><b>${esc(t.campeon.n)}</b><span>${esc(t.campeon.prov||'')}</span></div></div>`;
   const R=TOR_RONDA&&TOR_RONDA<=t.cuadro.length?TOR_RONDA:t.ronda,cs=t.cuadro[R-1]||[],mi=d.miClan&&d.miClan.id;
   h+='<div class="trondas">'+Array.from({length:t.rondas},(_,i)=>{const r=i+1,hay=!!t.cuadro[i];return`<button data-tr="${r}" class="${r===R?'on':''}"${hay?'':' disabled'}>${torRonda(t.tam,r)}</button>`}).join('')+'</div>';
   h+='<div class="tvsl">';let ayudaMio=false;
   for(const c of cs){const mio=mi&&((c.a&&c.a.id===mi)||(c.b&&c.b.id===mi)),fin=c.estado==='listo',abierto=TOR_ABIERTO===c.id,vivo=c.estado!=='listo'&&c.hora<=ahora;
-    const lado=(x,g,der)=>x?`<div class="tvc${der?' der':''}${fin?(c.ganador===x.id?' gana':' pierde'):''}">${der?'':`<span class="tcesc">${clanEscHTML(x)}</span>`}<div><b>${esc(x.n)}</b><small>${esc(x.tag||'')}${fin||c.da||c.db?' · '+g:''}</small></div>${der?`<span class="tcesc">${clanEscHTML(x)}</span>`:''}</div>`:`<div class="tvc${der?' der':''} vacio"><div><b>Pasa directo</b></div></div>`;
+    const lado=(x,g,der)=>x?`<div class="tvc${der?' der':''}${fin?(c.ganador===x.id?' gana':' pierde'):''}">${der?'':`<span class="tcesc">${clanEscHTML(x,'cesc-t')}</span>`}<div><b>${esc(x.n)}</b><small>${esc(x.tag||'')}${fin||c.da||c.db?' · '+g:''}</small></div>${der?`<span class="tcesc">${clanEscHTML(x,'cesc-t')}</span>`:''}</div>`:`<div class="tvc${der?' der':''} vacio"><div><b>Pasa directo</b></div></div>`;
     h+=`<div class="tvs${mio?' mio':''}${abierto?' abierto':''}" data-cr="${c.id}">${lado(c.a,c.da,false)}<span class="tvsx">VS${vivo&&c.a&&c.b?'<em>EN VIVO</em>':''}</span>${lado(c.b,c.db,true)}</div>`;
     if(mio&&!abierto&&!ayudaMio){ayudaMio=true;h+='<p class="tvtoca">👆 Toca tu cruce para ver con quién te toca y el reloj</p>'}
     if(abierto)h+=mio&&d.miCruce&&d.miCruce.id===c.id?torMiCruce(d):torCruceHTML(TOR_CRUCE[c.id],c)}

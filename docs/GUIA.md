@@ -703,6 +703,11 @@ Pedido del dueño: que cualquiera vea los torneos que se están jugando, entre a
 - **Torneo de muestra (solo el dueño, sin servidor):** en el cuadro del dueño, «🧪 Ver torneo de muestra». Son 2 grupos con clanes y jugadores inventados (Grupo 1 en octavos, con cruces terminados, en vivo y por empezar; Grupo 2 en la primera ronda con clanes que pasan directo). Tu clan tiene un cruce por empezar con el reloj. «Mirar» en la muestra pone **la máquina contra la máquina** con los nombres de esos jugadores, a 2 de 3. La máquina siempre juega como el jugador 2, así que en el turno del jugador 1 se voltean los dos lados mientras tira (`mirarIASwap`) y el marcador se pinta siempre al derecho. Esas partidas no cuentan para nada (ni récord, ni XP, ni monedas).
 - Falta pasar al servidor v259–v262 (anotado en 9.0).
 
+### v263 — 16 dic 2026: escudos con alas bien hechos en el torneo
+- El dueño vio que, en la lista «CLAN VS CLAN» del torneo, el escudo con alas salía borroso y deformado.
+- **Causa:** el escudo del torneo se metía en un cuadrito de 38×38. El escudo con alas es más ancho (680 de ancho por 426 de alto), así que salía aplastado. Además llevaba las llamas que se mueven, muy encogidas, y se veían como una mancha.
+- **Arreglo:** clase nueva `cesc-t` (escudo del torneo, quieto como en «Buscar clanes»): 52×44 el escudo normal y 70×44 el de alas, con sus proporciones. Se usa en la lista de cruces, en el cuadro chiquito y en la tarjeta del campeón (76×64 o 102×64).
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
