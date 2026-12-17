@@ -770,6 +770,11 @@ El dueño mandó un video (mesa Galaxia): los efectos del medio y de la orilla s
 - La máquina piensa ahora en pedazos de 6 ms (antes 18 ms) y los pasos que no se partían (afinar la puntería: 29 tiros de un golpe; probar si el tiro es seguro: 6 tiros; buscar dónde poner la bola en mano: 500 lugares) ahora también van de a poquito. Medido: el trabón más largo bajó de 179 ms a 60 ms (lo mismo que tarda dibujar un cuadro en la prueba). La máquina puede tardar un poquito más en tirar.
 - La mesa vuelve a dibujarse siempre a 60 por segundo; el ahorro a 30 queda solo en «Liviana» (Ajustes → Calidad y fluidez), o si el juego ve que el celular no da.
 
+### v274 (16 dic 2026, noche) — Imágenes de las gemas y sin poderes en las tarjetas
+- Pedido del dueño: los números de poderes (💪 🎯 🌀 ⏱️) ya no salen debajo de cada taco en Colección ni en Tienda; solo dentro de «💎 GEMAS».
+- Las gemas tienen las imágenes que hizo el dueño con IA (recortadas de su lámina, sin el «1,500» que traía pintado): `img/gema_<tipo><nivel>.webp` (tipo f fuerza, p puntería, g giro, t tiempo; nivel 3 Grande, 2 Mediana, 1 Chica). Colores escogidos por el dueño: rojo Fuerza, azul Puntería, amarillo Giro, verde Tiempo. Grande = la imagen grande de arriba de cada color; Mediana = la primera de la segunda fila de las chiquitas; Chica = la segunda de esa fila (el dueño la marcó con una línea roja).
+- Los botones de comprar quedaron oscuros con la gema a la izquierda, el nombre y el precio en dorado; todos del mismo ancho.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
