@@ -758,6 +758,13 @@ Pedido del dueño: los tacos de la tienda traen poderes (fuerza, puntería, giro
 - **Dónde se ve:** botón «💎 GEMAS» al lado del nombre en la vista previa de cada taco (abre la sección con las barras: dorado lo que trae el taco, azul lo de las gemas; para comprar se toca dos veces). En la Tienda cada taco muestra sus números (💪 🎯 🌀 ⏱️).
 - **Falta subir al servidor** (tabla nueva y `/api/gema`).
 
+### v272 (16 dic 2026) — Cada rotura sale distinta y la fuerza pesa más al romper
+El dueño mandó un video: rompiendo igual varias veces, siempre salía igual (una bola iba siempre al mismo sitio). Era porque el triángulo quedaba armado perfecto, siempre en el mismo lugar, y el tiro idéntico daba el mismo resultado.
+- Las bolas del triángulo quedan un poquito sueltas, distinto cada vez (como en una mesa de verdad). En línea se usa la misma semilla en los dos celulares, así los dos ven lo mismo.
+- Al romper, el tiro lleva una desviación chiquitita (menos de un cuarto de grado), como la mano de una persona. En línea se manda ya desviada.
+- Probado: tres roturas iguales salieron las tres distintas.
+- Fuerza del taco: al romper ahora pesa más, hasta +30% con la barra llena (en los demás tiros sigue hasta +18%). El Taco Clásico rompe igual que siempre.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

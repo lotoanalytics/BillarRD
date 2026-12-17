@@ -1558,7 +1558,7 @@ const TACO_BASE={39:[2,6,3,3],25:[3,4,3,4],24:[6,2,3,3],37:[2,3,4,3],26:[3,3,3,3
   15:[5,2,2,3],13:[5,2,3,2],7:[4,2,4,2],20:[3,2,2,2],16:[2,2,4,1],14:[1,3,2,3],12:[3,3,2,1],11:[1,4,2,2],
   18:[1,1,2,2],10:[2,1,2,1],9:[1,2,2,1],8:[2,2,1,1],40:[4,4,4,3],2:[5,5,5,5],3:[4,4,4,4],4:[4,4,3,3],5:[3,3,3,3],6:[3,3,2,2],
   36:[5,5,5,4],35:[4,4,4,4],34:[4,4,3,4],33:[4,3,3,4],32:[3,3,3,4],31:[3,3,3,3],30:[3,3,2,3],29:[2,3,2,3],28:[2,2,2,2]};
-const GEMA_TIPOS=[['f','Fuerza','💪','Pega más duro, al romper y en todo tiro (hasta +18%).'],
+const GEMA_TIPOS=[['f','Fuerza','💪','Pega más duro: al romper hasta +30% y en los demás tiros hasta +18%.'],
   ['p','Puntería','🎯','Las líneas de apuntar salen más largas.'],
   ['g','Giro','🌀','Más efecto a la blanca (hasta +35%).'],
   ['t','Tiempo','⏱️','Para tirar: 30 segundos y 2 más por raya.']];
@@ -1566,7 +1566,8 @@ const GEMA_NIV=[[1,'Chica',3000],[2,'Mediana',7000],[3,'Grande',12000]];
 function gemasDe(k){try{const g=CUENTA.yo&&CUENTA.yo.gemas;return(g&&g[k])||{}}catch(_){return{}}}
 function poderes(k){const b=TACO_BASE[k]||[0,0,0,0],g=gemasDe(k),o={};GEMA_TIPOS.forEach(([t],i)=>{o[t]=Math.min(10,b[i]+(TACO_BASE[k]?+g[t]||0:0));o[t+'0']=b[i]});return o}
 var RELOJ={n:0,k:'',usado:0,dur:30000,ult:0,aviso:0};   // reloj del turno (ver relojTick)
-const fuerzaX=r=>1+.018*r,giroX=r=>1+.035*r,tiempoS=r=>30+2*r;
+const fuerzaX=(r,rompe)=>1+(rompe?.03:.018)*r,   // 16 dic 2026: al romper la fuerza pesa más (hasta +30%); en los demás tiros hasta +18%
+  giroX=r=>1+.035*r,tiempoS=r=>30+2*r;
 let tacoSel=theme>=22?0:theme;try{const v=localStorage.getItem('billar_taco');if(v!==null)tacoSel=(+v||0)%41}catch(_){}
 const TIMG={40:new Image(),37:new Image(),27:new Image(),22:new Image(),1:new Image(),23:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},CIMG={40:new Image(),39:new Image(),37:new Image(),36:new Image(),35:new Image(),34:new Image(),33:new Image(),32:new Image(),31:new Image(),30:new Image(),29:new Image(),28:new Image(),26:new Image(),25:new Image(),24:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},VCUE={};
 const TSRC={},CSRC={};
@@ -2513,7 +2514,9 @@ function rack(){
   const so=shuffle([2,3,4,5,6,7]),st=shuffle([9,10,11,12,13,14,15]),ord=[];
   ord[0]=1;ord[4]=8;if(RNG()<.5){ord[10]=so.pop();ord[14]=st.pop()}else{ord[10]=st.pop();ord[14]=so.pop()}
   const rest=shuffle(so.concat(st));for(let k=0;k<15;k++)if(ord[k]===undefined)ord[k]=rest.pop();
-  pos.forEach((p,k)=>balls.push({n:ord[k],x:p[0]+(RNG()-.5)*.3,y:p[1],vx:0,vy:0,wx:0,wy:0,in:false}));
+  // 16 dic 2026 (el dueño veía que al romper igual siempre salía igual): las bolas del triángulo quedan un poquito sueltas,
+  // cada vez distinto (como en una mesa de verdad), y así cada rotura abre diferente. En línea usa la misma semilla en los dos celulares.
+  pos.forEach((p,k)=>balls.push({n:ord[k],x:p[0]+(RNG()-.5)*.56,y:p[1]+(RNG()-.5)*.5,vx:0,vy:0,wx:0,wy:0,in:false}));
   apex={x:pos[0][0],y:pos[0][1]};
   for(const b of balls){b.rot=randRot();b.px=b.x;b.py=b.y;b.sink=null}
 }
@@ -2795,7 +2798,9 @@ function drawGolpe(now){const g=GOLPE;if(!g)return;if(g.fase==='laser'){drawLase
 function shootReal(a,p){if(G.state==='over'||G.state==='salio')return;
   // 16 dic 2026: los poderes del taco. El que tira multiplica la fuerza y el giro; en línea se le manda al otro celular ya multiplicado
   const yoTiro=G.turn===0&&!(G.online&&G.online.espectador)&&!G.mirarIA,pw=yoTiro?poderes(tacoSel):null,
-    fz=yoTiro?fuerzaX(pw.f):G.online?clamp(+G.online.fz||1,1,1.18):1,gz=yoTiro?giroX(pw.g):1;
+    fz=yoTiro?fuerzaX(pw.f,G.isBreak):G.online?clamp(+G.online.fz||1,1,1.3):1,gz=yoTiro?giroX(pw.g):1;
+  // al romper, la mano nunca le da exactamente igual: una desviación chiquitita (menos de un cuarto de grado). En línea se manda ya desviado.
+  if(G.isBreak&&(yoTiro||!G.online))a+=(Math.random()-.5)*.008;
   if(G.online&&yoTiro)enLinea.tiro(a,p,fz,gz);
   const sp=powerToSpeed(p)*fz,sv0=G.turn===0&&!(G.online&&G.online.espectador)?G.spin:G.online?G.online.spin||{x:0,y:0}:{x:0,y:G.aiSpin||0},sv={x:sv0.x*gz,y:sv0.y*gz},top=-sv.y*.5,side=sv.x*.5,k=2.5*top;
   cue.vx=Math.cos(a)*sp;cue.vy=Math.sin(a)*sp;cue.wx=k*cue.vy/R;cue.wy=-k*cue.vx/R;cue.wz=-2.5*side*sp/R;
