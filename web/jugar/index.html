@@ -1713,8 +1713,9 @@ const PB=shader(VS,'precision mediump float;varying vec2 vT;uniform sampler2D uS
 const PBall=shader(VS,`precision highp float;varying vec2 vT;uniform sampler2D uS;uniform vec3 uB,uR,uUp,uF;uniform float uK,uE;uniform mat3 uRot;
 void main(){float d2=dot(vT,vT);if(d2>1.)discard;float nz=sqrt(1.-d2);vec3 nv=vec3(vT,nz);
 vec3 w=uR*vT.x+uUp*vT.y-uF*nz;vec3 l=uRot*vec3(w.x,w.z,-w.y);vec3 col=uB;
-if(uK<.5){if(abs(l.z)>.975)col=vec3(.82,.16,.16);}
-else{if(uK>1.5&&abs(l.z)>.56)col=vec3(.957,.945,.91);
+float e=1.4/max(uE,1.);   // 16 dic 2026: orillas suaves (antes un corte seco que se veía serruchado en la franja de las rayadas)
+if(uK<.5){col=mix(col,vec3(.82,.16,.16),smoothstep(.975-e*.4,.975+e*.4,abs(l.z)));}
+else{if(uK>1.5)col=mix(col,vec3(.957,.945,.91),smoothstep(.56-e,.56+e,abs(l.z)));
  if(abs(l.x)>.72){vec2 q=vec2(l.x>0.?l.y:-l.y,-l.z)/.5;float r2=dot(q,q);if(r2<1.)col=mix(texture2D(uS,q*.5+.5).rgb,col,smoothstep(.82,1.,r2));}}
 vec3 L=normalize(vec3(-.36,.52,.78)),Hh=normalize(L+vec3(0.,0.,1.));
 float df=max(0.,dot(nv,L)),sp=pow(max(0.,dot(nv,Hh)),60.),sh=.5+.72*df-.18*d2*d2*d2;

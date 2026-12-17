@@ -732,6 +732,11 @@ Pedido del dueño: que cualquiera vea los torneos que se están jugando, entre a
 - La textura de cada número pasó de 64 a **128 píxeles** (`DS=128`), con letra más grande (78 px, y 64 px un poco más angosta para los de 2 cifras) en negro puro, y con **mipmaps** para que se vea limpia aunque la bola salga chiquita.
 - El círculo blanco del número es más grande (radio `.5`, antes `.43`) y su orilla es suave (`smoothstep`) en lugar de dentada.
 
+### v268 — 16 dic 2026: la franja de las rayadas sin serrucho
+- El dueño (con foto del 15 y el 10): la orilla de la franja de color de las rayadas se veía «comía», con muchas rayitas, y hacía que la bola y el juego se vieran mal hechos y borrosos.
+- **Causa:** en el sombreador de las bolas (`PBall`), la franja blanca y el punto rojo de la blanca se pintaban con un corte seco: cada píxel era blanco o de color, sin nada en el medio. Así salía un serrucho, sobre todo con la bola un 10 % más grande.
+- **Arreglo:** la orilla se mezcla suave con `smoothstep`, con un ancho que depende del tamaño de la bola en pantalla (`e=1.4/uE`, donde uE es el radio de la bola en píxeles). Así queda lisa de cerca y de lejos. Lo mismo con el punto rojo de la blanca.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
