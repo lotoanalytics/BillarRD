@@ -58,4 +58,22 @@ const GRATIS = new Set(['mesa:0', 'mesa:22', 'taco:0', 'marco:']);   // 22 = Cl�
 const PAGO_MAQUINA = [50, 200, 1000], PAGO_LIGA = [50, 100, 200], PAGO_GUARDIAN = 300;
 const MONEDAS_INICIO = 500;
 
-module.exports = { DE_PLAY, AMISTAD, META_INV, PREMIOS_INV, CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, NORMAL, ESPECIAL, MEJOR };
+// 16 dic 2026 (pedido del dueño): PODERES DE LOS TACOS Y GEMAS. Cada taco trae rayas (de 0 a 10) en cuatro barras:
+// [fuerza, puntería, giro, tiempo]. El Taco Clásico no trae nada. Las gemas se compran con monedas y se le ponen a un taco
+// para llenarle una barra: Chica +1 raya (3,000), Mediana +2 (7,000), Grande +3 (12,000). Ninguna barra pasa de 10.
+// Esta misma tabla está en el juego (web/jugar/index.html, TACO_BASE): si se cambia aquí, se cambia allá.
+const TACO_BASE = {
+  39: [2, 6, 3, 3], 25: [3, 4, 3, 4], 24: [6, 2, 3, 3],                                   // épicos: Láser, Cupido, Calavera de Fuego
+  37: [2, 3, 4, 3], 26: [3, 3, 3, 3], 21: [4, 3, 3, 2], 19: [2, 4, 2, 4], 17: [2, 3, 4, 3],  // Rosa, Amistad, Jaguar, Diamante, Neón Urbano
+  15: [5, 2, 2, 3], 13: [5, 2, 3, 2], 7: [4, 2, 4, 2],                                      // León, Volcán, Dragón Rojo
+  20: [3, 2, 2, 2], 16: [2, 2, 4, 1], 14: [1, 3, 2, 3], 12: [3, 3, 2, 1], 11: [1, 4, 2, 2],  // Pirata, Cobra, Hielo, Tiburón, Águila Real
+  18: [1, 1, 2, 2], 10: [2, 1, 2, 1], 9: [1, 2, 2, 1], 8: [2, 2, 1, 1],                     // Playa Caribe, Cocodrilo, Carnaval, Quisqueya
+  40: [4, 4, 4, 3],                                                                         // Relámpago (Cofre Misterioso)
+  2: [5, 5, 5, 5], 3: [4, 4, 4, 4], 4: [4, 4, 3, 3], 5: [3, 3, 3, 3], 6: [3, 3, 2, 2],      // tacos de corona del Mapa de Reyes
+  36: [5, 5, 5, 4], 35: [4, 4, 4, 4], 34: [4, 4, 3, 4], 33: [4, 3, 3, 4], 32: [3, 3, 3, 4], // regalos de la Temporada
+  31: [3, 3, 3, 3], 30: [3, 3, 2, 3], 29: [2, 3, 2, 3], 28: [2, 2, 2, 2]
+};
+const GEMA_TIPOS = ['f', 'p', 'g', 't'];                       // fuerza, puntería, giro, tiempo
+const GEMA_NIVEL = { 1: { rayas: 1, precio: 3000 }, 2: { rayas: 2, precio: 7000 }, 3: { rayas: 3, precio: 12000 } };
+
+module.exports = { TACO_BASE, GEMA_TIPOS, GEMA_NIVEL, DE_PLAY, AMISTAD, META_INV, PREMIOS_INV, CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, NORMAL, ESPECIAL, MEJOR };

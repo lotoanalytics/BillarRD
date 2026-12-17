@@ -1298,6 +1298,26 @@ body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([
 #prev .pvt small{display:block;font:800 11px system-ui;color:#9fb4d6;letter-spacing:1px}
 #prev .pvt b{font:italic 900 20px system-ui;color:#ffd23f}#prev .pvt.largo b{font-size:15px}#prev .pvt.largo{padding:6px 12px}@media (max-width:920px){#prev .pvb button{padding:0 12px!important;font-size:14px!important;min-height:42px!important}#prev .pvb{gap:6px!important}}
 #prev .pvb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+/* 16 dic 2026: reloj del turno alrededor de la foto y gemas de los tacos */
+.pl{position:relative}
+.reloj{position:absolute;pointer-events:none;overflow:visible;z-index:4}.reloj[hidden]{display:none}
+.reloj rect{fill:none;stroke-width:4}.reloj .rf{stroke:#00000066}.reloj .rv{stroke:#3ddc84;stroke-dasharray:100 100;stroke-linecap:round;filter:drop-shadow(0 0 3px currentColor)}
+.reloj.poco .rv{animation:rjparpa .5s steps(2) infinite}@keyframes rjparpa{50%{opacity:.35}}
+#pvgema{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 14px;border-radius:14px;border:1px solid #7fd8ff99;background:linear-gradient(180deg,#123a66ee,#0a1d3aee);color:#bfefff;cursor:pointer;box-shadow:0 0 14px #36c6ff44}
+#pvgema[hidden]{display:none}#pvgema b{font:900 15px system-ui;letter-spacing:1px;color:#8fe6ff}#pvgema small{font:800 12px system-ui;color:#fff;white-space:nowrap}
+#pgema{position:fixed;inset:0;z-index:40;background:#000a;display:grid;place-items:center;padding:8px}#pgema[hidden]{display:none}
+.gmcaja{width:min(880px,98vw);max-height:96vh;overflow:auto;background:linear-gradient(180deg,#14305a,#0b1a33);border:1px solid #7fd8ff66;border-radius:16px;padding:10px 12px;box-shadow:0 0 30px #36c6ff33}
+.gmcab{display:flex;align-items:center;gap:10px;margin-bottom:6px}.gmcab b{flex:1;font:italic 900 18px system-ui;color:#8fe6ff}
+.gmmon{display:flex;align-items:center;gap:4px;font:900 15px system-ui;color:#ffd23f}.gmmon .coin{width:18px;height:18px}
+.gmx{border:0;border-radius:10px;padding:7px 12px;font:900 14px system-ui;background:#ffffff1f;color:#fff}
+.gmf{display:grid;grid-template-columns:170px minmax(140px,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid #ffffff14}
+.gmn{font:900 14px system-ui;color:#fff}.gmn small{display:block;font:700 10.5px system-ui;color:#9fb4d6;line-height:1.2}
+.gmbar{display:flex;gap:3px;align-items:center}.gmbar i{flex:1;height:12px;border-radius:3px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff12}
+.gmbar i.b{background:linear-gradient(#ffe066,#e0a800)}.gmbar i.g{background:linear-gradient(#9ff0ff,#2fb6ff);box-shadow:0 0 6px #36c6ff99}.gmbar em{font:900 12px system-ui;color:#fff;font-style:normal;min-width:38px;text-align:right}
+.gmbt{display:flex;gap:5px}.gmbt button{min-width:84px;border:0;border-radius:9px;padding:5px 4px;font:800 11.5px system-ui;color:#062033;background:linear-gradient(#bff4ff,#5ccfff);line-height:1.15}
+.gmbt button small{display:block;font:900 11px system-ui;color:#3a2a00}.gmbt button:disabled{background:#ffffff1a;color:#ffffff55}.gmbt button:disabled small{color:#ffffff44}
+.gmbt button.seg{background:linear-gradient(#ffe066,#ffb300)}
+.gmnota{margin:6px 2px 0;font:700 11.5px system-ui;color:#9fb4d6}
 #prev .pvbr{flex-basis:100%;height:0}
 #pvcue{flex:0 0 auto;width:min(calc(100% - 130px),900px);max-width:none;height:auto;margin:2vh auto 0;filter:drop-shadow(0 6px 10px #000c);pointer-events:none}#pvcue[hidden]{display:none}#pvcue.efecto{background:var(--brillo) center/100% 100% no-repeat;animation:pvEfecto 1.4s ease-in-out infinite}@keyframes pvEfecto{0%,100%{filter:drop-shadow(0 6px 10px #000c) brightness(1.1) saturate(1.2)}50%{filter:drop-shadow(0 6px 10px #000c) brightness(1.24) saturate(1.35)}}   /* 10 dic 2026: taco con fuego prendido en la vista previa */
 body.prevon.prevtaco #pbar{visibility:visible}
@@ -1335,9 +1355,9 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
 <div id="app">
   <div id="top">
     <button id="reyes"><span class="abic">🚪</span>Abandonar</button>
-    <div class="pl" id="p0"><div class="av">TÚ</div><div class="pi"><div class="nm"><span class="gn"><img class="rkp" id="r0" alt="" hidden><span id="g0">Tú</span></span><b id="s0">0</b></div><div class="tray" id="t0"></div></div></div>
+    <div class="pl" id="p0"><svg class="reloj" id="rj0" hidden><rect class="rf"/><rect class="rv" pathLength="100"/></svg><div class="av">TÚ</div><div class="pi"><div class="nm"><span class="gn"><img class="rkp" id="r0" alt="" hidden><span id="g0">Tú</span></span><b id="s0">0</b></div><div class="tray" id="t0"></div></div></div>
     <div id="turn">Tu turno</div>
-    <div class="pl" id="p1"><div class="av">IA</div><div class="pi"><div class="nm"><span class="gn"><img class="rkp" id="r1" alt="" hidden><span id="g1">Máquina</span></span><b id="s1">0</b></div><div class="tray" id="t1"></div></div></div>
+    <div class="pl" id="p1"><svg class="reloj" id="rj1" hidden><rect class="rf"/><rect class="rv" pathLength="100"/></svg><div class="av">IA</div><div class="pi"><div class="nm"><span class="gn"><img class="rkp" id="r1" alt="" hidden><span id="g1">Máquina</span></span><b id="s1">0</b></div><div class="tray" id="t1"></div></div></div>
     <button id="view">Vista: 3D</button>
   </div>
   <div id="main">
@@ -1405,7 +1425,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
   </aside>
 </div>
 
-<div id="prev" hidden><div class="pvt"><small>VISTA PREVIA</small><b id="pvn">Mesa</b></div>
+<div id="prev" hidden><div class="pvt"><small>VISTA PREVIA</small><b id="pvn">Mesa</b></div><button id="pvgema" hidden><b>💎 GEMAS</b><small id="pvgemas"></small></button>
   <div class="pvb"><button id="pvback">‹ Volver a la tienda</button><button id="pvview">Ver desde arriba</button><button class="g" id="pvuse">Usar esta mesa</button></div><i class="pvbr"></i><img id="pvcue" alt="" hidden></div>
 <div id="pdif" hidden><div class="card"><button class="pdc" id="pdx" aria-label="Cancelar">✕</button>
   <small class="pdk">PRÁCTICA LIBRE</small><h2>Jugar con la máquina</h2><p>Escoge la dificultad · gana monedas si le ganas</p>
@@ -1460,6 +1480,8 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
 <div id="lbusca" hidden><div class="card"><small class="pdk" id="lbk">BUSCANDO RIVAL</small>
   <div class="lbfila"><div class="lbyo" id="lbyo"></div><div class="lbvs">VS</div><div class="lbslot"><div class="lspin" id="lspin"></div><b>?</b></div></div>
   <h2 id="lbt">Buscando rival…</h2><p id="lbp"></p><img id="lesc" alt="" hidden><button id="lbx" class="lbx" hidden>Cancelar</button></div></div>
+<div id="pgema" hidden><div class="gmcaja"><div class="gmcab"><b id="gmtit">💎 Gemas</b><span class="gmmon"><i class="coin"></i><span id="gmmon">0</span></span><button class="gmx" id="gmx">✕ Cerrar</button></div>
+  <div id="gmfilas"></div><p class="gmnota" id="gmnota"></p></div></div>
 <div id="pvs" hidden><div class="vsrayos"></div><div class="vsluz"></div><small class="vsk" id="vsk">PARTIDA NORMAL</small>
   <div class="vsfila"><div class="vsj" id="vsa"></div><div class="vsvs">VS</div><div class="vsj der" id="vsb"></div></div><div class="vsap" id="vsap"></div></div>
 <div id="soon" hidden><div class="card"><h2 id="soont">Próximamente</h2><p id="soonp">Para jugar en línea con otros jugadores hace falta el servidor del juego. Mientras tanto puedes practicar con la máquina o subir en el Mapa de Reyes.</p><button id="soonok">Entendido</button></div></div>
@@ -1529,6 +1551,22 @@ const cv=$('c');
 let theme=22;try{const v=localStorage.getItem('billar_mesa');theme=v===null?22:(+v||0)%41;if(theme===0||theme===38)theme=22}catch(_){}   // 10 dic 2026: la Clásica vieja (0) se quitó; 11 dic 2026: la 38 (Cadenas de Fuego) también; la Clásica Pro (22) es ahora «Clásica» y la de todos
 let tableTheme=theme;
 // el taco se escoge aparte de la mesa (cualquier taco con cualquier mesa)
+// 16 dic 2026 (pedido del dueño): PODERES DE LOS TACOS Y GEMAS. Cada taco trae rayas de 0 a 10 en cuatro barras
+// [fuerza, puntería, giro, tiempo]; el Taco Clásico no trae nada. Las gemas (se compran con monedas, POST /api/gema) le suman
+// rayas a una barra de un taco: Chica +1, Mediana +2, Grande +3. Ninguna barra pasa de 10. La misma tabla está en servidor/catalogo.js.
+const TACO_BASE={39:[2,6,3,3],25:[3,4,3,4],24:[6,2,3,3],37:[2,3,4,3],26:[3,3,3,3],21:[4,3,3,2],19:[2,4,2,4],17:[2,3,4,3],
+  15:[5,2,2,3],13:[5,2,3,2],7:[4,2,4,2],20:[3,2,2,2],16:[2,2,4,1],14:[1,3,2,3],12:[3,3,2,1],11:[1,4,2,2],
+  18:[1,1,2,2],10:[2,1,2,1],9:[1,2,2,1],8:[2,2,1,1],40:[4,4,4,3],2:[5,5,5,5],3:[4,4,4,4],4:[4,4,3,3],5:[3,3,3,3],6:[3,3,2,2],
+  36:[5,5,5,4],35:[4,4,4,4],34:[4,4,3,4],33:[4,3,3,4],32:[3,3,3,4],31:[3,3,3,3],30:[3,3,2,3],29:[2,3,2,3],28:[2,2,2,2]};
+const GEMA_TIPOS=[['f','Fuerza','💪','Pega más duro, al romper y en todo tiro (hasta +18%).'],
+  ['p','Puntería','🎯','Las líneas de apuntar salen más largas.'],
+  ['g','Giro','🌀','Más efecto a la blanca (hasta +35%).'],
+  ['t','Tiempo','⏱️','Para tirar: 30 segundos y 2 más por raya.']];
+const GEMA_NIV=[[1,'Chica',3000],[2,'Mediana',7000],[3,'Grande',12000]];
+function gemasDe(k){try{const g=CUENTA.yo&&CUENTA.yo.gemas;return(g&&g[k])||{}}catch(_){return{}}}
+function poderes(k){const b=TACO_BASE[k]||[0,0,0,0],g=gemasDe(k),o={};GEMA_TIPOS.forEach(([t],i)=>{o[t]=Math.min(10,b[i]+(TACO_BASE[k]?+g[t]||0:0));o[t+'0']=b[i]});return o}
+var RELOJ={n:0,k:'',usado:0,dur:30000,ult:0,aviso:0};   // reloj del turno (ver relojTick)
+const fuerzaX=r=>1+.018*r,giroX=r=>1+.035*r,tiempoS=r=>30+2*r;
 let tacoSel=theme>=22?0:theme;try{const v=localStorage.getItem('billar_taco');if(v!==null)tacoSel=(+v||0)%41}catch(_){}
 const TIMG={40:new Image(),37:new Image(),27:new Image(),22:new Image(),1:new Image(),23:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},CIMG={40:new Image(),39:new Image(),37:new Image(),36:new Image(),35:new Image(),34:new Image(),33:new Image(),32:new Image(),31:new Image(),30:new Image(),29:new Image(),28:new Image(),26:new Image(),25:new Image(),24:new Image(),21:new Image(),20:new Image(),19:new Image(),18:new Image(),17:new Image(),16:new Image(),15:new Image(),14:new Image(),13:new Image(),12:new Image(),11:new Image(),10:new Image(),9:new Image(),8:new Image(),7:new Image(),0:new Image(),2:new Image(),3:new Image(),4:new Image(),5:new Image(),6:new Image()},VCUE={};
 const TSRC={},CSRC={};
@@ -2755,8 +2793,11 @@ function drawGolpe(now){const g=GOLPE;if(!g)return;if(g.fase==='laser'){drawLase
   const ox=cue.x,oy=cue.y,oa=G.aim;cue.x=g.x;cue.y=g.y;G.aim=g.a;PALO_AL=clamp(al,0,1);
   try{drawStick(pp)}finally{cue.x=ox;cue.y=oy;G.aim=oa;PALO_AL=1}}
 function shootReal(a,p){if(G.state==='over'||G.state==='salio')return;
-  if(G.online&&G.turn===0&&!G.online.espectador)enLinea.tiro(a,p);
-  const sp=powerToSpeed(p),sv=G.turn===0&&!(G.online&&G.online.espectador)?G.spin:G.online?G.online.spin||{x:0,y:0}:{x:0,y:G.aiSpin||0},top=-sv.y*.5,side=sv.x*.5,k=2.5*top;
+  // 16 dic 2026: los poderes del taco. El que tira multiplica la fuerza y el giro; en línea se le manda al otro celular ya multiplicado
+  const yoTiro=G.turn===0&&!(G.online&&G.online.espectador)&&!G.mirarIA,pw=yoTiro?poderes(tacoSel):null,
+    fz=yoTiro?fuerzaX(pw.f):G.online?clamp(+G.online.fz||1,1,1.18):1,gz=yoTiro?giroX(pw.g):1;
+  if(G.online&&yoTiro)enLinea.tiro(a,p,fz,gz);
+  const sp=powerToSpeed(p)*fz,sv0=G.turn===0&&!(G.online&&G.online.espectador)?G.spin:G.online?G.online.spin||{x:0,y:0}:{x:0,y:G.aiSpin||0},sv={x:sv0.x*gz,y:sv0.y*gz},top=-sv.y*.5,side=sv.x*.5,k=2.5*top;
   cue.vx=Math.cos(a)*sp;cue.vy=Math.sin(a)*sp;cue.wx=k*cue.vy/R;cue.wy=-k*cue.vx/R;cue.wz=-2.5*side*sp/R;
   const g=G.groups[G.turn];
   shot={shooter:G.turn,firstHit:null,pocketed:[],isBreak:G.isBreak,onEight:!!g&&remaining(g).length===0};
@@ -2834,7 +2875,7 @@ function seguir(){   // después de un tiro: si hay que escoger tronera, primero
 function drawBocas(now){const B=G.boca;if(!B||!B.op.length)return;const a=.45+.55*Math.abs(Math.sin(now/260));
   for(const i of B.op){const[px,py,pr]=PV[i];for(const[h,rr]of[[.7,pr+5],[20.6,pr+14]]){const o=[];for(let k=0;k<40;k++){const a1=k/40*6.2832,a2=(k+1)/40*6.2832;
     flatLine(o,px+Math.cos(a1)*rr,py+Math.sin(a1)*rr,px+Math.cos(a2)*rr,py+Math.sin(a2)*rr,h<1?8:9,h)}tris(o,[.35,.95,1,a],null)}}}
-function next(){
+function next(){RELOJ.n++;
   if(G.online&&G.online.espectador){G.state='rival';hud();setMsg('Turno de '+(G.turn===0?G.online.yoN:G.online.rival.nombre)+'.');return}   // mirando: solo se espera lo que tiren
   if(G.mirarIA)return mirarIANext();   // torneo de muestra: la máquina contra la máquina
   if(G.online){if(shot&&shot.shooter===0&&!shot.env){shot.env=true;enLinea.estado(null)}
@@ -3318,10 +3359,11 @@ function drawGuide(){guiaTexturas();
     for(let d=des;d<L-6;d+=paso){const px=cue.x+ca*(R+d),py=cue.y+sa*(R+d),s2=8;
       fl.push([...wp(px-ca*s2+sa*s2,py-sa*s2-ca*s2,1),0,0],[...wp(px+ca*s2+sa*s2,py+sa*s2-ca*s2,1),1,0],[...wp(px+ca*s2-sa*s2,py+sa*s2+ca*s2,1),1,1],
               [...wp(px-ca*s2+sa*s2,py-sa*s2-ca*s2,1),0,0],[...wp(px+ca*s2-sa*s2,py+sa*s2+ca*s2,1),1,1],[...wp(px-ca*s2-sa*s2,py-sa*s2+ca*s2,1),0,1])}}
+  const pun=G.turn===0&&!(G.online&&G.online.espectador)?poderes(tacoSel).p:0,L1=80+12*pun,L2=40+6*pun;   // 16 dic 2026: la puntería alarga las dos líneas
   if(r.hit){let nx=r.hit.x-ex,ny=r.hit.y-ey;const d=Math.hypot(nx,ny);nx/=d;ny/=d;
-    lineaTex(v,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*(R+80),r.hit.y+ny*(R+80),8,.9);
+    lineaTex(v,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*(R+L1),r.hit.y+ny*(R+L1),8,.9);
     const dt=ca*nx+sa*ny,tx=ca-dt*nx,ty=sa-dt*ny,tl=Math.hypot(tx,ty);
-    if(tl>.05)lineaTex(v2,ex+tx/tl*R,ey+ty/tl*R,ex+tx/tl*(R+40),ey+ty/tl*(R+40),5.6,.9)}
+    if(tl>.05)lineaTex(v2,ex+tx/tl*R,ey+ty/tl*R,ex+tx/tl*(R+L2),ey+ty/tl*(R+L2),5.6,.9)}
   // color de la línea: blanca, salvo en mesas de paño claro (Hielo), donde va oscura para que se vea
   const gc=THEMES[tableTheme].guia||[1,1,1];
   const bad=G.turn===0&&r.hit&&!legalFirst(r.hit.n),lc=bad?[1,.25,.25,.95]:[...gc,.9];
@@ -3494,6 +3536,35 @@ const release=()=>{if(!pd)return;pd=null;
   const v=G.pull,ps=$('pstick');ps.classList.add('snap');G.pullVisto=v;setPull(0);setTimeout(()=>ps.classList.remove('snap'),120);
   if(v>.03&&G.state==='aim'&&G.turn===0){try{(!window.__opt||window.__opt.vibrar)&&navigator.vibrate&&navigator.vibrate(18)}catch(_){}shoot(G.aim,Math.max(2,v*100))}};
 pb.addEventListener('pointerup',release);pb.addEventListener('pointercancel',()=>{pd=null;setPull(0)});
+// 16 dic 2026 (pedido del dueño): RELOJ DEL TURNO, como en 8 Ball Pool: un borde alrededor de la foto del que tira que se va
+// gastando (verde → naranja → rojo, y parpadea los últimos 5 segundos). Con el Taco Clásico son 30 segundos; cada raya de
+// «Tiempo» del taco suma 2 (hasta 50). Si se acaba, es falta: el otro tira con bola en mano. Corre en todas las partidas.
+// Contra la máquina se para si la mesa está tapada (menú, inicio, mapa); en línea no se para nunca (el reloj lo lleva cada
+// celular para su jugador y, al acabarse, le manda al otro la mesa con el turno cambiado).
+function relojPintar(i,fr,on){const sv=$('rj'+i);if(!sv)return;if(!on){if(!sv.hasAttribute('hidden'))sv.setAttribute('hidden','');return}
+  const pl=$('p'+i),av0=pl&&pl.querySelector('.av');if(!av0)return;const av=av0.querySelector('.pf-ph')||av0,a=av.getBoundingClientRect(),b=pl.getBoundingClientRect();   // la foto redonda de adentro, si la hay
+  const w=Math.round(a.width+8),h=Math.round(a.height+8),x=Math.round(a.left-b.left-pl.clientLeft-4),y=Math.round(a.top-b.top-pl.clientTop-4),k=w+'|'+h+'|'+x+'|'+y;
+  if(sv.dataset.k!==k){sv.dataset.k=k;sv.setAttribute('width',w);sv.setAttribute('height',h);sv.style.left=x+'px';sv.style.top=y+'px';
+    const br=getComputedStyle(av).borderTopLeftRadius,rr=br.endsWith('%')?a.width/2:(parseFloat(br)||10);for(const r of sv.querySelectorAll('rect')){r.setAttribute('x',2);r.setAttribute('y',2);r.setAttribute('width',w-4);r.setAttribute('height',h-4);r.setAttribute('rx',Math.min(rr+3,(w-4)/2))}}
+  if(sv.hasAttribute('hidden'))sv.removeAttribute('hidden');const rv=sv.querySelector('.rv'),col=fr>.5?'#3ddc84':fr>.25?'#ffa726':'#ff3b30';
+  rv.style.strokeDashoffset=(100*(1-fr)).toFixed(2);rv.style.stroke=col;rv.style.color=col;sv.classList.toggle('poco',fr>0&&fr*RELOJ.dur<5000)}
+function relojTick(now,tapada){const O=G.online,esp=!!(O&&O.espectador),dt=Math.max(0,now-(RELOJ.ult||now));RELOJ.ult=now;
+  const corre=(G.state==='aim'||G.state==='ai'||G.state==='rival')&&!document.body.classList.contains('prevon');
+  if(!corre){relojPintar(0,0,false);relojPintar(1,0,false);return}
+  const q=G.turn===1?1:0,k=RELOJ.n+'|'+q;
+  if(k!==RELOJ.k){RELOJ.k=k;RELOJ.usado=0;RELOJ.aviso=0;RELOJ.dur=1000*(q===0&&!esp&&!G.mirarIA?tiempoS(poderes(tacoSel).t):O&&!esp&&q===1?(O.rivalT||30):30)}
+  const pausa=!$('pvs').hidden||(!O&&(tapada||!$('over').hidden));
+  if(!pausa)RELOJ.usado+=O?dt:Math.min(dt,100);
+  const resta=Math.max(0,RELOJ.dur-RELOJ.usado);relojPintar(q,resta/RELOJ.dur,true);relojPintar(1-q,0,false);
+  if(q===0&&G.state==='aim'&&!esp&&!G.mirarIA){
+    if(resta<5000&&!RELOJ.aviso){RELOJ.aviso=1;try{(!window.__opt||window.__opt.vibrar)&&navigator.vibrate&&navigator.vibrate([40,60,40])}catch(_){}}
+    if(resta<=0)faltaTiempo()}}
+function faltaTiempo(){if(G.state!=='aim'||G.turn!==0)return;pd=null;setPull(0);drag=null;
+  const n=G.online?G.online.rival.nombre:OPP();
+  G.ultFalta='se le acabó el tiempo';G.turn=1;G.ballInHand=true;G.kitchen=!!G.isBreak;if(G.mst)G.mst.faltas++;
+  setMsg('⏰ Se te acabó el tiempo. '+(n==='La máquina'?'La máquina':n)+' tiene bola en mano.');
+  if(G.online){enLinea.estado(null);G.ultFalta=''}
+  next()}
 
 const wh=$('wheel');let wd=null,wpos=0;
 wh.addEventListener('pointerdown',e=>{audio();if(!(G.state==='aim'&&G.turn===0))return;wd={y:e.clientY};try{wh.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
@@ -3553,6 +3624,7 @@ function loop(now){
   if(G.online&&G.state==='rival'&&G.miraMeta)suavizarMira(dt);
   // si la mesa está tapada (inicio, mapa o menú) no se dibuja: el celular descansa y los menús van fluidos
   const tapada=(!HOME_EL.hidden||!MAPA_EL.hidden||!MENU_EL.hidden)&&!document.body.classList.contains('prevon');
+  relojTick(now,tapada);
   // 16 dic 2026 (el dueño sentía el celular caliente): cuando no se mueve nada (nadie toca la pantalla, no ruedan las bolas,
   // la máquina no está moviendo el taco y no se ve apuntar al rival) la mesa se dibuja 30 veces por segundo en vez de 60.
   // Las luces y efectos de las mesas siguen moviéndose igual; con las bolas rodando o el dedo en la pantalla, vuelve a 60.
@@ -4837,7 +4909,7 @@ const TACO_EPICO=[25,39,24];   // 11 dic 2026: tacos épicos, van en su propia s
 const STORE_T=[{t:39},{t:37},{t:26},{t:25},{t:24},{t:21},{t:20},{t:19},{t:18},{t:17},{t:16},{t:15},{t:14},{t:13},{t:12},{t:11},{t:10},{t:9},{t:8},{t:7}];
 function tacoThumb(k){return CSRC[k]?"background-image:url('"+CSRC[k]+"')":'background:linear-gradient(90deg,#3a6fd8 0 1%,#f4efe2 1% 3%,#e6c38a 3% 60%,#24160d 60%) center/100% 22% no-repeat'}
 function nombreTaco(k){return k===0?'Taco Clásico':'Taco '+THEMES[k].n}   // la mesa 0 se llama «Clásica vieja» por dentro, pero su taco es el Clásico de todos
-function tacoSlot(k,label){const ep=TACO_EPICO.includes(k);return itCard(`data-c="${k}"`+(ep?' data-epico="1"':''),tacoSel===k,(ep?'<span class="itepi">ÉPICO</span>':'')+`<div class="itcue" style="${tacoThumb(k)}"></div>`,esc(nombreTaco(k)),label,'Toca para verlo en la mesa',ep?'#c45cff':'#ffd23f')}
+function tacoSlot(k,label){const ep=TACO_EPICO.includes(k);return itCard(`data-c="${k}"`+(ep?' data-epico="1"':''),tacoSel===k,(ep?'<span class="itepi">ÉPICO</span>':'')+`<div class="itcue" style="${tacoThumb(k)}"></div>`,esc(nombreTaco(k)),label,TACO_BASE[k]?(w=>GEMA_TIPOS.map(([t,,ic])=>ic+w[t]).join(' '))(poderes(k))+' · Toca para verlo':'Toca para verlo en la mesa',ep?'#c45cff':'#ffd23f')}   // 16 dic 2026: con sus poderes
 function secTienda(t,txt){return `<div class="tsec${t?' '+t:''}">${txt}</div>`}
 function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue();if(typeof servidorUsar==='function')servidorUsar('taco:'+k)}
 function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_grok':k===3?'_grok3':k===4||k===5||k===6||k===10||k===1||k===7||k===8||k===22||k===9||k===11||k===12||k===13||k===14||k===16||k===17||k===18||k===19||k===20||k===21?'_grok':'')+".jpg')":'background:#2d4a7a'}
@@ -4860,7 +4932,7 @@ let prevK=null,prevVol=null,prev3d=null,prevTaco=null,prevTipo='m';
 // sus bolas regadas). Ahora se guarda la partida tal cual, se ponen bolas de muestra (triángulo armado y la blanca lista para
 // romper, siempre igual, sin tocar el azar de las partidas en línea) y al cerrar la vista previa se devuelve todo como estaba.
 let PV_PARTIDA=null;
-function pvMuestra(){if(PV_PARTIDA)return;
+function pvMuestra(){$('pvgema').hidden=true;if(PV_PARTIDA)return;
   PV_PARTIDA={balls,cue,apex,shot,st:G.state,turn:G.turn,aim:G.aim,bih:G.ballInHand,kit:G.kitchen,pull:G.pull,spin:G.spin,aiAnim:G.aiAnim,
     fuego:(typeof FUEGO!=='undefined')?FUEGO.p:null,golpe:GOLPE};
   const ord=[1,11,3,6,8,14,2,15,9,5,10,4,13,7,12],ay=H*0.27,dy=2*R*0.866+0.6,dx=2*R+0.6,pos=[];
@@ -4880,16 +4952,43 @@ function verMesa(k,volver){$('pvback').textContent='‹ Volver a la tienda';pvMu
 let PV_ANIM=null;
 function pvAnimar(k){const im=$('pvcue');if(PV_ANIM){clearInterval(PV_ANIM);PV_ANIM=null}im.classList.remove('efecto');const A=k!=null&&TACO_ANIM[k];if(!A)return;
   im.classList.add('efecto');im.style.setProperty('--brillo',"url('img/taco_t"+k+"_brillo.webp')");const src=[];for(let i=0;i<A.n;i++){src.push('img/taco_t'+k+'_f'+i+'.webp');const I=new Image();I.src=src[i]}let i=0;PV_ANIM=setInterval(()=>{i=(i+1)%A.n;im.src=src[i]},A.ms)}
-function cerrarVista(){if(prevK===null)return;pvAnimar(null);$('pvcue').hidden=true;document.body.classList.remove('prevtaco');if(prevTipo==='t'){tacoSel=prevTaco;barCue()}$('prev').hidden=true;document.body.classList.remove('prevon');
+function cerrarVista(){if(prevK===null)return;$('pgema').hidden=true;pvAnimar(null);$('pvcue').hidden=true;document.body.classList.remove('prevtaco');if(prevTipo==='t'){tacoSel=prevTaco;barCue()}$('prev').hidden=true;document.body.classList.remove('prevon');
   if(view3d!==prev3d)$('view').click();
   prevK=null;pvDevolver();if(!G.challenge){tableTheme=theme;buildTable()}
   $('home').hidden=false;$('menu').hidden=false;if(prevVol)prevVol()}
 $('pvback').onclick=cerrarVista;
+// 16 dic 2026 (pedido del dueño): sección GEMAS en la vista previa de cada taco: se ven sus cuatro barras (lo que trae el taco
+// en dorado y lo que le pusiste con gemas en azul) y se compran gemas con monedas para llenarlas.
+function gemaBoton(k){const b=$('pvgema');if(!TACO_BASE[k]&&k!==0){b.hidden=true;return}const w=poderes(k);
+  $('pvgemas').textContent=k===0?'Sin poderes':GEMA_TIPOS.map(([t,,ic])=>ic+w[t]).join('  ');b.hidden=false}
+$('pvgema').onclick=()=>abrirGemas(prevK);
+$('gmx').onclick=()=>{$('pgema').hidden=true};
+$('pgema').addEventListener('click',e=>{if(e.target.id==='pgema')$('pgema').hidden=true});
+let GEMA_K=0,GEMA_SEG=null;
+function abrirGemas(k){GEMA_K=k;GEMA_SEG=null;pintarGemas();$('pgema').hidden=false}
+function pintarGemas(){const k=GEMA_K,w=poderes(k),mio=k!==0&&esMio('taco:'+k);
+  $('gmtit').textContent='💎 Gemas · '+nombreTaco(k);$('gmmon').textContent=fmtM(CUENTA.yo?CUENTA.yo.monedas:STATS.monedas||0);
+  $('gmfilas').innerHTML=GEMA_TIPOS.map(([t,nom,ic,des])=>{const v=w[t],b=w[t+'0'];
+    let bar='';for(let i=0;i<10;i++)bar+='<i class="'+(i<b?'b':i<v?'g':'')+'"></i>';
+    const bt=k===0?'':GEMA_NIV.map(([n,nn,pr])=>{const seg=GEMA_SEG===t+n,off=!mio||v+n>10;
+      return'<button data-t="'+t+'" data-n="'+n+'"'+(off?' disabled':'')+(seg?' class="seg"':'')+'>'+(seg?'¿Seguro? Toca':nn+' +'+n)+'<small>'+fmtM(pr)+' monedas</small></button>'}).join('');
+    return'<div class="gmf"><div class="gmn">'+ic+' '+nom+'<small>'+des+'</small></div><div><div class="gmbar">'+bar+'<em>'+v+'/10</em></div></div>'+(bt?'<div class="gmbt">'+bt+'</div>':'')+'</div>'}).join('');
+  $('gmnota').textContent=k===0?'El Taco Clásico no trae poderes ni lleva gemas. Los tacos de la tienda sí: cada uno trae sus rayas.':
+    !mio?'Compra este taco para ponerle gemas. Dorado: lo que trae el taco. Azul: lo que le pones con gemas.':
+    'Dorado: lo que trae el taco. Azul: lo que le pusiste con gemas. Las gemas se quedan en este taco para siempre. Ninguna barra pasa de 10.';
+  for(const x of $('gmfilas').querySelectorAll('button[data-t]'))x.onclick=()=>comprarGema(k,x.dataset.t,+x.dataset.n)}
+async function comprarGema(k,t,n){if(!CUENTA.yo){$('pgema').hidden=true;abrirEntrar();return}
+  if(GEMA_SEG!==t+n){GEMA_SEG=t+n;pintarGemas();clearTimeout(comprarGema.tm);comprarGema.tm=setTimeout(()=>{if(GEMA_SEG===t+n){GEMA_SEG=null;if(!$('pgema').hidden)pintarGemas()}},3500);return}
+  GEMA_SEG=null;const pr=GEMA_NIV.find(x=>x[0]===n)[2];
+  if(!esDueno()&&(CUENTA.yo.monedas||0)<pr){toast('No te alcanzan las monedas');pintarGemas();return}
+  try{const r=await api('POST','/api/gema',{taco:k,tipo:t,nivel:n});CUENTA.yo.gemas=r.gemas||{};CUENTA.yo.monedas=r.monedas;STATS.monedas=r.monedas;saveStats();guardarYo();
+    const nom=GEMA_TIPOS.find(x=>x[0]===t)[1];toast('💎 ¡Listo! '+nombreTaco(k)+': +'+n+' de '+nom);pintarGemas();gemaBoton(k);try{drawHome()}catch(_){}}
+  catch(e){toast(e.message||'No se pudo comprar la gema');pintarGemas()}}
 $('pvview').onclick=()=>{$('view').click();$('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D'};
 function pvLargo(){const n=$('pvn');n.closest('.pvt').classList.toggle('largo',n.textContent.length>13)}   // nombre largo: letra más chica, así los botones no bajan a otra fila encima de la mesa
 function verTaco(k,volver){$('pvback').textContent='‹ Volver a la tienda';pvMuestra();prevTipo='t';prevK=k;prevVol=volver;prev3d=view3d;prevTaco=tacoSel;tacoSel=k;barCue();
   $('pvcue').src=CSRC[k];$('pvcue').hidden=false;pvAnimar(k);document.body.classList.add('prevtaco');
-  $('pvn').textContent=nombreTaco(k);pvLargo();pvBoton('taco',k,prevTaco===k);
+  $('pvn').textContent=nombreTaco(k);pvLargo();pvBoton('taco',k,prevTaco===k);gemaBoton(k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');closeMenu();$('home').hidden=true;$('prev').hidden=false}
 $('pvuse').onclick=()=>{const k=prevK,ac=$('pvuse').dataset.accion;if(ac==='entrar'){cerrarVista();abrirEntrar();return}
@@ -5347,7 +5446,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     G.online.miMesa=d.tuMesa!==undefined?!!d.tuMesa:!!d.rompes;
     {let rg=null;try{const v=rangoVis();rg={img:v.img||'',n:v.n,rey:LIGA.fase==='rey'?(myRank()||0):0}}catch(_){}
      const ft=FOTO&&(FOTO.startsWith('img/')||FOTO.length<24000)?FOTO:'';   // la foto o el ícono que escogiste en el juego (si es muy grande, la de Google)
-     p({k:'equipo',mesa:theme,taco:tacoSel,foto:ft,rango:rg,pm:PMARCO||''})}
+     p({k:'equipo',mesa:theme,taco:tacoSel,foto:ft,rango:rg,pm:PMARCO||'',tt:tiempoS(poderes(tacoSel).t)})}
     setMsg(qu+(d.rompes?' Tú rompes.':' Rompe '+d.rival.nombre+'.')+(G.online.miMesa?' Se juega en tu mesa.':' Se juega en la mesa de '+d.rival.nombre+'.'))}
   // ---- mirar un duelo del torneo (15 dic 2026): se pinta todo desde el lado del jugador A, sin poder tocar nada ----
   function mirarOk(d){MIR={real:true,duelo:d.duelo,a:d.a,b:d.b,g:[d.ga||0,d.gb||0]};
@@ -5362,7 +5461,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     mirarBarra('👁 Mirando · '+a.nombre+' '+MIR.g[0]+' – '+MIR.g[1]+' '+b.nombre+' · partida '+(j.n||1));window.updHA&&window.updHA();
     if(j.ult){const d=j.ult.d;if(j.ult.de===a.id)d.__A=true;G.state='espera';aplicar(d)}else{G.turn=breaker;G.state='rival';hud();setMsg('Rompe '+(breaker===0?a.nombre:b.nombre)+'.')}}
   function jugadaA(d){const O=G.online;
-    if(d.k==='tiro'){O.veo=false;G.miraMeta=null;cue.x=cue.px=d.cx;cue.y=cue.py=d.cy;cue.in=false;O.spin={x:d.sx,y:d.sy};G.aim=d.a;G.turn=0;shoot(d.a,d.p);return}
+    if(d.k==='tiro'){O.veo=false;G.miraMeta=null;cue.x=cue.px=d.cx;cue.y=cue.py=d.cy;cue.in=false;O.spin={x:d.sx,y:d.sy};O.fz=+d.f||1;G.aim=d.a;G.turn=0;shoot(d.a,d.p);return}
     if(d.k==='estado'){d.__A=true;return jugada(d)}
     if(d.k==='boca')return jugada({...d,p:d.p===0?1:0});
     if(d.k==='mira')return jugada(d)}
@@ -5370,21 +5469,21 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     mirarBarra(gana?'🏆 '+gana+' ganó el duelo '+Math.max(d.ga,d.gb)+' a '+Math.min(d.ga,d.gb)+'.':'El duelo quedó nulo.',true);if(G.online&&G.online.espectador)G.state='over'}
   function mirar(duelo){if(!CUENTA.yo){abrirEntrar();return}if(!vivo){toast('Conectando… prueba otra vez en un momento');conectar();return}mandar({t:'mirar',duelo})}
   function dejarMirar(){mandar({t:'mirar-salir'})}
-  function tiro(a,pw){p({k:'tiro',a,p:pw,sx:G.spin.x,sy:G.spin.y,cx:cue.x,cy:cue.y})}
+  function tiro(a,pw,fz,gz){fz=fz||1;gz=gz||1;p({k:'tiro',a,p:pw,sx:+(G.spin.x*gz).toFixed(4),sy:+(G.spin.y*gz).toFixed(4),f:+fz.toFixed(4),cx:cue.x,cy:cue.y})}
   // 10 dic 2026: la mira se manda más seguido (cada 70 ms) y con lo que se jala el taco; el otro celular la mueve suave (ver suavizarMira)
   function mira(now){if(now-miraUlt<70)return;const k=G.aim.toFixed(3)+'|'+cue.x.toFixed(1)+'|'+cue.y.toFixed(1)+'|'+(G.pull||0).toFixed(2)+'|'+(drag&&drag.mode==='cue'?1:0);if(k===miraK)return;miraUlt=now;miraK=k;p({k:'mira',a:G.aim,cx:cue.x,cy:cue.y,j:+(G.pull||0).toFixed(3),mv:drag&&drag.mode==='cue'?1:0})}
   function estado(fin){p({k:'estado',b:balls.map(b=>[b.n,+b.x.toFixed(3),+b.y.toFixed(3),b.in?1:0,b.pidx??-1,b.pseq||0]),turn:G.turn,groups:G.groups,lp:G.lastPocket,
     bih:G.ballInHand,kit:G.kitchen,brk:G.isBreak,falta:G.ultFalta||'',ps:pocketSeq,el:G.elegir||[],ab:G.abierta?1:0,fin})}
   function boca(pOtro,idx){p({k:'boca',p:pOtro,i:idx})}   // pOtro: a quién se le escogió, visto desde el otro celular
   function jugada(d){const O=G.online;
-    if(d.k==='equipo'){O.equipo=true;const tk=+d.taco,mk=+d.mesa;if(typeof d.pm==='string'&&PMARCOS.some(x=>x.id===d.pm))O.rival.pm=d.pm;
+    if(d.k==='equipo'){O.equipo=true;const tk=+d.taco,mk=+d.mesa;O.rivalT=clamp(+d.tt||30,30,50);if(typeof d.pm==='string'&&PMARCOS.some(x=>x.id===d.pm))O.rival.pm=d.pm;
       if(typeof d.foto==='string'&&d.foto&&(d.foto.startsWith('img/')||d.foto.startsWith('data:image/')))O.rival.foto=d.foto;
       if(d.rango&&typeof d.rango==='object')O.rivalRango={img:typeof d.rango.img==='string'&&d.rango.img.startsWith('img/')?d.rango.img:'',n:String(d.rango.n||'').slice(0,30),rey:+d.rango.rey||0};
       actualizarVS({foto:O.rival.foto||'',r:O.rivalRango&&O.rivalRango.rey||0,rango:O.rivalRango||null});
       const av=document.querySelector('#p1 .av');if(av)av.dataset.k='';hud();if(CSRC[tk]&&CIMG[tk]){O.rivalTaco=tk;needTaco(tk)}
       if(!O.miMesa&&THEMES[mk]&&mk!==0&&mk!==15&&mk!==38&&tableTheme!==mk){tableTheme=mk;needImgs(mk);buildTable()}return}
     if(d.k==='mira'){if(G.state!=='rival')return;if(!O.veo||!G.miraMeta){G.aim=d.a;if(G.ballInHand){cue.x=cue.px=d.cx;cue.y=cue.py=d.cy}G.aiPower=(d.j||0)*100}G.miraMeta={a:d.a,cx:d.cx,cy:d.cy,j:d.j||0,mv:d.mv?1:0};O.veo=true;return}
-    if(d.k==='tiro'){O.veo=false;G.miraMeta=null;cue.x=cue.px=d.cx;cue.y=cue.py=d.cy;cue.in=false;O.spin={x:d.sx,y:d.sy};G.aim=d.a;G.turn=1;shoot(d.a,d.p);return}
+    if(d.k==='tiro'){O.veo=false;G.miraMeta=null;cue.x=cue.px=d.cx;cue.y=cue.py=d.cy;cue.in=false;O.spin={x:d.sx,y:d.sy};O.fz=+d.f||1;G.aim=d.a;G.turn=1;shoot(d.a,d.p);return}
     if(d.k==='pideEstado'){if(O.espectador)return;if(G.state!=='moving')estado(null);return}
     if(d.k==='boca'){const pp=d.p===0?0:1,i=+d.i;if(!ESQUINAS.includes(i))return;if(G.state==='moving'||O.pend){(O.bocas=O.bocas||[]).push([pp,i]);return}ponerBoca(pp,i);if(G.state==='boca'&&G.boca&&G.boca.espera){const f=G.boca.fin;setTimeout(()=>{if(G.state==='boca')f()},400)}return}
     if(d.k==='estado'){if(G.state==='moving'){O.pend=d;clearTimeout(O.tmPend);O.tmPend=setTimeout(()=>{if(O.pend===d&&G.state==='moving'){G.state='espera';aplicar(d)}},6000);return}aplicar(d)}}

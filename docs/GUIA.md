@@ -748,6 +748,16 @@ Pedido del dueño: que cualquiera vea los torneos que se están jugando, entre a
   - Ahora, cuando no se mueve nada (nadie toca la pantalla, no ruedan las bolas, la máquina no mueve el taco y no se ve apuntar al rival), la mesa se dibuja **30 veces por segundo**. Al tocar la pantalla, al tirar o mientras se ve apuntar al rival, vuelve sola a 60. Las luces de las mesas siguen moviéndose, solo que a 30. La pantalla de inicio, el mapa y los menús ya no dibujaban la mesa desde antes.
   - Probado: quieta se dibuja la mitad de veces; moviendo el dedo, todas.
 
+### v271 (16 dic 2026) — Poderes de los tacos, gemas y reloj del turno
+Pedido del dueño: los tacos de la tienda traen poderes (fuerza, puntería, giro y tiempo) y se les ponen gemas que se compran con monedas; el Taco Clásico no trae nada. Y un reloj para tirar, como en 8 Ball Pool (en su video el reloj dura unos 30 segundos).
+- **Barras:** cada taco tiene 4 barras de 10 rayas. Lo que trae cada taco está en `TACO_BASE` (igual en `servidor/catalogo.js` y en el juego). El dueño escogió «cada taco distinto»: Láser más puntería, Calavera de Fuego y León/Volcán más fuerza, Cobra y Neón más giro, Diamante/Cupido más tiempo; normales ~6 rayas en total, especiales ~9, mejores ~12, épicos 14, Relámpago 15, coronas y Temporada según su puesto.
+- **Gemas (3 niveles, decisión del dueño):** Chica +1 raya 3,000 · Mediana +2 7,000 · Grande +3 12,000 monedas. Se ponen a un taco y se quedan en ese taco. Ninguna barra pasa de 10. Servidor: tabla `gemas` y `POST /api/gema` (cobra con `mover`, al dueño gratis); `/api/yo` trae `gemas`.
+- **Qué hace cada raya:** Fuerza +1.8% de velocidad (hasta +18%); Puntería alarga la línea de la bola que le das (80 → 200) y la de la blanca (40 → 100); Giro +3.5% de efecto (hasta +35%); Tiempo +2 segundos.
+- **En línea:** el que tira manda en el mensaje `tiro` la fuerza (`f`) y el efecto ya multiplicado, así el otro celular (y el que mira) ve el mismo tiro. En `equipo` se manda el tiempo de cada uno (`tt`).
+- **Reloj del turno (en todas las partidas, decisión del dueño):** borde alrededor de la foto del que tira, verde → naranja → rojo, parpadea y vibra en los últimos 5 segundos. Clásico 30 s, +2 s por raya de Tiempo (máx. 50). Si se acaba: falta, el otro tira con bola en mano (`faltaTiempo`). Contra la máquina se para con el menú/inicio abierto; en línea no se para nunca.
+- **Dónde se ve:** botón «💎 GEMAS» al lado del nombre en la vista previa de cada taco (abre la sección con las barras: dorado lo que trae el taco, azul lo de las gemas; para comprar se toca dos veces). En la Tienda cada taco muestra sus números (💪 🎯 🌀 ⏱️).
+- **Falta subir al servidor** (tabla nueva y `/api/gema`).
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -760,6 +770,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v271 (16 dic 2026): gemas de los tacos** (tabla `gemas` que se crea sola y `POST /api/gema`). Sin esto, comprar gemas da error.
 - **v259 a v262 (15 dic 2026): Torneo de Clanes** (v262: lista de torneos, cruces y espectador) (archivo nuevo `servidor/torneo.js` y tablas nuevas que se crean solas; v260: mínimo 15 miembros, grupos de 32 y jugadores por méritos). `git pull` y `docker compose up -d --build servidor`. Al reiniciar se cortan las partidas en línea que haya en ese momento.
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)

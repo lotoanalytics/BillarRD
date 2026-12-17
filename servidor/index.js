@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const { Pool } = require('pg');
 const torneoDeClanes = require('./torneo');
-const { CATALOGO, DE_PLAY, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, META_INV, PREMIOS_INV } = require('./catalogo');
+const { TACO_BASE, GEMA_TIPOS, GEMA_NIVEL, CATALOGO, DE_PLAY, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, META_INV, PREMIOS_INV } = require('./catalogo');
 
 const PUERTO = process.env.PUERTO || 3000;
 const GOOGLE_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
@@ -57,6 +57,12 @@ async function prepararDB() {
         orden text,                       -- GPA.xxxx
         centavos int,
         fecha timestamptz not null default now())`);
+      await db.query(`create table if not exists gemas(   -- 16 dic 2026: rayas que las gemas le suman a cada barra de un taco
+        jugador bigint not null references jugadores(id) on delete cascade,
+        taco int not null,                -- tema del taco (39 = Láser)
+        tipo text not null,               -- f fuerza, p puntería, g giro, t tiempo
+        rayas int not null default 0,
+        primary key (jugador, taco, tipo))`);
       await db.query(`create table if not exists movimientos(
         id bigserial primary key,
         jugador bigint not null references jugadores(id) on delete cascade,
@@ -248,7 +254,10 @@ async function yoDe(j) {
   const c = await db.query('select objeto, vence from cosas where jugador=$1 and (vence is null or vence>now())', [j.id]);
   const vence = {}; for (const x of c.rows) if (x.vence) vence[x.objeto] = new Date(x.vence).getTime();
   const dueno = esDueno(j);
+  const gm = await db.query('select taco, tipo, rayas from gemas where jugador=$1', [j.id]);
+  const gemas = {}; for (const x of gm.rows) (gemas[x.taco] = gemas[x.taco] || {})[x.tipo] = x.rayas;
   return {
+    gemas,
     id: j.id, nombre: j.nombre, foto: j.foto, codigo: j.codigo, monedas: Number(j.monedas), dueno, invitados: inv,
     cosas: dueno ? [...new Set([...c.rows.map(x => x.objeto), ...TODO()])] : c.rows.map(x => x.objeto), mesa: j.mesa, taco: j.taco, marco: j.marco, progreso: j.progreso, vence,
     recogidos: c.rows.filter(x => x.objeto.startsWith('premio_inv:')).map(x => Number(x.objeto.split(':')[1]))
@@ -533,6 +542,29 @@ const RUTAS = {
       return mover(cx, j.id, -item.precio, 'compra ' + obj);
     });
     return { monedas: r, objeto: obj };
+  },
+
+  // 16 dic 2026: comprar una gema y ponérsela a un taco. Chica +1 raya, Mediana +2, Grande +3; la barra no pasa de 10.
+  // El Taco Clásico no lleva gemas. Al dueño no le cobra.
+  'POST /api/gema': async (req, c, j) => {
+    const taco = Number(c.taco), tipo = String(c.tipo || ''), niv = GEMA_NIVEL[Number(c.nivel)];
+    const base = TACO_BASE[taco];
+    if (!base) throw Object.assign(new Error('Ese taco no lleva gemas'), { codigo: 400 });
+    if (!GEMA_TIPOS.includes(tipo) || !niv) throw Object.assign(new Error('Gema desconocida'), { codigo: 400 });
+    const b = base[GEMA_TIPOS.indexOf(tipo)];
+    const r = await enTransaccion(async cx => {
+      const yo = (await cx.query('select monedas from jugadores where id=$1 for update', [j.id])).rows[0];
+      const ya = Number(((await cx.query('select rayas from gemas where jugador=$1 and taco=$2 and tipo=$3', [j.id, taco, tipo])).rows[0] || {}).rayas || 0);
+      if (b + ya + niv.rayas > 10) throw Object.assign(new Error(b + ya >= 10 ? 'Esa barra ya está llena' : 'No cabe: a esa barra le faltan ' + (10 - b - ya) + ' rayas'), { codigo: 400 });
+      const gratis = esDueno(j);
+      if (!gratis && Number(yo.monedas) < niv.precio) throw Object.assign(new Error('No te alcanzan las monedas'), { codigo: 400 });
+      await cx.query(`insert into gemas(jugador,taco,tipo,rayas) values($1,$2,$3,$4)
+        on conflict (jugador,taco,tipo) do update set rayas=gemas.rayas+excluded.rayas`, [j.id, taco, tipo, niv.rayas]);
+      return gratis ? Number(yo.monedas) : mover(cx, j.id, -niv.precio, 'gema ' + tipo + niv.rayas + ' taco:' + taco);
+    });
+    const gm = await db.query('select taco, tipo, rayas from gemas where jugador=$1', [j.id]);
+    const gemas = {}; for (const x of gm.rows) (gemas[x.taco] = gemas[x.taco] || {})[x.tipo] = x.rayas;
+    return { monedas: r, gemas };
   },
 
   // 13 dic 2026: compra con dinero en Google Play. El celular manda el recibo; el servidor le pregunta a Google si está pagado
