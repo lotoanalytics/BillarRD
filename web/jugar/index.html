@@ -3187,13 +3187,16 @@ function buscarLegal(L,c,cb,fallback,pasada){const maxV=powerToSpeed(100),jobs=[
   for(let k=0;k<720;k++){const a=(k+(pasada?.5:0))/720*2*Math.PI;for(const v of vs)jobs.push({aim:a,speed:Math.min(maxV,v/UNIT),spin:0,cd:{cs:.5,d:400,safety:true}})}
   let best=null,i=0;
   (function chunk(){const t0=performance.now();
-    while(i<jobs.length&&performance.now()-t0<18){const j=jobs[i++];const r=simShot(L,null,j.aim,j.speed,j.spin);j.score=scoreShot(r);if(j.score>-800&&(!best||j.score>best.score))best=j}
+    while(i<jobs.length&&performance.now()-t0<PIENSA_MS){const j=jobs[i++];const r=simShot(L,null,j.aim,j.speed,j.spin);j.score=scoreShot(r);if(j.score>-800&&(!best||j.score>best.score))best=j}
     if(i<jobs.length)return setTimeout(chunk,0);
     if(!best&&!pasada)return buscarLegal(L,c,cb,fallback,1);   // segunda pasada: más suave y más fuerte, entre medio de los ángulos de antes
     if(best)return cb(best);
     // no hay ningún tiro que toque primero una bola suya: apunta derecho a una de las suyas (o a la 8), nunca a propósito a la del otro
     const t=grpTargets(L,G.groups[1])[0];if(!t)return cb(fallback);cb({aim:Math.atan2(t.y-c.y,t.x-c.x),speed:Math.min(maxV,2.5/UNIT),spin:0,cd:{cs:1,d:300},score:-800})})()}
 // ejecuta la búsqueda por partes para que la pantalla no se congele
+// 16 dic 2026 (el dueño veía que los efectos de la mesa se trababan mientras la máquina pensaba): la máquina piensa en
+// pedazos de pocos milisegundos y suelta la pantalla entre uno y otro (antes eran de 18 ms y algunos pasos no se partían).
+const PIENSA_MS=6;
 function guardianPlan(cb){
   if(G.maestro)return planMaestro(cb);
   const L=balls,c=cue,maxV=powerToSpeed(100);let jobs=[];
@@ -3202,14 +3205,19 @@ function guardianPlan(cb){
   for(const sf of safeties(L,c.x,c.y))for(const sp of[0,-.6])jobs.push({aim:sf.aim,speed:sf.v0,spin:sp,cd:sf});
   let best=null,i=0;
   (function chunk(){const t0=performance.now();
-    while(i<jobs.length&&performance.now()-t0<18){const j=jobs[i++];const r=simShot(L,null,j.aim,j.speed,j.spin);j.score=scoreShot(r);if(!best||j.score>best.score)best=j}
+    while(i<jobs.length&&performance.now()-t0<PIENSA_MS){const j=jobs[i++];const r=simShot(L,null,j.aim,j.speed,j.spin);j.score=scoreShot(r);if(!best||j.score>best.score)best=j}
     if(i<jobs.length)return setTimeout(chunk,0);
     // a los mejores les prueba la puntería con un error chiquito: prefiere tiros seguros
     const top=jobs.filter(j=>j.score>-800).sort((a,b)=>b.score-a.score).slice(0,10);let k=0;
     if(!top.length)return buscarLegal(L,c,cb,best);
-    (function robust(){if(k>=top.length){top.sort((a,b)=>b.rs-a.rs);cb(top[0]||best);return}
-      const j=top[k++],sg=Math.max(.0015,guardianNoise(j)*1.6);let sum=j.score*2,n=2;
-      for(const[e,v]of[[-sg,1],[sg,1],[-2*sg,.97],[2*sg,1.03],[0,.94],[0,1.06]]){const r=simShot(L,null,j.aim+e,j.speed*v,j.spin);sum+=scoreShot(r);n++}j.rs=sum/n;setTimeout(robust,0)})();
+    let w=0,sum=0,n=0;   // 16 dic 2026: de a poquito (antes 6 tiros de un golpe por cada candidato: la mesa se trababa)
+    (function robust(){const t0=performance.now();
+      while(performance.now()-t0<PIENSA_MS){if(k>=top.length){top.sort((a,b)=>b.rs-a.rs);cb(top[0]||best);return}
+        const j=top[k],sg=Math.max(.0015,guardianNoise(j)*1.6),P=[[-sg,1],[sg,1],[-2*sg,.97],[2*sg,1.03],[0,.94],[0,1.06]];
+        if(w===0){sum=j.score*2;n=2}
+        const[e,v]=P[w++];sum+=scoreShot(simShot(L,null,j.aim+e,j.speed*v,j.spin));n++;
+        if(w>=P.length){j.rs=sum/n;w=0;k++}}
+      setTimeout(robust,0)})();
   })();
 }
 function planMaestro(cb){
@@ -3221,20 +3229,23 @@ function planMaestro(cb){
   if(conBanda)for(const k of blancaBanda(L,c.x,c.y))for(const m of[1,1.5,2.2])jobs.push({aim:k.aim,speed:Math.min(maxV,k.v0*m),spin:0,cd:k});
   let best=null,i=0;
   (function chunk(){const t0=performance.now();
-    while(i<jobs.length&&performance.now()-t0<18){const j=jobs[i++];const r=simShot(L,null,j.aim,j.speed,j.spin);j.score=scoreShot(r);if(!best||j.score>best.score)best=j}
+    while(i<jobs.length&&performance.now()-t0<PIENSA_MS){const j=jobs[i++];const r=simShot(L,null,j.aim,j.speed,j.spin);j.score=scoreShot(r);if(!best||j.score>best.score)best=j}
     if(i<jobs.length)return setTimeout(chunk,0);
     const top=jobs.filter(j=>j.score>-800).sort((a,b)=>b.score-a.score).slice(0,8);let k=0;
     if(!top.length)return buscarLegal(L,c,cb,best);
     // afinar: barre la puntería y se queda con el centro de la zona buena
-    (function afinar(){if(k>=top.length){top.sort((a,b)=>b.rs-a.rs);cb(top[0]);return}
-      const j=top[k++],paso=.0005,N=14,sc=[];
-      for(let q=-N;q<=N;q++){const r=simShot(L,null,j.aim+q*paso,j.speed,j.spin);sc.push(scoreShot(r))}
+    const paso=.0005,N=14;let q=-N,sc=[];   // 16 dic 2026: de a poquito (antes 29 tiros de un golpe: la mesa se quedaba trabada un rato)
+    (function afinar(){const t0=performance.now();
+      while(q<=N&&k<top.length&&performance.now()-t0<PIENSA_MS){const j=top[k];sc.push(scoreShot(simShot(L,null,j.aim+q*paso,j.speed,j.spin)));q++}
+      if(k>=top.length){top.sort((a,b)=>b.rs-a.rs);cb(top[0]);return}
+      if(q<=N){setTimeout(afinar,0);return}
+      const j=top[k++];q=-N;
       const umbral=j.score>=1000?1000:j.score-40;let mejor=null;
       for(let q=0;q<sc.length;){if(sc[q]<umbral){q++;continue}let e=q;while(e+1<sc.length&&sc[e+1]>=umbral)e++;
         const anchoV=e-q+1;let m=0;for(let z=q;z<=e;z++)m+=sc[z];m/=anchoV;const val=m+25*anchoV;
         if(!mejor||val>mejor.val)mejor={val,c:(q+e)/2-N,ancho:anchoV};q=e+1}
       if(mejor){j.aim+=mejor.c*paso;j.ancho=mejor.ancho;j.rs=mejor.val-(j.cd.banda?140:j.cd.kick?60:0)}else j.rs=j.score-300; // la banda solo si vale la pena
-      setTimeout(afinar,0)})();
+      sc=[];setTimeout(afinar,0)})();
   })();
 }
 // error de puntería del maestro: casi cero
@@ -3246,10 +3257,12 @@ function maestroNoise(j){return guardianNoise(j)*.22}
 const GUARDIAN_MODO='medio',MEDIO_RUIDO=.3;
 // error de puntería: casi nada, salvo en cortes finos y tiros largos
 function guardianNoise(j){const cut=j.cd&&j.cd.cs!==undefined?j.cd.cs:1,d=j.cd&&j.cd.d?j.cd.d:300;return .0002+.0022*Math.pow(1-cut*cut,1.5)+.0005*(d/1000)}
-function guardianHand(){ // bola en mano: busca el mejor sitio
-  let best=null;for(let i=0;i<500;i++){const x=R+Math.random()*(W-2*R),y=R+Math.random()*(H-2*R);if(!free(x,y,cue))continue;
-    const cs=candidates(balls,x,y);const s=cs.length?cs[0].geo+.4*(cs[1]?cs[1].geo:0):0;if(!best||s>best.s)best={x,y,s}}
-  if(best){cue.x=best.x;cue.y=best.y;cue.px=best.x;cue.py=best.y}}
+function guardianHand(cb){ // bola en mano: busca el mejor sitio (16 dic 2026: por pedazos, para que la mesa no se trabe)
+  let best=null,i=0;(function chunk(){const t0=performance.now();
+    for(;i<500&&performance.now()-t0<PIENSA_MS;i++){const x=R+Math.random()*(W-2*R),y=R+Math.random()*(H-2*R);if(!free(x,y,cue))continue;
+      const cs=candidates(balls,x,y);const s=cs.length?cs[0].geo+.4*(cs[1]?cs[1].geo:0):0;if(!best||s>best.s)best={x,y,s}}
+    if(i<500)return setTimeout(chunk,0);
+    if(best&&G.state==='ai'){cue.x=best.x;cue.y=best.y;cue.px=best.x;cue.py=best.y}cb&&cb()})()}
 const FACIL_RUIDO=.012;
 /* 14 dic 2026: error extra de la fácil de Buscar partida. Ya no es parejo para todos los tiros (así fallaba tiros que se veían fáciles):
    depende de lo difícil que sea el tiro (lo cortado y lo largo). Tiro derecho y corto: casi no falla. Corte fino o tiro largo: falla como la fácil. */
@@ -3260,7 +3273,9 @@ function guardianTurn(maestro,facil){
   G.maestro=!!maestro;G.medio=maestro==='medio';G.busca=facil==='busca';G.facil=!!facil&&!G.busca;
   $('turn').textContent=isGuard()?'Guardián pensando…':'Pensando…';
   if(G.isBreak){cue.x=W/2+(Math.random()-.5)*80;cue.y=H*.82;return aimAndShoot(Math.atan2(apex.y-cue.y,apex.x-cue.x)+gauss()*.004,powerToSpeed(100)*.95)}
-  if(G.ballInHand)guardianHand();
+  if(G.ballInHand)return guardianHand(()=>{if(G.state==='ai')guardianPlanYTira()});
+  guardianPlanYTira()}
+function guardianPlanYTira(){
   guardianPlan(j=>{if(!j){const t=grpTargets(balls,G.groups[1])[0];return aimAndShoot(Math.atan2(t.y-cue.y,t.x-cue.x),2/UNIT,0)}
     aimAndShoot(j.aim+gauss()*(G.medio?guardianNoise(j)*MEDIO_RUIDO:G.maestro?maestroNoise(j):guardianNoise(j)+(G.facil?FACIL_RUIDO:G.busca?buscaRuido(j):0)),j.speed*(1+gauss()*(G.medio?.005:G.maestro?.003:G.facil?.04:G.busca?.015:.006)),G.facil?j.spin*.5:G.busca?j.spin*.8:j.spin)})}
 function aimAndShoot(angle,speed,spin){
@@ -3633,7 +3648,8 @@ function loop(now){
   // 16 dic 2026 (el dueño sentía el celular caliente): cuando no se mueve nada (nadie toca la pantalla, no ruedan las bolas,
   // la máquina no está moviendo el taco y no se ve apuntar al rival) la mesa se dibuja 30 veces por segundo en vez de 60.
   // Las luces y efectos de las mesas siguen moviéndose igual; con las bolas rodando o el dedo en la pantalla, vuelve a 60.
-  const quieto=G.state!=='moving'&&!(G.state==='ai'&&G.aiAnim)&&now-ULT_TOQUE>500&&!(G.online&&G.state==='rival'&&G.miraMeta)&&!(G.boca&&G.state==='boca');
+  // 16 dic 2026 (noche): el dueño notaba los efectos de la mesa menos fluidos; ahora a 30 por segundo solo en modo liviano (o si el celular no da)
+  const quieto=liviano()&&G.state!=='moving'&&!(G.state==='ai'&&G.aiAnim)&&now-ULT_TOQUE>500&&!(G.online&&G.state==='rival'&&G.miraMeta)&&!(G.boca&&G.state==='boca');
   if(!tapada){updateCam(dt);if(!quieto||(loop.par=!loop.par))render(now)}
   // modo automático: si con las bolas corriendo el celular no llega a unos 38 cuadros por segundo, pasa a liviano
   if(CAL.modo==='auto'&&!CAL.flojo&&G.state==='moving'&&!tapada&&!document.hidden){const m=loop.m||(loop.m={n:0,t:0});m.n++;m.t+=now-(m.u||now);m.u=now;

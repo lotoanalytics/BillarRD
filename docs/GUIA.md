@@ -765,6 +765,11 @@ El dueño mandó un video: rompiendo igual varias veces, siempre salía igual (u
 - Probado: tres roturas iguales salieron las tres distintas.
 - Fuerza del taco: al romper ahora pesa más, hasta +30% con la barra llena (en los demás tiros sigue hasta +18%). El Taco Clásico rompe igual que siempre.
 
+### v273 (16 dic 2026, noche) — La mesa ya no se traba mientras la máquina piensa
+El dueño mandó un video (mesa Galaxia): los efectos del medio y de la orilla se quedaban quietos unos momentos. Medido cuadro por cuadro en su video: casi 1 segundo trabado justo cuando decía «Pensando…», y el resto del tiempo la mesa iba a unos 30 cuadros por segundo con todo quieto (el ahorro de la v270).
+- La máquina piensa ahora en pedazos de 6 ms (antes 18 ms) y los pasos que no se partían (afinar la puntería: 29 tiros de un golpe; probar si el tiro es seguro: 6 tiros; buscar dónde poner la bola en mano: 500 lugares) ahora también van de a poquito. Medido: el trabón más largo bajó de 179 ms a 60 ms (lo mismo que tarda dibujar un cuadro en la prueba). La máquina puede tardar un poquito más en tirar.
+- La mesa vuelve a dibujarse siempre a 60 por segundo; el ahorro a 30 queda solo en «Liviana» (Ajustes → Calidad y fluidez), o si el juego ve que el celular no da.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
