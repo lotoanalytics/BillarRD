@@ -727,6 +727,11 @@ Pedido del dueño: que cualquiera vea los torneos que se están jugando, entre a
 - **Arreglo:** `BOLA_VISTA=1.1`. Las bolas se dibujan un 10 % más grandes, igual que su sombra y el círculo del choque en la guía. **La física no cambia** (R sigue en 15): entran en las bocas, rebotan y chocan exactamente igual.
 - Lo que se nota: como las bolas siguen pegadas a la misma distancia, en el triángulo del principio se ven un poquito montadas una sobre otra, y al tocar la banda se meten un poquito en ella. Si al dueño no le gusta, se baja a 1.06–1.08.
 
+### v267 — 16 dic 2026: números de las bolas más grandes y nítidos
+- El dueño: «el número casi ni se ve, se ve borroso… darle más visibilidad y calidad».
+- La textura de cada número pasó de 64 a **128 píxeles** (`DS=128`), con letra más grande (78 px, y 64 px un poco más angosta para los de 2 cifras) en negro puro, y con **mipmaps** para que se vea limpia aunque la bola salga chiquita.
+- El círculo blanco del número es más grande (radio `.5`, antes `.43`) y su orilla es suave (`smoothstep`) en lugar de dentada.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

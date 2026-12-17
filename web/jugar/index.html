@@ -1630,12 +1630,13 @@ function ortho(m){let[a,b,c,d,e,f]=m;let l=Math.hypot(a,b,c);a/=l;b/=l;c/=l;cons
 function randRot(){const u=Math.random()*2-1,t=Math.random()*6.283,s=Math.sqrt(1-u*u);return rotM(s*Math.cos(t),s*Math.sin(t),u,Math.random()*6.283)}
 
 /* números pintados */
-const DIGC={},DS=64;
+const DIGC={},DS=128;   // 16 dic 2026: 128 (antes 64) para que el número salga nítido
 // 13 dic 2026: los números se pueden volver a dibujar (hacerDigitos). Al mandar el juego a segundo plano, Android puede borrar
 // los dibujos guardados; al volver, las bolas salían con un punto NEGRO en vez del número. glRehacer los vuelve a dibujar.
 function hacerDigitos(){for(let n=1;n<16;n++){const c=DIGC[n]||document.createElement('canvas');c.width=c.height=DS;const x=c.getContext('2d');
-  x.fillStyle='#fff';x.fillRect(0,0,DS,DS);x.fillStyle='#111';x.font=`900 ${n>9?34:40}px Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';
-  x.fillText(n,DS/2,DS/2+3);if(n===6||n===9)x.fillRect(DS/2-7,DS/2+21,14,4);DIGC[n]=c}}
+  x.fillStyle='#fff';x.fillRect(0,0,DS,DS);x.fillStyle='#000';x.font=`900 ${n>9?64:78}px Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';
+  if(n>9){x.save();x.translate(DS/2,0);x.scale(.86,1);x.fillText(n,0,DS/2+5);x.restore()}else x.fillText(n,DS/2,DS/2+5);   // los de 2 cifras, un poco más angostos para que quepan grandes
+  if(n===6||n===9)x.fillRect(DS/2-14,DS/2+40,28,7);DIGC[n]=c}}
 hacerDigitos();
 
 /* ---------- mesa ---------- */
@@ -1714,7 +1715,7 @@ void main(){float d2=dot(vT,vT);if(d2>1.)discard;float nz=sqrt(1.-d2);vec3 nv=ve
 vec3 w=uR*vT.x+uUp*vT.y-uF*nz;vec3 l=uRot*vec3(w.x,w.z,-w.y);vec3 col=uB;
 if(uK<.5){if(abs(l.z)>.975)col=vec3(.82,.16,.16);}
 else{if(uK>1.5&&abs(l.z)>.56)col=vec3(.957,.945,.91);
- if(abs(l.x)>.72){vec2 q=vec2(l.x>0.?l.y:-l.y,-l.z)/.43;if(dot(q,q)<1.)col=texture2D(uS,q*.5+.5).rgb;}}
+ if(abs(l.x)>.72){vec2 q=vec2(l.x>0.?l.y:-l.y,-l.z)/.5;float r2=dot(q,q);if(r2<1.)col=mix(texture2D(uS,q*.5+.5).rgb,col,smoothstep(.82,1.,r2));}}
 vec3 L=normalize(vec3(-.36,.52,.78)),Hh=normalize(L+vec3(0.,0.,1.));
 float df=max(0.,dot(nv,L)),sp=pow(max(0.,dot(nv,Hh)),60.),sh=.5+.72*df-.18*d2*d2*d2;
 gl_FragColor=vec4(col*sh+vec3(sp*.95),clamp((1.-sqrt(d2))*uE,0.,1.));}`);
@@ -1759,7 +1760,7 @@ const bolsaTex=texFrom(cvs(64,128,(c)=>{const g=c.createLinearGradient(0,0,0,128
 // hueco de la Clásica Pro (como en 8 Ball Pool): orilla café oscuro con luz arriba a la izquierda, centro negro
 const huecoTex=texFrom(cvs(128,128,(c)=>{c.fillStyle='#000';c.fillRect(0,0,128,128);const g=c.createRadialGradient(76,76,6,64,64,64);g.addColorStop(0,'#000');g.addColorStop(.55,'#050302');g.addColorStop(.85,'#1c0f08');g.addColorStop(.97,'#2e1a0e');g.addColorStop(1,'#000');c.fillStyle=g;c.beginPath();c.arc(64,64,64,0,7);c.fill()}),false);
 const ringTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.arc(64,64,58,0,7);c.stroke()}),false);
-const digTex={};for(let n=1;n<16;n++)digTex[n]=texFrom(DIGC[n],false);
+const digTex={};for(let n=1;n<16;n++)digTex[n]=texFrom(DIGC[n],true);   // con mipmaps: se ve limpio aunque la bola sea chiquita
 
 // geometría fija de la mesa
 const wp=(x,y,h)=>[x-W/2,h,y-H/2];
