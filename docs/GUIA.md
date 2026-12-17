@@ -792,6 +792,12 @@ El dueño mandó otra lámina («Taco Resonance») y marcó con punticos rojos c
 ### v277 (16 dic 2026, noche) — La gema Grande ya no se sale del borde del botón
 El dueño vio que el cuadro de la Grande se montaba encima del borde del botón. Ahora los botones son un poco más altos (56 px) y la Grande (25 × 46) cabe completa por dentro, sin salirse; las chiquitas un poquito más grandes (46 × 43).
 
+### v278 (16 dic 2026, noche) — La mira se desliza suave, como en 8 Ball Pool
+El dueño mandó un video de 8 Ball Pool: quiere esa fluidez de la mira (cómo se mueve, se desliza y gira) y esa línea.
+- **Mira suave:** tocar la mesa, arrastrar (arriba o en 3D) y la rueda ya no mueven la mira de golpe: mueven una meta (`G.aimMeta`) y la mira la sigue suave en cada cuadro (`miraSuave`, llega en unos 60 ms). Al tirar se usa la meta exacta (`miraFija`), así el tiro va adonde se ve.
+- **Rueda con inercia:** si sueltas la rueda moviéndola, sigue girando un poquito y se frena sola (`RUEDA_V`), como la de 8 Ball Pool.
+- **Línea:** blanca lisa y limpia con una orilla oscura fina; sin las flechitas que corrían (quedan guardadas: `FLECHAS=true` para volver). La línea corta de la blanca se ve más.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

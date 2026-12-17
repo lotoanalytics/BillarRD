@@ -3364,9 +3364,10 @@ function drawPocketBlink(now){if(G.state==='over')return;const resp=.82+.18*Math
 let GUIA_TEX=null,GUIA_FLECHA=null;
 function guiaTexturas(){if(GUIA_TEX)return;
   GUIA_TEX=texFrom(cvs(64,8,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);
-    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.1,'rgba(0,0,0,.35)');g.addColorStop(.2,'rgba(0,0,0,.6)');
-    g.addColorStop(.3,'rgba(235,235,235,1)');g.addColorStop(.45,'rgba(255,255,255,1)');g.addColorStop(.55,'rgba(255,255,255,1)');g.addColorStop(.7,'rgba(220,220,220,1)');
-    g.addColorStop(.8,'rgba(0,0,0,.6)');g.addColorStop(.9,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}),false);
+    // 16 dic 2026 (el dueño, viendo 8 Ball Pool): blanca lisa y limpia con una orilla oscura fina
+    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.1,'rgba(0,0,0,.45)');g.addColorStop(.22,'rgba(0,0,0,.55)');
+    g.addColorStop(.3,'rgba(255,255,255,1)');g.addColorStop(.7,'rgba(255,255,255,1)');
+    g.addColorStop(.78,'rgba(0,0,0,.55)');g.addColorStop(.9,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}),false);
   GUIA_FLECHA=texFrom(cvs(64,64,(c,w,h)=>{c.lineCap='round';c.lineJoin='round';
     c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=13;c.beginPath();c.moveTo(18,12);c.lineTo(44,32);c.lineTo(18,52);c.stroke();
     c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.moveTo(18,12);c.lineTo(44,32);c.lineTo(18,52);c.stroke()}),false)}
@@ -3387,7 +3388,7 @@ function drawGuide(){guiaTexturas();
   // color de la línea: blanca, salvo en mesas de paño claro (Hielo), donde va oscura para que se vea
   const gc=THEMES[tableTheme].guia||[1,1,1];
   const bad=G.turn===0&&r.hit&&!legalFirst(r.hit.n),lc=bad?[1,.25,.25,.95]:[...gc,.9];
-  tris(v,lc,GUIA_TEX);if(!bad)tris(v2,[...gc,.6],GUIA_TEX);if(fl.length)tris(fl,bad?[1,.6,.6,.8]:[...gc,.75],GUIA_FLECHA);
+  tris(v,lc,GUIA_TEX);if(!bad)tris(v2,[...gc,.85],GUIA_TEX);const FLECHAS=false;if(FLECHAS&&fl.length)tris(fl,bad?[1,.6,.6,.8]:[...gc,.75],GUIA_FLECHA);   // 16 dic 2026: sin flechitas, como 8 Ball Pool (para volver: FLECHAS=true)
   // el círculo del choque, del mismo tamaño que se ven las bolas (16 dic 2026: un comentario mal puesto lo había tapado y no salía)
   const g=[];billboard(g,wp(ex,ey,R*BOLA_VISTA),(bad?R*1.25:R)*BOLA_VISTA);tris(g,bad?[1,1,1,1]:[...gc,.95],bad?forbidTex:ringTex);
 }
@@ -3529,17 +3530,27 @@ cv.addEventListener('pointerdown',e=>{audio();
     if(best!==null&&bd<W*.28){const B=G.boca;ponerBoca(B.p,best);if(G.online)enLinea.boca(1-B.p,best);setTimeout(()=>{if(G.state==='boca')B.fin()},500)}return}
   if(!(G.state==='aim'&&G.turn===0))return;
   const p=toTable(e);
-  drag={mode:(G.ballInHand&&Math.hypot(p.x-cue.x,p.y-cue.y)<R*3.5)?'cue':'aim',x:e.clientX,y:e.clientY,aim0:G.aim,moved:false};
+  RUEDA_V=0;drag={mode:(G.ballInHand&&Math.hypot(p.x-cue.x,p.y-cue.y)<R*3.5)?'cue':'aim',x:e.clientX,y:e.clientY,aim0:G.aimMeta!=null?G.aimMeta:G.aim,moved:false};
   if(drag.mode==='cue')camFrozen=true;else if(!view3d)aimAt(p);
   try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 cv.addEventListener('pointermove',e=>{if(!drag)return;
   const dx=e.clientX-drag.x;if(Math.abs(dx)+Math.abs(e.clientY-drag.y)>6)drag.moved=true;
   if(drag.mode==='cue'){const p=toTable(e),x=clamp(p.x,R,W-R),y=clamp(p.y,G.kitchen?KITCHEN:R,H-R);if(free(x,y,cue)){cue.x=x;cue.y=y;cue.px=x;cue.py=y}}
   else if(!view3d)aimAt(toTable(e));
-  else if(drag.moved)G.aim=drag.aim0+dx*.0045});
+  else if(drag.moved)G.aimMeta=drag.aim0+dx*.0045});
 const up=e=>{if(drag&&drag.mode==='aim'&&!drag.moved)aimAt(toTable(e));drag=null;camFrozen=false};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{drag=null;camFrozen=false});
-function aimAt(p){if(Math.hypot(p.x-cue.x,p.y-cue.y)>4)G.aim=Math.atan2(p.y-cue.y,p.x-cue.x)}
+function aimAt(p){if(Math.hypot(p.x-cue.x,p.y-cue.y)>4)G.aimMeta=Math.atan2(p.y-cue.y,p.x-cue.x)}
+// 16 dic 2026 (el dueño comparó con 8 Ball Pool): LA MIRA SE DESLIZA. Tocar, arrastrar y la rueda ya no saltan la mira de golpe:
+// mueven una meta (G.aimMeta) y la mira la sigue suave en cada cuadro (llega en unos 60 ms). La rueda sigue girando un poquito
+// después de soltarla (inercia), como la de 8 Ball Pool. Al tirar se usa la meta exacta.
+let RUEDA_V=0;
+function miraSuave(dt){if(!(G.state==='aim'&&G.turn===0)){G.aimMeta=null;RUEDA_V=0;return}
+  if(G.aimMeta==null)G.aimMeta=G.aim;
+  if(RUEDA_V&&!wd){G.aimMeta+=RUEDA_V*dt;wpos+=RUEDA_V*dt/.0012;wh.style.backgroundPosition='0 '+wpos+'px';RUEDA_V*=Math.exp(-dt/140);if(Math.abs(RUEDA_V)<2e-6)RUEDA_V=0}
+  let d=G.aimMeta-G.aim;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  if(Math.abs(d)<2e-5){G.aim=G.aimMeta;return}G.aim+=d*(1-Math.exp(-dt/22))}
+function miraFija(){if(G.aimMeta!=null)G.aim=G.aimMeta;RUEDA_V=0}
 
 const pb=$('pbar');let pd=null;
 function setPull(v){G.pull=v;const h=pb.clientHeight;$('pfill').style.transform='scaleY('+(v*.72)+')';$('pstick').style.transform='translate3d(0,'+(v*h*.72).toFixed(1)+'px,0)';$('plab').textContent=v>0?Math.round(v*100)+'%':'JALA'}
@@ -3553,7 +3564,7 @@ pb.addEventListener('pointerdown',e=>{audio();if(!(G.state==='aim'&&G.turn===0)|
 pb.addEventListener('pointermove',e=>{if(!pd)return;setPull(clamp((e.clientY-pd.y)/(pb.clientHeight*.72),0,1))});
 const release=()=>{if(!pd)return;pd=null;
   {const r=castRay(cue.x,cue.y,G.aim);if(G.pull>.03&&r.hit&&!legalFirst(r.hit.n)){setPull(0);setMsg('Bola prohibida: no le puedes tirar primero a esa bola.');try{(!window.__opt||window.__opt.vibrar)&&navigator.vibrate&&navigator.vibrate([30,40,30])}catch(_){}return}}
-  const v=G.pull,ps=$('pstick');ps.classList.add('snap');G.pullVisto=v;setPull(0);setTimeout(()=>ps.classList.remove('snap'),120);
+  miraFija();const v=G.pull,ps=$('pstick');ps.classList.add('snap');G.pullVisto=v;setPull(0);setTimeout(()=>ps.classList.remove('snap'),120);
   if(v>.03&&G.state==='aim'&&G.turn===0){try{(!window.__opt||window.__opt.vibrar)&&navigator.vibrate&&navigator.vibrate(18)}catch(_){}shoot(G.aim,Math.max(2,v*100))}};
 pb.addEventListener('pointerup',release);pb.addEventListener('pointercancel',()=>{pd=null;setPull(0)});
 // 16 dic 2026 (pedido del dueño): RELOJ DEL TURNO, como en 8 Ball Pool: un borde alrededor de la foto del que tira que se va
@@ -3587,9 +3598,9 @@ function faltaTiempo(){if(G.state!=='aim'||G.turn!==0)return;pd=null;setPull(0);
   next()}
 
 const wh=$('wheel');let wd=null,wpos=0;
-wh.addEventListener('pointerdown',e=>{audio();if(!(G.state==='aim'&&G.turn===0))return;wd={y:e.clientY};try{wh.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-wh.addEventListener('pointermove',e=>{if(!wd)return;const dy=e.clientY-wd.y;wd.y=e.clientY;G.aim+=dy*.0012;wpos+=dy;wh.style.backgroundPosition='0 '+wpos+'px'});
-const wu=()=>{wd=null};wh.addEventListener('pointerup',wu);wh.addEventListener('pointercancel',wu);
+wh.addEventListener('pointerdown',e=>{audio();if(!(G.state==='aim'&&G.turn===0))return;RUEDA_V=0;wd={y:e.clientY,t:performance.now()};try{wh.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+wh.addEventListener('pointermove',e=>{if(!wd)return;const dy=e.clientY-wd.y,now=performance.now(),dtw=Math.max(1,now-wd.t);wd.y=e.clientY;wd.t=now;if(G.aimMeta==null)G.aimMeta=G.aim;G.aimMeta+=dy*.0012;wd.v=(wd.v||0)*.5+(dy*.0012/dtw)*.5;wpos+=dy;wh.style.backgroundPosition='0 '+wpos+'px'});
+const wu=()=>{if(wd&&performance.now()-wd.t<80)RUEDA_V=clamp(wd.v||0,-.004,.004);wd=null};wh.addEventListener('pointerup',wu);wh.addEventListener('pointercancel',wu);
 
 $('view').addEventListener('click',()=>{view3d=!view3d;$('view').textContent='Vista: '+(view3d?'3D':'Arriba');hud()});
 window.allowedTacos=()=>{let r=0;try{r=myRank()}catch(_){}const st=[...STORE_T.map(x=>x.t),...TACO_TEMP,...COFRE_COSAS.taco].filter(t=>typeof esMio!=='function'||esMio('taco:'+t));if(esDueno())return [0,...st,2,3,4,5,6];return r>0?[0,...st,tableForRank(r)]:[0,...st]};
@@ -3640,6 +3651,7 @@ function loop(now){
   const dt=Math.min(50,now-last);last=now;
   if(G.state==='moving'){acc+=dt;while(acc>=16.67){step();acc-=16.67}if(stopped()){acc=0;G.online&&shot&&(shot.shooter===1||G.online.espectador)?enLinea.finTiroRival():endShot()}}
   if(G.state==='ai'&&G.aiAnim)aiAnimate(now);
+  miraSuave(dt);
   if(G.online&&G.state==='aim'&&G.turn===0)enLinea.mira(now);
   if(G.online&&G.state==='rival'&&G.miraMeta)suavizarMira(dt);
   // si la mesa está tapada (inicio, mapa o menú) no se dibuja: el celular descansa y los menús van fluidos
