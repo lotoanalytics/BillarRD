@@ -597,6 +597,19 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 .fsub{margin:6px 2px;color:#7fb6ff;font-size:11px;letter-spacing:2px;font-weight:700}.fcodp b{color:#ffd23f;letter-spacing:2px}
 .pretf{display:flex;justify-content:center;margin:8px 0}.pret2{display:flex;gap:10px}.pret2 button{flex:1}
 .pespr{width:46px;height:46px;margin:12px auto;border-radius:50%;border:4px solid #ffffff22;border-top-color:#ffd23f;animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+#btaco{position:absolute;right:8px;top:10px;z-index:2;width:64px;height:58px;border-radius:12px;border:1px solid #7fd8ff88;background:linear-gradient(180deg,#14305aee,#0a1a33ee);box-shadow:0 0 10px #36c6ff44;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;cursor:pointer}
+#btaco i{display:block;width:50px;height:8px;background-size:100% 100%;transform:rotate(-28deg);margin:8px 0 6px}#btaco span{font:900 10px system-ui;letter-spacing:1px;color:#8fe6ff}
+body.prevon #btaco{visibility:hidden}
+#ptaco{position:fixed;inset:0;z-index:42;background:#000b;display:grid;place-items:center;padding:8px}#ptaco[hidden]{display:none}
+#ptaco .ptbox{position:relative;width:min(820px,97vw);max-height:96vh;overflow:auto;padding:12px 14px;border-radius:18px;border:1px solid #7fd8ff66;background:linear-gradient(180deg,#14305a,#0b1a33);box-shadow:0 0 30px #36c6ff33}
+#ptaco h3{margin:2px 0 10px;font:italic 900 19px system-ui;color:#8fe6ff}#ptaco .ptx{position:absolute;top:10px;right:12px;border:0;border-radius:10px;padding:7px 12px;font:900 14px system-ui;background:#ffffff1f;color:#fff}
+#ptaco .ptdos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#ptaco .ptcard{padding:10px 12px;border-radius:14px;background:#0a1630cc;border:1px solid #ffffff1a;text-align:center}
+#ptaco .ptcard small{display:block;font:900 11px system-ui;letter-spacing:1.5px;color:#9fb4d6}#ptaco .ptcard>b{display:block;font:italic 900 18px system-ui;color:#ffd23f;margin:4px 0 8px}
+#ptaco .ptcue{height:22px;margin:10px 4px 4px;background-size:100% 100%;border-radius:4px}
+#ptaco .ptf{display:grid;grid-template-columns:92px 1fr 40px;gap:8px;align-items:center;margin:6px 0;text-align:left}#ptaco .ptf span{font:800 13px system-ui;color:#fff}#ptaco .ptf em{font:900 12px system-ui;color:#fff;font-style:normal;text-align:right}
+#ptaco .ptbar{display:flex;gap:2px}#ptaco .ptbar i{flex:1;height:10px;border-radius:2px;background:#ffffff16}#ptaco .ptbar i.on{background:linear-gradient(#ffe066,#e0a800)}
+#ptaco .ptsin{color:#9fb4d6;font:700 13px system-ui;margin:18px 0}
 #tacoinfo{position:fixed;z-index:41;top:max(64px,calc(env(safe-area-inset-top) + 58px));right:max(92px,calc(env(safe-area-inset-right) + 86px));width:176px;padding:6px 9px 8px;border-radius:14px;border:1px solid #7fd8ff77;background:linear-gradient(180deg,#14305aee,#0a1a33f2);box-shadow:0 6px 20px #000a,0 0 14px #36c6ff33;color:#fff;text-align:center;cursor:pointer}
 #tacoinfo[hidden]{display:none}#tacoinfo small{display:block;font:900 9.5px system-ui;letter-spacing:1px;color:#8fe6ff}#tacoinfo>b{display:block;font:900 12px system-ui;color:#ffd23f;margin:1px 0 2px}#tacoinfo .tig{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
 #tacoinfo .ticue{height:10px;margin:4px 2px 2px;background-size:100% 100%;border-radius:3px}#tacoinfo em{font:700 11px system-ui;color:#9fb4d6;font-style:normal}
@@ -1368,7 +1381,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
   </div>
   <div id="main">
     <div class="side" id="pbar" aria-label="Barra de fuerza: jala hacia abajo y suelta"><div id="pfill"></div><div id="pstick"></div><div id="plab">JALA</div></div>
-    <div id="wrap"><canvas id="c"></canvas><div id="msg"></div><div id="hint"></div><div id="spinw"><div id="spin"><i id="spdot"></i></div><span>EFECTO</span></div></div>
+    <div id="wrap"><canvas id="c"></canvas><div id="msg"></div><div id="hint"></div><div id="spinw"><div id="spin"><i id="spdot"></i></div><span>EFECTO</span></div><button id="btaco" aria-label="Ver los tacos"><i></i><span>TACO</span></button></div>
     <div class="side" id="wheel" aria-label="Rueda de precisión"></div>
   </div>
   <!-- la dificultad se escoge en el inicio y la mesa y el taco en Colección; aquí quedan escondidos -->
@@ -2989,7 +3002,14 @@ const nomCorto=n=>{let x=String(n||'').replace(/«[^»]*»/g,'').trim().split(/\
    su imagen, vacío y en horizontal), como la Futurista tiene su paisaje. Va en GUARDIANES[prov].fondo; si no tiene, queda el fondo de la mesa. */
 function fondoGuardian(){const prov=G.liga&&G.liga.guard&&G.liga.rival?G.liga.rival.prov:G.provGame?G.provGame.name:'',f=prov&&guardianDe(prov).fondo;   // si la provincia no tiene Guardián propio, juega el de Santo Domingo y se ve su establecimiento
   document.body.classList.toggle('gfondo',!!f);$('wrap').style.setProperty('--gf',f?`url(${f})`:'none')}
-function newGame(){GOLPE=null;try{fondoGuardian()}catch(_){}if(typeof FUEGO!=="undefined"){FUEGO.p=[];FUEGO.on=false}
+// 16 dic 2026 (regla del dueño): la máquina y los rivales de Buscar partida / Mapa de Reyes juegan con un taco de la tienda
+// (cada rival siempre el mismo; la máquina uno al azar cada partida) y se ven sus poderes. Los Guardianes, con el Clásico.
+function escogeTacoRival(){if(G.online){G.rivalTaco=null;return}
+  try{const gu=G.challenge||G.provGame||(G.liga&&G.liga.guard);if(gu){G.rivalTaco=0;return}
+    const pool=STORE_T.map(x=>x.t),nm=G.liga&&G.liga.rival?String(G.liga.rival.n||''):'';let h=7;for(const ch of nm)h=(h*31+ch.charCodeAt(0))|0;
+    G.rivalTaco=nm?pool[Math.abs(h)%pool.length]:pool[Math.floor(Math.random()*pool.length)];needTaco(G.rivalTaco)}catch(_){G.rivalTaco=0}}
+function poderesBase(k){const b=TACO_BASE[k]||[0,0,0,0];return{f:b[0],p:b[1],g:b[2],t:b[3]}}
+function newGame(){escogeTacoRival();GOLPE=null;try{fondoGuardian()}catch(_){}if(typeof FUEGO!=="undefined"){FUEGO.p=[];FUEGO.on=false}
   G.mst={tiros:0,bolas:0,faltas:0};
   window.updHA&&window.updHA();
   {const vsGuard=(G.liga&&G.liga.guard)||!!G.provGame;   // 14 dic 2026 (regla del dueño): contra un Guardián siempre se juega en la mesa Clásica (con el fondo de su establecimiento)
@@ -3328,7 +3348,7 @@ function drawBall(b,x,y,h){const RV=R*BOLA_VISTA;
   bindVerts(pack(v));gl.drawArrays(gl.TRIANGLES,0,6);
 }
 // 10 dic 2026: en línea, cuando le toca al rival se ve SU taco (lo manda al empezar la partida); si todavía no ha llegado su imagen, el tuyo
-function tacoVisto(){const O=G.online;if(O&&G.turn===1&&O.rivalTaco!=null&&cueTex[O.rivalTaco])return O.rivalTaco;return tacoSel}
+function tacoVisto(){const O=G.online;if(O&&G.turn===1&&O.rivalTaco!=null&&cueTex[O.rivalTaco])return O.rivalTaco;if(!O&&!G.mirarIA&&G.turn===1&&G.rivalTaco!=null&&cueTex[G.rivalTaco])return G.rivalTaco;return tacoSel}
 function drawStick(p){gl.disable(gl.DEPTH_TEST);try{drawStick0(p)}finally{gl.enable(gl.DEPTH_TEST)}}
 function drawStick0(p){const tk=tacoVisto();
   const ca=Math.cos(G.aim),sa=Math.sin(G.aim),s0=R+3+p*.9,L=470,tg=Math.tan(.1);   // 10 dic 2026: 470 (antes 380), del largo de los juegos grandes
@@ -3501,7 +3521,7 @@ function rangoMarcador(i){try{
     let t=typeof rv.t==='number'?rv.t:null;if(t===null&&rv.id){try{const j=jugador(rv.id);if(j&&typeof j.esc==='number')t=j.esc}catch(_){}}
     if(t!==null){if(t>=ESC_RET)return{img:ESCUDO_RET,n:'Retador'};const l=Math.min(Math.floor(t/3),LIGAS.length-1);if(ESCUDO[l])return{img:ESCUDO[l],n:LIGAS[l].n}}}
 }catch(_){}return null}
-function hud(){if(G.swapIA){mirarIASwap();try{hud()}finally{mirarIASwap()}return}   // torneo de muestra: el marcador siempre se pinta al derecho
+function hud(){try{pintaBtaco()}catch(_){}if(G.swapIA){mirarIASwap();try{hud()}finally{mirarIASwap()}return}   // torneo de muestra: el marcador siempre se pinta al derecho
   window.updRival&&window.updRival();
   for(const i of[0,1]){
     $('p'+i).classList.toggle('on',G.turn===i&&G.state!=='over');
@@ -4235,8 +4255,8 @@ function updRival(){const av=document.querySelector('#p1 .av');if(!av)return;
   if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.classList.toggle('rival',!(G.liga&&!G.liga.guard));av.innerHTML=G.liga&&!G.liga.guard?pfHTML(G.liga.rival.rey?rangoId(G.liga.rival.rey):0,'',52,null,{n:G.liga.rival.n,foto:G.liga.rival.foto||'',col:G.liga.rival.col}):pfHTML(r,'',52,null,{n:r?'Guardián':'Máquina',foto:'img/modo_maquina.webp'})}
 window.updRival=updRival;
 // tocar al rival en la partida abre su perfil
-// 16 dic 2026 (pedido del dueño): en la partida, tocar el marco de un jugador abre su perfil y, en un cuadrito arriba a la
-// derecha, el taco que tiene con sus poderes. Tocar otra vez (o fuera) lo cierra todo.
+// 16 dic 2026 (pedido del dueño): en la partida, tocar el marco de un jugador abre su perfil; tocar otra vez lo cierra.
+// El taco con sus poderes va APARTE: botoncito 🎱 arriba a la derecha de la mesa (#btaco) que abre #ptaco en grande.
 function tacoInfo(k,pw,nombre){let c=$('tacoinfo');if(!c){c=document.createElement('div');c.id='tacoinfo';document.body.appendChild(c);c.onclick=cerrarInfoJugador}
   pw=pw||{f:0,p:0,g:0,t:0};const sin=!GEMA_TIPOS.some(([t])=>pw[t]>0);
   c.innerHTML='<small>TACO DE '+esc(String(nombre||'').toUpperCase().slice(0,16))+'</small><div class="ticue" style="'+tacoThumb(k)+'"></div><b>'+esc(nombreTaco(k))+'</b>'+
@@ -4244,15 +4264,25 @@ function tacoInfo(k,pw,nombre){let c=$('tacoinfo');if(!c){c=document.createEleme
   c.hidden=false}
 function cerrarInfoJugador(){const c=$('tacoinfo');if(c)c.hidden=true;const o=$('fprof');if(o&&!o.hidden)o.hidden=true}
 function infoAbierta(){const c=$('tacoinfo'),o=$('fprof');return !!(c&&!c.hidden)||!!(o&&!o.hidden)}
+function rivalTacoYPoder(){const O=G.online;if(O)return[O.rivalTaco!=null?O.rivalTaco:0,O.rivalPw||{f:0,p:0,g:0,t:0},O.rival.nombre];
+  const k=G.rivalTaco||0;return[k,poderesBase(k),isGuard()?'El Guardián':G.liga&&!G.liga.guard?G.liga.rival.n:'La máquina']}
+function tacoGrandeHTML(tit,k,pw){const sin=!GEMA_TIPOS.some(([t])=>pw[t]>0);
+  return '<div class="ptcard"><small>'+esc(tit)+'</small><div class="ptcue" style="'+tacoThumb(k)+'"></div><b>'+esc(nombreTaco(k))+'</b>'+
+    (sin?'<p class="ptsin">Este taco no trae poderes.</p>':GEMA_TIPOS.map(([t,nom,ic])=>{let bar='';for(let i=0;i<10;i++)bar+='<i class="'+(i<pw[t]?'on':'')+'"></i>';
+      return '<div class="ptf"><span>'+ic+' '+nom+'</span><div class="ptbar">'+bar+'</div><em>'+pw[t]+'/10</em></div>'}).join(''))+'</div>'}
+function abrirTacos(){let o=$('ptaco');if(!o){o=document.createElement('div');o.id='ptaco';o.hidden=true;document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest('.ptx'))o.hidden=true}}
+  const[rk,rp,rn]=rivalTacoYPoder();
+  o.innerHTML='<div class="ptbox"><button class="ptx">✕ Cerrar</button><h3>🎱 Los tacos de esta partida</h3><div class="ptdos">'+tacoGrandeHTML('TU TACO',tacoSel,poderes(tacoSel))+tacoGrandeHTML('TACO DE '+String(rn||'').toUpperCase().slice(0,22),rk,rp)+'</div></div>';
+  o.hidden=false}
+$('btaco').onclick=e=>{e.stopPropagation();const o=$('ptaco');if(o&&!o.hidden){o.hidden=true;return}abrirTacos()};
+function pintaBtaco(){const b=$('btaco');if(!b)return;const k=tacoSel;if(b.dataset.k!==String(k)){b.dataset.k=k;b.querySelector('i').setAttribute('style',tacoThumb(k))}}
 $('p0').addEventListener('click',()=>{if(G.online&&G.online.espectador||G.mirarIA)return;if(infoAbierta())return cerrarInfoJugador();
-  verPerfil(yo(),()=>{const c=$('tacoinfo');if(c)c.hidden=true});tacoInfo(tacoSel,poderes(tacoSel),NAME||'Tú')});
+  verPerfil(yo())});
 $('p1').addEventListener('click',()=>{if(G.online&&G.online.espectador||G.mirarIA)return;if(infoAbierta())return cerrarInfoJugador();
   const quita=()=>{const c=$('tacoinfo');if(c)c.hidden=true};
   if(G.online){const O=G.online,pf=O.rivalPf||{},rr=O.rivalRango||{};
     verPerfil({id:'rv:'+O.rival.id,n:O.rival.nombre,foto:O.rival.foto||'',pm:O.rival.pm||'',prov:pf.prov||'',xp:pf.xp||0,w:pf.w||0,l:pf.l||0,elite:pf.elite,r:rr.rey||0,real:true},quita);
-    tacoInfo(O.rivalTaco!=null?O.rivalTaco:0,O.rivalPw,O.rival.nombre);return}
-  const n=isGuard()?'el Guardián':G.liga&&!G.liga.guard?G.liga.rival.n:'la máquina';
-  tacoInfo(0,null,n);   // la máquina, los Guardianes y los rivales de prueba juegan sin poderes
+    return}
   if(!G.liga||G.liga.guard)return;const rv=G.liga.rival;
   if(rv.rey){const x=eliteDe(rv.rey);if(x)verPerfil(perfilRey(x));return}const j=jugador(rv.id);if(j)verPerfil(j)});
 function updHA(){updRival();const av=document.querySelector('#p0 .av');if(!av)return;

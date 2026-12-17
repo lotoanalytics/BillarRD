@@ -804,6 +804,12 @@ El dueño mandó un video de 8 Ball Pool: quiere esa fluidez de la mira (cómo s
 - **En línea:** cada celular manda en `equipo` sus poderes (`pw`) y su perfil corto (`pf`: nivel/XP, ganadas, perdidas, provincia, élite), así el perfil y el taco del rival se ven de verdad.
 - La máquina, los Guardianes y los rivales de prueba salen con «Taco Clásico · Sin poderes» (juegan sin poderes). Los rivales de prueba siguen abriendo su perfil como antes.
 
+### v280 (16 dic 2026, noche) — Botón «TACO» en la partida y la máquina con taco de la tienda
+El dueño aclaró que el perfil y el taco son **dos cosas distintas**:
+- Tocar el marco del jugador abre **solo su perfil** (se quitó el cuadrito del taco que salía encima).
+- **Botón «TACO»** (`#btaco`) arriba a la derecha de la mesa, encima de EFECTO, con el dibujito de tu taco. Al tocarlo se abre **en grande** (`#ptaco`) «Los tacos de esta partida»: tu taco y el del rival, cada uno con su nombre, su dibujo y las 4 barras (Fuerza, Puntería, Giro, Tiempo). Tocar otra vez, «✕ Cerrar» o fuera lo cierra.
+- **La máquina y los rivales de prueba (Buscar partida, Mapa de Reyes) ya no dicen «Sin poderes»:** cada uno juega con un taco de la tienda (cada rival siempre el mismo; la máquina uno al azar cada partida, `escogeTacoRival`), se ve en la mesa cuando le toca y sus poderes salen en la pantalla de los tacos (los de fábrica, `poderesBase`). Los Guardianes siguen con el Taco Clásico. En línea sale el taco de verdad del rival con sus gemas. (La puntería de la máquina no cambia: los poderes de la máquina son para mostrar.)
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
