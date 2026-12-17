@@ -3326,7 +3326,8 @@ function drawGuide(){guiaTexturas();
   const gc=THEMES[tableTheme].guia||[1,1,1];
   const bad=G.turn===0&&r.hit&&!legalFirst(r.hit.n),lc=bad?[1,.25,.25,.95]:[...gc,.9];
   tris(v,lc,GUIA_TEX);if(!bad)tris(v2,[...gc,.6],GUIA_TEX);if(fl.length)tris(fl,bad?[1,.6,.6,.8]:[...gc,.75],GUIA_FLECHA);
-  const g=[];billboard(g,wp(ex,ey,R*BOLA_VISTA),(bad?R*1.25:R)*BOLA_VISTA);   // el círculo del choque, del mismo tamaño que se ven las bolastris(g,bad?[1,1,1,1]:[...gc,.95],bad?forbidTex:ringTex);
+  // el círculo del choque, del mismo tamaño que se ven las bolas (16 dic 2026: un comentario mal puesto lo había tapado y no salía)
+  const g=[];billboard(g,wp(ex,ey,R*BOLA_VISTA),(bad?R*1.25:R)*BOLA_VISTA);tris(g,bad?[1,1,1,1]:[...gc,.95],bad?forbidTex:ringTex);
 }
 
 // 10 dic 2026: rastro de fuego (idea del dueño, como la llanta del motor de la calavera de fuego). Si el taco que se ve

@@ -737,6 +737,11 @@ Pedido del dueño: que cualquiera vea los torneos que se están jugando, entre a
 - **Causa:** en el sombreador de las bolas (`PBall`), la franja blanca y el punto rojo de la blanca se pintaban con un corte seco: cada píxel era blanco o de color, sin nada en el medio. Así salía un serrucho, sobre todo con la bola un 10 % más grande.
 - **Arreglo:** la orilla se mezcla suave con `smoothstep`, con un ancho que depende del tamaño de la bola en pantalla (`e=1.4/uE`, donde uE es el radio de la bola en píxeles). Así queda lisa de cerca y de lejos. Lo mismo con el punto rojo de la blanca.
 
+### v269 — 16 dic 2026: volvió el círculo del choque en la línea de apuntar
+- El dueño notó que, donde la línea choca con la bola, ya no salía la bolita redonda que marca dónde va a pegar, y que apuntar se sentía menos fluido.
+- **Causa:** un error mío en la v266. Al agrandar ese círculo, el comentario quedó en la misma línea antes de `tris(...)` y tapó el código que lo dibujaba, así que el círculo dejó de pintarse.
+- **Arreglo:** el comentario va en su propia línea y el círculo se dibuja otra vez, del tamaño de las bolas. Se revisaron todos los comentarios de los cambios de estos días: no había ningún otro tapando código.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
