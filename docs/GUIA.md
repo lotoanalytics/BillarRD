@@ -798,6 +798,12 @@ El dueño mandó un video de 8 Ball Pool: quiere esa fluidez de la mira (cómo s
 - **Rueda con inercia:** si sueltas la rueda moviéndola, sigue girando un poquito y se frena sola (`RUEDA_V`), como la de 8 Ball Pool.
 - **Línea:** blanca lisa y limpia con una orilla oscura fina; sin las flechitas que corrían (quedan guardadas: `FLECHAS=true` para volver). La línea corta de la blanca se ve más.
 
+### v279 (16 dic 2026, noche) — «Mi perfil» en Amigos y tocar el marco del jugador en la partida
+- **Amigos:** se quitó el botón de abajo «Ver cómo me ven los demás». En su lugar, botón dorado **«👤 Mi perfil»** arriba en la esquina derecha del cuadro del código (`.fcperf`).
+- **En la partida:** tocar el marco de un jugador (`#p0` tú, `#p1` el rival) abre su perfil y, en un cuadrito arriba a la derecha (`#tacoinfo`, donde lo marcó el dueño), **el taco que tiene con sus poderes** (4 barritas). Tocar el marco otra vez, el cuadrito, la ✕ o fuera lo cierra todo. Mirando un duelo no hace nada.
+- **En línea:** cada celular manda en `equipo` sus poderes (`pw`) y su perfil corto (`pf`: nivel/XP, ganadas, perdidas, provincia, élite), así el perfil y el taco del rival se ven de verdad.
+- La máquina, los Guardianes y los rivales de prueba salen con «Taco Clásico · Sin poderes» (juegan sin poderes). Los rivales de prueba siguen abriendo su perfil como antes.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

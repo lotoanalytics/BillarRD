@@ -584,6 +584,7 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 #picon .pinote{font-size:12px;margin-top:8px}
 #picon .pirow{display:flex;gap:8px;margin-top:8px}#picon .pirow button{flex:1;min-height:44px;border-radius:12px;border:1px solid #2d4a7a;background:#0e1a33;color:#cfe0ff;font:800 14px system-ui;margin:0}
 .fnone{color:#9fb4d6;text-align:center;margin:20px 0}
+.fcod{position:relative}.fcperf{position:absolute;top:10px;right:10px;padding:7px 12px;border-radius:10px;border:0;background:linear-gradient(180deg,#ffd23f,#f0a800);color:#1a1200;font:inherit;font-size:13px;font-weight:800;cursor:pointer;z-index:1}   /* 16 dic 2026: «Mi perfil» arriba en la esquina (antes «Ver cómo me ven los demás» abajo) */
 .fcod{margin:0 0 12px;padding:12px;border-radius:16px;border:1px solid #3aa0ff55;background:linear-gradient(160deg,#0f2550,#0a1630);box-shadow:0 0 18px #3aa0ff22 inset}
 .fcod.sin p{margin:0 0 10px;color:#cfe0ff;text-align:center}.fcod.sin .apgo{width:100%}
 .fcmio{display:flex;flex-direction:column;align-items:center;margin-bottom:10px}.fcmio small{color:#7fb6ff;letter-spacing:2px;font-size:11px;font-weight:700}
@@ -596,6 +597,11 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 .fsub{margin:6px 2px;color:#7fb6ff;font-size:11px;letter-spacing:2px;font-weight:700}.fcodp b{color:#ffd23f;letter-spacing:2px}
 .pretf{display:flex;justify-content:center;margin:8px 0}.pret2{display:flex;gap:10px}.pret2 button{flex:1}
 .pespr{width:46px;height:46px;margin:12px auto;border-radius:50%;border:4px solid #ffffff22;border-top-color:#ffd23f;animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+#tacoinfo{position:fixed;z-index:41;top:max(64px,calc(env(safe-area-inset-top) + 58px));right:max(92px,calc(env(safe-area-inset-right) + 86px));width:176px;padding:6px 9px 8px;border-radius:14px;border:1px solid #7fd8ff77;background:linear-gradient(180deg,#14305aee,#0a1a33f2);box-shadow:0 6px 20px #000a,0 0 14px #36c6ff33;color:#fff;text-align:center;cursor:pointer}
+#tacoinfo[hidden]{display:none}#tacoinfo small{display:block;font:900 9.5px system-ui;letter-spacing:1px;color:#8fe6ff}#tacoinfo>b{display:block;font:900 12px system-ui;color:#ffd23f;margin:1px 0 2px}#tacoinfo .tig{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+#tacoinfo .ticue{height:10px;margin:4px 2px 2px;background-size:100% 100%;border-radius:3px}#tacoinfo em{font:700 11px system-ui;color:#9fb4d6;font-style:normal}
+#tacoinfo .tib{display:flex;align-items:center;gap:3px;margin-top:2px}#tacoinfo .tib span{font-size:12px;width:16px}#tacoinfo .tib i{flex:1;height:7px;border-radius:4px;background:#ffffff1c;overflow:hidden}
+#tacoinfo .tib u{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#5ccfff);border-radius:4px}#tacoinfo .tib b{font:900 11px system-ui;width:16px;text-align:right}
 #fprof{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}#fprof[hidden]{display:none}
 .fbox{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;color:#fff;padding:14px;border-radius:24px;border:1px solid #ffffff1f;
   background:radial-gradient(ellipse at 20% -20%,#24427a 0%,#101f3e 45%,#08112a 100%);box-shadow:0 24px 70px #000d,inset 0 1px 0 #ffffff1c;animation:pdin .22s ease-out}
@@ -4229,7 +4235,25 @@ function updRival(){const av=document.querySelector('#p1 .av');if(!av)return;
   if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.classList.toggle('rival',!(G.liga&&!G.liga.guard));av.innerHTML=G.liga&&!G.liga.guard?pfHTML(G.liga.rival.rey?rangoId(G.liga.rival.rey):0,'',52,null,{n:G.liga.rival.n,foto:G.liga.rival.foto||'',col:G.liga.rival.col}):pfHTML(r,'',52,null,{n:r?'Guardián':'Máquina',foto:'img/modo_maquina.webp'})}
 window.updRival=updRival;
 // tocar al rival en la partida abre su perfil
-$('p1').addEventListener('click',()=>{if(!G.liga||G.liga.guard)return;const rv=G.liga.rival;
+// 16 dic 2026 (pedido del dueño): en la partida, tocar el marco de un jugador abre su perfil y, en un cuadrito arriba a la
+// derecha, el taco que tiene con sus poderes. Tocar otra vez (o fuera) lo cierra todo.
+function tacoInfo(k,pw,nombre){let c=$('tacoinfo');if(!c){c=document.createElement('div');c.id='tacoinfo';document.body.appendChild(c);c.onclick=cerrarInfoJugador}
+  pw=pw||{f:0,p:0,g:0,t:0};const sin=!GEMA_TIPOS.some(([t])=>pw[t]>0);
+  c.innerHTML='<small>TACO DE '+esc(String(nombre||'').toUpperCase().slice(0,16))+'</small><div class="ticue" style="'+tacoThumb(k)+'"></div><b>'+esc(nombreTaco(k))+'</b>'+
+    (sin?'<em>Sin poderes</em>':'<div class="tig">'+GEMA_TIPOS.map(([t,nom,ic])=>'<div class="tib"><span>'+ic+'</span><i><u style="width:'+pw[t]*10+'%"></u></i><b>'+pw[t]+'</b></div>').join('')+'</div>');
+  c.hidden=false}
+function cerrarInfoJugador(){const c=$('tacoinfo');if(c)c.hidden=true;const o=$('fprof');if(o&&!o.hidden)o.hidden=true}
+function infoAbierta(){const c=$('tacoinfo'),o=$('fprof');return !!(c&&!c.hidden)||!!(o&&!o.hidden)}
+$('p0').addEventListener('click',()=>{if(G.online&&G.online.espectador||G.mirarIA)return;if(infoAbierta())return cerrarInfoJugador();
+  verPerfil(yo(),()=>{const c=$('tacoinfo');if(c)c.hidden=true});tacoInfo(tacoSel,poderes(tacoSel),NAME||'Tú')});
+$('p1').addEventListener('click',()=>{if(G.online&&G.online.espectador||G.mirarIA)return;if(infoAbierta())return cerrarInfoJugador();
+  const quita=()=>{const c=$('tacoinfo');if(c)c.hidden=true};
+  if(G.online){const O=G.online,pf=O.rivalPf||{},rr=O.rivalRango||{};
+    verPerfil({id:'rv:'+O.rival.id,n:O.rival.nombre,foto:O.rival.foto||'',pm:O.rival.pm||'',prov:pf.prov||'',xp:pf.xp||0,w:pf.w||0,l:pf.l||0,elite:pf.elite,r:rr.rey||0,real:true},quita);
+    tacoInfo(O.rivalTaco!=null?O.rivalTaco:0,O.rivalPw,O.rival.nombre);return}
+  const n=isGuard()?'el Guardián':G.liga&&!G.liga.guard?G.liga.rival.n:'la máquina';
+  tacoInfo(0,null,n);   // la máquina, los Guardianes y los rivales de prueba juegan sin poderes
+  if(!G.liga||G.liga.guard)return;const rv=G.liga.rival;
   if(rv.rey){const x=eliteDe(rv.rey);if(x)verPerfil(perfilRey(x));return}const j=jugador(rv.id);if(j)verPerfil(j)});
 function updHA(){updRival();const av=document.querySelector('#p0 .av');if(!av)return;
   {const nA=G.online&&G.online.espectador?G.online.yoN:G.mirarIA&&MIR?MIR.a.nombre:null;   // 15 dic 2026: mirando un duelo: a la izquierda va el jugador A, no tú
@@ -4263,7 +4287,6 @@ const PANELS={
   prov:['Mi provincia',()=>`<p>Escoge la provincia que vas a representar en el Mapa de Reyes.</p><div class="pgrid">${PROV.map(p=>p[0]).sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<button data-n="${esc(n)}" class="${n===MYPROV?'on':''}">${esc(n)}</button>`).join('')}</div>`],
   amigos:['Amigos',()=>`${codigoHTML()}<input id="fq" class="fq" placeholder="Busca por nombre o provincia" autocomplete="off">
     <div class="mtabs" id="ftabs"><button class="on" data-f="b">Buscar</button><button data-f="m">Mis amigos</button></div>
-    <button class="fme" id="fme">Ver cómo me ven los demás</button>
     <div id="flist"></div>`],
   clanes:['Clanes',()=>`<div class="mtabs" id="cltabs"><button class="on" data-f="b">Buscar clanes</button><button data-f="m">Mi clan</button><button data-f="t">🏆 Torneo</button></div>
     <input id="cq" class="fq" placeholder="Busca por nombre, siglas o provincia" autocomplete="off">
@@ -4923,7 +4946,7 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
     ${j.yo?'<p class="fnote">Así te ven los demás jugadores cuando te buscan.</p>':`<button class="fbtn" id="fsend" ${st?'disabled':''}>${st==='amigo'?'✓ Ya son amigos':st==='enviada'?'Solicitud enviada…':'Enviar solicitud de amistad'}</button>${st==='amigo'?'<button class="fbtn alt" id="fdel">Quitar de amigos</button>':''}`}
     <button class="fbtn alt" id="fclose">Cerrar</button></div>`;
   if(o.hidden){o.classList.add('prep');listoParaVer(o,()=>o.classList.remove('prep'))}o.hidden=false;paintPM(o.querySelector('.fcard'),j.pm);requestAnimationFrame(()=>paintPM(o.querySelector('.fcard'),j.pm));
-  const cerrar=()=>{o.hidden=true;alCerrar&&alCerrar()};$('fclose').onclick=cerrar;$('fx').onclick=cerrar;o.onclick=e=>{if(e.target===o)cerrar()};
+  const cerrar=()=>{o.hidden=true;const ti=$('tacoinfo');if(ti)ti.hidden=true;alCerrar&&alCerrar()};$('fclose').onclick=cerrar;$('fx').onclick=cerrar;o.onclick=e=>{if(e.target===o)cerrar()};
   if($('fsend'))$('fsend').onclick=()=>{AMIGOS[j.id]='enviada';saveAmigos();verPerfil(j,alCerrar);
     setTimeout(()=>{if(AMIGOS[j.id]==='enviada'){AMIGOS[j.id]='amigo';saveAmigos();if(!o.hidden)verPerfil(j,alCerrar);toast(j.n+' aceptó tu solicitud')}},2200)};
   if($('fdel'))$('fdel').onclick=()=>{delete AMIGOS[j.id];saveAmigos();verPerfil(j,alCerrar)}}
@@ -5050,7 +5073,7 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
   $('mptitle').textContent=t;$('mpbody').innerHTML=f();
   if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
     $('ftabs').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;tab=x.dataset.f;$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));amigosList(tab,$('fq').value)};
-    $('fme').onclick=()=>verPerfil(yo());montarCodigo()}
+    montarCodigo()}
   if(b.dataset.p==='clanes'){refrescarMiClan();let tab=CLAN?'m':'b';const setT=t=>{tab=t;$('cltabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f===t));$('cq').hidden=t!=='b';clanesView(t,$('cq').value)};setT(tab);
     $('cltabs').onclick=e=>{const x=e.target.closest('[data-f]');if(x)setT(x.dataset.f)};$('cq').oninput=()=>clanesView('b',$('cq').value);
     abrirCrearClan.listo=()=>setT('m');}
@@ -5489,7 +5512,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     G.online.miMesa=d.tuMesa!==undefined?!!d.tuMesa:!!d.rompes;
     {let rg=null;try{const v=rangoVis();rg={img:v.img||'',n:v.n,rey:LIGA.fase==='rey'?(myRank()||0):0}}catch(_){}
      const ft=FOTO&&(FOTO.startsWith('img/')||FOTO.length<24000)?FOTO:'';   // la foto o el ícono que escogiste en el juego (si es muy grande, la de Google)
-     p({k:'equipo',mesa:theme,taco:tacoSel,foto:ft,rango:rg,pm:PMARCO||'',tt:tiempoS(poderes(tacoSel).t)})}
+     const pw=poderes(tacoSel),y0=yo();p({k:'equipo',mesa:theme,taco:tacoSel,foto:ft,rango:rg,pm:PMARCO||'',tt:tiempoS(pw.t),pw:{f:pw.f,p:pw.p,g:pw.g,t:pw.t},pf:{xp:y0.xp|0,w:y0.w|0,l:y0.l|0,prov:String(y0.prov||'').slice(0,30),elite:!!y0.elite}})}
     setMsg(qu+(d.rompes?' Tú rompes.':' Rompe '+d.rival.nombre+'.')+(G.online.miMesa?' Se juega en tu mesa.':' Se juega en la mesa de '+d.rival.nombre+'.'))}
   // ---- mirar un duelo del torneo (15 dic 2026): se pinta todo desde el lado del jugador A, sin poder tocar nada ----
   function mirarOk(d){MIR={real:true,duelo:d.duelo,a:d.a,b:d.b,g:[d.ga||0,d.gb||0]};
@@ -5519,7 +5542,9 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     bih:G.ballInHand,kit:G.kitchen,brk:G.isBreak,falta:G.ultFalta||'',ps:pocketSeq,el:G.elegir||[],ab:G.abierta?1:0,fin})}
   function boca(pOtro,idx){p({k:'boca',p:pOtro,i:idx})}   // pOtro: a quién se le escogió, visto desde el otro celular
   function jugada(d){const O=G.online;
-    if(d.k==='equipo'){O.equipo=true;const tk=+d.taco,mk=+d.mesa;O.rivalT=clamp(+d.tt||30,30,50);if(typeof d.pm==='string'&&PMARCOS.some(x=>x.id===d.pm))O.rival.pm=d.pm;
+    if(d.k==='equipo'){O.equipo=true;const tk=+d.taco,mk=+d.mesa;O.rivalT=clamp(+d.tt||30,30,50);
+      if(d.pw&&typeof d.pw==='object'){const q={};for(const t of['f','p','g','t'])q[t]=clamp(Math.round(+d.pw[t]||0),0,10);O.rivalPw=q}
+      if(d.pf&&typeof d.pf==='object')O.rivalPf={xp:Math.max(0,+d.pf.xp||0),w:Math.max(0,+d.pf.w|0),l:Math.max(0,+d.pf.l|0),prov:String(d.pf.prov||'').slice(0,30),elite:!!d.pf.elite};if(typeof d.pm==='string'&&PMARCOS.some(x=>x.id===d.pm))O.rival.pm=d.pm;
       if(typeof d.foto==='string'&&d.foto&&(d.foto.startsWith('img/')||d.foto.startsWith('data:image/')))O.rival.foto=d.foto;
       if(d.rango&&typeof d.rango==='object')O.rivalRango={img:typeof d.rango.img==='string'&&d.rango.img.startsWith('img/')?d.rango.img:'',n:String(d.rango.n||'').slice(0,30),rey:+d.rango.rey||0};
       actualizarVS({foto:O.rival.foto||'',r:O.rivalRango&&O.rivalRango.rey||0,rango:O.rivalRango||null});
@@ -5592,7 +5617,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
 
 // ---- panel de Amigos: tu código, buscar por código y tus amigos de verdad ----
 function codigoHTML(){if(!CUENTA.yo)return `<div class="fcod sin"><p>Entra con Google para tener tu <b>código de amigo</b> y jugar con tus amigos.</p><button class="apgo" onclick="closeMenu();abrirEntrar()">Entrar con Google</button></div>`;
-  return `<div class="fcod"><div class="fcmio"><small>TU CÓDIGO DE AMIGO</small><b>${CUENTA.yo.codigo||'····'}</b><em>Dáselo a tus amigos para que te agreguen</em></div>
+  return `<div class="fcod"><button class="fcperf" onclick="verPerfil(yo())">👤 Mi perfil</button><div class="fcmio"><small>TU CÓDIGO DE AMIGO</small><b>${CUENTA.yo.codigo||'····'}</b><em>Dáselo a tus amigos para que te agreguen</em></div>
     <div class="fcbus"><input id="fcq" inputmode="numeric" maxlength="4" placeholder="Código de tu amigo" autocomplete="off"><button id="fcgo">Buscar</button></div><div id="fcres"></div></div>`}
 // persona real (amigo o búsqueda por código) como un jugador más: su ícono, su marco, su escudo o corona y su nivel (10 dic 2026)
 function personaJ(a){const j=realJ({...a,n:a.nombre||a.n});if(a.fase==='rey'||a.fase==='retador'){const r=rangoId('real:'+a.id);if(r)j.r=r;else j.ret=true;j.esc=undefined}return j}
