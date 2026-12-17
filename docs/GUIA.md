@@ -742,6 +742,12 @@ Pedido del dueño: que cualquiera vea los torneos que se están jugando, entre a
 - **Causa:** un error mío en la v266. Al agrandar ese círculo, el comentario quedó en la misma línea antes de `tris(...)` y tapó el código que lo dibujaba, así que el círculo dejó de pintarse.
 - **Arreglo:** el comentario va en su propia línea y el círculo se dibuja otra vez, del tamaño de las bolas. Se revisaron todos los comentarios de los cambios de estos días: no había ningún otro tapando código.
 
+### v270 — 16 dic 2026 (noche): bolas al tamaño de antes y menos trabajo cuando la mesa está quieta
+- **Bolas:** el dueño pidió volver al tamaño de antes para comparar, pero que el cambio se quede guardado. `BOLA_VISTA=1` (para agrandarlas otra vez, poner `1.1`). Se quedan el número más grande y nítido (v267), la orilla suave de las rayadas (v268) y el círculo del choque (v269).
+- **El celular se calentaba:** se revisó el video del dueño cuadro por cuadro. El juego va parejo a unos 56 cuadros por segundo; el único bajón es cuando la máquina está «Pensando…». Lo que más calienta es que la mesa 3D se dibujaba 60 veces por segundo todo el tiempo, aunque no se moviera nada.
+  - Ahora, cuando no se mueve nada (nadie toca la pantalla, no ruedan las bolas, la máquina no mueve el taco y no se ve apuntar al rival), la mesa se dibuja **30 veces por segundo**. Al tocar la pantalla, al tirar o mientras se ve apuntar al rival, vuelve sola a 60. Las luces de las mesas siguen moviéndose, solo que a 30. La pantalla de inicio, el mapa y los menús ya no dibujaban la mesa desde antes.
+  - Probado: quieta se dibuja la mitad de veces; moviendo el dedo, todas.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

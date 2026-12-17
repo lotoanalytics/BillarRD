@@ -3248,7 +3248,7 @@ function billboard(out,c,s){const r=V.mul(C.r,s),u=V.mul(C.u,s);
   addQuad(out,[...V.sub(V.sub(c,r),u),0,1],[...V.sub(V.add(c,r),u),1,1],[...V.add(V.add(c,r),u),1,0],[...V.add(V.sub(c,r),u),0,0])}
 // 16 dic 2026 (pedido del dueño, comparando con 8 Ball Pool): las bolas se VEN un 10 % más grandes (BOLA_VISTA).
 // Es solo el dibujo: la física (R) no cambia, así que entran en las bocas igual que antes.
-const BOLA_VISTA=1.1;
+const BOLA_VISTA=1;   // 16 dic 2026 (noche): el dueño pidió volver al tamaño de antes para comparar; para agrandarlas otra vez, poner 1.1
 function drawBall(b,x,y,h){const RV=R*BOLA_VISTA;
   const c=wp(x,y,h*BOLA_VISTA),toE=V.sub(C.eye,c),dist=Math.hypot(...toE),k=.9*RV,cc=V.add(c,V.mul(toE,k/dist)),rr=RV*(dist-k)/dist;
   const r=V.mul(C.r,rr),u=V.mul(C.u,rr),v=[];
@@ -3544,6 +3544,7 @@ const HOME_EL=$('home'),MAPA_EL=$('mapa'),MENU_EL=$('menu');
    así se ve moverse suave como si lo estuviera moviendo aquí mismo. */
 function suavizarMira(dt){const M=G.miraMeta,k=1-Math.exp(-dt/55);let da=M.a-G.aim;da=Math.atan2(Math.sin(da),Math.cos(da));G.aim+=da*k;
   if(G.ballInHand){cue.x+=(M.cx-cue.x)*k;cue.y+=(M.cy-cue.y)*k;cue.px=cue.x;cue.py=cue.y}G.aiPower=(G.aiPower||0)+((M.j*100)-(G.aiPower||0))*k}
+let ULT_TOQUE=0;['pointerdown','pointermove','touchmove'].forEach(t=>addEventListener(t,()=>{ULT_TOQUE=performance.now()},{passive:true,capture:true}));
 function loop(now){
   const dt=Math.min(50,now-last);last=now;
   if(G.state==='moving'){acc+=dt;while(acc>=16.67){step();acc-=16.67}if(stopped()){acc=0;G.online&&shot&&(shot.shooter===1||G.online.espectador)?enLinea.finTiroRival():endShot()}}
@@ -3552,7 +3553,11 @@ function loop(now){
   if(G.online&&G.state==='rival'&&G.miraMeta)suavizarMira(dt);
   // si la mesa está tapada (inicio, mapa o menú) no se dibuja: el celular descansa y los menús van fluidos
   const tapada=(!HOME_EL.hidden||!MAPA_EL.hidden||!MENU_EL.hidden)&&!document.body.classList.contains('prevon');
-  if(!tapada){updateCam(dt);render(now)}
+  // 16 dic 2026 (el dueño sentía el celular caliente): cuando no se mueve nada (nadie toca la pantalla, no ruedan las bolas,
+  // la máquina no está moviendo el taco y no se ve apuntar al rival) la mesa se dibuja 30 veces por segundo en vez de 60.
+  // Las luces y efectos de las mesas siguen moviéndose igual; con las bolas rodando o el dedo en la pantalla, vuelve a 60.
+  const quieto=G.state!=='moving'&&!(G.state==='ai'&&G.aiAnim)&&now-ULT_TOQUE>500&&!(G.online&&G.state==='rival'&&G.miraMeta)&&!(G.boca&&G.state==='boca');
+  if(!tapada){updateCam(dt);if(!quieto||(loop.par=!loop.par))render(now)}
   // modo automático: si con las bolas corriendo el celular no llega a unos 38 cuadros por segundo, pasa a liviano
   if(CAL.modo==='auto'&&!CAL.flojo&&G.state==='moving'&&!tapada&&!document.hidden){const m=loop.m||(loop.m={n:0,t:0});m.n++;m.t+=now-(m.u||now);m.u=now;
     if(m.n>=120){if(m.t/m.n>26){CAL.flojo=true;try{localStorage.setItem('billar_flojo','1')}catch(_){}calAplicar()}m.n=0;m.t=0}}else if(loop.m)loop.m.u=0;
