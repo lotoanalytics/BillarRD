@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const { Pool } = require('pg');
 const torneoDeClanes = require('./torneo');
-const { TACO_BASE, GEMA_TIPOS, GEMA_NIVEL, CATALOGO, DE_PLAY, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, META_INV, PREMIOS_INV } = require('./catalogo');
+const { COFRE_DENTRO, TACO_BASE, GEMA_TIPOS, GEMA_NIVEL, CATALOGO, DE_PLAY, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, META_INV, PREMIOS_INV } = require('./catalogo');
 
 const PUERTO = process.env.PUERTO || 3000;
 const GOOGLE_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
@@ -63,6 +63,11 @@ async function prepararDB() {
         tipo text not null,               -- f fuerza, p puntería, g giro, t tiempo
         rayas int not null default 0,
         primary key (jugador, taco, tipo))`);
+      await db.query(`create table if not exists gemas_bolsa(   -- 16 dic 2026: gemas sueltas (del cofre) que todavía no se han puesto a un taco
+        jugador bigint not null references jugadores(id) on delete cascade,
+        gema text not null,               -- f2 = Mediana de Fuerza
+        n int not null default 0,
+        primary key (jugador, gema))`);
       await db.query(`create table if not exists movimientos(
         id bigserial primary key,
         jugador bigint not null references jugadores(id) on delete cascade,
@@ -248,6 +253,7 @@ async function recogerPremio(id, i) {
     return out;
   });
 }
+async function bolsaDe(id) { const r = await db.query('select gema, n from gemas_bolsa where jugador=$1 and n>0', [id]); const o = {}; for (const x of r.rows) o[x.gema] = x.n; return o; }
 async function contarInvitados(id) { return (await db.query('select count(*)::int n from invitaciones where jugador=$1', [id])).rows[0].n; }
 async function yoDe(j) {
   const inv = await contarInvitados(j.id);
@@ -257,7 +263,7 @@ async function yoDe(j) {
   const gm = await db.query('select taco, tipo, rayas from gemas where jugador=$1', [j.id]);
   const gemas = {}; for (const x of gm.rows) (gemas[x.taco] = gemas[x.taco] || {})[x.tipo] = x.rayas;
   return {
-    gemas,
+    gemas, bolsa: await bolsaDe(j.id),
     id: j.id, nombre: j.nombre, foto: j.foto, codigo: j.codigo, monedas: Number(j.monedas), dueno, invitados: inv,
     cosas: dueno ? [...new Set([...c.rows.map(x => x.objeto), ...TODO()])] : c.rows.map(x => x.objeto), mesa: j.mesa, taco: j.taco, marco: j.marco, progreso: j.progreso, vence,
     recogidos: c.rows.filter(x => x.objeto.startsWith('premio_inv:')).map(x => Number(x.objeto.split(':')[1]))
@@ -556,6 +562,13 @@ const RUTAS = {
       const yo = (await cx.query('select monedas from jugadores where id=$1 for update', [j.id])).rows[0];
       const ya = Number(((await cx.query('select rayas from gemas where jugador=$1 and taco=$2 and tipo=$3', [j.id, taco, tipo])).rows[0] || {}).rayas || 0);
       if (b + ya + niv.rayas > 10) throw Object.assign(new Error(b + ya >= 10 ? 'Esa barra ya está llena' : 'No cabe: a esa barra le faltan ' + (10 - b - ya) + ' rayas'), { codigo: 400 });
+      if (c.bolsa) {   // 16 dic 2026: ponerse una gema de la bolsa (del cofre): no cuesta monedas
+        const u = await cx.query('update gemas_bolsa set n=n-1 where jugador=$1 and gema=$2 and n>0 returning n', [j.id, tipo + Number(c.nivel)]);
+        if (!u.rowCount) throw Object.assign(new Error('No tienes esa gema en la bolsa'), { codigo: 400 });
+        await cx.query(`insert into gemas(jugador,taco,tipo,rayas) values($1,$2,$3,$4)
+          on conflict (jugador,taco,tipo) do update set rayas=gemas.rayas+excluded.rayas`, [j.id, taco, tipo, niv.rayas]);
+        return Number(yo.monedas);
+      }
       const gratis = esDueno(j);
       if (!gratis && Number(yo.monedas) < niv.precio) throw Object.assign(new Error('No te alcanzan las monedas'), { codigo: 400 });
       await cx.query(`insert into gemas(jugador,taco,tipo,rayas) values($1,$2,$3,$4)
@@ -564,7 +577,20 @@ const RUTAS = {
     });
     const gm = await db.query('select taco, tipo, rayas from gemas where jugador=$1', [j.id]);
     const gemas = {}; for (const x of gm.rows) (gemas[x.taco] = gemas[x.taco] || {})[x.tipo] = x.rayas;
-    return { monedas: r, gemas };
+    return { monedas: r, gemas, bolsa: await bolsaDe(j.id) };
+  },
+
+  // 16 dic 2026: abrir el Cofre Misterioso. Lo escoge el servidor al azar de COFRE_DENTRO. Por ahora SOLO el dueño
+  // (modo prueba: todavía no tiene precio). Las gemas van a la bolsa; mesa, taco y marco a sus cosas.
+  'POST /api/cofre/abrir': async (req, c, j) => {
+    if (!esDueno(j)) throw Object.assign(new Error('¡El Cofre Misterioso sale muy pronto!'), { codigo: 400 });
+    const premio = COFRE_DENTRO[crypto.randomInt(COFRE_DENTRO.length)];
+    if (premio.startsWith('gema:')) {
+      await db.query(`insert into gemas_bolsa(jugador,gema,n) values($1,$2,1) on conflict (jugador,gema) do update set n=gemas_bolsa.n+1`, [j.id, premio.slice(5)]);
+    } else {
+      await db.query('insert into cosas(jugador,objeto,precio) values($1,$2,0) on conflict (jugador,objeto) do update set vence=null', [j.id, premio]);
+    }
+    return { premio, bolsa: await bolsaDe(j.id) };
   },
 
   // 13 dic 2026: compra con dinero en Google Play. El celular manda el recibo; el servidor le pregunta a Google si está pagado

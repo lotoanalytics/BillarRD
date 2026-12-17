@@ -775,6 +775,14 @@ El dueño mandó un video (mesa Galaxia): los efectos del medio y de la orilla s
 - Las gemas tienen las imágenes que hizo el dueño con IA (recortadas de su lámina, sin el «1,500» que traía pintado): `img/gema_<tipo><nivel>.webp` (tipo f fuerza, p puntería, g giro, t tiempo; nivel 3 Grande, 2 Mediana, 1 Chica). Colores escogidos por el dueño: rojo Fuerza, azul Puntería, amarillo Giro, verde Tiempo. Grande = la imagen grande de arriba de cada color; Mediana = la primera de la segunda fila de las chiquitas; Chica = la segunda de esa fila (el dueño la marcó con una línea roja).
 - Los botones de comprar quedaron oscuros con la gema a la izquierda, el nombre y el precio en dorado; todos del mismo ancho.
 
+### v275 (16 dic 2026, noche) — El Cofre Misterioso trae gemas
+**Regla del dueño:** el cofre también trae gemas, y **cada vez que el cofre se cambie, viene con su diseño nuevo y con algunas gemas**.
+- Por ahora puede salir: mesa, taco y marco Relámpago (exclusivos), y gemas **Mediana de Fuerza (+2), Chica de Puntería (+1), Grande de Tiempo (+3) y Mediana de Giro (+2)** (los ejemplos que dio el dueño; él los puede cambiar). Lista en `COFRE.dentro` (juego) y `COFRE_DENTRO` (`servidor/catalogo.js`): las dos iguales.
+- Las gemas del cofre van a una **bolsa** (tabla `gemas_bolsa`, `/api/yo` trae `bolsa`). En 💎 GEMAS, el botón de esa gema dice «Gratis ×2» en verde y al tocarlo (dos veces) se la pone al taco sin cobrar (`POST /api/gema` con `bolsa:true`).
+- El premio ahora lo escoge el servidor (`POST /api/cofre/abrir`); por ahora solo el dueño puede abrir (todavía sin precio). En la tarjeta «¡TE TOCÓ!», si es gema, el botón dice «Ponérsela a un taco» y abre 💎 GEMAS del taco que tienes puesto.
+- En «PUEDE SALIR» las gemas llevan la etiqueta celeste GEMA (no EXCLUSIVO, porque también se compran).
+- **Falta subir al servidor** (tabla nueva y las dos rutas).
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -787,7 +795,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
-- **v271 (16 dic 2026): gemas de los tacos** (tabla `gemas` que se crea sola y `POST /api/gema`). Sin esto, comprar gemas da error.
+- **v271 y v275 (16 dic 2026): gemas de los tacos y gemas del cofre** (tablas `gemas` y `gemas_bolsa` que se crean solas, `POST /api/gema` y `POST /api/cofre/abrir`). Sin esto, comprar gemas da error.
 - **v259 a v262 (15 dic 2026): Torneo de Clanes** (v262: lista de torneos, cruces y espectador) (archivo nuevo `servidor/torneo.js` y tablas nuevas que se crean solas; v260: mínimo 15 miembros, grupos de 32 y jugadores por méritos). `git pull` y `docker compose up -d --build servidor`. Al reiniciar se cortan las partidas en línea que haya en ese momento.
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)

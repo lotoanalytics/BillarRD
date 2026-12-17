@@ -76,4 +76,10 @@ const TACO_BASE = {
 const GEMA_TIPOS = ['f', 'p', 'g', 't'];                       // fuerza, puntería, giro, tiempo
 const GEMA_NIVEL = { 1: { rayas: 1, precio: 3000 }, 2: { rayas: 2, precio: 7000 }, 3: { rayas: 3, precio: 12000 } };
 
-module.exports = { TACO_BASE, GEMA_TIPOS, GEMA_NIVEL, DE_PLAY, AMISTAD, META_INV, PREMIOS_INV, CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, NORMAL, ESPECIAL, MEJOR };
+// 16 dic 2026 (regla del dueño): el COFRE MISTERIOSO lleva lo exclusivo (mesa, taco y marco Relámpago) y también GEMAS.
+// Cada vez que el cofre se cambie, viene con su diseño nuevo y con algunas gemas. «gema:f2» = gema Mediana (+2) de Fuerza
+// (f fuerza, p puntería, g giro, t tiempo; 1 Chica, 2 Mediana, 3 Grande). Las gemas que salen se guardan en la bolsa del
+// jugador y él se las pone al taco que quiera. Esta lista es la misma que COFRE.dentro en el juego.
+const COFRE_DENTRO = ['mesa:40', 'taco:40', 'marco:relampago', 'gema:f2', 'gema:p1', 'gema:t3', 'gema:g2'];
+
+module.exports = { COFRE_DENTRO, TACO_BASE, GEMA_TIPOS, GEMA_NIVEL, DE_PLAY, AMISTAD, META_INV, PREMIOS_INV, CATALOGO, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, NORMAL, ESPECIAL, MEJOR };

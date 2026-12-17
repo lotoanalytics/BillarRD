@@ -801,7 +801,7 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 #pcofre .cfit img{max-width:74px;max-height:44px;object-fit:contain}
 #pcofre .cfit .cftaco{width:84px;height:16px;background-size:100% 100%;transform:rotate(-18deg);margin:10px 0 8px}
 #pcofre .cfit em{font:800 10px system-ui;font-style:normal;color:#ffe9ff;white-space:nowrap}
-#pcofre .cfit::after{content:"EXCLUSIVO";position:absolute;top:-7px;left:50%;transform:translateX(-50%);padding:1px 6px;border-radius:6px;font:900 7px system-ui;letter-spacing:.6px;color:#2a1000;background:#ffd23f}
+#pcofre .cfit.gema::after{content:"GEMA";background:#7fe3ff}#pcofre .cfit::after{content:"EXCLUSIVO";position:absolute;top:-7px;left:50%;transform:translateX(-50%);padding:1px 6px;border-radius:6px;font:900 7px system-ui;letter-spacing:.6px;color:#2a1000;background:#ffd23f}
 #pcofre .cfgana{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#08020fcc}#pcofre .cfgana[hidden]{display:none}
 #pcofre .cfgbox{position:relative;width:min(420px,92vw);text-align:center;padding:16px 18px;border-radius:22px;border:1px solid #ffd23f88;background:radial-gradient(ellipse at 50% -10%,#6a2aa0 0%,#2a0c48 55%,#12041f 100%);box-shadow:0 0 50px #ff5ad866,0 20px 60px #000c;animation:cfgana .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes cfgana{from{transform:scale(.4);opacity:0}}
@@ -1316,7 +1316,7 @@ body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([
 .gmbar i.b{background:linear-gradient(#ffe066,#e0a800)}.gmbar i.g{background:linear-gradient(#9ff0ff,#2fb6ff);box-shadow:0 0 6px #36c6ff99}.gmbar em{font:900 12px system-ui;color:#fff;font-style:normal;min-width:38px;text-align:right}
 .gmbt{display:flex;gap:6px}.gmbt button{display:flex;align-items:center;gap:6px;width:128px;white-space:nowrap;border:1px solid #7fd8ff55;border-radius:10px;padding:3px 8px 3px 3px;font:800 12px system-ui;color:#fff;background:linear-gradient(#1f4677,#11284a);line-height:1.15;text-align:left}.gmbt button img{width:40px;height:40px;border-radius:8px;flex:none;box-shadow:0 0 0 1px #0008}
 .gmbt button small{display:block;font:900 12px system-ui;color:#ffd23f}.gmbt button:disabled{opacity:.38;filter:grayscale(.6)}
-.gmbt button.seg{background:linear-gradient(#6b4d00,#3d2b00);border-color:#ffd23f;box-shadow:0 0 10px #ffd23f88}
+.gmbt button small.bo{color:#7dffb0}.gmbt button.seg{background:linear-gradient(#6b4d00,#3d2b00);border-color:#ffd23f;box-shadow:0 0 10px #ffd23f88}
 .gmnota{margin:6px 2px 0;font:700 11.5px system-ui;color:#9fb4d6}
 #prev .pvbr{flex-basis:100%;height:0}
 #pvcue{flex:0 0 auto;width:min(calc(100% - 130px),900px);max-width:none;height:auto;margin:2vh auto 0;filter:drop-shadow(0 6px 10px #000c);pointer-events:none}#pvcue[hidden]{display:none}#pvcue.efecto{background:var(--brillo) center/100% 100% no-repeat;animation:pvEfecto 1.4s ease-in-out infinite}@keyframes pvEfecto{0%,100%{filter:drop-shadow(0 6px 10px #000c) brightness(1.1) saturate(1.2)}50%{filter:drop-shadow(0 6px 10px #000c) brightness(1.24) saturate(1.35)}}   /* 10 dic 2026: taco con fuego prendido en la vista previa */
@@ -4991,8 +4991,8 @@ function pintarGemas(){const k=GEMA_K,w=poderes(k),mio=k!==0&&esMio('taco:'+k);
   $('gmtit').textContent='💎 Gemas · '+nombreTaco(k);$('gmmon').textContent=fmtM(CUENTA.yo?CUENTA.yo.monedas:STATS.monedas||0);
   $('gmfilas').innerHTML=GEMA_TIPOS.map(([t,nom,ic,des])=>{const v=w[t],b=w[t+'0'];
     let bar='';for(let i=0;i<10;i++)bar+='<i class="'+(i<b?'b':i<v?'g':'')+'"></i>';
-    const bt=k===0?'':GEMA_NIV.map(([n,nn,pr])=>{const seg=GEMA_SEG===t+n,off=!mio||v+n>10;
-      return'<button data-t="'+t+'" data-n="'+n+'"'+(off?' disabled':'')+(seg?' class="seg"':'')+'><img src="img/gema_'+t+n+'.webp" alt=""><span>'+(seg?'¿Seguro?':nn+' +'+n)+'<small>'+(seg?'Otra vez':fmtM(pr))+'</small></span></button>'}).join('');
+    const bt=k===0?'':GEMA_NIV.map(([n,nn,pr])=>{const seg=GEMA_SEG===t+n,off=!mio||v+n>10,bo=bolsaGemas()[t+n]||0;
+      return'<button data-t="'+t+'" data-n="'+n+'"'+(off?' disabled':'')+(seg?' class="seg"':'')+'><img src="img/gema_'+t+n+'.webp" alt=""><span>'+(seg?'¿Seguro?':nn+' +'+n)+'<small'+(bo&&!seg?' class="bo"':'')+'>'+(seg?'Otra vez':bo?'Gratis ×'+bo:fmtM(pr))+'</small></span></button>'}).join('');
     return'<div class="gmf"><div class="gmn">'+ic+' '+nom+'<small>'+des+'</small></div><div><div class="gmbar">'+bar+'<em>'+v+'/10</em></div></div>'+(bt?'<div class="gmbt">'+bt+'</div>':'')+'</div>'}).join('');
   $('gmnota').textContent=k===0?'El Taco Clásico no trae poderes ni lleva gemas. Los tacos de la tienda sí: cada uno trae sus rayas.':
     !mio?'Compra este taco para ponerle gemas. Dorado: lo que trae el taco. Azul: lo que le pones con gemas.':
@@ -5000,9 +5000,9 @@ function pintarGemas(){const k=GEMA_K,w=poderes(k),mio=k!==0&&esMio('taco:'+k);
   for(const x of $('gmfilas').querySelectorAll('button[data-t]'))x.onclick=()=>comprarGema(k,x.dataset.t,+x.dataset.n)}
 async function comprarGema(k,t,n){if(!CUENTA.yo){$('pgema').hidden=true;abrirEntrar();return}
   if(GEMA_SEG!==t+n){GEMA_SEG=t+n;pintarGemas();clearTimeout(comprarGema.tm);comprarGema.tm=setTimeout(()=>{if(GEMA_SEG===t+n){GEMA_SEG=null;if(!$('pgema').hidden)pintarGemas()}},3500);return}
-  GEMA_SEG=null;const pr=GEMA_NIV.find(x=>x[0]===n)[2];
-  if(!esDueno()&&(CUENTA.yo.monedas||0)<pr){toast('No te alcanzan las monedas');pintarGemas();return}
-  try{const r=await api('POST','/api/gema',{taco:k,tipo:t,nivel:n});CUENTA.yo.gemas=r.gemas||{};CUENTA.yo.monedas=r.monedas;STATS.monedas=r.monedas;saveStats();guardarYo();
+  GEMA_SEG=null;const pr=GEMA_NIV.find(x=>x[0]===n)[2],deBolsa=(bolsaGemas()[t+n]||0)>0;   // si la tiene en la bolsa (del cofre), se pone gratis
+  if(!deBolsa&&!esDueno()&&(CUENTA.yo.monedas||0)<pr){toast('No te alcanzan las monedas');pintarGemas();return}
+  try{const r=await api('POST','/api/gema',{taco:k,tipo:t,nivel:n,bolsa:deBolsa});CUENTA.yo.gemas=r.gemas||{};CUENTA.yo.monedas=r.monedas;if(r.bolsa)CUENTA.yo.bolsa=r.bolsa;STATS.monedas=r.monedas;saveStats();guardarYo();
     const nom=GEMA_TIPOS.find(x=>x[0]===t)[1];toast('💎 ¡Listo! '+nombreTaco(k)+': +'+n+' de '+nom);pintarGemas();gemaBoton(k);try{drawHome()}catch(_){}}
   catch(e){toast(e.message||'No se pudo comprar la gema');pintarGemas()}}
 $('pvview').onclick=()=>{$('view').click();$('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D'};
@@ -5259,31 +5259,41 @@ const TXT_INV=()=>'¡Juega Billar RD conmigo! 🎱 Billar bola 8 de República D
    la tarjeta «¡TE TOCÓ!» con el premio (Usar · Ver · Abrir otro). Lo de adentro (COFRE.dentro) es exclusivo: no va en la Tienda.
    Por ahora SOLO EL DUEÑO lo puede abrir (para probar lo que trae) hasta que termine de ponerle lo de adentro y su precio.
    Para agregar algo: ponerlo en COFRE.dentro y en COFRE_COSAS. */
-const COFRE={precio:'',dentro:[{mesa:40},{taco:40},{marco:'relampago'}]};
-function cofreNombre(r){if(r.mesa!=null)return 'Mesa '+THEMES[r.mesa].n;if(r.taco!=null)return nombreTaco(r.taco);const pm=PMARCOS.find(x=>x.id===r.marco);return 'Marco '+(pm?pm.n:r.marco)}
-function cofreImg(r,grande){if(r.mesa!=null)return `<img alt="" src="img/tienda_mesa_t${r.mesa}.webp">`;if(r.taco!=null)return `<span class="cftaco" style="${tacoThumb(r.taco)}"></span>`;
+// 16 dic 2026 (regla del dueño): el cofre también trae GEMAS, y cada vez que se cambie viene con su diseño nuevo y algunas gemas.
+// {gema:'f2'} = gema Mediana (+2) de Fuerza. Las que salen van a la bolsa y se ponen a un taco en 💎 GEMAS. Misma lista en servidor/catalogo.js (COFRE_DENTRO).
+const COFRE={precio:'',dentro:[{mesa:40},{taco:40},{marco:'relampago'},{gema:'f2'},{gema:'p1'},{gema:'t3'},{gema:'g2'}]};
+function nombreGema(g){const t=GEMA_TIPOS.find(x=>x[0]===g[0]),n=GEMA_NIV.find(x=>x[0]===+g[1]);return 'Gema '+(n?n[1]:'')+' de '+(t?t[1]:'')}
+const bolsaGemas=()=>(CUENTA.yo&&CUENTA.yo.bolsa)||{};
+function cofreNombre(r){if(r.gema)return nombreGema(r.gema)+' (+'+r.gema[1]+')';if(r.mesa!=null)return 'Mesa '+THEMES[r.mesa].n;if(r.taco!=null)return nombreTaco(r.taco);const pm=PMARCOS.find(x=>x.id===r.marco);return 'Marco '+(pm?pm.n:r.marco)}
+function cofreImg(r,grande){if(r.gema)return `<img alt="" src="img/gema_${r.gema}.webp" style="border-radius:8px;${grande?'width:120px;height:120px':'width:44px;height:44px'}">`;if(r.mesa!=null)return `<img alt="" src="img/tienda_mesa_t${r.mesa}.webp">`;if(r.taco!=null)return `<span class="cftaco" style="${tacoThumb(r.taco)}"></span>`;
   const pm=PMARCOS.find(x=>x.id===r.marco);return `<img alt="" src="${pm?pm.mini:'img/cofre_caja.svg'}"${grande?'':' style="border-radius:6px"'}>`}
 function abrirCofre(){const d=esDueno();$('cfprecio').textContent=COFRE.precio?'Precio: '+COFRE.precio:'Precio: muy pronto';
   $('cfabrirs').textContent=d?'Modo prueba del dueño':(!enAppNativa?'Se abre en la app de Google Play':'Muy pronto');
-  $('cflista').innerHTML=COFRE.dentro.map((r,i)=>`<button class="cfit" data-i="${i}">${cofreImg(r)}<em>${esc(r.mesa!=null?'Mesa':r.taco!=null?'Taco':'Marco')} ${esc(r.mesa!=null?THEMES[r.mesa].n:r.taco!=null?THEMES[r.taco].n:(PMARCOS.find(x=>x.id===r.marco)||{}).n||'')}</em></button>`).join('');
+  $('cflista').innerHTML=COFRE.dentro.map((r,i)=>`<button class="cfit${r.gema?' gema':''}" data-i="${i}">${cofreImg(r)}<em>${r.gema?esc(GEMA_TIPOS.find(x=>x[0]===r.gema[0])[1]+' +'+r.gema[1]):esc(r.mesa!=null?'Mesa':r.taco!=null?'Taco':'Marco')+' '+esc(r.mesa!=null?THEMES[r.mesa].n:r.taco!=null?THEMES[r.taco].n:(PMARCOS.find(x=>x.id===r.marco)||{}).n||'')}</em></button>`).join('');
   $('cfchis').innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${8+Math.random()*84}%;top:${45+Math.random()*50}%;animation-delay:${(i*.31).toFixed(2)}s;animation-duration:${(3+Math.random()*2.5).toFixed(1)}s"></i>`).join('');
   $('pcofre').classList.remove('abriendo');$('cfgana').hidden=true;
   const o=$('pcofre');if(o.hidden){o.classList.add('prep');listoParaVer(o,()=>o.classList.remove('prep'))}o.hidden=false}
 let COFRE_TOCO=null;
 function cofreAbrir(){const o=$('pcofre');if(o.classList.contains('abriendo'))return;
   if(!esDueno()){toast(!enAppNativa?'El Cofre Misterioso se abre en la app de Google Play.':'¡El Cofre Misterioso sale muy pronto!');return}
-  const r=COFRE.dentro[Math.floor(Math.random()*COFRE.dentro.length)];COFRE_TOCO=r;
+  // 16 dic 2026: con cuenta, el premio lo escoge y lo entrega el servidor (las gemas van a la bolsa); sin cuenta, solo se muestra
+  const pide=CUENTA.yo?api('POST','/api/cofre/abrir',{}).then(x=>{const[t,v]=String(x.premio).split(':');CUENTA.yo.bolsa=x.bolsa||CUENTA.yo.bolsa||{};
+      if(t!=='gema'&&!(CUENTA.yo.cosas||[]).includes(x.premio))(CUENTA.yo.cosas=CUENTA.yo.cosas||[]).push(x.premio);guardarYo();
+      return t==='gema'?{gema:v}:t==='marco'?{marco:v}:{[t]:+v}}):Promise.resolve(COFRE.dentro[Math.floor(Math.random()*COFRE.dentro.length)]);
   o.classList.remove('abriendo');void o.offsetWidth;o.classList.add('abriendo');try{sUI('abrir')}catch(_){}
-  setTimeout(()=>{$('cfgn').textContent=cofreNombre(r);$('cfgimg').innerHTML=cofreImg(r,true);$('cfgana').hidden=false;try{sMonedaFin()}catch(_){}},1150)}
+  const espera=new Promise(ok=>setTimeout(ok,1150));
+  Promise.all([pide,espera]).then(([r])=>{COFRE_TOCO=r;$('cfgn').textContent=cofreNombre(r);$('cfgimg').innerHTML=cofreImg(r,true);$('cfgusar').textContent=r.gema?'Ponérsela a un taco':'Usar';$('cfgana').hidden=false;try{sMonedaFin()}catch(_){}})
+    .catch(e=>{o.classList.remove('abriendo');toast(e.message||'No se pudo abrir el cofre')})}
 function verDesde(tipo,k,de){const vuelve=()=>{closeMenu();de==='cofre'?abrirCofre():abrirInvita()};$(de==='cofre'?'pcofre':'pinv').hidden=true;$('home').hidden=true;
   if(tipo==='mesa')verMesa(k,vuelve);else verTaco(k,vuelve);$('pvback').textContent=de==='cofre'?'‹ Volver al cofre':'‹ Volver al evento'}
-function cofreVer(r){if(r.mesa!=null)verDesde('mesa',r.mesa,'cofre');else if(r.taco!=null)verDesde('taco',r.taco,'cofre');else toast(cofreNombre(r)+': se pone en la tarjeta de tu perfil')}
+function cofreVer(r){if(r.gema){toast(cofreNombre(r)+': se guarda en tu bolsa y te la pones en el taco que quieras (💎 GEMAS)');return}if(r.mesa!=null)verDesde('mesa',r.mesa,'cofre');else if(r.taco!=null)verDesde('taco',r.taco,'cofre');else toast(cofreNombre(r)+': se pone en la tarjeta de tu perfil')}
 $('evcofre').onclick=abrirCofre;$('pcofrex').onclick=()=>{$('pcofre').hidden=true};
 $('cfabrir').onclick=cofreAbrir;$('cfcofre').onclick=cofreAbrir;
 $('cflista').onclick=e=>{const x=e.target.closest('[data-i]');if(x)cofreVer(COFRE.dentro[+x.dataset.i])};
 $('cfgver').onclick=()=>{if(COFRE_TOCO)cofreVer(COFRE_TOCO)};
 $('cfgotro').onclick=()=>{$('cfgana').hidden=true;$('pcofre').classList.remove('abriendo');setTimeout(cofreAbrir,120)};
-$('cfgusar').onclick=()=>{const r=COFRE_TOCO;if(!r)return;if(r.mesa!=null){useTheme(r.mesa);servidorUsar('mesa:'+r.mesa)}else if(r.taco!=null)useTaco(r.taco);else usePMarco(r.marco);
+$('cfgusar').onclick=()=>{const r=COFRE_TOCO;if(!r)return;
+  if(r.gema){$('cfgana').hidden=true;$('pcofre').classList.remove('abriendo');const k=TACO_BASE[tacoSel]?tacoSel:0;if(!k){toast('Escoge un taco de la tienda y ponle la gema en 💎 GEMAS');return}abrirGemas(k);return}if(r.mesa!=null){useTheme(r.mesa);servidorUsar('mesa:'+r.mesa)}else if(r.taco!=null)useTaco(r.taco);else usePMarco(r.marco);
   toast('Ahora usas: '+cofreNombre(r));$('cfgana').hidden=true;$('pcofre').classList.remove('abriendo')};
 $('evreg').onclick=abrirInvita;$('pinvx').onclick=()=>{$('pinv').hidden=true};
 $('pinv').addEventListener('click',e=>{if(e.target.id==='pinv')$('pinv').hidden=true});
