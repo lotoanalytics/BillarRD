@@ -789,6 +789,9 @@ El dueño mandó otra lámina («Taco Resonance») y marcó con punticos rojos c
 - La Grande es el cuadro completo (con su nombre: FUERZA, TIEMPO…), y se le borró el «1,500» dejando la pastilla vacía. A las chiquitas se les borró la monedita de la esquina (rellenado con el fondo, OpenCV inpaint).
 - Archivos nuevos `img/gema2_<tipo><nivel>.webp` (nombre nuevo para que el celular no use las viejas); se borraron las `gema_*`. En los botones la Grande sale alta (cuadro completo).
 
+### v277 (16 dic 2026, noche) — La gema Grande ya no se sale del borde del botón
+El dueño vio que el cuadro de la Grande se montaba encima del borde del botón. Ahora los botones son un poco más altos (56 px) y la Grande (25 × 46) cabe completa por dentro, sin salirse; las chiquitas un poquito más grandes (46 × 43).
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
