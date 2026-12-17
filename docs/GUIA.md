@@ -783,6 +783,12 @@ El dueño mandó un video (mesa Galaxia): los efectos del medio y de la orilla s
 - En «PUEDE SALIR» las gemas llevan la etiqueta celeste GEMA (no EXCLUSIVO, porque también se compran).
 - **Falta subir al servidor** (tabla nueva y las dos rutas).
 
+### v276 (16 dic 2026, noche) — Imágenes nuevas de las gemas
+El dueño mandó otra lámina («Taco Resonance») y marcó con punticos rojos cuáles van; de abajo hacia arriba: la primera marca es la Chica, la segunda la Mediana, y la Grande es el cuadro grande de arriba de cada color.
+- Fuerza: Chica = fila 5 (cuernos), Mediana = fila 1 (rubí con púas). Tiempo: Chica = fila 5 (engranaje), Mediana = fila 1 (reloj de arena). Puntería: Chica = fila 5 (rombo con mira), Mediana = fila 2 (ojo de águila). Giro: Chica = fila 3, Mediana = fila 2 (remolinos).
+- La Grande es el cuadro completo (con su nombre: FUERZA, TIEMPO…), y se le borró el «1,500» dejando la pastilla vacía. A las chiquitas se les borró la monedita de la esquina (rellenado con el fondo, OpenCV inpaint).
+- Archivos nuevos `img/gema2_<tipo><nivel>.webp` (nombre nuevo para que el celular no use las viejas); se borraron las `gema_*`. En los botones la Grande sale alta (cuadro completo).
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
