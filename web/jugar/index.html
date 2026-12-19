@@ -415,7 +415,12 @@ body.liviano :is(#evreg,#evcofre,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.f
 @keyframes cbrl{0%,100%{opacity:.7}50%{opacity:1}}
 .au-rayo .cfx>i{background-image:url(img/clan_fx_rayo.webp)}.au-rayo .cbr{background-image:url(img/clan_fx_rayo_borde.webp)}
 .au-rayo .cfx>i{width:4000%;animation:cfxa 4.8s steps(40) infinite}
-.cescw .cfx.cfxr{z-index:3;mix-blend-mode:screen}.cescw .cfx.cfxr>i{background-image:url(img/clan_fx_rayo_frente.webp);width:4000%;animation:cfxa 4.8s steps(40) infinite}   /* 19 dic 2026: relámpagos encima de las alas */   /* relámpagos: 40 cuadros de 120 ms, uno cada segundo más o menos */
+.cescw .cfx.cfxr{z-index:3;mix-blend-mode:screen}.cescw .cfx.cfxr>i{background-image:url(img/clan_fx_rayo_frente.webp);width:4000%;animation:cfxa 4.8s steps(40) infinite}   /* 19 dic 2026: relámpagos encima de las alas */
+/* 19 dic 2026 (v289): alas + relámpagos = el MISMO efecto de relámpagos de antes (detrás, borde y delante), del tamaño del escudo del medio
+   (el escudo de 504 en el lienzo de 680 de las alas: 88 px a cada lado), no estirado a lo ancho de las alas */
+.cescw .cfx.cfxrb>i{background-image:url(img/clan_fx_rayo.webp);width:4000%;animation:cfxa 4.8s steps(40) infinite}
+.cescw .cbr.cbrr{background-image:url(img/clan_fx_rayo_borde.webp);animation:cbrl 1.5s ease-in-out infinite;opacity:1}
+.cescw.cal>.cfx.cfxr,.cescw.cal>.cfx.cfxrb,.cescw.cal>.cbr.cbrr{inset:-32.864% 2.647% -10.563%}   /* relámpagos: 40 cuadros de 120 ms, uno cada segundo más o menos */
 .cfx.cfx2{z-index:2;mix-blend-mode:screen}.au-rayo .cfx2>i{background-image:url(img/clan_fx_rayo_frente.webp)}
 /* alas encendidas: fuego fijo (sin golpes); el cuadro es el de las alas (680 × 426) con 40 px a los lados, 70 arriba y 30 abajo; 40 cuadros de 75 ms */
 .cescw.cal>.cfx,.cescw.cal>.cbr{inset:-16.432% -5.882% -7.042%}
@@ -4533,8 +4538,8 @@ function clanEscHTML(c,cls){const col=colClan(c),tag=(c&&c.tag||'').toUpperCase(
   // 14 dic 2026: en la lista de «Buscar clanes» el escudo va quieto: solo el escudo y su brillo, sin las llamas que se mueven.
   // Con 8 o 10 escudos moviéndose a la vez la lista daba brincos al deslizarla en celulares medianos. Las llamas se ven al entrar al clan.
   if(cls==='cesc-f'||cls==='cesc-t')return `<span class="cescw${cal} au-${au} ${cls} quieto">${im}<i class="cbr"></i></span>`;   // cesc-t: el del torneo, también quieto
-  const ry=rayoDe(c&&c.aura)&&au!=='rayo'?'<span class="cfx cfxr"><i></i></span>':'';   // alas + relámpagos
-  return `<span class="cescw${cal} au-${au}${cls?' '+cls:''}"><span class="cfx"><i></i></span>${im}<i class="cbr"></i><span class="cfx cfx2"><i></i></span>${ry}</span>`}
+  const ry=rayoDe(c&&c.aura)&&au!=='rayo';   // alas + relámpagos: las tres capas del relámpago de siempre
+  return `<span class="cescw${cal} au-${au}${cls?' '+cls:''}"><span class="cfx"><i></i></span>${ry?'<span class="cfx cfxrb"><i></i></span>':''}${im}<i class="cbr"></i>${ry?'<i class="cbr cbrr"></i>':''}<span class="cfx cfx2"><i></i></span>${ry?'<span class="cfx cfxr"><i></i></span>':''}</span>`}
 // ventana para crear el clan (o cambiar el escudo del tuyo)
 function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan(CLAN):[0,1],aura=editar&&CLAN?String(CLAN.aura||'').replace(/^oro/,'fuego'):'';const cc=editar?CLAN:null;
   $('clnom').value=editar&&CLAN?CLAN.n:'';$('cltag').value=editar&&CLAN?CLAN.tag:'';$('clnom').disabled=!!editar;

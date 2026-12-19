@@ -870,6 +870,9 @@ Pedido del dueño: «¿cómo está protegido el juego contra hackers?». Antes e
 - Lo que todavía no se puede impedir del todo: que alguien con el juego alterado diga «gané» contra la máquina sin jugar; ahora le cuesta 30 segundos por partida y tiene el tope del día.
 - Probado en local: progreso con nivel 999,999 → corregido a lo de antes; partida terminada en menos de 30 s → no paga; tiro con fuerza de más → pierde por trampa; estado con 3 bolas metidas desde lejos → «Partida anulada»; 6 tiros de verdad entre dos celulares → ningún aviso falso. `CACHE` → `billar-rd-v288`.
 
+### v289 (19 dic 2026) — Alas + relámpagos: el mismo relámpago de siempre
+El dueño: «el efecto del relámpago no está igual que antes; es el mismo efecto, lo único que ahora con las alas». En v284 el relámpago con alas era una sola capa (la de delante) y se estiraba a lo ancho del lienzo de las alas (680), así que salía más ancho y distinto. Ahora `clanEscHTML` le pone las **tres capas del relámpago de siempre** (detrás `cfxrb` = `clan_fx_rayo.webp`, borde `cbrr` = `clan_fx_rayo_borde.webp` con su latido, delante `cfxr` = `clan_fx_rayo_frente.webp`, 40 cuadros en 4.8 s), del **tamaño del escudo del medio** (504 de 680: `inset:-32.864% 2.647% -10.563%`), encima de las alas. Comprobado lado a lado: relámpago solo, plata + relámpago y fuego + relámpago se ven iguales en el escudo. Sale igual en todos los lugares del escudo (todos usan `clanEscHTML`). `CACHE` → `billar-rd-v289`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
