@@ -4691,6 +4691,7 @@ function verClan(id){const L=$('clist');L.dataset.v='v';L.dataset.id=id;if($('cq
     if(e.target.closest('#csolic')){SOLIC={id:c.id,t:Date.now(),acepta:Date.now()+8000+Math.random()*7000};saveSol();sUI('usar');toast('📩 Le enviaste tu solicitud a '+c.n);verClan(id);return}
     if(e.target.closest('#csolx')){SOLIC=null;saveSol();toast('Cancelaste la solicitud');verClan(id)}}}
 // 19 dic 2026: lista de tus amigos para invitarlos a tu clan (los que ya tienen clan salen sin botón)
+function pintaInv(){const b=$('cinvb'),x=$('cinvbox');if(!b||!x){miClanView();return}b.textContent=CINV_ABIERTO?'✕ Cerrar':'➕ Invitar amigos';x.innerHTML=CINV_ABIERTO?invitarHTML():''}
 function invitarHTML(){const mio=CLAN&&CLAN.sid;
   if(!AMR.length)return '<p class="fnone cinvn">Todavía no tienes amigos. Agrégalos con su código en «Amigos» y aquí los puedes invitar.</p>';
   const orden=[...AMR].sort((a,b)=>(!!a.clan)-(!!b.clan)||b.enLinea-a.enLinea);
@@ -4718,7 +4719,7 @@ function miClanView(){const L=$('clist');
       ${lider?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}<h4>${esc(CLAN.n)}</h4><p>${mbs.length} ${mbs.length===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p>
       <span class="crolm"><small>Tu lugar</small><span class="crol ${rol}">${ROL_TXT[rol]}</span></span></div>
     ${sols.length?`<p class="fsub csolt">📩 SOLICITUDES PARA ENTRAR (${sols.length})</p>`+sols.map(id=>filaClan({id},`<button class="cacc" data-acc="${id}">✓ Aceptar</button><button class="crech" data-rech="${id}">✕</button>`)).join(''):''}
-    ${srv?`<button class="cnuevo cinvb" id="cinvb">${CINV_ABIERTO?'✕ Cerrar':'➕ Invitar amigos'}</button>${CINV_ABIERTO?invitarHTML():''}`:''}
+    ${srv?`<button class="cnuevo cinvb" id="cinvb">${CINV_ABIERTO?'✕ Cerrar':'➕ Invitar amigos'}</button><div id="cinvbox">${CINV_ABIERTO?invitarHTML():''}</div>`:''}
     <p class="fsub">MIEMBROS (${mbs.length})</p>${mbs.map(m=>filaClan(m,bots(m))).join('')}
     ${srv?'':'<p class="cnota">Este clan está solo en este celular. Entra con Google para que todos lo vean.</p>'}`;
   const nom=id=>{const j=jugPorId(id);return j?j.n:''},num=id=>+String(id).slice(1);
@@ -4726,9 +4727,11 @@ function miClanView(){const L=$('clist');
     setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=b.dataset.txt;b.classList.remove('cconf')}},3500);return false};
   L.onclick=async e=>{const B=e.target.closest('button'),M=$('cmenu');
     if(e.target.closest('#cmenub')){M.hidden=!M.hidden;sUI(M.hidden?'cerrar':'abrir');return}
-    if(e.target.closest('#cinvb')){CINV_ABIERTO=!CINV_ABIERTO;sUI(CINV_ABIERTO?'abrir':'cerrar');if(CINV_ABIERTO)api('GET','/api/amigos').then(r=>{AMR=r.amigos||[];if(CINV_ABIERTO&&L.dataset.v==='m')miClanView()}).catch(()=>{});miClanView();return}
+    // 19 dic 2026 (v294, «el escudo parpadea al tocar Invitar amigos»): antes se volvía a pintar TODA la pantalla del clan (escudo, portada y
+    // efectos se cargaban de nuevo, dos veces). Ahora solo se cambia la lista de invitar (pintaInv).
+    if(e.target.closest('#cinvb')){CINV_ABIERTO=!CINV_ABIERTO;sUI(CINV_ABIERTO?'abrir':'cerrar');if(CINV_ABIERTO)api('GET','/api/amigos').then(r=>{AMR=r.amigos||[];if(CINV_ABIERTO)pintaInv()}).catch(()=>{});pintaInv();return}
     {const iv=e.target.closest('[data-inv]');if(iv){e.stopPropagation();iv.disabled=true;iv.textContent='…';
-      try{await api('POST','/api/clan/invitar',{jugador:+iv.dataset.inv});CINV_YA.add(+iv.dataset.inv);sUI('usar');toast('📩 Invitación enviada')}catch(er){sUI('error');toast(er.message)}miClanView();return}}
+      try{await api('POST','/api/clan/invitar',{jugador:+iv.dataset.inv});CINV_YA.add(+iv.dataset.inv);sUI('usar');toast('📩 Invitación enviada')}catch(er){sUI('error');toast(er.message)}pintaInv();return}}
     if(M&&!M.hidden&&!e.target.closest('#cmenu'))M.hidden=true;
     if(e.target.closest('#cedit')){abrirCrearClan(true);return}
     if(e.target.closest('#cfondo')){elegirFondoClan(()=>clanesView('m'));return}

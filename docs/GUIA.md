@@ -893,6 +893,9 @@ El dueño, con foto del panel en la computadora: «que no se vea la página de a
 - **Fuerza del taco** (el dueño: «con el taco a full, si jalo un 3–4 % el golpe debe ir más fuerte que con un taco sin poderes; al romper una fuerza descomunal pero graduada»): antes solo multiplicaba la velocidad hasta +18% (rotura +30%), y en un toque suave casi no se notaba. Ahora: (1) **la barra rinde más**: `jalarPoder(p, rayas) = mín(100, p × (1 + 0.05 × rayas))` (con 10 rayas: jalar 4 % pega como 6 %, jalar 50 % como 75 %, y desde 67 % ya es el máximo); por la curva de la barra, un toque suave sale ~2 veces más rápido que con un taco sin fuerza; y (2) **la velocidad** se multiplica hasta +18%, y **al romper hasta +50%** (antes +30%). Todo graduado por rayas. En línea se manda ya multiplicado; el que recibe acepta hasta ×1.5. El servidor (`vigilancia.js`) acepta la rotura nueva y avisa con `vig: 2` en `empieza`; mientras no esté subido, en línea la rotura sigue en +30% para que no salga como trampa.
 - La versión de prueba se copió igual (`herramientas/prueba.py copiar`). `CACHE` → `billar-rd-v293`.
 
+### v294 (19 dic 2026) — El escudo ya no parpadea al tocar «Invitar amigos»
+El dueño: «cuando toco Invitar amigos, el escudo hace un parpadeo». Causa: el botón volvía a pintar TODA la pantalla de Mi clan (`miClanView`), así que el escudo, la portada y sus efectos se creaban de nuevo, y pasaba dos veces (al tocar y al llegar la lista de amigos); lo mismo al invitar a alguien. Ahora la lista va en su propia caja (`#cinvbox`) y solo se cambia esa caja y el texto del botón (`pintaInv`). Comprobado: el escudo es el mismo antes y después de abrir y cerrar la lista. Versión de prueba copiada igual. `CACHE` → `billar-rd-v294`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
