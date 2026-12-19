@@ -854,6 +854,13 @@ Lo que pidió el dueño:
 ### v286 (19 dic 2026) — La vista previa de mesas y tacos abre con el dibujo ya puesto
 El dueño veía que al abrir una mesa (o un taco) salía primero la mesa de un color y después el dibujo de golpe: la imagen se empezaba a bajar al abrir la vista previa. Ahora `verMesa`/`verTaco` esperan a que la imagen esté cargada (`pvAntes`, `esperaImg`) y mientras sale «Cargando…» con una ruedita (si tarda más de 5 s, abre igual). Si la imagen ya estaba bajada, abre al momento. El texto del botón de volver (regalos, cofre, evento) se guarda aunque la vista abra un poquito después (`pvBackTxt`). Probado con la imagen bajando lento a propósito: primero «Cargando…» y después la mesa con su dibujo.
 
+### v287 (19 dic 2026) — El Cofre Misterioso cuesta US$4.99 (Google Play)
+- Precio que puso el dueño: **US$4.99**, con Google Play (solo en la app de Android). Producto en Play Console: **`cofre_misterioso`**, de los que se pueden comprar muchas veces (el servidor lo «consume» al entregarlo).
+- Al tocar «Abrir» (los jugadores): se abre la ventana de pago de Google; al pagar, el celular manda el recibo a `POST /api/cofre/play`, el servidor lo revisa con Google, que no se haya usado, guarda el pago (`pagos_play`, 499 centavos), escoge el premio (`darCofre`) y consume la compra. Después se ve la animación y «¡TE TOCÓ!». Si se cerró la app antes de entregar, al abrirla otra vez llega solo (`playPendientes`).
+- **Lo exclusivo no se repite:** si ya tienes la mesa, el taco o el marco Relámpago, no te vuelve a salir; si ya tienes los tres, solo salen gemas. (Vale también para la prueba del dueño, que sigue gratis.)
+- Sin cuenta pide entrar con Google; en la página web dice que se compra en la app de Android.
+- **Falta:** crear el producto `cofre_misterioso` en Play Console (US$4.99, activo) y subir esta versión al servidor.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -866,6 +873,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v287 (19 dic 2026): Cofre Misterioso pagado** (`POST /api/cofre/play`, consumir la compra, lo exclusivo no se repite). Antes, en Play Console: producto `cofre_misterioso` a US$4.99, activo.
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.

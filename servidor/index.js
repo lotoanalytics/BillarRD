@@ -192,6 +192,22 @@ async function playConfirmar(producto, recibo) {
   if (!r.ok && r.status !== 400) throw new Error('acknowledge ' + r.status);
 }
 
+// 19 dic 2026: el Cofre Misterioso se compra en Google Play y se puede comprar muchas veces: hay que «consumir» la compra
+async function playConsumir(producto, recibo) {
+  const r = await fetch(playUrl(producto, recibo) + ':consume', { method: 'POST', headers: { authorization: 'Bearer ' + await playToken(), 'content-type': 'application/json' }, body: '{}' });
+  if (!r.ok && r.status !== 400) throw new Error('consume ' + r.status);
+}
+const COFRE_PLAY = 'cofre_misterioso', COFRE_USD = 499;   // US$4.99 (decisión del dueño)
+// escoge y entrega un premio del cofre: lo exclusivo (mesa, taco, marco) que ya tiene no le vuelve a salir; si ya lo tiene todo, gemas
+async function darCofre(cx, jid) {
+  const tiene = new Set((await cx.query('select objeto from cosas where jugador=$1 and (vence is null or vence>now())', [jid])).rows.map(x => x.objeto));
+  const lista = COFRE_DENTRO.filter(x => x.startsWith('gema:') || !tiene.has(x));
+  const premio = lista[crypto.randomInt(lista.length)];
+  if (premio.startsWith('gema:')) await cx.query(`insert into gemas_bolsa(jugador,gema,n) values($1,$2,1) on conflict (jugador,gema) do update set n=gemas_bolsa.n+1`, [jid, premio.slice(5)]);
+  else await cx.query('insert into cosas(jugador,objeto,precio) values($1,$2,0) on conflict (jugador,objeto) do update set vence=null', [jid, premio]);
+  return premio;
+}
+
 /* ---------- código de 4 dígitos (1000 a 9999), distinto para cada jugador ---------- */
 async function darCodigo(cx, id) {
   for (let i = 0; i < 200; i++) {
@@ -606,12 +622,30 @@ const RUTAS = {
   // (modo prueba: todavía no tiene precio). Las gemas van a la bolsa; mesa, taco y marco a sus cosas.
   'POST /api/cofre/abrir': async (req, c, j) => {
     if (!esDueno(j)) throw Object.assign(new Error('¡El Cofre Misterioso sale muy pronto!'), { codigo: 400 });
-    const premio = COFRE_DENTRO[crypto.randomInt(COFRE_DENTRO.length)];
-    if (premio.startsWith('gema:')) {
-      await db.query(`insert into gemas_bolsa(jugador,gema,n) values($1,$2,1) on conflict (jugador,gema) do update set n=gemas_bolsa.n+1`, [j.id, premio.slice(5)]);
-    } else {
-      await db.query('insert into cosas(jugador,objeto,precio) values($1,$2,0) on conflict (jugador,objeto) do update set vence=null', [j.id, premio]);
+    const premio = await darCofre(db, j.id);
+    return { premio, bolsa: await bolsaDe(j.id) };
+  },
+
+  // 19 dic 2026: abrir el cofre pagado con Google Play (US$4.99). El celular manda el recibo; el servidor lo revisa con Google,
+  // que no se haya usado, entrega el premio y «consume» la compra para que se pueda volver a comprar.
+  'POST /api/cofre/play': async (req, c, j) => {
+    const recibo = String(c.recibo || '');
+    if (!recibo || recibo.length > 600) throw Object.assign(new Error('Compra desconocida'), { codigo: 400 });
+    const usado = (await db.query('select jugador, producto from pagos_play where recibo=$1', [recibo])).rows[0];
+    if (usado) {
+      if (Number(usado.jugador) !== Number(j.id)) throw Object.assign(new Error('Ese recibo ya se usó en otra cuenta'), { codigo: 400 });
+      playConsumir(COFRE_PLAY, recibo).catch(() => {});
+      return { ya: true, bolsa: await bolsaDe(j.id) };   // ya se le había entregado
     }
+    const g = await playCompra(COFRE_PLAY, recibo);
+    if (g.purchaseState !== 0) throw Object.assign(new Error(g.purchaseState === 2 ? 'El pago todavía está pendiente' : 'Ese pago no se completó'), { codigo: 400 });
+    if (g.consumptionState === 1) throw Object.assign(new Error('Ese recibo ya se usó'), { codigo: 400 });
+    const premio = await enTransaccion(async cx => {
+      const r = await cx.query('insert into pagos_play(recibo,jugador,producto,orden,centavos) values($1,$2,$3,$4,$5) on conflict do nothing', [recibo, j.id, COFRE_PLAY, g.orderId || null, COFRE_USD]);
+      if (!r.rowCount) throw Object.assign(new Error('Ese recibo ya se usó'), { codigo: 400 });
+      return darCofre(cx, j.id);
+    });
+    await playConsumir(COFRE_PLAY, recibo).catch(e => console.error('Play: no se pudo consumir el cofre', e.message));
     return { premio, bolsa: await bolsaDe(j.id) };
   },
 

@@ -5408,25 +5408,37 @@ const TXT_INV=()=>'¡Juega Billar RD conmigo! 🎱 Billar bola 8 de República D
    Para agregar algo: ponerlo en COFRE.dentro y en COFRE_COSAS. */
 // 16 dic 2026 (regla del dueño): el cofre también trae GEMAS, y cada vez que se cambie viene con su diseño nuevo y algunas gemas.
 // {gema:'f2'} = gema Mediana (+2) de Fuerza. Las que salen van a la bolsa y se ponen a un taco en 💎 GEMAS. Misma lista en servidor/catalogo.js (COFRE_DENTRO).
-const COFRE={precio:'',dentro:[{mesa:40},{taco:40},{marco:'relampago'},{gema:'f2'},{gema:'p1'},{gema:'t3'},{gema:'g2'}]};
+const COFRE={precio:'US$4.99',   // 19 dic 2026: precio que puso el dueño (Google Play, producto «cofre_misterioso», se puede comprar muchas veces)
+  dentro:[{mesa:40},{taco:40},{marco:'relampago'},{gema:'f2'},{gema:'p1'},{gema:'t3'},{gema:'g2'}]};
 function nombreGema(g){const t=GEMA_TIPOS.find(x=>x[0]===g[0]),n=GEMA_NIV.find(x=>x[0]===+g[1]);return 'Gema '+(n?n[1]:'')+' de '+(t?t[1]:'')}
 const bolsaGemas=()=>(CUENTA.yo&&CUENTA.yo.bolsa)||{};
 function cofreNombre(r){if(r.gema)return nombreGema(r.gema)+' (+'+r.gema[1]+')';if(r.mesa!=null)return 'Mesa '+THEMES[r.mesa].n;if(r.taco!=null)return nombreTaco(r.taco);const pm=PMARCOS.find(x=>x.id===r.marco);return 'Marco '+(pm?pm.n:r.marco)}
 function cofreImg(r,grande){if(r.gema)return `<img alt="" src="img/gema2_${r.gema}.webp" style="border-radius:6px;object-fit:contain;${r.gema[1]==='3'?(grande?'width:76px;height:140px':'width:26px;height:48px'):(grande?'width:128px;height:120px':'width:47px;height:44px')}">`;if(r.mesa!=null)return `<img alt="" src="img/tienda_mesa_t${r.mesa}.webp">`;if(r.taco!=null)return `<span class="cftaco" style="${tacoThumb(r.taco)}"></span>`;
   const pm=PMARCOS.find(x=>x.id===r.marco);return `<img alt="" src="${pm?pm.mini:'img/cofre_caja.svg'}"${grande?'':' style="border-radius:6px"'}>`}
 function abrirCofre(){const d=esDueno();$('cfprecio').textContent=COFRE.precio?'Precio: '+COFRE.precio:'Precio: muy pronto';
-  $('cfabrirs').textContent=d?'Modo prueba del dueño':(!enAppNativa?'Se abre en la app de Google Play':'Muy pronto');
+  $('cfabrirs').textContent=d?'Modo prueba del dueño (gratis)':(!enAppNativa?'Se compra en la app de Google Play':COFRE.precio+' con Google Play');
   $('cflista').innerHTML=COFRE.dentro.map((r,i)=>`<button class="cfit${r.gema?' gema':''}" data-i="${i}">${cofreImg(r)}<em>${r.gema?esc(GEMA_TIPOS.find(x=>x[0]===r.gema[0])[1]+' +'+r.gema[1]):esc(r.mesa!=null?'Mesa':r.taco!=null?'Taco':'Marco')+' '+esc(r.mesa!=null?THEMES[r.mesa].n:r.taco!=null?THEMES[r.taco].n:(PMARCOS.find(x=>x.id===r.marco)||{}).n||'')}</em></button>`).join('');
   $('cfchis').innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${8+Math.random()*84}%;top:${45+Math.random()*50}%;animation-delay:${(i*.31).toFixed(2)}s;animation-duration:${(3+Math.random()*2.5).toFixed(1)}s"></i>`).join('');
   $('pcofre').classList.remove('abriendo');$('cfgana').hidden=true;
   const o=$('pcofre');if(o.hidden){o.classList.add('prep');listoParaVer(o,()=>o.classList.remove('prep'))}o.hidden=false}
 let COFRE_TOCO=null;
 function cofreAbrir(){const o=$('pcofre');if(o.classList.contains('abriendo'))return;
-  if(!esDueno()){toast(!enAppNativa?'El Cofre Misterioso se abre en la app de Google Play.':'¡El Cofre Misterioso sale muy pronto!');return}
+  // 19 dic 2026: los jugadores lo compran con Google Play (US$4.99); el dueño lo sigue abriendo gratis para probar
+  if(!esDueno()){if(!CUENTA.yo){abrirEntrar();return}if(!PLAY()){toast('El Cofre Misterioso se compra en la app de Android de Billar RD (Google Play).');return}
+    if(cofreAbrir.paga)return;cofreAbrir.paga=true;$('cfabrir').disabled=true;
+    PLAY().purchaseProduct({productIdentifier:'cofre_misterioso',productType:'inapp',quantity:1,autoAcknowledgePurchases:false}).then(t=>{
+      if(!t||!t.purchaseToken)throw new Error('No se completó la compra');
+      if(String(t.purchaseState).toUpperCase()==='PENDING'||t.purchaseState===2)throw new Error('Tu pago está pendiente. Cuando Google lo apruebe, se abre solo.');
+      cofreAnimar(cofreCanjear(t.purchaseToken))})
+    .catch(e=>{const m=String(e&&e.message||e);toast(/cancel/i.test(m)?'Compra cancelada.':m)}).finally(()=>{cofreAbrir.paga=false;$('cfabrir').disabled=false});return}
   // 16 dic 2026: con cuenta, el premio lo escoge y lo entrega el servidor (las gemas van a la bolsa); sin cuenta, solo se muestra
-  const pide=CUENTA.yo?api('POST','/api/cofre/abrir',{}).then(x=>{const[t,v]=String(x.premio).split(':');CUENTA.yo.bolsa=x.bolsa||CUENTA.yo.bolsa||{};
-      if(t!=='gema'&&!(CUENTA.yo.cosas||[]).includes(x.premio))(CUENTA.yo.cosas=CUENTA.yo.cosas||[]).push(x.premio);guardarYo();
-      return t==='gema'?{gema:v}:t==='marco'?{marco:v}:{[t]:+v}}):Promise.resolve(COFRE.dentro[Math.floor(Math.random()*COFRE.dentro.length)]);
+  cofreAnimar(CUENTA.yo?api('POST','/api/cofre/abrir',{}).then(cofrePremio):Promise.resolve(COFRE.dentro[Math.floor(Math.random()*COFRE.dentro.length)]))}
+// lo que devuelve el servidor → el premio para la tarjeta «¡TE TOCÓ!»
+function cofrePremio(x){if(x.ya)throw new Error('Ese cofre ya se había abierto: revisa tu Colección y tus gemas.');const[t,v]=String(x.premio).split(':');CUENTA.yo.bolsa=x.bolsa||CUENTA.yo.bolsa||{};
+  if(t!=='gema'&&!(CUENTA.yo.cosas||[]).includes(x.premio))(CUENTA.yo.cosas=CUENTA.yo.cosas||[]).push(x.premio);guardarYo();
+  return t==='gema'?{gema:v}:t==='marco'?{marco:v}:{[t]:+v}}
+const cofreCanjear=recibo=>api('POST','/api/cofre/play',{recibo}).then(cofrePremio);
+function cofreAnimar(pide){const o=$('pcofre');
   o.classList.remove('abriendo');void o.offsetWidth;o.classList.add('abriendo');try{sUI('abrir')}catch(_){}
   const espera=new Promise(ok=>setTimeout(ok,1150));
   Promise.all([pide,espera]).then(([r])=>{COFRE_TOCO=r;$('cfgn').textContent=cofreNombre(r);$('cfgimg').innerHTML=cofreImg(r,true);$('cfgusar').textContent=r.gema?'Ponérsela a un taco':'Usar';$('cfgana').hidden=false;try{sMonedaFin()}catch(_){}})
@@ -5501,6 +5513,7 @@ async function canjearPlay(producto,recibo){const r=await api('POST','/api/play/
 function playPendientes(){const P=PLAY();if(!P||!CUENTA.yo)return;
   P.getPurchases({productType:'inapp'}).then(r=>{for(const t of(r&&r.purchases)||[]){if(!t.purchaseToken||t.isAcknowledged)continue;
     if(String(t.purchaseState).toUpperCase()==='PENDING')continue;
+    if(t.productIdentifier==='cofre_misterioso'){cofreCanjear(t.purchaseToken).then(r=>toast('🎁 ¡Llegó tu Cofre Misterioso! Te tocó: '+cofreNombre(r))).catch(()=>{});continue}   // 19 dic 2026
     canjearPlay(t.productIdentifier,t.purchaseToken).then(x=>{if(!x.ya){const n=PRECIOS[x.objeto];toast('¡Llegó tu compra! '+(n?n.n:''))}}).catch(()=>{})}}).catch(()=>{})}
 setTimeout(playPendientes,4000);
 // botón de la vista previa: Usar / Comprar / Entrar
