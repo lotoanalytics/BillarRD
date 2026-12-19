@@ -476,6 +476,7 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 .cvolver{display:inline-block;width:auto;margin:0 0 8px;min-height:0;padding:6px 14px;border-radius:999px;border:1px solid #2d4a7a;background:#10203f;color:#ffd23f;font:800 13px system-ui;cursor:pointer}
 .csolic{display:block;width:min(320px,100%);margin:8px auto 0;min-height:44px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 16px system-ui;box-shadow:0 6px 18px #ffc21a44;cursor:pointer}
 .csolic:disabled{filter:grayscale(1);opacity:.5}
+.cnuevo.cinvb{margin:10px 0 6px;background:linear-gradient(180deg,#5fd0ff,#1f8fe0);color:#04182c;box-shadow:0 6px 18px #1f8fe033}.cinvl{margin-bottom:6px}.cinvn{margin:4px 0 8px}.cbtns .cinve{margin:0;padding:5px 10px;font-size:11.5px}.cinvr .cescw,.cinvr .cesc{width:48px;flex:none;margin-right:8px}
 .cest{display:inline-block;margin:8px auto 4px;padding:6px 14px;border-radius:12px;background:#0007;border:1px solid #ffd23f55;color:#ffe9a8;font:800 13px system-ui}.cest.ok{border-color:#3ddc8488;color:#7dffb0}
 .cnota{display:block;margin-top:4px;color:#9fb4d6;font-size:12px}
 .cnuevo{display:block;width:100%;margin:0 0 10px;min-height:46px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 16px system-ui;box-shadow:0 6px 18px #ffc21a33;cursor:pointer}
@@ -3408,9 +3409,11 @@ let GUIA_TEX=null,GUIA_FLECHA=null;
 function guiaTexturas(){if(GUIA_TEX)return;
   GUIA_TEX=texFrom(cvs(64,8,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);
     // 16 dic 2026 (el dueño, viendo 8 Ball Pool): blanca lisa y limpia con una orilla oscura fina
-    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.1,'rgba(0,0,0,.45)');g.addColorStop(.22,'rgba(0,0,0,.55)');
-    g.addColorStop(.3,'rgba(255,255,255,1)');g.addColorStop(.7,'rgba(255,255,255,1)');
-    g.addColorStop(.78,'rgba(0,0,0,.55)');g.addColorStop(.9,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}),false);
+    // 19 dic 2026 (v290, «se ve como un serrucho»): orillas suaves (sin saltos de color de un píxel) y la textura con mipmaps,
+    // así la línea fina no sale escalonada en el celular. Antes: blanco duro pegado a la orilla negra y sin mipmaps.
+    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.14,'rgba(0,0,0,.28)');g.addColorStop(.26,'rgba(0,0,0,.42)');
+    g.addColorStop(.36,'rgba(255,255,255,.97)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(.64,'rgba(255,255,255,.97)');
+    g.addColorStop(.74,'rgba(0,0,0,.42)');g.addColorStop(.86,'rgba(0,0,0,.28)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}),true);
   GUIA_FLECHA=texFrom(cvs(64,64,(c,w,h)=>{c.lineCap='round';c.lineJoin='round';
     c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=13;c.beginPath();c.moveTo(18,12);c.lineTo(44,32);c.lineTo(18,52);c.stroke();
     c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.moveTo(18,12);c.lineTo(44,32);c.lineTo(18,52);c.stroke()}),false)}
@@ -3418,16 +3421,16 @@ function lineaTex(out,x1,y1,x2,y2,w,h){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,d
   addQuad(out,[...wp(x1+nx,y1+ny,h),0,.5],[...wp(x2+nx,y2+ny,h),0,.5],[...wp(x2-nx,y2-ny,h),1,.5],[...wp(x1-nx,y1-ny,h),1,.5])}
 function drawGuide(){guiaTexturas();
   const a=G.aim,ca=Math.cos(a),sa=Math.sin(a),r=castRay(cue.x,cue.y,a),ex=cue.x+ca*r.t,ey=cue.y+sa*r.t,v=[],v2=[],fl=[];
-  lineaTex(v,cue.x+ca*R,cue.y+sa*R,ex-ca*R,ey-sa*R,7.5,.9);
+  lineaTex(v,cue.x+ca*R,cue.y+sa*R,ex-ca*R,ey-sa*R,9,.9);   // 19 dic 2026: 7.5 → 9 (con las orillas suaves se veía más fina)
   {const L=r.t-2*R,paso=42,des=(performance.now()/24)%paso;   // flechitas que corren por la línea
     for(let d=des;d<L-6;d+=paso){const px=cue.x+ca*(R+d),py=cue.y+sa*(R+d),s2=8;
       fl.push([...wp(px-ca*s2+sa*s2,py-sa*s2-ca*s2,1),0,0],[...wp(px+ca*s2+sa*s2,py+sa*s2-ca*s2,1),1,0],[...wp(px+ca*s2-sa*s2,py+sa*s2+ca*s2,1),1,1],
               [...wp(px-ca*s2+sa*s2,py-sa*s2-ca*s2,1),0,0],[...wp(px+ca*s2-sa*s2,py+sa*s2+ca*s2,1),1,1],[...wp(px-ca*s2-sa*s2,py-sa*s2+ca*s2,1),0,1])}}
   const pun=G.turn===0&&!(G.online&&G.online.espectador)?poderes(tacoSel).p:0,L1=80+12*pun,L2=40+6*pun;   // 16 dic 2026: la puntería alarga las dos líneas
   if(r.hit){let nx=r.hit.x-ex,ny=r.hit.y-ey;const d=Math.hypot(nx,ny);nx/=d;ny/=d;
-    lineaTex(v,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*(R+L1),r.hit.y+ny*(R+L1),8,.9);
+    lineaTex(v,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*(R+L1),r.hit.y+ny*(R+L1),9.5,.9);
     const dt=ca*nx+sa*ny,tx=ca-dt*nx,ty=sa-dt*ny,tl=Math.hypot(tx,ty);
-    if(tl>.05)lineaTex(v2,ex+tx/tl*R,ey+ty/tl*R,ex+tx/tl*(R+L2),ey+ty/tl*(R+L2),5.6,.9)}
+    if(tl>.05)lineaTex(v2,ex+tx/tl*R,ey+ty/tl*R,ex+tx/tl*(R+L2),ey+ty/tl*(R+L2),6.6,.9)}
   // color de la línea: blanca, salvo en mesas de paño claro (Hielo), donde va oscura para que se vea
   const gc=THEMES[tableTheme].guia||[1,1,1];
   const bad=G.turn===0&&r.hit&&!legalFirst(r.hit.n),lc=bad?[1,.25,.25,.95]:[...gc,.9];
@@ -4619,7 +4622,7 @@ function normClan(c){if(!c)return null;const n=normClanLite(c),lite={...n};delet
   n.mb=(c.miembros||[]).map(p=>({id:pj(p),rol:p.rol}));n.rol=c.miRol||'';n.solsP=(c.sols||[]).map(p=>{const k='r'+p.id,j=personaJ(p);j.enLinea=p.enLinea;PERS[k]=j;return k});
   delete n.miembros;delete n.sols;n._raw=c;return n}
 const fondoDe=c=>c&&c.srv?(c.fondo?SERVIDOR+'/api/clan/fondo?id='+c.sid+'&v='+c.fondo:''):(c&&c.id==='mio'?fondoClan():'');
-let CLANES_SRV=null,tmClanQ=0,clanMigrando=false;
+let CLANES_SRV=null,tmClanQ=0,clanMigrando=false,CINV_ABIERTO=false;var INV_CLAN=[],CINV_YA=new Set();   // 19 dic 2026: invitaciones a clanes
 // tu clan del servidor (al abrir el juego, al abrir Clanes y cuando llega un aviso)
 async function refrescarMiClan(){if(!conCuentaClan())return;
   try{const r=await api('GET','/api/miclan');
@@ -4630,6 +4633,7 @@ async function refrescarMiClan(){if(!conCuentaClan())return;
       catch(e){toast('No se pudo subir tu clan: '+e.message);CLAN=null}
       clanMigrando=false}
     else CLAN=normClan(r.clan);
+    INV_CLAN=r.inv||[];
     SOLIC=r.sol?{id:'s'+r.sol}:null;saveSol();saveClan();repintarClanes()}catch(_){}}
 function repintarClanes(){const L=$('clist');if(!L||$('menu').hidden||$('mpanel').hidden||!L.dataset.v)return;
   if(L.dataset.v==='m')clanesView('m');else if(L.dataset.v==='v'&&L.dataset.id)verClan(L.dataset.id);else if(L.dataset.v==='b')clanesView('b',CLAN_ULT.q)}
@@ -4640,6 +4644,7 @@ function avisoClan(d){
   else if(d.t==='clan-aceptado'){sUI('usar');toast('🎉 ¡Te aceptaron en '+d.clan+'!')}
   else if(d.t==='clan-rechazado'){toast(d.clan+' no aceptó tu solicitud')}
   else if(d.t==='clan-sacado'){toast('Te sacaron de '+d.clan)}
+  else if(d.t==='clan-invita'){sUI('abrir');toast('🛡️ '+d.por+' te invitó a su clan '+(d.clan&&d.clan.n||'')+'. Míralo en Clanes › Mi clan')}
   refrescarMiClan()}
 function vistaClan(c,mbs,acc){const L=$('clist'),fondo=fondoDe(c);
   const yoM=mbs.find(m=>m.id==='yo');
@@ -4671,8 +4676,21 @@ function verClan(id){const L=$('clist');L.dataset.v='v';L.dataset.id=id;if($('cq
   L.onclick=e=>{if(volver(e))return;
     if(e.target.closest('#csolic')){SOLIC={id:c.id,t:Date.now(),acepta:Date.now()+8000+Math.random()*7000};saveSol();sUI('usar');toast('📩 Le enviaste tu solicitud a '+c.n);verClan(id);return}
     if(e.target.closest('#csolx')){SOLIC=null;saveSol();toast('Cancelaste la solicitud');verClan(id)}}}
+// 19 dic 2026: lista de tus amigos para invitarlos a tu clan (los que ya tienen clan salen sin botón)
+function invitarHTML(){const mio=CLAN&&CLAN.sid;
+  if(!AMR.length)return '<p class="fnone cinvn">Todavía no tienes amigos. Agrégalos con su código en «Amigos» y aquí los puedes invitar.</p>';
+  const orden=[...AMR].sort((a,b)=>(!!a.clan)-(!!b.clan)||b.enLinea-a.enLinea);
+  return '<div class="cinvl">'+orden.map(a=>{const k='r'+a.id;try{PERS[k]=personaJ(a)}catch(_){return ''}
+    const est=a.clan?(Number(a.clan.id)===Number(mio)?'<span class="cest ok cinve">En tu clan</span>':'<span class="cest cinve">Ya tiene clan</span>')
+      :CINV_YA.has(Number(a.id))?'<span class="cest ok cinve">Invitado ✓</span>':`<button class="cacc" data-inv="${a.id}">Invitar</button>`;
+    return filaClan({id:k},est)}).join('')+'</div>'}
 function miClanView(){const L=$('clist');
-  if(!CLAN){L.innerHTML=`<p class="fnone">Todavía no tienes clan. Crea el tuyo o pide entrar a uno en «Buscar clanes».</p>${SOLIC?`<div class="cest">⏳ Tienes una solicitud enviada a ${esc(((CLANES_SRV||[]).concat(CLANES_PRUEBA).find(c=>c.id===SOLIC.id)||{}).n||'un clan')}</div>`:''}<button class="cnuevo" id="cnuevo2">🛡️ Crear clan</button>`;L.onclick=e=>{if(e.target.closest('#cnuevo2'))abrirCrearClan()};return}
+  if(!CLAN){const invH=INV_CLAN.length?`<p class="fsub csolt">📩 TE INVITARON (${INV_CLAN.length})</p>`+INV_CLAN.map(c=>`<div class="frow cinvr">${clanEscHTML(c,'cesc-f')}<span class="fi"><b>${esc(c.n)}</b><small>Te invitó ${esc(c.por||'un amigo')} · ${c.m} ${c.m===1?'miembro':'miembros'}</small></span><span class="cbtns"><button class="cacc" data-ient="${c.id}">✓ Entrar</button><button class="crech" data-ino="${c.id}">✕</button></span></div>`).join(''):'';
+    L.innerHTML=`${invH}<p class="fnone">Todavía no tienes clan. ${INV_CLAN.length?'Entra al que te invitaron, crea':'Crea'} el tuyo o pide entrar a uno en «Buscar clanes».</p>${SOLIC?`<div class="cest">⏳ Tienes una solicitud enviada a ${esc(((CLANES_SRV||[]).concat(CLANES_PRUEBA).find(c=>c.id===SOLIC.id)||{}).n||'un clan')}</div>`:''}<button class="cnuevo" id="cnuevo2">🛡️ Crear clan</button>`;
+    L.onclick=async e=>{if(e.target.closest('#cnuevo2')){abrirCrearClan();return}
+      const a=e.target.closest('[data-ient]'),n=e.target.closest('[data-ino]');
+      if(a){a.disabled=true;const r=await clanApi('/api/clan/invitacion',{clan:+a.dataset.ient,acepta:true});if(r){INV_CLAN=[];sUI('usar');toast('🎉 ¡Entraste a '+(CLAN&&CLAN.n||'el clan')+'!');drawSide()}else a.disabled=false;clanesView('m');return}
+      if(n){await clanApi('/api/clan/invitacion',{clan:+n.dataset.ino,acepta:false});INV_CLAN=INV_CLAN.filter(c=>c.id!==+n.dataset.ino);clanesView('m');return}};return}
   const srv=!!CLAN.srv;if(!srv)solsPrueba();
   const rol=srv?CLAN.rol:(CLAN.id==='mio'?'lider':'miembro'),lider=rol==='lider',jefe=rol==='lider'||rol==='admin',mbs=miembrosDe(CLAN),sols=srv?(jefe?CLAN.solsP||[]:[]):(lider?CLAN.sols||[]:[]);
   if(!srv&&lider)CLAN.m=mbs.length;
@@ -4686,6 +4704,7 @@ function miClanView(){const L=$('clist');
       ${lider?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}<h4>${esc(CLAN.n)}</h4><p>${mbs.length} ${mbs.length===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p>
       <span class="crolm"><small>Tu lugar</small><span class="crol ${rol}">${ROL_TXT[rol]}</span></span></div>
     ${sols.length?`<p class="fsub csolt">📩 SOLICITUDES PARA ENTRAR (${sols.length})</p>`+sols.map(id=>filaClan({id},`<button class="cacc" data-acc="${id}">✓ Aceptar</button><button class="crech" data-rech="${id}">✕</button>`)).join(''):''}
+    ${srv?`<button class="cnuevo cinvb" id="cinvb">${CINV_ABIERTO?'✕ Cerrar':'➕ Invitar amigos'}</button>${CINV_ABIERTO?invitarHTML():''}`:''}
     <p class="fsub">MIEMBROS (${mbs.length})</p>${mbs.map(m=>filaClan(m,bots(m))).join('')}
     ${srv?'':'<p class="cnota">Este clan está solo en este celular. Entra con Google para que todos lo vean.</p>'}`;
   const nom=id=>{const j=jugPorId(id);return j?j.n:''},num=id=>+String(id).slice(1);
@@ -4693,6 +4712,9 @@ function miClanView(){const L=$('clist');
     setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=b.dataset.txt;b.classList.remove('cconf')}},3500);return false};
   L.onclick=async e=>{const B=e.target.closest('button'),M=$('cmenu');
     if(e.target.closest('#cmenub')){M.hidden=!M.hidden;sUI(M.hidden?'cerrar':'abrir');return}
+    if(e.target.closest('#cinvb')){CINV_ABIERTO=!CINV_ABIERTO;sUI(CINV_ABIERTO?'abrir':'cerrar');if(CINV_ABIERTO)api('GET','/api/amigos').then(r=>{AMR=r.amigos||[];if(CINV_ABIERTO&&L.dataset.v==='m')miClanView()}).catch(()=>{});miClanView();return}
+    {const iv=e.target.closest('[data-inv]');if(iv){e.stopPropagation();iv.disabled=true;iv.textContent='…';
+      try{await api('POST','/api/clan/invitar',{jugador:+iv.dataset.inv});CINV_YA.add(+iv.dataset.inv);sUI('usar');toast('📩 Invitación enviada')}catch(er){sUI('error');toast(er.message)}miClanView();return}}
     if(M&&!M.hidden&&!e.target.closest('#cmenu'))M.hidden=true;
     if(e.target.closest('#cedit')){abrirCrearClan(true);return}
     if(e.target.closest('#cfondo')){elegirFondoClan(()=>clanesView('m'));return}
@@ -4998,7 +5020,7 @@ function drawSide(){const L=$('hslist');if(!L)return;let conCuenta=false;try{con
     L.innerHTML=h||`<p class="hsvac">${conCuenta?'Todavía no tienes amigos. Pídeles su código.':'Entra con Google para tener amigos y retarlos.'}</p>`;
     const n=reales.filter(a=>a.enLinea).length;$('hsmas').textContent=n?'🟢 '+n+' en línea · ＋ Agregar':'＋ Agregar amigos'}
   else{
-    if(!CLAN){L.innerHTML='<p class="hsvac">Todavía no tienes clan.</p>';$('hsmas').textContent='🛡️ Crear o buscar clan';return}
+    if(!CLAN){L.innerHTML='<p class="hsvac">Todavía no tienes clan.'+(INV_CLAN&&INV_CLAN.length?'<br>📩 Te invitaron a '+(INV_CLAN.length===1?esc(INV_CLAN[0].n):INV_CLAN.length+' clanes'):'')+'</p>';$('hsmas').textContent='🛡️ Crear o buscar clan';return}
     const mi=yo();L.innerHTML=`<div class="hscl">${clanEscHTML(CLAN,'cesc-h')}<b>${esc(CLAN.n)}</b><small>${CLAN.m} ${CLAN.m===1?'miembro':'miembros'}</small></div>`+
       (()=>{const ms=miembrosDe(CLAN);const yoM=ms.find(m=>m.id==='yo');return[yoM,...ms.filter(m=>m.id!=='yo')].filter(Boolean).slice(0,6)})().map(m=>{const j=jugPorId(m.id)||{n:''},y=m.id==='yo';return `<div class="hsf${y?' hsyo':''}" data-j="${m.id}"><i class="fdot ${y?'on':''}"></i><span class="hsn">${esc(y?mi.n:j.n)}${y?' (tú)':''}<small>${ROL_TXT[m.rol]}</small></span></div>`}).join('');
     $('hsmas').textContent='🛡️ Ver mi clan'}}

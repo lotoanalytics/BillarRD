@@ -124,6 +124,13 @@ async function prepararDB() {
         jugador bigint primary key references jugadores(id) on delete cascade,   -- una solicitud a la vez
         clan bigint not null references clanes(id) on delete cascade,
         creado timestamptz not null default now())`);
+      // 19 dic 2026: invitar amigos al clan (cualquiera del clan invita a un amigo suyo; el amigo entra con un toque)
+      await db.query(`create table if not exists clan_invitaciones(
+        jugador bigint not null references jugadores(id) on delete cascade,
+        clan bigint not null references clanes(id) on delete cascade,
+        por bigint references jugadores(id) on delete set null,
+        creado timestamptz not null default now(),
+        primary key (jugador, clan))`);
       for (const r of (await db.query('select id from jugadores where codigo is null')).rows) await darCodigo(db, r.id);
       dbOk = true;
       console.log('Base de datos lista');
@@ -389,7 +396,41 @@ const RUTAS_CLAN = {
   'GET /api/miclan': async (req, b, j) => {
     const m = await miembro(j.id);
     const s = (await db.query('select clan from clan_solicitudes where jugador=$1', [j.id])).rows[0];
-    return { clan: m ? await clanDetalle(m.clan, j) : null, sol: s ? Number(s.clan) : null };
+    // 19 dic 2026: si no tiene clan, las invitaciones que le hicieron sus amigos
+    const inv = m ? [] : (await db.query(`select i.clan, c.nombre, c.tag, c.col, c.aura, p.nombre por, (select count(*)::int from clan_miembros x where x.clan=c.id) n
+      from clan_invitaciones i join clanes c on c.id=i.clan left join jugadores p on p.id=i.por where i.jugador=$1 order by i.creado desc limit 10`, [j.id])).rows
+      .map(x => ({ id: Number(x.clan), n: x.nombre, tag: x.tag, col: x.col, aura: x.aura, por: x.por || '', m: x.n }));
+    return { clan: m ? await clanDetalle(m.clan, j) : null, sol: s ? Number(s.clan) : null, inv };
+  },
+  // 19 dic 2026: invitar a un amigo al clan (cualquiera del clan, solo a sus amigos que no tengan clan)
+  'POST /api/clan/invitar': async (req, b, j) => {
+    const m = await miembro(j.id); if (!m) throw mal('No estás en un clan');
+    const otro = Number(b.jugador);
+    if (!(await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [j.id, otro])).rowCount) throw mal('Solo puedes invitar a tus amigos');
+    if (await miembro(otro)) throw mal('Esa persona ya está en un clan');
+    const c = await clanPub(m.clan);
+    if (c.m >= MAX_CLAN) throw mal('Tu clan está lleno (' + MAX_CLAN + ')');
+    await db.query(`insert into clan_invitaciones(jugador,clan,por) values($1,$2,$3) on conflict (jugador,clan) do update set por=excluded.por, creado=now()`, [otro, m.clan, j.id]);
+    avisar(otro, { t: 'clan-invita', clan: { id: Number(m.clan), n: c.n, tag: c.tag }, por: j.nombre });
+    return { ok: true };
+  },
+  // 19 dic 2026: aceptar o rechazar una invitación (aceptar = entrar al clan directo, sin esperar al líder)
+  'POST /api/clan/invitacion': async (req, b, j) => {
+    const id = Number(b.clan);
+    const i = (await db.query('select 1 from clan_invitaciones where jugador=$1 and clan=$2', [j.id, id])).rows[0];
+    if (!i) throw mal('Esa invitación ya no está');
+    if (!b.acepta) { await db.query('delete from clan_invitaciones where jugador=$1 and clan=$2', [j.id, id]); return { ok: true }; }
+    if (await miembro(j.id)) throw mal('Ya estás en un clan. Sal de tu clan para entrar a otro.');
+    const c = await clanPub(id); if (!c) { await db.query('delete from clan_invitaciones where clan=$1', [id]); throw mal('Ese clan ya no existe', 404); }
+    if (c.m >= MAX_CLAN) throw mal('Ese clan está lleno');
+    await enTransaccion(async cx => {
+      const r = await cx.query(`insert into clan_miembros(jugador,clan,rol) values($1,$2,'miembro') on conflict do nothing`, [j.id, id]);
+      if (!r.rowCount) throw mal('Ya estás en un clan');
+      await cx.query('delete from clan_invitaciones where jugador=$1', [j.id]);
+      await cx.query('delete from clan_solicitudes where jugador=$1', [j.id]);
+    });
+    avisarClan(id, { t: 'clan-cambio' });
+    return { clan: await clanDetalle(id, j) };
   },
   'POST /api/clan/crear': async (req, b, j) => {
     const n = String(b.n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 22);
