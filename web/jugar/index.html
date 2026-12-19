@@ -612,6 +612,10 @@ body.prevon #btaco{visibility:hidden}
 #ptaco .ptf{display:grid;grid-template-columns:92px 1fr 40px;gap:8px;align-items:center;margin:6px 0;text-align:left}#ptaco .ptf span{font:800 13px system-ui;color:#fff}#ptaco .ptf em{font:900 12px system-ui;color:#fff;font-style:normal;text-align:right}
 #ptaco .ptbar{display:flex;gap:2px}#ptaco .ptbar i{flex:1;height:10px;border-radius:2px;background:#ffffff16}#ptaco .ptbar i.on{background:linear-gradient(#ffe066,#e0a800)}
 #ptaco .ptsin{color:#9fb4d6;font:700 13px system-ui;margin:18px 0}
+#ptor{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 0%,#24508a 0%,#122a52 45%,#081329 100%);display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}#ptor[hidden]{display:none}
+#ptor .ptcab{display:flex;align-items:center;gap:14px;padding:4px 2px 8px}#ptor .ptcab b{flex:1;font:900 24px system-ui;color:#fff}
+#ptor .ptvol{border:0;background:none;color:#ffd23f;font:900 18px system-ui;cursor:pointer}#ptor .ptx2{width:46px;height:46px;border-radius:12px;border:1px solid #ffffff33;background:#0b1730;color:#fff;font:900 20px system-ui}
+#ptorb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}#ptor .torsal{margin-top:8px}
 #tacoinfo{position:fixed;z-index:41;top:max(64px,calc(env(safe-area-inset-top) + 58px));right:max(92px,calc(env(safe-area-inset-right) + 86px));width:176px;padding:6px 9px 8px;border-radius:14px;border:1px solid #7fd8ff77;background:linear-gradient(180deg,#14305aee,#0a1a33f2);box-shadow:0 6px 20px #000a,0 0 14px #36c6ff33;color:#fff;text-align:center;cursor:pointer}
 #tacoinfo[hidden]{display:none}#tacoinfo small{display:block;font:900 9.5px system-ui;letter-spacing:1px;color:#8fe6ff}#tacoinfo>b{display:block;font:900 12px system-ui;color:#ffd23f;margin:1px 0 2px}#tacoinfo .tig{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
 #tacoinfo .ticue{height:10px;margin:4px 2px 2px;background-size:100% 100%;border-radius:3px}#tacoinfo em{font:700 11px system-ui;color:#9fb4d6;font-style:normal}
@@ -4241,7 +4245,7 @@ function elegirFoto(){let o=$('picon');if(!o){o=document.createElement('div');o.
 function fotoCambio(){try{drawMap()}catch(_){}const av=document.querySelector('#p0 .av');if(av)av.dataset.k='';window.updHA&&window.updHA();if(!$('home').hidden)drawHome()}
 function homePlay(){audio();const m=hcards[homeMode].dataset.m;
   if(bloqueado(m)){$('soont').textContent='🔒 Nivel '+nivelNec(m);$('soonp').textContent=(m==='online'?'Buscar partida':'El Mapa de Reyes')+' se abre en el nivel '+nivelNec(m)+'. Juega con la máquina para ganar experiencia y subir de nivel.';$('soon').hidden=false;return}
-  if(m==='torneo'){abrirTorneo();return}   // 19 dic 2026: Torneo de Clanes desde el inicio
+  if(m==='torneo'){abrirTorneoPantalla();return}   // 19 dic 2026: la pantalla del Torneo de Clanes (Buscar torneo)
   if(m==='reyes'){$('home').hidden=true;openMap()}
   else if(m==='online')abrirApuesta()
   else if(!homePlay.ok){const d=+$('diff').value;document.querySelectorAll('.pdb button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));$('pdif').hidden=false}
@@ -4713,14 +4717,13 @@ function torClan(c,lado,g,gano){if(!c)return`<div class="tcl vacio"><span class=
 // 15 dic 2026: la ronda se ve como una lista «CLAN VS CLAN». Cualquiera ve todos los torneos de la semana (cada grupo de 32),
 // entra al que quiera, toca cualquier cruce para ver sus duelos y puede MIRAR una partida que se esté jugando (espectador).
 // El dueño tiene además un «torneo de muestra» con clanes de prueba que funciona sin servidor (la partida que se mira es máquina contra máquina).
-let TOR_RONDA=0,TOR_ABIERTO=null,TOR_TM=null,TOR_VER=null,TOR_DEMO=false,TOR_CRUCE={};
+let TOR_RONDA=0,TOR_ABIERTO=null,TOR_TM=null,TOR_VER=null,TOR_DEMO=false,TOR_CRUCE={},TOR_EN='c';   // TOR_EN: 'c' = en Clanes › Torneo, 'p' = la pantalla del torneo (desde el inicio)
 const torCuenta=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,d2=n=>String(n).padStart(2,'0');
   return h>=24?Math.floor(h/24)+' d '+(h%24)+' h':h?h+':'+d2(m)+':'+d2(x):d2(m)+':'+d2(x)};
 function torReloj(md){if(!md)return'';const a=torAhora();
   if(md.estado==='terminado'||md.estado==='nulo')return'';
   if(md.estado==='jugando')return'<div class="treloj vivo"><small>TU DUELO</small><b>¡Jugando ahora!</b></div>';
-  if(a<md.hora)return`<div class="treloj"><small>EMPIEZA EN</small><b data-cuenta="${md.hora}">${torCuenta(md.hora-a)}</b></div>`;
-  return`<div class="treloj urge"><small>TU PARTIDA EMPIEZA SOLA · QUÉDATE EN EL JUEGO</small><b data-cuenta="${md.hora+10*60e3}">${torCuenta(md.hora+10*60e3-a)}</b></div>`}
+  return''}   // 19 dic 2026: sin «Empieza en»: la partida empieza sola
 const torEstadoTxt=x=>x.estado==='nulo'?'nulo':x.estado==='terminado'?'terminó':x.estado==='jugando'?'🔴 en vivo':x.estado==='plazo'?'en plazo':torHora(x.hora);
 // un duelo en la lista: «Jugador 1 – 0 Jugador 2» y, si se está jugando, «👁 Mirar»
 function torDueloFila(i,a,b,x,ganamos){return`<div class="tdf${ganamos===true?' g':ganamos===false?' p':''}"><span>${i+1}. ${esc(a.n)}</span><b>${a.g} – ${b.g}</b><span>${esc(b.n)}</span>`+
@@ -4732,12 +4735,13 @@ function torListaHTML(lista,d){
   if(TOR_DEMO)h+='<div class="tordemo">🧪 TORNEO DE MUESTRA · clanes y jugadores de prueba, solo lo ves tú · <button id="tordemox">Salir de la muestra</button></div>';
   let est;
   // 19 dic 2026: los domingos de 7:00 a. m. a 12:00 de la noche; con 32 clanes buscando se arma el cuadro al momento
-  if(d&&d.abierto)est=`<h3>🟢 ¡Abierto hoy!</h3><p>Cierra a las 12:00 de la noche · <b>${d.buscando||0} de ${d.necesita||32}</b> clanes buscando torneo. Con ${d.necesita||32} empieza al momento.</p>`;
+  if(TOR_EN!=='p')est=d&&d.abierto?'<h3>🟢 Torneos de hoy</h3><p>Para buscar torneo con tu clan, toca «Torneo de Clanes» en el inicio.</p>':d?`<h3>Torneos</h3><p>El próximo es el domingo a las 7:00 a. m.</p>`:'<h3>Torneo de Clanes</h3><p>No se pudo cargar el torneo. Prueba otra vez en un momento.</p>';
+  else if(d&&d.abierto)est=`<h3>🟢 ¡Abierto hoy!</h3><p>Cierra a las 12:00 de la noche · <b>${d.buscando||0} de ${d.necesita||32}</b> clanes buscando torneo. Con ${d.necesita||32} empieza al momento.</p>`;
   else if(d)est=`<h3>Abre el domingo a las 7:00 a. m.</h3><p>Faltan <b data-cuenta="${d.abre}">${torCuenta((d.abre||0)-torAhora())}</b>. Ese día, el líder o un colíder toca «Buscar torneo».</p>`;
   else est='<h3>Torneo de Clanes</h3><p>No se pudo cargar el torneo. Prueba otra vez en un momento.</p>';
   h+=`<div class="torcab"><span class="tork">⚔️ TORNEO DE CLANES</span>${est}</div>`;
-  // mi clan y mi duelo
-  if(d){
+  // mi clan y mi duelo (19 dic 2026: ya no se ve aquí; buscar torneo y tu cuadro están en la pantalla del torneo, desde el inicio)
+  if(d&&TOR_EN==='p'){
     if(!d.miClan)h+='<div class="torbox"><p>Para jugar el torneo tienes que estar en un clan. Búscalo en «Buscar clanes» o crea el tuyo. Aunque no tengas clan, puedes ver los torneos y mirar las partidas.</p></div>';
     else{const m=d.miClan,min=d.minimo||15,falta=(m.m||0)<min,busca=m.buscando||m.inscrito;let tx,bt='';
       if(m.ocupado)tx='⚔️ Tu clan está jugando un torneo ahora. ¡Mira tu cruce abajo!';
@@ -4748,12 +4752,12 @@ function torListaHTML(lista,d){
       h+=`<div class="torbox"><p>${tx}</p>${bt}</div>`}
     const md=d.miDuelo;if(md&&md.estado!=='terminado'&&md.estado!=='nulo'&&d.torneo)h+=`<div class="torduelo"><small>TU DUELO · CONTRA ${esc(md.suyo.n).toUpperCase()}</small>${torReloj(md)}<button class="torent tirmio" data-vert="${d.torneo.id}">Ver mi cruce</button></div>`}
   // los torneos
-  if(lista&&lista.length){h+='<p class="fsub">TORNEOS DE HOY · TOCA UNO PARA VERLO</p><div class="tlis">';
+  if(lista&&lista.length){h+='<p class="fsub">TORNEOS · TOCA UNO PARA VER QUIÉNES ESTÁN JUGANDO</p><div class="tlis">';
     for(const t of lista){const mio=d&&d.torneo&&d.miCruce&&d.torneo.id===t.id;
-      h+=`<button class="tlt${mio?' mio':''}" data-vert="${t.id}"><span class="tltn">${t.grupo}</span><span class="tltx"><b>Grupo ${t.grupo}${t.prueba&&!TOR_DEMO?' · de prueba':''}${mio?' · tu clan':''}</b><small>${t.estado==='terminado'?'Terminado':torRonda(t.tam,t.ronda)} · ${t.clanes} clanes</small></span>`+
+      h+=`<button class="tlt${mio?' mio':''}" data-vert="${t.id}"><span class="tltn">${t.grupo}</span><span class="tltx"><b>Torneo ${t.grupo}${t.prueba&&!TOR_DEMO?' · de prueba':''}${mio?' · tu clan':''}</b><small>${t.estado==='terminado'?'Terminado':torRonda(t.tam,t.ronda)} · ${t.clanes} clanes</small></span>`+
         (t.campeon?`<span class="tltc">🏆 ${esc(t.campeon.n)}</span>`:t.vivos?`<span class="tltv">🔴 ${t.vivos} en vivo</span>`:'')+'<i>›</i></button>'}
     h+='</div>'}
-  else if(d)h+='<p class="fnone">Todavía no hay torneos jugándose.</p>';
+  else if(d)h+='<p class="fnone">Todavía no hay torneos jugándose. Para buscar torneo, toca «Torneo de Clanes» en el inicio.</p>';
   if((d&&d.dueno)||esDueno())h+=`<div class="torbox dueno"><small>SOLO TÚ (DUEÑO) VES ESTO</small><p>Torneo de muestra: 2 grupos con clanes y jugadores de prueba para ver cómo se ve todo (no hace falta el servidor; la partida que se mira es máquina contra máquina). Torneo de prueba: uno de verdad con los clanes que estén buscando ahora (aunque no sean 32 ni sea domingo); empieza en 3 minutos.</p>
     <div class="torbtns">${TOR_DEMO?'':'<button id="tordemo">🧪 Ver torneo de muestra</button>'}${!TOR_DEMO&&d?(lista&&lista.some(t=>t.estado==='jugando')?(lista.some(t=>t.prueba&&t.estado==='jugando')?'<button id="torparar" class="torsal">Parar el torneo de prueba</button>':''):'<button id="torprueba">Armar torneo de prueba</button>'):''}</div></div>`;
   h+=torReglas();
@@ -4769,17 +4773,17 @@ function torneoHTML(d){
   if(!d||!d.torneo)return'<div class="tor"><button class="torvolver" id="torvolver">‹ Todos los torneos</button><p class="fnone">No se pudo cargar ese torneo.</p></div>';
   const t=d.torneo,ahora=torAhora();let h='<div class="tor"><button class="torvolver" id="torvolver">‹ Todos los torneos</button>';
   let est;const c0=t.cuadro[t.ronda-1]&&t.cuadro[t.ronda-1][0];
-  if(t.estado==='jugando')est=`<h3>Grupo ${t.grupo} · ${torRonda(t.tam,t.ronda)}${t.prueba&&!TOR_DEMO?' · de prueba':''}</h3><p>${c0?(c0.hora>ahora?'Empieza '+torHora(c0.hora,true):'Jugándose ahora · empezó '+torHora(c0.hora)):''}</p>`;
-  else est=`<h3>Grupo ${t.grupo} · 🏆 Campeón: ${esc(t.campeon?t.campeon.n:'')}</h3>`;
+  if(t.estado==='jugando')est=`<h3>Torneo ${t.grupo} · ${torRonda(t.tam,t.ronda)}${t.prueba&&!TOR_DEMO?' · de prueba':''}</h3><p>${c0?(c0.hora>ahora?'Empieza '+torHora(c0.hora,true):'Jugándose ahora · empezó '+torHora(c0.hora)):''}</p>`;
+  else est=`<h3>Torneo ${t.grupo} · 🏆 Campeón: ${esc(t.campeon?t.campeon.n:'')}</h3>`;
   h+=`<div class="torcab"><span class="tork">⚔️ TORNEO DE CLANES</span>${est}</div>`;
-  if(t.estado==='terminado'&&t.campeon)h+=`<div class="torcamp">${clanEscHTML(t.campeon,'cesc-t')}<div><small>CAMPEÓN DEL GRUPO ${t.grupo}</small><b>${esc(t.campeon.n)}</b><span>${esc(t.campeon.prov||'')}</span></div></div>`;
+  if(t.estado==='terminado'&&t.campeon)h+=`<div class="torcamp">${clanEscHTML(t.campeon,'cesc-t')}<div><small>CAMPEÓN DEL TORNEO ${t.grupo}</small><b>${esc(t.campeon.n)}</b><span>${esc(t.campeon.prov||'')}</span></div></div>`;
   const R=TOR_RONDA&&TOR_RONDA<=t.cuadro.length?TOR_RONDA:t.ronda,cs=t.cuadro[R-1]||[],mi=d.miClan&&d.miClan.id;
   h+='<div class="trondas">'+Array.from({length:t.rondas},(_,i)=>{const r=i+1,hay=!!t.cuadro[i];return`<button data-tr="${r}" class="${r===R?'on':''}"${hay?'':' disabled'}>${torRonda(t.tam,r)}</button>`}).join('')+'</div>';
   h+='<div class="tvsl">';let ayudaMio=false;
   for(const c of cs){const mio=mi&&((c.a&&c.a.id===mi)||(c.b&&c.b.id===mi)),fin=c.estado==='listo',abierto=TOR_ABIERTO===c.id,vivo=c.estado!=='listo'&&c.hora<=ahora;
     const lado=(x,g,der)=>x?`<div class="tvc${der?' der':''}${fin?(c.ganador===x.id?' gana':' pierde'):''}">${der?'':`<span class="tcesc">${clanEscHTML(x,'cesc-t')}</span>`}<div><b>${esc(x.n)}</b><small>${esc(x.tag||'')}${fin||c.da||c.db?' · '+g:''}</small></div>${der?`<span class="tcesc">${clanEscHTML(x,'cesc-t')}</span>`:''}</div>`:`<div class="tvc${der?' der':''} vacio"><div><b>Pasa directo</b></div></div>`;
     h+=`<div class="tvs${mio?' mio':''}${abierto?' abierto':''}" data-cr="${c.id}">${lado(c.a,c.da,false)}<span class="tvsx">VS${vivo&&c.a&&c.b?'<em>EN VIVO</em>':''}</span>${lado(c.b,c.db,true)}</div>`;
-    if(mio&&!abierto&&!ayudaMio){ayudaMio=true;h+='<p class="tvtoca">👆 Toca tu cruce para ver con quién te toca y el reloj</p>'}
+    if(mio&&!abierto&&!ayudaMio){ayudaMio=true;h+='<p class="tvtoca">👆 Toca tu cruce para ver con quién te toca</p>'}
     if(abierto)h+=mio&&d.miCruce&&d.miCruce.id===c.id?torMiCruce(d):torCruceHTML(TOR_CRUCE[c.id],c)}
   h+='</div>';
   if(!mi)h+='<p class="tvtoca suave">Toca cualquier cruce para ver sus duelos y mirar las partidas en vivo.</p>';
@@ -4789,7 +4793,6 @@ function torCruceHTML(x,c){if(!c.a||!c.b)return'<div class="tvdet"><p class="fno
   if(!x)return'<div class="tvdet"><p class="fnone">Cargando los duelos…</p></div>';
   let h=`<div class="tvdet"><div class="torcruce"><small>DUELOS · ${esc(x.a.n).toUpperCase()} ${x.da} – ${x.db} ${esc(x.b.n).toUpperCase()} · UNA PARTIDA CADA UNO</small>`;
   if(x.estado==='listo')h+=`<p class="tdres">🏆 Pasó ${esc(x.ganador===x.a.id?x.a.n:x.b.n)}</p>`;
-  else if(x.hora>torAhora())h+=`<div class="treloj"><small>EMPIEZA EN</small><b data-cuenta="${x.hora}">${torCuenta(x.hora-torAhora())}</b></div>`;
   h+=x.duelos.length?'<div class="tdl">'+x.duelos.map((y,i)=>torDueloFila(i,y.a,y.b,y,y.ganador==null?null:y.ganador===y.a.id)).join('')+'</div>':'<p class="fnone">Sin duelos.</p>';
   return h+'</div></div>'}
 // lo que se ve al tocar tu cruce: tu duelo (con quién te toca y el reloj) y los duelos de tu clan
@@ -4808,9 +4811,13 @@ function torMiCruce(d){const md=d.miDuelo,mc=d.miCruce,ahora=torAhora();let h='<
 async function torLista(){if(TOR_DEMO)return torDemo().lista;if(!CUENTA.yo)return null;try{return(await api('GET','/api/torneos')).lista}catch(_){return null}}
 async function torVer(id){if(TOR_DEMO)return torDemo().ver(id);return cargarTorneo(id)}
 async function torCruce(id){if(TOR_DEMO)return torDemo().cruce(id);try{return await api('GET','/api/torneo/cruce?id='+id)}catch(_){return null}}
-async function torneoView(){const L=$('clist');if(!L)return;L.dataset.v='t';if($('cq'))$('cq').hidden=true;
+async function torneoView(){const enP=TOR_EN==='p',L=enP?$('ptorb'):$('clist');if(!L)return;L.dataset.v='t';if(!enP&&$('cq'))$('cq').hidden=true;
   if(!L.querySelector('.tor'))L.innerHTML='<p class="fnone">Cargando el torneo…</p>';
-  if(TOR_VER==null){const[lista,d]=await Promise.all([torLista(),TOR_DEMO?torDemo().ver(null):cargarTorneo()]);if(L.dataset.v!=='t'||TOR_VER!=null)return;L.innerHTML=torListaHTML(lista,d);torEventos(L,d)}
+  if(enP&&TOR_VER==null&&!TOR_DEMO){   // 19 dic 2026: la pantalla del torneo: si tu clan ya está jugando, el cuadro; si no, «Buscar torneo»
+    const d=await cargarTorneo();if(TOR_EN!=='p')return;
+    if(d&&d.miClan&&d.miClan.ocupado&&d.torneo){TOR_VER=d.torneo.id;TOR_D=d;L.innerHTML=torneoHTML(d);torEventos(L,d)}
+    else{L.innerHTML=ptorBuscarHTML(d);torEventos(L,d);ptorEventos(d)}}
+  else if(TOR_VER==null){const[lista,d]=await Promise.all([torLista(),TOR_DEMO?torDemo().ver(null):cargarTorneo()]);if(L.dataset.v!=='t'||TOR_VER!=null)return;L.innerHTML=torListaHTML(lista,d);torEventos(L,d)}
   else{const d=await torVer(TOR_VER);if(L.dataset.v!=='t')return;TOR_D=d;
     if(TOR_ABIERTO!=null&&!(d&&d.miCruce&&d.miCruce.id===TOR_ABIERTO))TOR_CRUCE[TOR_ABIERTO]=await torCruce(TOR_ABIERTO);
     L.innerHTML=torneoHTML(d);torEventos(L,d)}
@@ -4819,21 +4826,22 @@ async function torneoView(){const L=$('clist');if(!L)return;L.dataset.v='t';if($
 let TOR_D=null;
 function torEventos(L,d){
   const pinta=()=>{L.innerHTML=TOR_VER==null?'':torneoHTML(TOR_D);torEventos(L,TOR_D)};
+  if(TOR_EN==='p'){const v0=L.querySelector('#torvolver');if(v0&&!TOR_DEMO)v0.remove()}   // en la pantalla del torneo no hay «Todos los torneos»
   L.querySelectorAll('[data-vert]').forEach(x=>x.onclick=()=>{TOR_VER=TOR_DEMO?x.dataset.vert:+x.dataset.vert;TOR_RONDA=0;TOR_ABIERTO=null;sUI('tab');
     if(x.classList.contains('tirmio')&&d&&d.miCruce)TOR_ABIERTO=d.miCruce.id;torneoView()});
-  const v=$('torvolver');if(v)v.onclick=()=>{TOR_VER=null;TOR_ABIERTO=null;sUI('cerrar');torneoView()};
+  const v=L.querySelector('#torvolver');if(v)v.onclick=()=>{TOR_VER=null;TOR_ABIERTO=null;sUI('cerrar');torneoView()};
   L.querySelectorAll('[data-tr]').forEach(x=>x.onclick=()=>{TOR_RONDA=+x.dataset.tr;TOR_ABIERTO=null;pinta()});
   L.querySelectorAll('.tvs[data-cr]').forEach(x=>x.onclick=async()=>{const id=TOR_DEMO?x.dataset.cr:+x.dataset.cr;sUI('tab');
     if(TOR_ABIERTO===id){TOR_ABIERTO=null;pinta();return}TOR_ABIERTO=id;pinta();
     if(!(TOR_D&&TOR_D.miCruce&&TOR_D.miCruce.id===id)){TOR_CRUCE[id]=await torCruce(id);if(TOR_ABIERTO===id)pinta()}});
   L.querySelectorAll('[data-mirar]').forEach(x=>x.onclick=e=>{e.stopPropagation();sUI('go');
     if(TOR_DEMO)return mirarIAEmpezar(x.dataset.an,x.dataset.bn,[+x.dataset.ag,+x.dataset.bg]);enLinea.mirar(+x.dataset.mirar)});
-  const dm=$('tordemo');if(dm)dm.onclick=()=>{TOR_DEMO=true;TOR_VER=null;TOR_ABIERTO=null;sUI('usar');torneoView()};
-  const dx=$('tordemox');if(dx)dx.onclick=()=>{TOR_DEMO=false;TOR_VER=null;TOR_ABIERTO=null;torneoView()};
-  const b=$('torins');if(b)b.onclick=async()=>{b.disabled=true;try{const salir=d.miClan.inscrito||d.miClan.buscando;await api('POST','/api/torneo/entrar',salir?{salir:1}:{});sUI('usar');toast(salir?'Tu clan dejó de buscar torneo':'🔎 ¡Tu clan está buscando torneo! Cuando se junten 32 clanes, empieza solo.')}catch(e){toast(e.message)}torneoView()};
-  const l=$('torlisto');if(l)l.onclick=()=>{if(TOR_DEMO){toast('En el torneo de muestra no se juega de verdad');return}if(enLinea.torneoListo()){l.disabled=true;l.textContent='Avisando…'}else toast('Conectando… prueba otra vez en un momento')};
-  const pr=$('torprueba');if(pr)pr.onclick=async()=>{pr.disabled=true;try{await api('POST','/api/torneo/prueba',{min:3});toast('🧪 Torneo de prueba armado: empieza en 3 minutos')}catch(e){toast(e.message)}torneoView()};
-  const pa=$('torparar');if(pa)pa.onclick=async()=>{pa.disabled=true;try{await api('POST','/api/torneo/prueba',{parar:1});toast('Paraste el torneo de prueba')}catch(e){toast(e.message)}torneoView()}}
+  const dm=L.querySelector('#tordemo');if(dm)dm.onclick=()=>{TOR_DEMO=true;TOR_VER=null;TOR_ABIERTO=null;sUI('usar');torneoView()};
+  const dx=L.querySelector('#tordemox');if(dx)dx.onclick=()=>{TOR_DEMO=false;TOR_VER=null;TOR_ABIERTO=null;torneoView()};
+  const b=L.querySelector('#torins');if(b)b.onclick=async()=>{b.disabled=true;try{const salir=d.miClan.inscrito||d.miClan.buscando;await api('POST','/api/torneo/entrar',salir?{salir:1}:{});sUI('usar');toast(salir?'Tu clan dejó de buscar torneo':'🔎 ¡Tu clan está buscando torneo! Cuando se junten 32 clanes, empieza solo.')}catch(e){toast(e.message)}torneoView()};
+  const l=L.querySelector('#torlisto');if(l)l.onclick=()=>{if(TOR_DEMO){toast('En el torneo de muestra no se juega de verdad');return}if(enLinea.torneoListo()){l.disabled=true;l.textContent='Avisando…'}else toast('Conectando… prueba otra vez en un momento')};
+  const pr=L.querySelector('#torprueba');if(pr)pr.onclick=async()=>{pr.disabled=true;try{await api('POST','/api/torneo/prueba',{min:3});toast('🧪 Torneo de prueba armado: empieza en 3 minutos')}catch(e){toast(e.message)}torneoView()};
+  const pa=L.querySelector('#torparar');if(pa)pa.onclick=async()=>{pa.disabled=true;try{await api('POST','/api/torneo/prueba',{parar:1});toast('Paraste el torneo de prueba')}catch(e){toast(e.message)}torneoView()}}
 // ---------- torneo de muestra (solo el dueño; sin servidor) ----------
 let TOR_DEMO_D=null;
 function torDemo(){if(TOR_DEMO_D)return TOR_DEMO_D;let sem=20261215;const rnd=()=>{sem=(sem*1103515245+12345)%2147483648;return sem/2147483648};
@@ -4896,10 +4904,13 @@ function mirarIAPartida(){if(!MIR)return;$('over').hidden=true;for(const id of['
   G.online=null;G.challenge=null;G.provGame=null;G.liga=null;G.swapIA=false;G.mirarIA=true;const n=MIR.g[0]+MIR.g[1]+1;breaker=n%2?0:1;
   mirarBarra('👁 Mirando (muestra) · '+MIR.a.nombre+' '+MIR.g[0]+' – '+MIR.g[1]+' '+MIR.b.nombre+' · partida '+n);
   newGame();G.score=[MIR.g[0],MIR.g[1]];hud();window.updHA&&window.updHA()}
-const torVisible=()=>{const L=$('clist');return L&&L.dataset.v==='t'&&!$('menu').hidden};
+const torVisible=()=>{if(TOR_EN==='p')return!!$('ptor')&&!$('ptor').hidden;const L=$('clist');return L&&L.dataset.v==='t'&&!$('menu').hidden};
 // avisos del servidor
 function torneoAviso(d){
-  if(d.t==='torneo-cambio'){if(torVisible())torneoView();return}
+  if(d.t==='torneo-cambio'){const antes=TORNEO&&TORNEO.miClan;
+    cargarTorneo().then(n=>{ptorTarjeta();const m=n&&n.miClan;
+      if(m&&m.ocupado&&n.torneo&&!(antes&&antes.ocupado)&&!(G.online&&!G.online.terminada)&&$('home')&&!$('home').hidden){abrirTorneoPantalla();toast('⚔️ ¡Se armó el torneo! Tu clan ya está jugando')}   // 19 dic 2026: al juntarse los 32, la pantalla del cuadro sale sola
+      else if(torVisible())torneoView()});return}
   if(d.t==='torneo-aviso'){toast(d.msg);if(torVisible())torneoView();return}
   if(d.t==='torneo-abre'){torPopup();if(torVisible())torneoView();return}
   if(d.t==='torneo-listo-ok'){sUI('usar');toast('✅ ¡Listo! Cuando tu rival también esté, empieza la partida.');$('ptorn').hidden=true;if(torVisible())torneoView();return}
@@ -4909,12 +4920,45 @@ function torneoAviso(d){
     if(d.fin){const m=d.nulo?'Tu partida del torneo no se pudo jugar: no cuenta.':d.gane?'🏆 ¡Ganaste tu partida del torneo!':'Perdiste tu partida del torneo.';
       toast(m);if(!$('over').hidden){$('op').textContent=m;$('again').textContent='Ver el torneo'}}
     if(torVisible())torneoView();return}}
+// ---------- 19 dic 2026 (pedido del dueño): PANTALLA DEL TORNEO desde la tarjeta del inicio ----------
+// «Buscar torneo» → la pantalla muestra a los clanes que están buscando, emparejados de 2 en 2 según van llegando, hasta que
+// se juntan 32 y empieza; ahí se cambia sola al cuadro del torneo. Mientras busca se puede seguir usando el juego.
+function abrirTorneoPantalla(){let o=$('ptor');
+  if(!o){document.body.insertAdjacentHTML('beforeend','<div id="ptor" hidden><div class="ptcab"><button class="ptvol" id="ptvol">‹ Volver</button><b>Torneo de Clanes</b><button class="ptx2" id="ptx2">✕</button></div><div id="ptorb"></div></div>');o=$('ptor');
+    const cerrar=()=>{o.hidden=true;TOR_EN='c';TOR_VER=null;TOR_ABIERTO=null;clearInterval(TOR_TM);ptorTarjeta()};$('ptvol').onclick=cerrar;$('ptx2').onclick=cerrar}
+  TOR_EN='p';TOR_VER=null;TOR_ABIERTO=null;TOR_RONDA=0;o.hidden=false;sUI('abrir');torneoView()}
+function ptorBuscarHTML(d){
+  if(!CUENTA.yo)return'<div class="tor"><p class="fnone">El Torneo de Clanes es con clanes de verdad. Entra con Google para jugarlo.</p></div>';
+  if(!d)return'<div class="tor"><p class="fnone">No se pudo cargar el torneo. Prueba otra vez en un momento.</p></div>';
+  const m=d.miClan,nec=d.necesita||32,cola=d.cola||[],busca=m&&(m.buscando||m.inscrito);let h='<div class="tor ptorbus">';
+  h+=`<div class="torcab"><span class="tork">⚔️ TORNEO DE CLANES</span>${d.abierto?`<h3>🟢 ¡Abierto hoy hasta las 12:00 de la noche!</h3>`:`<h3>Abre el domingo a las 7:00 a. m.</h3><p>Faltan <b data-cuenta="${d.abre}">${torCuenta((d.abre||0)-torAhora())}</b></p>`}</div>`;
+  let tx='',bt='';
+  if(!m)tx='Para jugar el torneo tienes que estar en un clan. Búscalo en Clanes o crea el tuyo.';
+  else if(busca){tx=`🔎 <b>Buscando torneo…</b> ${cola.length} de ${nec} clanes. Cuando se junten ${nec}, empieza solo. Puedes seguir usando el juego: te avisamos.`;
+    bt='<button class="torent torbig" id="ptseguir">Seguir usando el juego</button>'+(m.puede?'<button class="torsal" id="torins">Dejar de buscar</button>':'')}
+  else if((m.m||0)<(d.minimo||15)&&!d.dueno)tx=`Tu clan necesita mínimo ${d.minimo||15} miembros para el torneo. Ahora tiene ${m.m||0}.`;
+  else if(d.abierto||d.dueno){if(m.puede){tx=d.abierto?'Toca «Buscar torneo»: el juego empareja a tu clan con los otros que estén buscando.':'Hoy no es domingo, pero tú (dueño) puedes buscar para probar.';bt='<button class="torent torbig" id="torins">🔎 BUSCAR TORNEO</button>'}
+    else tx='El líder o un colíder de tu clan es el que toca «Buscar torneo». Cuando lo haga, aquí verás el emparejamiento.'}
+  else tx='El domingo a las 7:00 a. m. el líder o un colíder de tu clan podrá tocar «Buscar torneo».';
+  h+=`<div class="torbox"><p>${tx}</p>${bt}</div>`;
+  if(busca||(d.abierto&&cola.length)){   // los que están buscando, de 2 en 2
+    h+=`<p class="fsub">EMPAREJAMIENTO · ${cola.length} DE ${nec} CLANES</p><div class="tvsl">`;
+    const lado=(x,der)=>x?`<div class="tvc${der?' der':''}">${der?'':`<span class="tcesc">${clanEscHTML(x,'cesc-t')}</span>`}<div><b>${esc(x.n)}</b><small>${esc(x.tag||'')}${x.prov?' · '+esc(x.prov):''}</small></div>${der?`<span class="tcesc">${clanEscHTML(x,'cesc-t')}</span>`:''}</div>`:`<div class="tvc${der?' der':''} vacio"><div><b>Esperando clan…</b></div></div>`;
+    for(let i=0;i<nec/2;i++){const a=cola[2*i],b=cola[2*i+1];if(!a&&i>Math.ceil(cola.length/2)+1)break;const mio=m&&((a&&a.id===m.id)||(b&&b.id===m.id));
+      h+=`<div class="tvs${mio?' mio':''}">${lado(a,false)}<span class="tvsx">VS</span>${lado(b,true)}</div>`}
+    h+='</div>'}
+  if(d.dueno)h+=`<div class="torbox dueno"><small>SOLO TÚ (DUEÑO) VES ESTO</small><p>Arma ya un torneo de prueba con los clanes que estén buscando (aunque no sean 32 ni sea domingo).</p><div class="torbtns"><button id="torprueba">Armar torneo de prueba</button></div></div>`;
+  return h+torReglas()+'</div>'}
+function ptorEventos(d){const s=$('ptseguir');if(s)s.onclick=()=>{$('ptvol').click()}}
+// el texto de la tarjeta del inicio: «Buscando torneo… 12 de 32»
+function ptorTarjeta(){const c=document.querySelector('.hcard[data-m="torneo"] .ht small');if(!c)return;const d=TORNEO,m=d&&d.miClan;
+  c.textContent=m&&m.ocupado?'⚔️ ¡Tu clan está jugando un torneo!':m&&(m.buscando||m.inscrito)?'🔎 Buscando torneo… '+((d.cola||[]).length)+' de '+(d.necesita||32):'Los domingos de 7:00 a. m. a 12:00 de la noche'}
 // ventana «¡Tu duelo abrió!»
 async function torPopup(){const d=await cargarTorneo();const md=d&&d.miDuelo;if(!md||md.estado==='terminado'||md.estado==='nulo'||md.estado==='jugando')return;
   if(G.online&&!G.online.terminada)return;   // está jugando otra partida en línea: se le avisa con el mensaje de abajo
   let w=$('ptorn');if(!w){document.body.insertAdjacentHTML('beforeend',`<div id="ptorn" class="pcta" hidden><div class="card"><span class="pdk">⚔️ TORNEO DE CLANES</span><h2 id="ptornt"></h2><p id="ptornp"></p>
     <div class="pret2"><button id="ptornno" class="pentsin">Después</button><button id="ptornsi" class="apgo">Ver mi cruce</button></div></div></div>`);w=$('ptorn');
-    $('ptornno').onclick=()=>{w.hidden=true};$('ptornsi').onclick=()=>{w.hidden=true;abrirTorneo()}}
+    $('ptornno').onclick=()=>{w.hidden=true};$('ptornsi').onclick=()=>{w.hidden=true;abrirTorneoPantalla()}}
   $('ptornsi').disabled=false;$('ptornt').textContent=md.desempate?'¡Desempate! Te toca a ti':'¡Te toca tu partida del torneo!';
   $('ptornp').textContent='Contra '+md.suyo.n+' ('+(d.miCruce&&d.miCruce.rival?d.miCruce.rival.n:'el otro clan')+'). Es una sola partida y empieza sola en cuanto los dos estén libres: quédate en el juego.';
   w.hidden=false;sUI('abrir')}
@@ -5708,6 +5752,7 @@ if(CUENTA.pase)enLinea.conectar();
 // amigos de verdad para el cuadro del inicio (se ponen al día cada 20 s mientras se ve el inicio)
 async function amigosHome(){if(!CUENTA.yo)return;try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];drawSide()}catch(_){}}
 amigosHome();setInterval(()=>{if(!$('home').hidden&&!document.hidden)amigosHome()},20000);drawSide();
+if(CUENTA.yo)setTimeout(()=>cargarTorneo().then(ptorTarjeta),1500);   // 19 dic 2026: la tarjeta del torneo dice si tu clan está buscando
 /* ---------- SUBIDA DE DIVISIÓN (pedido del dueño) ----------
    Cuando subes de división (Clasificación → liga, Bronce → Plata → Oro → Platino → Diamante → Retador → Rey,
    o a una corona de un grupo mejor), sale en pantalla: el escudo viejo tiembla, se agrieta y se rompe en pedazos,

@@ -843,6 +843,14 @@ Reglas del dueño:
 - **Nombres únicos:** un nombre de jugador que ya tiene otro no se puede usar (`POST /api/nombre`, sin importar mayúsculas). Los nombres de clan ya eran únicos.
 - **Falta subir al servidor** (junto con lo demás pendiente).
 
+### v285 (19 dic 2026) — Pantalla propia del Torneo de Clanes y Clanes › Torneo solo con la lista
+Lo que pidió el dueño:
+- **Tocar la tarjeta «Torneo de Clanes» del inicio abre su propia pantalla** (`#ptor`, `abrirTorneoPantalla`): botón grande **«🔎 BUSCAR TORNEO»** (líder o colíder). Al buscar, la pantalla muestra el **emparejamiento**: los clanes que están buscando, de 2 en 2 según van llegando («Clan A VS Clan B», con «Esperando clan…»), y «N de 32». Botón «Seguir usando el juego»: la búsqueda sigue aunque salgas, y la tarjeta del inicio dice «🔎 Buscando torneo… N de 32».
+- **Cuando se juntan los 32, la pantalla cambia sola al cuadro del torneo** (la que marcó el dueño: Torneo N · ronda, pestañas de rondas, CLAN VS CLAN). Si estás en el inicio, se abre sola con el aviso «¡Se armó el torneo!».
+- **Clanes › Torneo:** solo la lista «Torneo 1, Torneo 2, Torneo 3…» (antes «Grupo»); al tocar uno ves quiénes están jugando. Se quitaron de ahí el cuadro de tu duelo con «Empieza en 24:47» y el botón de inscribir.
+- Se quitaron los «Empieza en» de los cruces (la partida empieza sola).
+- Servidor: `/api/torneo` trae `cola` (los clanes buscando en orden) y, cuando un clan entra o sale de la búsqueda, se les avisa a todos los que están buscando para que lo vean al momento.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -855,6 +863,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v285 (19 dic 2026): la cola de clanes buscando torneo (`cola` en `/api/torneo`).**
 - **v284 (19 dic 2026): trofeos y alas de los clanes, nombres únicos.**
 - **v282 (19 dic 2026): Torneo de Clanes los domingos** (`servidor/torneo.js` nuevo funcionamiento).
 - **v281 (19 dic 2026): progreso hasta 200 KB y aviso de en línea a los amigos.**

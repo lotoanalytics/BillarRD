@@ -417,6 +417,11 @@ module.exports = function torneoDeClanes(ctx) {
     const abierto = enVentana(ahora), abre = proximaApertura(ahora);
     const inscritos = (await db.query('select count(*)::int n from torneo_inscritos')).rows[0].n;
     const out = { ahora, abierto, abre, cierra: abierto ? cierreDe(ahora) : null, necesita: MAX_CLANES, proximoSorteo: abre, inscritos, buscando: inscritos };
+    // 19 dic 2026: los clanes que están buscando, en el orden en que llegaron (la pantalla de búsqueda los empareja de 2 en 2)
+    out.cola = [];
+    for (const x of (await db.query('select clan from torneo_inscritos order by desde limit $1', [MAX_CLANES])).rows) {
+      const c = await clanPub(x.clan); if (c) out.cola.push({ id: c.id, n: c.n, tag: c.tag, col: c.col, aura: c.aura, prov: c.prov });
+    }
     let miClan = null, miRol = '';
     if (j) { const m = await miembro(j.id); if (m) { miClan = Number(m.clan); miRol = m.rol; } }
     if (miClan) { const b = !!(await db.query('select 1 from torneo_inscritos where clan=$1', [miClan])).rows[0]; out.miClan = { id: miClan, inscrito: b, buscando: b, ocupado: await ocupado2(miClan), puede: miRol !== 'miembro' }; }
@@ -509,6 +514,8 @@ module.exports = function torneoDeClanes(ctx) {
         await db.query('insert into torneo_inscritos(clan) values($1) on conflict do nothing', [m.clan]);
       }
       avisarClanTodos(m.clan, { t: 'torneo-cambio' });
+      // 19 dic 2026: a todos los clanes que están buscando, para que vean llegar (o irse) a otro clan
+      for (const x of (await db.query('select clan from torneo_inscritos where clan<>$1', [m.clan])).rows) avisarClanTodos(x.clan, { t: 'torneo-cambio' });
       return estado(j);
     },
     // el dueño: armar ya un torneo de prueba con los clanes inscritos (la primera ronda en «min» minutos), o pararlo
