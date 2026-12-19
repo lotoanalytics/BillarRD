@@ -207,41 +207,55 @@ footer{padding:40px 0;color:#6d84aa;font-size:13px;text-align:center;border-top:
 <!-- 19 dic 2026: panel del dueño. Se abre tocando 5 veces seguidas el ícono de BILLAR RD (arriba). La clave la revisa el servidor (ADMIN_CLAVE). -->
 <div id="adm" hidden>
   <div class="admc">
-    <button class="admx" id="admx" aria-label="Cerrar">✕</button>
+    <button class="admx" id="admx" aria-label="Cerrar">✕ Cerrar</button>
     <div id="admclave">
+      <img src="jugar/icono-192.png" alt="">
       <h3>Panel del dueño</h3>
+      <p>Billar RD</p>
       <input id="admin" type="password" placeholder="Clave" autocomplete="current-password">
       <button class="btn oro" id="admok">Entrar</button>
       <p id="admerr"></p>
     </div>
     <div id="admpanel" hidden>
-      <h3>Panel del dueño</h3>
-      <div class="admsec"><h4>🧪 Versión de prueba</h4>
-        <p>Aquí probamos los cambios antes de pasarlos al juego. Usa tu misma cuenta y el mismo servidor.</p>
-        <div class="btns"><a class="btn oro" href="prueba/" target="_blank" rel="noopener">📲 Abrir e instalar la app de prueba</a></div>
-        <p class="admnota">Al abrirla sale el botón «Instalar app de prueba»; queda en el celular con su propio ícono, «Billar RD Prueba».</p></div>
-      <div class="admsec"><h4>📊 Ahora mismo</h4><div class="admg" id="admahora"></div></div>
-      <div class="admsec"><h4>👥 Visitas (personas distintas)</h4><div class="admg" id="admvis"></div><div class="admbar" id="admdias"></div></div>
-      <div class="admsec"><h4>🎱 Jugadores con cuenta</h4><div class="admg" id="admjug"></div></div>
-      <p class="admnota" id="admhora"></p>
+      <header class="admtop"><img src="jugar/icono-192.png" alt=""><div><h3>Panel del dueño</h3><small id="admhora"></small></div></header>
+      <div class="admgrid">
+        <div class="admsec"><h4>📊 Ahora mismo</h4><div class="admg" id="admahora"></div></div>
+        <div class="admsec"><h4>🎱 Jugadores con cuenta</h4><div class="admg" id="admjug"></div></div>
+        <div class="admsec admancho"><h4>👥 Visitas (personas distintas)</h4><div class="admg" id="admvis"></div><p class="admsub">Últimos 14 días</p><div class="admbar" id="admdias"></div></div>
+        <div class="admsec"><h4>🧪 Versión de prueba</h4>
+          <p>Aquí probamos los cambios antes de pasarlos al juego. Usa tu misma cuenta y el mismo servidor.</p>
+          <div class="btns"><a class="btn oro" href="prueba/" target="_blank" rel="noopener">📲 Abrir e instalar la app de prueba</a></div>
+          <p class="admnota">Al abrirla sale el botón «Instalar app de prueba»; queda en el celular o la computadora con su propio ícono, «Billar RD Prueba».</p></div>
+      </div>
     </div>
   </div>
 </div>
 <style>
-#adm{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
-#adm[hidden]{display:none}
-.admc{position:relative;width:min(560px,100%);background:#0d1730;border:1px solid #2d4a7a;border-radius:20px;padding:22px 18px}
-.admc h3{font-size:22px;font-weight:900;margin-bottom:12px}.admc h4{font-size:15px;font-weight:900;color:var(--oro);margin-bottom:8px}
-.admx{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:12px;border:1px solid #2d4a7a;background:#14264a;color:#fff;font-size:18px;cursor:pointer}
-#admin{width:100%;padding:14px;border-radius:12px;border:1px solid #2d4a7a;background:#050913;color:#fff;font-size:18px;margin-bottom:12px}
-#admerr{color:#ff8a8a;font-weight:800;margin-top:10px;min-height:1.4em}
-.admsec{background:#050913;border:1px solid #ffffff14;border-radius:14px;padding:14px;margin-bottom:12px}.admsec p{color:var(--sub);font-size:14px;margin-bottom:10px}
-.admg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-.admg div{background:#14264a;border-radius:12px;padding:10px}.admg b{display:block;font-size:26px;font-weight:900;color:#fff}.admg small{color:var(--sub);font-size:12.5px;font-weight:700}
+/* 19 dic 2026 (v292): el panel es una pantalla aparte, completa y sin la página detrás; en computadora va en columnas */
+#adm{position:fixed;inset:0;z-index:50;background:radial-gradient(1200px 600px at 20% -10%,#1b2f5c 0%,transparent 60%),#050913;overflow:auto}
+#adm[hidden]{display:none}body.admabierto{overflow:hidden}
+.admc{position:relative;min-height:100%;width:min(1400px,100%);margin:0 auto;padding:24px clamp(14px,3vw,40px) 40px}
+.admx{position:fixed;top:16px;right:clamp(14px,3vw,40px);z-index:2;padding:10px 16px;border-radius:12px;border:1px solid #2d4a7a;background:#14264a;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.admx:hover{background:#1d3563}
+#admclave{width:min(400px,100%);margin:12vh auto 0;text-align:center;background:#0d1730;border:1px solid #2d4a7a;border-radius:22px;padding:30px 24px}
+#admclave img{width:72px;height:72px;border-radius:18px;margin-bottom:10px}#admclave h3{font-size:26px;font-weight:900}#admclave>p{color:var(--sub);margin-bottom:18px}
+#admclave .btn{width:100%;justify-content:center}
+#admin{width:100%;padding:14px;border-radius:12px;border:1px solid #2d4a7a;background:#050913;color:#fff;font-size:18px;margin-bottom:14px;text-align:center}
+#admerr{color:#ff8a8a!important;font-weight:800;margin-top:12px;min-height:1.4em}
+.admtop{display:flex;align-items:center;gap:14px;margin:0 140px 22px 0}.admtop img{width:52px;height:52px;border-radius:14px}
+.admtop h3{font-size:clamp(22px,2.6vw,32px);font-weight:900;line-height:1.1}.admtop small{color:var(--sub);font-size:13px}
+.admgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.admancho{grid-column:1/-1}
+.admsec{background:#0d1730;border:1px solid #ffffff14;border-radius:18px;padding:18px}.admsec h4{font-size:16px;font-weight:900;color:var(--oro);margin-bottom:12px}
+.admsec p{color:var(--sub);font-size:14px;margin-bottom:12px}
+.admg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.admg div{background:#14264a;border-radius:14px;padding:14px}.admg b{display:block;font-size:clamp(26px,3vw,38px);font-weight:900;color:#fff;line-height:1.1}.admg small{color:var(--sub);font-size:13px;font-weight:700}
 .admg .on b{color:#3ddc84}
-.admbar{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:12px}.admbar div{flex:1;background:linear-gradient(#ffd23f,#f5a900);border-radius:4px 4px 0 0;position:relative;min-height:2px}
-.admbar div span{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--sub);white-space:nowrap}.admbar div i{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:10px;font-style:normal;color:#fff;font-weight:800}
-.admnota{color:var(--sub);font-size:12.5px;margin-top:14px}
+.admsub{margin:16px 0 0!important;font-weight:800}
+.admbar{display:flex;align-items:flex-end;gap:6px;height:clamp(120px,22vh,220px);margin:24px 0 22px}.admbar div{flex:1;max-width:80px;background:linear-gradient(#ffd23f,#f5a900);border-radius:6px 6px 0 0;position:relative;min-height:3px}
+.admbar div span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--sub);white-space:nowrap}.admbar div i{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:12px;font-style:normal;color:#fff;font-weight:800}
+.admnota{color:var(--sub);font-size:12.5px;margin-top:12px}
+@media(max-width:600px){.admtop{margin-right:110px}.admbar div span{font-size:9px}}
 </style>
 
 <script>
@@ -251,8 +265,8 @@ footer{padding:40px 0;color:#6d84aa;font-size:13px;text-align:center;border-top:
     fetch(API+'/api/visita',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({quien:q,lugar:'pagina'})}).catch(function(){})}catch(e){}
   var logo=document.querySelector('nav .logo'),toques=0,tm=0,clave='',tmPanel=0,$=function(i){return document.getElementById(i)};
   logo.addEventListener('click',function(e){e.preventDefault();toques++;clearTimeout(tm);tm=setTimeout(function(){toques=0},1500);
-    if(toques>=5){toques=0;$('adm').hidden=false;$('admclave').hidden=false;$('admpanel').hidden=true;$('admerr').textContent='';$('admin').value='';setTimeout(function(){$('admin').focus()},50)}});
-  function cerrar(){$('adm').hidden=true;clave='';clearInterval(tmPanel)}
+    if(toques>=5){toques=0;$('adm').hidden=false;document.body.classList.add('admabierto');$('admclave').hidden=false;$('admpanel').hidden=true;$('admerr').textContent='';$('admin').value='';setTimeout(function(){$('admin').focus()},50)}});
+  function cerrar(){$('adm').hidden=true;document.body.classList.remove('admabierto');clave='';clearInterval(tmPanel)}
   $('admx').onclick=cerrar;
   function n(x){return (x||0).toLocaleString('es-DO')}
   function caja(v,t,c){return '<div'+(c?' class="'+c+'"':'')+'><b>'+n(v)+'</b><small>'+t+'</small></div>'}
@@ -262,7 +276,7 @@ footer{padding:40px 0;color:#6d84aa;font-size:13px;text-align:center;border-top:
     var mx=Math.max.apply(null,d.dias.map(function(x){return x.n}).concat([1]));
     $('admdias').innerHTML=d.dias.map(function(x){return '<div style="height:'+Math.max(2,x.n/mx*100)+'%"><i>'+x.n+'</i><span>'+x.d+'</span></div>'}).join('');
     var j=d.jugadores;$('admjug').innerHTML=caja(j.total,'Registrados')+caja(j.nuevos_hoy,'Nuevos hoy')+caja(j.activos_dia,'Jugaron en 24 h')+caja(j.activos_7,'Jugaron en 7 días');
-    $('admhora').textContent='Se actualiza solo cada 10 segundos · '+new Date(d.hora).toLocaleTimeString('es-DO')}
+    $('admhora').textContent='Billar RD · se actualiza solo cada 10 segundos · '+new Date(d.hora).toLocaleTimeString('es-DO')}
   function entrar(){clave=$('admin').value;$('admerr').textContent='Revisando…';
     pedir().then(function(d){$('admclave').hidden=true;$('admpanel').hidden=false;pintar(d);clearInterval(tmPanel);tmPanel=setInterval(function(){if($('adm').hidden)return;pedir().then(pintar).catch(function(){})},10000)})
       .catch(function(e){$('admerr').textContent=e.message;clave=''})}
