@@ -124,6 +124,8 @@ async function prepararDB() {
         jugador bigint primary key references jugadores(id) on delete cascade,   -- una solicitud a la vez
         clan bigint not null references clanes(id) on delete cascade,
         creado timestamptz not null default now())`);
+      // 19 dic 2026: visitas (cuántas personas entran a la página y al juego; una por celular por día y lugar)
+      await db.query(`create table if not exists visitas(dia date not null, quien text not null, lugar text not null, primary key (dia, quien, lugar))`);
       // 19 dic 2026: invitar amigos al clan (cualquiera del clan invita a un amigo suyo; el amigo entra con un toque)
       await db.query(`create table if not exists clan_invitaciones(
         jugador bigint not null references jugadores(id) on delete cascade,
@@ -549,6 +551,40 @@ const RUTAS = {
       jugadoresRegistrados: registrados, googleListo: !!GOOGLE_ID, hora: new Date().toISOString() };
   },
   'GET /api/config': async () => ({ googleClientId: GOOGLE_ID || null }),
+  // 19 dic 2026: una visita (la página o el juego). «quien» es un número al azar guardado en el celular: cuenta una vez por día y lugar
+  'POST /api/visita': async (req, b) => {
+    const quien = String(b.quien || ''), lugar = ['pagina', 'juego', 'prueba'].includes(b.lugar) ? b.lugar : '';
+    if (!/^[a-z0-9]{8,40}$/i.test(quien) || !lugar) return { ok: false };
+    await db.query(`insert into visitas(dia, quien, lugar) values ((now() at time zone 'America/Santo_Domingo')::date, $1, $2) on conflict do nothing`, [quien, lugar]);
+    return { ok: true };
+  },
+  // 19 dic 2026: el panel del dueño (se abre tocando 5 veces el ícono de la página). La clave vive solo en el .env del servidor (ADMIN_CLAVE).
+  // 5 claves malas seguidas desde el mismo internet = 15 minutos sin poder probar.
+  'POST /api/admin': async (req, b) => {
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const f = ADMIN_FALLOS.get(ip);
+    if (f && f.n >= 5 && Date.now() - f.t < 15 * 60e3) throw Object.assign(new Error('Muchos intentos. Espera 15 minutos.'), { codigo: 429 });
+    const clave = process.env.ADMIN_CLAVE || '';
+    if (clave.length < 6) throw Object.assign(new Error('Todavía no hay clave puesta en el servidor (ADMIN_CLAVE en el .env)'), { codigo: 503 });
+    const a = Buffer.from(String(b.clave || '')), c = Buffer.from(clave);
+    if (a.length !== c.length || !require('crypto').timingSafeEqual(a, c)) {
+      ADMIN_FALLOS.set(ip, { n: (f && Date.now() - f.t < 15 * 60e3 ? f.n : 0) + 1, t: Date.now() });
+      throw Object.assign(new Error('Clave incorrecta'), { codigo: 403 });
+    }
+    ADMIN_FALLOS.delete(ip);
+    const q = async (sql) => (await db.query(sql)).rows[0];
+    const hoy = `(now() at time zone 'America/Santo_Domingo')::date`;
+    const v = await q(`select
+      count(*) filter (where dia=${hoy} and lugar='pagina')::int pag_hoy, count(*) filter (where dia=${hoy} and lugar='juego')::int jue_hoy,
+      count(distinct quien) filter (where dia=${hoy})::int per_hoy,
+      count(distinct quien) filter (where dia>${hoy}-7)::int per_7, count(distinct quien) filter (where dia>${hoy}-30)::int per_30,
+      count(distinct quien)::int per_todo from visitas`);
+    const j = await q(`select count(*)::int total, count(*) filter (where (creado at time zone 'America/Santo_Domingo')::date=${hoy})::int nuevos_hoy,
+      count(*) filter (where ultima_vez > now() - interval '1 day')::int activos_dia, count(*) filter (where ultima_vez > now() - interval '7 days')::int activos_7 from jugadores`);
+    const dias = (await db.query(`select to_char(dia,'DD/MM') d, count(distinct quien)::int n from visitas where dia>${hoy}-14 group by dia order by dia`)).rows;
+    return { ok: true, enLinea: SOCK.size, conectados: wss.clients.size, jugando: PARTIDAS.size * 2, buscando: COLA.size,
+      visitas: v, jugadores: j, dias, hora: new Date().toISOString() };
+  },
   // evento «Invita y gana»: alguien entró por el enlace de un jugador (ruta libre, también sin cuenta)
   'POST /api/invitacion': async (req, b) => {
     const codigo = Number(b.codigo), disp = String(b.huella || '');
@@ -860,7 +896,7 @@ const RUTAS = {
   }
 };
 Object.assign(RUTAS, RUTAS_CLAN);
-const LIBRES = new Set(['GET /api/clanes', 'GET /api/clan', 'GET /salud', 'GET /api/config', 'GET /api/tienda', 'POST /api/entrar', 'GET /api/clasificacion', 'POST /api/invitacion']);
+const LIBRES = new Set(['POST /api/visita', 'POST /api/admin', 'GET /api/clanes', 'GET /api/clan', 'GET /salud', 'GET /api/config', 'GET /api/tienda', 'POST /api/entrar', 'GET /api/clasificacion', 'POST /api/invitacion']);
 
 const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return enviar(res, 200, {});
@@ -899,6 +935,7 @@ const server = http.createServer(async (req, res) => {
    - si alguien se va o se desconecta, le avisa al otro (gana el que se quedó). */
 const SOCK = new Map();          // jugador → conexión
 const RETOS = new Map();         // reto → { de, a, hasta }
+const ADMIN_FALLOS = new Map(); // 19 dic 2026: internet → claves malas del panel del dueño
 const QUEJAS = new Map();        // 19 dic 2026: jugador → cuántas partidas mandó a anular hoy
 const INICIOS = new Map();       // 19 dic 2026: jugador → cuándo empezó su partida contra la máquina (vigilancia)
 const PARTIDAS = new Map();      // partida → { j: [id1, id2], monto, ap: {jugador: apuesta}, res: {jugador: ganó?} }

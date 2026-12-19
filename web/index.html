@@ -2,6 +2,8 @@
 <html lang="es-DO">
 <head>
 <meta charset="utf-8">
+<script>/* 19 dic 2026: la página vive en nuestro dominio; el enlace viejo (…workers.dev) se pasa solo a billar.guaninstudio.com */
+if(/workers\.dev$/.test(location.hostname))location.replace('https://billar.guaninstudio.com'+location.pathname+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Billar RD — Billar bola 8 dominicano</title>
 <meta name="description" content="Billar bola 8 hecho en República Dominicana. Juega con la máquina, reta a los Guardianes de las 32 provincias y conquista el Mapa de Reyes.">
@@ -100,7 +102,7 @@ footer{padding:40px 0;color:#6d84aa;font-size:13px;text-align:center;border-top:
 
 <nav><div class="wrap">
   <a class="logo" href="#"><img src="jugar/icono-192.png" alt="">BILLAR <b>RD</b></a>
-  <div class="links"><a href="#modos">Modos</a><a href="#como">Cómo se juega</a><a href="#reyes">Mapa de Reyes</a><a href="#novedades">Novedades</a><a href="#descargar">Descargar</a></div>
+  <div class="links"><a href="#modos">Modos</a><a href="#como">Cómo se juega</a><a href="#reyes">Mapa de Reyes</a><a href="#novedades">Novedades</a><a href="https://play.google.com/store/apps/details?id=com.billarrd.app" target="_blank" rel="noopener">Google Play</a></div>
 </div></nav>
 
 <header class="hero"><div class="wrap">
@@ -109,7 +111,7 @@ footer{padding:40px 0;color:#6d84aa;font-size:13px;text-align:center;border-top:
     <h1>BILLAR <span>RD</span></h1>
     <p class="lead">El billar bola 8 de aquí. Física real, mesas de lujo y una corona por cada provincia. Reta a los Guardianes, gana monedas y conquista el <b>Mapa de Reyes</b>.</p>
     <div class="btns">
-      <a class="btn oro" href="#descargar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v11.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM4 19h16v2H4z"/></svg>Descargar la app</a>
+      <a class="btn oro" href="https://play.google.com/store/apps/details?id=com.billarrd.app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3.5v17a.8.8 0 0 0 1.2.7L20 12.7a.8.8 0 0 0 0-1.4L5.2 2.8A.8.8 0 0 0 4 3.5z"/></svg>Descargar en Google Play</a>
       <a class="btn azul" href="jugar/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Jugar ahora</a>
     </div>
     <p class="nota">Gratis · Android · También se juega desde el navegador</p>
@@ -188,21 +190,84 @@ footer{padding:40px 0;color:#6d84aa;font-size:13px;text-align:center;border-top:
   <div class="descarga">
     <img class="ic" src="jugar/icono-512.png" alt="Ícono de Billar RD">
     <h2>Descarga <em>Billar RD</em></h2>
-    <p class="sub" style="margin:0 auto">Gratis para Android en Google Play. Muy pronto disponible.</p>
+    <p class="sub" style="margin:0 auto">Gratis para Android en Google Play. También se juega desde el navegador.</p>
     <div class="btns">
-      <span class="btn oro" id="play" aria-disabled="true" style="cursor:default;opacity:.85"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3.5v17a.8.8 0 0 0 1.2.7L20 12.7a.8.8 0 0 0 0-1.4L5.2 2.8A.8.8 0 0 0 4 3.5z"/></svg>Muy pronto en Google Play</span>
+      <a class="btn oro" id="play" href="https://play.google.com/store/apps/details?id=com.billarrd.app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3.5v17a.8.8 0 0 0 1.2.7L20 12.7a.8.8 0 0 0 0-1.4L5.2 2.8A.8.8 0 0 0 4 3.5z"/></svg>Descargar en Google Play</a>
       <a class="btn azul" href="jugar/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Jugar en el navegador</a>
     </div>
     <div class="pasos-inst">
+      <div><b>La app</b> se instala solo desde Google Play (19 dic 2026: ya no se descarga desde esta página).</div>
       <div><b>En el navegador</b> juegas gratis con tu cuenta. La tienda solo funciona en la app de Google Play.</div>
-      <div><b>Para tenerlo como app:</b> toca <b>Jugar en el navegador</b>, luego el menú (⋮) o el botón de compartir y <b>"Agregar a pantalla de inicio"</b>.</div>
     </div>
   </div>
 </div></section>
 
-<footer><div class="wrap">Billar RD · Hecho en República Dominicana · 2026</div></footer>
+<footer><div class="wrap">Billar RD · Hecho en República Dominicana · 2026 · <a href="privacidad.html" style="color:var(--sub)">Política de privacidad</a></div></footer>
+
+<!-- 19 dic 2026: panel del dueño. Se abre tocando 5 veces seguidas el ícono de BILLAR RD (arriba). La clave la revisa el servidor (ADMIN_CLAVE). -->
+<div id="adm" hidden>
+  <div class="admc">
+    <button class="admx" id="admx" aria-label="Cerrar">✕</button>
+    <div id="admclave">
+      <h3>Panel del dueño</h3>
+      <input id="admin" type="password" placeholder="Clave" autocomplete="current-password">
+      <button class="btn oro" id="admok">Entrar</button>
+      <p id="admerr"></p>
+    </div>
+    <div id="admpanel" hidden>
+      <h3>Panel del dueño</h3>
+      <div class="admsec"><h4>🧪 Versión de prueba</h4>
+        <p>Aquí probamos los cambios antes de pasarlos al juego. Usa tu misma cuenta y el mismo servidor.</p>
+        <div class="btns"><a class="btn oro" href="prueba/" target="_blank" rel="noopener">📲 Abrir e instalar la app de prueba</a></div>
+        <p class="admnota">Al abrirla sale el botón «Instalar app de prueba»; queda en el celular con su propio ícono, «Billar RD Prueba».</p></div>
+      <div class="admsec"><h4>📊 Ahora mismo</h4><div class="admg" id="admahora"></div></div>
+      <div class="admsec"><h4>👥 Visitas (personas distintas)</h4><div class="admg" id="admvis"></div><div class="admbar" id="admdias"></div></div>
+      <div class="admsec"><h4>🎱 Jugadores con cuenta</h4><div class="admg" id="admjug"></div></div>
+      <p class="admnota" id="admhora"></p>
+    </div>
+  </div>
+</div>
+<style>
+#adm{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+#adm[hidden]{display:none}
+.admc{position:relative;width:min(560px,100%);background:#0d1730;border:1px solid #2d4a7a;border-radius:20px;padding:22px 18px}
+.admc h3{font-size:22px;font-weight:900;margin-bottom:12px}.admc h4{font-size:15px;font-weight:900;color:var(--oro);margin-bottom:8px}
+.admx{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:12px;border:1px solid #2d4a7a;background:#14264a;color:#fff;font-size:18px;cursor:pointer}
+#admin{width:100%;padding:14px;border-radius:12px;border:1px solid #2d4a7a;background:#050913;color:#fff;font-size:18px;margin-bottom:12px}
+#admerr{color:#ff8a8a;font-weight:800;margin-top:10px;min-height:1.4em}
+.admsec{background:#050913;border:1px solid #ffffff14;border-radius:14px;padding:14px;margin-bottom:12px}.admsec p{color:var(--sub);font-size:14px;margin-bottom:10px}
+.admg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.admg div{background:#14264a;border-radius:12px;padding:10px}.admg b{display:block;font-size:26px;font-weight:900;color:#fff}.admg small{color:var(--sub);font-size:12.5px;font-weight:700}
+.admg .on b{color:#3ddc84}
+.admbar{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:12px}.admbar div{flex:1;background:linear-gradient(#ffd23f,#f5a900);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.admbar div span{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--sub);white-space:nowrap}.admbar div i{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:10px;font-style:normal;color:#fff;font-weight:800}
+.admnota{color:var(--sub);font-size:12.5px;margin-top:14px}
+</style>
 
 <script>
+// 19 dic 2026: visitas y panel del dueño
+(function(){var API='https://billarapi.guaninstudio.com';
+  try{var q=localStorage.getItem('billar_visita');if(!q){q=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('billar_visita',q)}
+    fetch(API+'/api/visita',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({quien:q,lugar:'pagina'})}).catch(function(){})}catch(e){}
+  var logo=document.querySelector('nav .logo'),toques=0,tm=0,clave='',tmPanel=0,$=function(i){return document.getElementById(i)};
+  logo.addEventListener('click',function(e){e.preventDefault();toques++;clearTimeout(tm);tm=setTimeout(function(){toques=0},1500);
+    if(toques>=5){toques=0;$('adm').hidden=false;$('admclave').hidden=false;$('admpanel').hidden=true;$('admerr').textContent='';$('admin').value='';setTimeout(function(){$('admin').focus()},50)}});
+  function cerrar(){$('adm').hidden=true;clave='';clearInterval(tmPanel)}
+  $('admx').onclick=cerrar;
+  function n(x){return (x||0).toLocaleString('es-DO')}
+  function caja(v,t,c){return '<div'+(c?' class="'+c+'"':'')+'><b>'+n(v)+'</b><small>'+t+'</small></div>'}
+  function pedir(){return fetch(API+'/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clave:clave})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'No se pudo');return d})})}
+  function pintar(d){$('admahora').innerHTML=caja(d.enLinea,'En línea ahora','on')+caja(d.jugando,'Jugando en línea')+caja(d.buscando,'Buscando rival');
+    var v=d.visitas;$('admvis').innerHTML=caja(v.per_hoy,'Hoy')+caja(v.pag_hoy,'Hoy en la página')+caja(v.jue_hoy,'Hoy en el juego')+caja(v.per_7,'Últimos 7 días')+caja(v.per_30,'Últimos 30 días')+caja(v.per_todo,'Desde que se cuenta');
+    var mx=Math.max.apply(null,d.dias.map(function(x){return x.n}).concat([1]));
+    $('admdias').innerHTML=d.dias.map(function(x){return '<div style="height:'+Math.max(2,x.n/mx*100)+'%"><i>'+x.n+'</i><span>'+x.d+'</span></div>'}).join('');
+    var j=d.jugadores;$('admjug').innerHTML=caja(j.total,'Registrados')+caja(j.nuevos_hoy,'Nuevos hoy')+caja(j.activos_dia,'Jugaron en 24 h')+caja(j.activos_7,'Jugaron en 7 días');
+    $('admhora').textContent='Se actualiza solo cada 10 segundos · '+new Date(d.hora).toLocaleTimeString('es-DO')}
+  function entrar(){clave=$('admin').value;$('admerr').textContent='Revisando…';
+    pedir().then(function(d){$('admclave').hidden=true;$('admpanel').hidden=false;pintar(d);clearInterval(tmPanel);tmPanel=setInterval(function(){if($('adm').hidden)return;pedir().then(pintar).catch(function(){})},10000)})
+      .catch(function(e){$('admerr').textContent=e.message;clave=''})}
+  $('admok').onclick=entrar;$('admin').addEventListener('keydown',function(e){if(e.key==='Enter')entrar()});
+})();
 // 11 dic 2026: evento «Invita y gana». Si alguien llega con el enlace de un amigo (…/?r=1234), se guarda el código para que el juego
 // lo cuente al abrirlo (misma página, mismo celular). Los botones de jugar también llevan el código.
 (function(){try{var r=new URLSearchParams(location.search).get('r');if(!r||!/^\d{4}$/.test(r))return;localStorage.setItem('billar_ref',r);

@@ -1377,6 +1377,8 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
 body.cargando #home,body.cargando #menu,body.cargando #hfondo{visibility:hidden!important}   /* 14 dic 2026: nada asoma mientras carga */
 body.gfondo::before{opacity:0!important}
 body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-repeat,#120a06!important}   /* el establecimiento del Guardián detrás de la mesa */
+#prueba-letrero{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;padding:2px 10px;border-radius:999px;background:#e0253a;color:#fff;font:900 11px system-ui;letter-spacing:.12em;box-shadow:0 2px 8px #0008}
+#prueba-instalar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:99999;width:auto;margin:0;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 14px system-ui;box-shadow:0 6px 18px #0009;cursor:pointer}#prueba-instalar[hidden]{display:none}
 </style>
 </head>
 <body class="cargando">
@@ -4360,7 +4362,7 @@ const PANELS={
     <div class="trow cta-row"><span>${CUENTA.yo?'Cuenta de Google: <b>'+esc(CUENTA.yo.nombre)+'</b>':'Sin cuenta (modo prueba)'}</span><button class="cta-b" id="btnCuenta">${CUENTA.yo?'Salir':'Entrar con Google'}</button></div>
     ${CUENTA.yo?'<div class="trow cta-row"><span>Borrar mi cuenta y todo lo mío del servidor</span><button class="cta-b cta-rojo" id="btnBorrar">Borrar mi cuenta</button></div>':''}
     ${!BLOQUEOS?'<div class="trow cta-row"><span>🧪 Modo prueba: escoger mi rango (liga, estrellas, Retador o Rey)</span><button class="cta-b" id="btnRango">Escoger rango</button></div>':''}
-    <p style="font-size:12px;color:#9fb4d6;margin-top:10px"><a href="../privacidad.html" target="_blank" rel="noopener" style="color:#7fd0ff">Política de privacidad</a></p>`]
+    <p style="font-size:12px;color:#9fb4d6;margin-top:10px"><a href="https://billar.guaninstudio.com/privacidad.html" target="_blank" rel="noopener" style="color:#7fd0ff">Política de privacidad</a> · <a href="https://billar.guaninstudio.com/" target="_blank" rel="noopener" style="color:#7fd0ff">Página de Billar RD</a></p>`]   // 19 dic 2026: con nuestro dominio
 };
 // Marcos de perfil (la tarjeta del inicio). sl = corte [arriba, derecha, abajo, izquierda] en px de la imagen
 // marco de la Tienda que lleva una máquina: se reparten todos los marcos en orden, el más nuevo primero,
@@ -5946,7 +5948,18 @@ document.addEventListener('click',e=>{if(e.target.closest('#btnRango'))abrirRang
 }
 
 // app instalable: guarda el juego en el celular (solo cuando está montado en su página)
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+// 19 dic 2026: la VERSIÓN DE PRUEBA es este mismo archivo copiado en /prueba/ (con <base href="/jugar/"> para usar las mismas imágenes;
+// se copia con herramientas/prueba.py). Allí lleva su letrero «PRUEBA», su propio service worker (sin guardar nada) y el botón para instalarla.
+const PRUEBA=/^\/prueba(\/|$)/.test(location.pathname);
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){window.addEventListener('load',()=>{navigator.serviceWorker.register(PRUEBA?'/prueba/sw.js':'sw.js',PRUEBA?{scope:'/prueba/'}:undefined).catch(()=>{})})}
+// 19 dic 2026: cuántas personas entran (una vez por celular por día); se ve en el panel del dueño de la página
+try{let q=localStorage.getItem('billar_visita');if(!q){q=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('billar_visita',q)}
+  fetch('https://billarapi.guaninstudio.com/api/visita',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({quien:q,lugar:PRUEBA?'prueba':'juego'})}).catch(()=>{})}catch(_){}
+if(PRUEBA){const b=document.createElement('div');b.id='prueba-letrero';b.textContent='PRUEBA';document.body.appendChild(b);
+  let pedido=null;const bi=document.createElement('button');bi.id='prueba-instalar';bi.textContent='📲 Instalar app de prueba';bi.hidden=true;document.body.appendChild(bi);
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;bi.hidden=false});
+  bi.onclick=async()=>{if(!pedido)return;pedido.prompt();try{await pedido.userChoice}catch(_){}pedido=null;bi.hidden=true};
+  window.addEventListener('appinstalled',()=>{bi.hidden=true;try{toast('✅ App de prueba instalada')}catch(_){}})}
 
 // pedir pantalla horizontal donde se pueda (app instalada / pantalla completa)
 // en el celular: pantalla completa (sin barras del teléfono) y de lado

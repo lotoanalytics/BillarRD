@@ -26,6 +26,7 @@ services:
       DATABASE_URL: postgres://billar:${CLAVE_DB}@basedatos:5432/billar
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       DUENOS: ${DUENOS:-}
+      ADMIN_CLAVE: ${ADMIN_CLAVE:-}   # 19 dic 2026: clave del panel del dueño en la página (5 toques al ícono). Solo en el .env del servidor
       PLAY_CUENTA: /secreto/play.json   # 13 dic 2026: cuenta de servicio de Google Play (solo en el servidor, en /opt/billar/secreto)
     volumes:
       - /opt/billar/secreto:/secreto:ro
