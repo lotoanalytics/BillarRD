@@ -888,6 +888,11 @@ Pedido del dueño (con capturas de la página abierta en `billarrd.baseballanaly
 ### v292 (19 dic 2026) — El panel del dueño es una pantalla aparte (computadora)
 El dueño, con foto del panel en la computadora: «que no se vea la página de atrás; que sea una pantalla completa distinta para controlar el juego y que se adapte a la computadora». Ahora `#adm` tapa todo con su propio fondo (azul oscuro, sin la página detrás) y la página no se mueve debajo (`body.admabierto`). La clave va en una tarjeta en el medio con el ícono; el panel tiene arriba el ícono, «Panel del dueño» y la hora, el botón **✕ Cerrar** fijo arriba a la derecha, y las secciones en columnas (`.admgrid`, cuadros de 420 px o más: en computadora salen «Ahora mismo» y «Jugadores con cuenta» lado a lado, «Visitas» a todo lo ancho con las barras de 14 días más altas, y «Versión de prueba»); en el celular, una columna. Números más grandes en pantallas grandes. Probado en 1366 × 768 y en 412 × 915.
 
+### v293 (19 dic 2026) — La raya no traspasa la mesa y la fuerza del taco se nota
+- **Raya de apuntar** (el dueño: «la línea traspasa la mesa, ponle límite en la banda y en la boca»): las dos líneas de después del choque (la de la bola y la de la blanca) se cortan donde el centro de la bola tocaría la banda (`hastaBanda`, a R de la orilla del paño; en la boca de la tronera queda igual de corta). Antes tenían largo fijo (80 + 12 por raya de puntería) y salían por encima de la madera.
+- **Fuerza del taco** (el dueño: «con el taco a full, si jalo un 3–4 % el golpe debe ir más fuerte que con un taco sin poderes; al romper una fuerza descomunal pero graduada»): antes solo multiplicaba la velocidad hasta +18% (rotura +30%), y en un toque suave casi no se notaba. Ahora: (1) **la barra rinde más**: `jalarPoder(p, rayas) = mín(100, p × (1 + 0.05 × rayas))` (con 10 rayas: jalar 4 % pega como 6 %, jalar 50 % como 75 %, y desde 67 % ya es el máximo); por la curva de la barra, un toque suave sale ~2 veces más rápido que con un taco sin fuerza; y (2) **la velocidad** se multiplica hasta +18%, y **al romper hasta +50%** (antes +30%). Todo graduado por rayas. En línea se manda ya multiplicado; el que recibe acepta hasta ×1.5. El servidor (`vigilancia.js`) acepta la rotura nueva y avisa con `vig: 2` en `empieza`; mientras no esté subido, en línea la rotura sigue en +30% para que no salga como trampa.
+- La versión de prueba se copió igual (`herramientas/prueba.py copiar`). `CACHE` → `billar-rd-v293`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -900,6 +905,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v293 (19 dic 2026): rotura de +50% en línea** (`vigilancia.js` acepta `.05` al romper; `vig: 2` en `empieza`). `git pull`; `docker compose up -d --build servidor`; registro: «Google listo», «Base de datos lista».
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.
