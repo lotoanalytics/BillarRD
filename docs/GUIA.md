@@ -902,6 +902,9 @@ El dueño: «en Buscar están los jugadores de prueba, pero la gente que va entr
 ### v296 (19 dic 2026) — En 3D las esquinas de las bandas ya no parpadean
 El dueño: «en 3D hay cosas que parpadean, por ejemplo las bandas de las esquinas». Causa: en la vista 3D el plano «cerca» de la cámara se quedaba en 5 (el arreglo del 10 dic solo lo subía en la vista de arriba), y en celulares con poca precisión de profundidad (16 bits) a 1000 de distancia el celular no distinguía piezas a menos de ~3 unidades: bocas, biseles y puntas de las bandas se peleaban por quién va delante. Ahora `n = máx(25, dd − 1600, altura de la cámara × 0.25)`: unas 5–10 veces más precisión. Comprobado en 3D (apuntando y con el taco cerca de la banda): no se corta nada. Versión de prueba copiada igual. `CACHE` → `billar-rd-v296`. Solo juego (no hay que subir el servidor).
 
+### v297 (19 dic 2026) — Las esquinas de las bandas en 3D: la causa de verdad
+Con el video del dueño («fíjate en las esquinas de las bandas»): lo que parpadea son las **capitas pegadas encima** de la banda: el bisel y la luz de la punta de cada banda hacia la boca (`bis1`, `bis2`), la luz de la nariz (`brillo`), y también las franjas de las faldas de algunas mesas (`skirt(.4…)`) y la línea de la Futurista. Iban solo 0.35–0.4 por encima de la superficie: en 3D el celular no siempre sabe cuál va delante y las alterna cuadro a cuadro. Ahora se marcan con `sobre()` y se dibujan con *polygon offset* (`gl.polygonOffset(-2,-8)`): siempre quedan delante de la pieza de abajo, sin importar la distancia ni el celular. Junto con el «cerca» más alto de v296. Comprobado en 3D: la punta de la banda se ve con su luz y sin errores. Versión de prueba copiada igual. `CACHE` → `billar-rd-v297`. Solo juego.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
