@@ -896,6 +896,9 @@ El dueño, con foto del panel en la computadora: «que no se vea la página de a
 ### v294 (19 dic 2026) — El escudo ya no parpadea al tocar «Invitar amigos»
 El dueño: «cuando toco Invitar amigos, el escudo hace un parpadeo». Causa: el botón volvía a pintar TODA la pantalla de Mi clan (`miClanView`), así que el escudo, la portada y sus efectos se creaban de nuevo, y pasaba dos veces (al tocar y al llegar la lista de amigos); lo mismo al invitar a alguien. Ahora la lista va en su propia caja (`#cinvbox`) y solo se cambia esa caja y el texto del botón (`pintaInv`). Comprobado: el escudo es el mismo antes y después de abrir y cerrar la lista. Versión de prueba copiada igual. `CACHE` → `billar-rd-v294`.
 
+### v295 (19 dic 2026) — Las personas reales en Amigos › Buscar
+El dueño: «en Buscar están los jugadores de prueba, pero la gente que va entrando no aparece. Que las personas reales caigan arriba de los de prueba, en una sola lista (sin dividir «de prueba» y «reales»); los de prueba siempre se quedan abajo; arriba se van posicionando los mejores y los más activos». Servidor: `GET /api/jugadores?q=` (con cuenta): personas reales que jugaron en los últimos 60 días (menos tú), con su código, si están en línea o jugando y si ya son tus amigos; orden: en línea primero, después las que jugaron en 7 días, y por experiencia (nivel); hasta 60. Busca por nombre o provincia. Juego: en Amigos › Buscar, la caja `#fbreal` va arriba de los jugadores de prueba, sin títulos; cada persona con su marco, ícono, rango, nivel, provincia, punto de en línea y **＋ Agregar** (o «Amigo»); tocar la fila abre su perfil. Sin cuenta se ven solo los de prueba. Versión de prueba copiada igual. `CACHE` → `billar-rd-v295`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -908,6 +911,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v295 (19 dic 2026): personas reales en Amigos › Buscar** (`GET /api/jugadores`). `git pull`; `docker compose up -d --build servidor`; registro: «Google listo», «Base de datos lista».
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.

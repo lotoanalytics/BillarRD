@@ -855,6 +855,19 @@ const RUTAS = {
     avisar(r.id, { t: 'amigo-nuevo', de: { id: j.id, nombre: j.nombre } });
     return { ok: true, nombre: r.nombre };
   },
+  // 19 dic 2026: las personas reales en Amigos › Buscar (arriba de los jugadores de prueba, en una sola lista).
+  // Primero los que están en línea, después los que jugaron en los últimos 7 días, y por nivel (experiencia). Hasta 60.
+  'GET /api/jugadores': async (req, c, j) => {
+    const q = String(new URL(req.url, 'http://x').searchParams.get('q') || '').trim().slice(0, 40);
+    const r = await db.query(`select id, nombre, foto, codigo, marco, progreso, (ultima_vez > now() - interval '7 days') activo
+      from jugadores where id<>$1 and codigo is not null and ultima_vez > now() - interval '60 days'
+        and ($2 = '' or nombre ilike '%'||$2||'%' or coalesce(progreso->>'billar_prov','') ilike '%'||$2||'%')
+      order by activo desc, ultima_vez desc limit 500`, [j.id, q.replace(/[%_\\]/g, '')]);
+    const am = new Set((await db.query('select amigo from amigos where jugador=$1', [j.id])).rows.map(x => Number(x.amigo)));
+    const lista = r.rows.map(x => ({ ...pubRango(x), codigo: x.codigo, activo: !!x.activo, enLinea: enLinea(x.id), jugando: jugando(x.id), yaEsAmigo: am.has(Number(x.id)) }))
+      .sort((a, b) => (b.enLinea - a.enLinea) || (b.activo - a.activo) || (b.xp - a.xp)).slice(0, 60);
+    return { jugadores: await conClan(lista) };
+  },
   'POST /api/amigos/quitar': async (req, c, j) => {
     await db.query('delete from amigos where (jugador=$1 and amigo=$2) or (jugador=$2 and amigo=$1)', [j.id, +c.id]);
     return { ok: true };

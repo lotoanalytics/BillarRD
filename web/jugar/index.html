@@ -5061,8 +5061,11 @@ function amigoRow(j){const st=AMIGOS[j.id],nv=nivelDe(j.xp).n,pf=pmFila(j.pm);
 function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
   let js=JUGADORES_PRUEBA.filter(j=>!q||j.n.toLowerCase().includes(q)||j.prov.toLowerCase().includes(q));
   if(tab==='m')js=JUGADORES_PRUEBA.filter(j=>AMIGOS[j.id]);
-  L.innerHTML=(tab==='m'&&CUENTA.yo?'<div id="freales"><p class="fnone">Cargando tus amigos…</p></div>'+(js.length?'<p class="fsub">DE PRUEBA</p>':''):'')+(js.length?js.map(amigoRow).join(''):tab==='m'&&CUENTA.yo?'':`<p class="fnone">${tab==='m'?'Todavía no tienes amigos. Búscalos en la pestaña Buscar.':'No sale nadie con ese nombre.'}</p>`);
+  // 19 dic 2026: en Buscar, las personas reales van ARRIBA de los jugadores de prueba, en la misma lista (sin títulos aparte)
+  const reales=tab==='b'&&CUENTA.yo;
+  L.innerHTML=(tab==='m'&&CUENTA.yo?'<div id="freales"><p class="fnone">Cargando tus amigos…</p></div>'+(js.length?'<p class="fsub">DE PRUEBA</p>':''):'')+(reales?'<div id="fbreal">'+(BREALES_Q===q?BREALES.map(amigoBuscaRow).join(''):'')+'</div>':'')+(js.length?js.map(amigoRow).join(''):tab==='m'&&CUENTA.yo||reales?'':`<p class="fnone">${tab==='m'?'Todavía no tienes amigos. Búscalos en la pestaña Buscar.':'No sale nadie con ese nombre.'}</p>`);
   if(tab==='m')refrescarAmigos();
+  if(reales)buscarReales(q);
   L.onclick=e=>{const x=e.target.closest('[data-j]');if(x)verPerfil(JUGADORES_PRUEBA.find(j=>j.id===x.dataset.j),()=>amigosList(tab,$('fq')?$('fq').value:''))}}
 // la liga que sale en el perfil, con su escudo
 function clanDePerfil(j){
@@ -5845,8 +5848,16 @@ function montarCodigo(){const q=$('fcq');if(!q)return;
 document.addEventListener('click',e=>{const b=e.target.closest('.fret');if(!b||b.disabled)return;enLinea.retar({id:+b.dataset.r,nombre:b.dataset.n})});
 // tocar a un amigo de verdad (o al que encontraste por código) abre su perfil, como con los demás
 document.addEventListener('click',e=>{if(e.target.closest('.fret,.fadd'))return;const f=e.target.closest('.frow.freal[data-a]');if(!f)return;const id=+f.dataset.a;
-  const a=AMR.find(x=>+x.id===id)||(BUSCADO&&+BUSCADO.id===id?BUSCADO:null);if(a)verPerfil(personaJ(a))});
-let BUSCADO=null;
+  const a=AMR.find(x=>+x.id===id)||BREALES.find(x=>+x.id===id)||(BUSCADO&&+BUSCADO.id===id?BUSCADO:null);if(a)verPerfil(personaJ(a))});
+let BUSCADO=null,BREALES=[],BREALES_Q=null,tmBReal=0;
+// 19 dic 2026: personas reales para Amigos › Buscar (las pide al servidor; primero en línea, después las más activas y de más nivel)
+function buscarReales(q){clearTimeout(tmBReal);tmBReal=setTimeout(async()=>{try{const r=await api('GET','/api/jugadores?q='+encodeURIComponent(q));
+  BREALES=r.jugadores||[];BREALES_Q=q;const L=$('fbreal');if(L&&($('fq')?$('fq').value.trim().toLowerCase():'')===q)L.innerHTML=BREALES.map(amigoBuscaRow).join('')}catch(_){}},q?300:0)}
+function amigoBuscaRow(a){const j=personaJ(a),pf=pmFila(j.pm);return `<div class="frow freal${pf.c}" data-a="${a.id}"${pf.st}>${pfHTML(j.r||0,'',44,null,j)}<span class="fi"><b>${esc(a.nombre)}${rangoChico(j)}</b><small>${a.enLinea||a.jugando?`<i class="fdot ${a.jugando?'jg':'on'}"></i>${a.jugando?'Jugando':'En línea'} · `:''}${personaSub(j)}</small></span>
+  ${a.yaEsAmigo?'<em class="amigo">Amigo</em>':`<button class="fadd" data-c="${a.codigo}">＋ Agregar</button>`}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('#fbreal .fadd');if(!b)return;b.disabled=true;
+  try{const r=await api('POST','/api/amigos/agregar',{codigo:b.dataset.c});sUI('usar');toast('👥 '+r.nombre+' ya es tu amigo');const x=BREALES.find(y=>String(y.codigo)===b.dataset.c);if(x)x.yaEsAmigo=true;b.outerHTML='<em class="amigo">Amigo</em>'}
+  catch(err){b.disabled=false;toast(err.message)}});
 if(CUENTA.pase)enLinea.conectar();
 // amigos de verdad para el cuadro del inicio (se ponen al día cada 20 s mientras se ve el inicio)
 async function amigosHome(){if(!CUENTA.yo)return;try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];drawSide()}catch(_){}}
