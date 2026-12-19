@@ -15,7 +15,20 @@
    - **Grupos de 32:** si se inscriben más de 32 clanes, se arman varios torneos a la vez (grupo 1, grupo 2…), hasta que no quede ninguno fuera.
      Los clanes se ordenan por copas y se reparten parejo (ejemplo: 40 clanes = 2 grupos de 20), así cada grupo junta clanes de fuerza parecida.
    - Los jugadores de cada clan se ordenan por **méritos**: nivel, rango del Mapa de Reyes, efectividad, Élite y corona. El mejor contra el mejor, hasta el peor contra el peor.
-   Los clanes que entran se guardan en torneo_inscritos; cada torneo, sus cruces y sus duelos, en torneos, torneo_cruces y torneo_duelos. */
+   Los clanes que entran se guardan en torneo_inscritos; cada torneo, sus cruces y sus duelos, en torneos, torneo_cruces y torneo_duelos.
+
+   ===== 19 dic 2026: NUEVAS REGLAS DEL DUEÑO (reemplazan lo de arriba donde choque) =====
+   - El torneo es **los domingos, de 7:00 a. m. a 12:00 de la noche** (hora de RD). Se entra desde la pantalla de inicio (tarjeta «Torneo de Clanes»).
+   - El líder o un colíder toca **«Buscar torneo»** (el clan necesita mínimo 15 miembros). El clan queda buscando.
+   - Cuando hay **32 clanes buscando**, el servidor arma el cuadro al momento y empieza (decisión del dueño: solo con 32).
+     Se pueden armar varios cuadros en el día. Un clan eliminado puede volver a buscar ese mismo domingo.
+   - En cada cruce juegan **los que estén en línea** en ese momento de cada clan, ordenados por méritos, el mejor contra el mejor
+     (tantos duelos como tenga en línea el clan con menos). Cada duelo es **una sola partida** y empieza sola (ya no hay «¡Estoy listo!»).
+     Si un jugador no puede empezar en 10 minutos, ese duelo no cuenta para ninguno.
+   - Pasa el clan que ganó más duelos. **Si empatan: desempate rápido**, otra partida entre los mejores de cada clan que estén en línea.
+   - Las rondas siguen una detrás de otra (1 minuto para ver el resultado), hasta que quede un campeón.
+   - A las 12:00 de la noche los clanes que seguían buscando sin juntarse 32 salen de la búsqueda (se les avisa). Los cuadros que
+     ya estaban jugándose terminan. */
 
 const HORA_RD = -4;                       // RD es UTC−4 todo el año
 const ESCALA = Number(process.env.TORNEO_ESCALA) || 1;   // solo para probar en la computadora: 60 = cada minuto dura un segundo
@@ -41,6 +54,19 @@ const horaSorteo = lunes => lunes + SORTEO_H * 3600e3;
 const horaRonda = (lunes, r) => lunes + (r - 1) * DIA + RONDA_H * 3600e3;
 const potencia2 = n => { let p = 2; while (p < n) p *= 2; return p; };
 const rondasDe = tam => Math.round(Math.log2(tam));
+// 19 dic 2026: ¿está abierto el torneo? (domingo de 7:00 a. m. a 12:00 de la noche, hora de RD)
+const ABRE_H = 7;
+function rdFecha(ms) { return new Date(ms + HORA_RD * 3600e3); }
+function enVentana(ms) { const d = rdFecha(ms); return d.getUTCDay() === 0 && d.getUTCHours() >= ABRE_H; }
+function proximaApertura(ms) {   // el próximo domingo a las 7:00 a. m. (o hoy, si es domingo antes de las 7)
+  const d = rdFecha(ms), dias = (7 - d.getUTCDay()) % 7;
+  let t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + dias, ABRE_H) - HORA_RD * 3600e3;
+  if (t <= ms && !enVentana(ms)) t += 7 * DIA;
+  return t;
+}
+function cierreDe(ms) { const d = rdFecha(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) - HORA_RD * 3600e3; }
+const claveDia = ms => rdFecha(ms).toISOString().slice(0, 10);
+const NULO_SI_NO = 10;   // minutos para poder empezar un duelo; si no, no cuenta
 function barajar(a) { for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; }
 
 module.exports = function torneoDeClanes(ctx) {
@@ -83,9 +109,9 @@ module.exports = function torneoDeClanes(ctx) {
   }
 
   // los jugadores de un clan, del de más méritos al de menos
-  async function jugadoresDe(clan) {
+  async function jugadoresDe(clan, soloEnLinea = true) {   // 19 dic 2026: juegan los que estén en línea
     const r = await db.query('select j.id, j.progreso from clan_miembros m join jugadores j on j.id=m.jugador where m.clan=$1', [clan]);
-    return r.rows.map(x => ({ id: Number(x.id), m: meritos(x.progreso) })).sort((a, b) => b.m - a.m).map(x => x.id);
+    return r.rows.filter(x => !soloEnLinea || conectado(x.id)).map(x => ({ id: Number(x.id), m: meritos(x.progreso) })).sort((a, b) => b.m - a.m).map(x => x.id);
   }
 
   // arma un cruce y sus duelos
@@ -137,14 +163,15 @@ module.exports = function torneoDeClanes(ctx) {
     return { A, B };
   }
 
-  async function sorteo(semana, lunes, prueba, primeraHora) {
-    const grupos = await escoger(prueba ? 1 : MIN_MIEMBROS);
+  async function sorteo(semana, lunes, prueba, primeraHora, lista) {
+    const grupos = lista ? [lista] : await escoger(prueba ? 1 : MIN_MIEMBROS);
     if (!grupos.length) return null;
     const ids = [];
     for (let gi = 0; gi < grupos.length; gi++) {
       const cs = barajar(grupos[gi]), tam = Math.min(MAX_CLANES, potencia2(cs.length)), { A, B } = primeraRonda(cs, tam);
       const t = await enTransaccion(async cx => {
-        const t = (await cx.query('insert into torneos(semana, grupo, lunes, tam, prueba) values($1,$2,$3,$4,$5) returning id', [semana, gi + 1, lunes, tam, !!prueba])).rows[0];
+        const gr = lista ? Number((await cx.query('select coalesce(max(grupo),0)+1 n from torneos where semana=$1', [semana])).rows[0].n) : gi + 1;
+        const t = (await cx.query('insert into torneos(semana, grupo, lunes, tam, prueba) values($1,$2,$3,$4,$5) returning id', [semana, gr, lunes, tam, !!prueba])).rows[0];
         for (let i = 0; i < tam / 2; i++) await crearCruce(cx, t.id, 1, i, A[i] ? A[i].id : null, B[i] ? B[i].id : null, primeraHora);
         return t;
       });
@@ -167,7 +194,7 @@ module.exports = function torneoDeClanes(ctx) {
     const d = (await db.query('select * from torneo_duelos where id=$1', [id])).rows[0];
     if (!d || d.estado !== 'jugando') return;
     const deA = Number(ganador) === Number(d.jug_a), ga = d.ga + (deA ? 1 : 0), gb = d.gb + (deA ? 0 : 1);
-    if (ga >= 2 || gb >= 2) await terminarDuelo(d, ga >= 2 ? d.jug_a : d.jug_b, ga, gb, '');
+    if (true) await terminarDuelo(d, deA ? d.jug_a : d.jug_b, ga, gb, '');   // 19 dic 2026: una sola partida por duelo
     else {
       await db.query('update torneo_duelos set ga=$2, gb=$3, pausa=null where id=$1', [id, ga, gb]);
       SIGUE.set(id, Date.now() + ENTRE_PARTIDAS);
@@ -205,7 +232,7 @@ module.exports = function torneoDeClanes(ctx) {
     if (!wa || !wb) return false;
     const n = d.ga + d.gb;   // se turnan para romper
     const [x, y] = n % 2 === 0 ? [wa, wb] : [wb, wa];
-    nuevaPartida(x, y, { modo: 'torneo', duelo: Number(d.id), torneo: { n: n + 1, g: { [Number(d.jug_a)]: d.ga, [Number(d.jug_b)]: d.gb } } });
+    nuevaPartida(x, y, { modo: 'torneo', duelo: Number(d.id), torneo: { n: n + 1, una: true, desempate: d.orden >= 99, g: { [Number(d.jug_a)]: d.ga, [Number(d.jug_b)]: d.gb } } });
     PID.set(Number(d.id), x.partida);
     return true;
   }
@@ -241,15 +268,23 @@ module.exports = function torneoDeClanes(ctx) {
     if (ocupado) return; ocupado = true;
     try {
       const ahora = Date.now();
-      // 1) el sorteo del lunes
-      const lunes = lunesDe(ahora), sem = claveSemana(lunes);
-      if (ahora >= horaSorteo(lunes) && ahora < lunes + 7 * DIA) {
-        const ya = (await db.query('select id from torneos where semana=$1 limit 1', [sem])).rows[0];
-        const jugando = (await db.query(`select id from torneos where estado='jugando'`)).rows[0];
-        // si a esa hora había un torneo de prueba jugándose, el sorteo se hace cuando termine, pero no después de las 7:30 p. m. del lunes
-        if (!ya && !jugando && ahora < horaRonda(lunes, 1) - 30 * MIN) {
-          const id = await sorteo(sem, lunes, false, horaRonda(lunes, 1));
-          if (!id) await db.query(`insert into torneos(semana, lunes, tam, estado) values($1,$2,0,'sin-clanes') on conflict do nothing`, [sem, lunes]);
+      // 1) 19 dic 2026: el domingo, cada vez que hay 32 clanes buscando se arma un cuadro y empieza al momento
+      if (enVentana(ahora)) {
+        for (;;) {
+          const q = (await db.query('select clan from torneo_inscritos order by desde limit $1', [MAX_CLANES])).rows.map(x => Number(x.clan));
+          if (q.length < MAX_CLANES) break;
+          const cs = []; for (const id of q) { const c = await clanPub(id); if (c && c.m) cs.push(c); }
+          await db.query('delete from torneo_inscritos where clan = any($1::bigint[])', [q]);
+          if (cs.length >= 2) await sorteo(claveDia(ahora), lunesDe(ahora), false, ahora + MIN, cs);
+        }
+      } else {
+        // fuera del domingo: los que seguían buscando salen (no se juntaron 32)
+        // (solo los que buscaron antes del último cierre; lo que busque el dueño para probar entre semana se queda)
+        const ultCierre = proximaApertura(ahora) - 7 * DIA + 17 * 3600e3;
+        const q = (await db.query('select clan from torneo_inscritos where desde < to_timestamp($1)', [ultCierre / 1000])).rows.map(x => Number(x.clan));
+        if (q.length) {
+          await db.query('delete from torneo_inscritos where clan = any($1::bigint[])', [q]);
+          for (const c of q) avisarClanTodos(c, { t: 'torneo-aviso', msg: 'Se cerró el Torneo de Clanes de hoy sin juntarse 32 clanes. ¡El próximo domingo a las 7:00 a. m.!' });
         }
       }
       // 2) los duelos de cada torneo (grupo) que se está jugando
@@ -276,8 +311,7 @@ module.exports = function torneoDeClanes(ctx) {
           for (const c of await cuadroClanes(t.id)) avisarClanTodos(c, { t: 'torneo-cambio', campeon: pasan[0] });
         } else {
           const r = t.ronda + 1;
-          let hora = t.prueba ? ahora + PRUEBA_ENTRE_RONDAS : horaRonda(Number(t.lunes), r);
-          if (hora < ahora + 2 * MIN) hora = ahora + 5 * MIN;   // si la ronda se atrasó, la siguiente empieza 5 minutos después
+          const hora = ahora + MIN;   // 19 dic 2026: la siguiente ronda empieza al minuto (para ver el resultado)
           await enTransaccion(async cx => {
             await cx.query('update torneos set ronda=$2 where id=$1', [t.id, r]);
             for (let i = 0; i < pasan.length / 2; i++) await crearCruce(cx, t.id, r, i, pasan[2 * i], pasan[2 * i + 1], hora);
@@ -294,8 +328,8 @@ module.exports = function torneoDeClanes(ctx) {
 
   async function revisarDuelo(d, ahora) {
     const id = Number(d.id), hora = Number(d.hora);
-    if (d.estado === 'terminado' || d.estado === 'nulo' || ahora < hora - LISTO_ANTES) return;
-    if (!AVISADO.has(id)) { AVISADO.add(id); for (const j of [d.jug_a, d.jug_b]) avisar(j, { t: 'torneo-abre', hora }); }   // ya se puede dar «¡Estoy listo!»
+    if (d.estado === 'terminado' || d.estado === 'nulo' || ahora < hora) return;
+    if (!AVISADO.has(id)) { AVISADO.add(id); for (const j of [d.jug_a, d.jug_b]) avisar(j, { t: 'torneo-abre', hora }); }
     const la = d.listo_a ? Number(d.listo_a) : 0, lb = d.listo_b ? Number(d.listo_b) : 0;
     if (d.estado === 'jugando') {
       const pid = PID.get(id);
@@ -305,6 +339,7 @@ module.exports = function torneoDeClanes(ctx) {
       if (empezarPartida(d)) { await db.query('update torneo_duelos set pausa=null where id=$1', [id]); return; }
       // alguien no está: tiene 10 minutos para volver
       if (!d.pausa) return db.query('update torneo_duelos set pausa=$2 where id=$1', [id, ahora]);
+      if (ahora - Number(d.pausa) >= PAUSA) return terminarDuelo(d, null, d.ga, d.gb, 'no-estaba');   // 19 dic 2026: no cuenta
       if (ahora - Number(d.pausa) < PAUSA) return;
       const ca = conectado(d.jug_a), cb = conectado(d.jug_b);
       if (ca && !cb) return terminarDuelo(d, d.jug_a, 2, d.gb, 'se-fue');
@@ -312,8 +347,12 @@ module.exports = function torneoDeClanes(ctx) {
       if (!ca && !cb) return terminarDuelo(d, d.ga > d.gb ? d.jug_a : d.gb > d.ga ? d.jug_b : null, d.ga, d.gb, 'se-fueron');
       return;   // los dos conectados pero alguno en otra partida: se espera
     }
-    if (ahora < hora) return;
-    // los dos listos: a jugar
+    // 19 dic 2026: ya no hay «¡Estoy listo!»: empieza sola en cuanto los dos estén libres; si en 10 minutos no se pudo, no cuenta
+    if (d.estado === 'espera') {
+      if (empezarPartida(d)) { await db.query(`update torneo_duelos set estado='jugando' where id=$1`, [id]); return; }
+      if (ahora - hora >= NULO_SI_NO * MIN) return terminarDuelo(d, null, 0, 0, 'no-estaba');
+      return;
+    }
     if (la && lb) {
       if (empezarPartida(d)) { await db.query(`update torneo_duelos set estado='jugando' where id=$1`, [id]); return; }
       return;
@@ -340,8 +379,19 @@ module.exports = function torneoDeClanes(ctx) {
       pa += d.ga; pb += d.gb;
     }
     let gana;
-    if (da !== dbb) gana = da > dbb ? c.clan_a : c.clan_b;
-    else if (pa !== pb) gana = pa > pb ? c.clan_a : c.clan_b;
+    const des = ds.find(d => d.orden >= 99);   // 19 dic 2026: desempate rápido entre los mejores de cada clan
+    if (da !== dbb && !des) gana = da > dbb ? c.clan_a : c.clan_b;
+    else if (!des) {
+      const ja = await jugadoresDe(c.clan_a), jb = await jugadoresDe(c.clan_b);
+      if (ja.length && jb.length) {
+        await db.query('insert into torneo_duelos(cruce, orden, jug_a, jug_b, hora) values($1,99,$2,$3,$4)', [c.id, ja[0], jb[0], Date.now()]);
+        await db.query(`update torneo_cruces set da=$2, db=$3 where id=$1`, [c.id, da, dbb]);
+        for (const x of [c.clan_a, c.clan_b]) avisarClanTodos(x, { t: 'torneo-cambio', desempate: true });
+        return;
+      }
+      if (ja.length || jb.length) gana = ja.length ? c.clan_a : c.clan_b;   // del otro clan no hay nadie en línea
+    } else if (des.ganador != null) gana = Number(des.ganador) === Number(des.jug_a) ? c.clan_a : c.clan_b;
+    if (gana != null) {}
     else {
       const A = await clanPub(c.clan_a), B = await clanPub(c.clan_b);
       const ca = A ? A.copas : -1, cb = B ? B.copas : -1;
@@ -351,15 +401,22 @@ module.exports = function torneoDeClanes(ctx) {
     for (const x of [c.clan_a, c.clan_b]) avisarClanTodos(x, { t: 'torneo-cambio' });
   }
 
+  // ¿el clan está jugando ahora un cuadro (y sigue vivo)?
+  async function ocupado2(clan) {
+    const r = await db.query(`select c.ganador from torneos t join torneo_cruces c on c.torneo=t.id and c.ronda=t.ronda
+      where t.estado='jugando' and (c.clan_a=$1 or c.clan_b=$1)`, [clan]);
+    return r.rows.some(x => x.ganador == null || Number(x.ganador) === Number(clan));
+  }
   // lo que ve el juego
   async function estado(j, tid) {
     const ahora = Date.now(), lunes = lunesDe(ahora);
-    const proximo = ahora < horaSorteo(lunes) ? horaSorteo(lunes) : horaSorteo(lunes + 7 * DIA);
+    // 19 dic 2026: domingo de 7:00 a. m. a 12:00 de la noche; cuadros de 32 en cuanto se juntan
+    const abierto = enVentana(ahora), abre = proximaApertura(ahora);
     const inscritos = (await db.query('select count(*)::int n from torneo_inscritos')).rows[0].n;
-    const out = { ahora, proximoSorteo: proximo, inscritos, reglas: { listoAntes: LISTO_ANTES, espera: ESPERA, plazo: PLAZO } };
+    const out = { ahora, abierto, abre, cierra: abierto ? cierreDe(ahora) : null, necesita: MAX_CLANES, proximoSorteo: abre, inscritos, buscando: inscritos };
     let miClan = null, miRol = '';
     if (j) { const m = await miembro(j.id); if (m) { miClan = Number(m.clan); miRol = m.rol; } }
-    if (miClan) out.miClan = { id: miClan, inscrito: !!(await db.query('select 1 from torneo_inscritos where clan=$1', [miClan])).rows[0], puede: miRol !== 'miembro' };
+    if (miClan) { const b = !!(await db.query('select 1 from torneo_inscritos where clan=$1', [miClan])).rows[0]; out.miClan = { id: miClan, inscrito: b, buscando: b, ocupado: await ocupado2(miClan), puede: miRol !== 'miembro' }; }
     out.dueno = !!(j && esDueno(j));
     out.minimo = MIN_MIEMBROS;
     if (miClan) { const c = await clanPub(miClan); out.miClan.m = c ? c.m : 0; }
@@ -439,11 +496,13 @@ module.exports = function torneoDeClanes(ctx) {
     'POST /api/torneo/entrar': async (req, b, j) => {
       const m = await miembro(j.id);
       if (!m) throw mal('Primero tienes que estar en un clan');
-      if (m.rol === 'miembro') throw mal('Solo el líder o un administrador puede inscribir el clan');
+      if (m.rol === 'miembro') throw mal('Solo el líder o un colíder puede buscar torneo');
       if (b.salir) await db.query('delete from torneo_inscritos where clan=$1', [m.clan]);
       else {
         const c = await clanPub(m.clan);
         if (!esDueno(j) && (!c || c.m < MIN_MIEMBROS)) throw mal(`Tu clan necesita mínimo ${MIN_MIEMBROS} miembros para entrar al torneo. Ahora tiene ${c ? c.m : 0}.`);
+        if (!esDueno(j) && !enVentana(Date.now())) throw mal('El Torneo de Clanes es los domingos de 7:00 a. m. a 12:00 de la noche.');
+        if (await ocupado2(m.clan)) throw mal('Tu clan ya está jugando un torneo ahora.');
         await db.query('insert into torneo_inscritos(clan) values($1) on conflict do nothing', [m.clan]);
       }
       avisarClanTodos(m.clan, { t: 'torneo-cambio' });
@@ -455,8 +514,12 @@ module.exports = function torneoDeClanes(ctx) {
       if (b.parar) { await db.query(`update torneos set estado='parado' where estado='jugando' and prueba`); return estado(j); }
       if ((await db.query(`select 1 from torneos where estado='jugando'`)).rows[0]) throw mal('Ya hay un torneo jugándose');
       const min = Math.max(1, Math.min(120, Number(b.min) || 5)), ahora = Date.now();
-      const id = await sorteo('prueba-' + ahora, lunesDe(ahora), true, ahora + min * MIN);
-      if (!id) throw mal('Hacen falta por lo menos 2 clanes inscritos (con jugadores)');
+      // 19 dic 2026: con los clanes que estén buscando ahora (aunque no sean 32 ni sea domingo)
+      const q = (await db.query('select clan from torneo_inscritos order by desde limit $1', [MAX_CLANES])).rows.map(x => Number(x.clan));
+      const cs = []; for (const id of q) { const c = await clanPub(id); if (c && c.m) cs.push(c); }
+      if (cs.length < 2) throw mal('Hacen falta por lo menos 2 clanes buscando torneo');
+      await db.query('delete from torneo_inscritos where clan = any($1::bigint[])', [cs.map(c => c.id)]);
+      await sorteo('prueba-' + ahora, lunesDe(ahora), true, ahora + min * MIN, cs);
       return estado(j);
     }
   };

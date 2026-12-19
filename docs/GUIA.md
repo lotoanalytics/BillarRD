@@ -817,6 +817,18 @@ El dueño jugaba con un amigo: en la partida el perfil del amigo decía nivel 20
 - **En línea al momento:** cuando alguien se conecta o se va, el servidor les avisa al instante a sus amigos (mensaje `amigo-linea`, `avisarPresencia`); antes se veía al refrescar la lista (cada 20 s). Si se le va la señal, se nota en unos 20 s (lo que tarda el servidor en ver que la conexión murió).
 - **Falta subir al servidor** (junto con lo demás pendiente).
 
+### v282 (19 dic 2026) — Torneo de Clanes los domingos, desde el inicio
+Nuevas reglas del dueño (reemplazan las del lunes con rondas cada noche y duelos a 2 de 3):
+- **Tarjeta «TORNEO DE CLANES»** en el carrusel del inicio, con la imagen del dueño (`img/modo_torneo.webp`). Al tocarla abre Clanes › Torneo (los clanes se siguen viendo donde siempre).
+- **Domingos de 7:00 a. m. a 12:00 de la noche** (hora de RD). El líder o un colíder toca **«🔎 Buscar torneo»** (mínimo 15 miembros). El clan queda buscando y se ve «N de 32 clanes buscando».
+- **Con 32 clanes buscando, el servidor arma el cuadro al momento** (el dueño escogió «solo con 32»). Se pueden armar muchos cuadros en el día; un clan eliminado puede volver a buscar. A las 12:00 de la noche los que seguían buscando salen (se les avisa).
+- En cada cruce **juegan los que estén en línea** de cada clan, por méritos, el mejor contra el mejor. **Una sola partida por jugador**, y empieza sola (ya no hay «¡Estoy listo!»). Si en 10 minutos no se puede jugar, ese duelo no cuenta.
+- **Empate:** desempate rápido, otra partida entre los mejores en línea de cada clan (si de un clan no hay nadie, pasa el otro; si de ninguno, el de más copas).
+- Las rondas van seguidas (1 minuto para ver el resultado) hasta el campeón.
+- El dueño puede «Buscar torneo» cualquier día y armar un torneo de prueba con los clanes que estén buscando (aunque no sean 32).
+- Servidor (`servidor/torneo.js`): `enVentana`, `proximaApertura`, `jugadoresDe(clan, soloEnLinea)`, desempate con duelo `orden 99`, `ocupado2`; `/api/torneo` trae `abierto`, `abre`, `buscando`, `necesita`, `miClan.buscando/ocupado`. Probado en la computadora: 2 clanes, 2 duelos que empezaron solos, campeón; y un empate 1–1 que se resolvió con el desempate.
+- **Falta subir al servidor** (junto con lo demás pendiente).
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -829,6 +841,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v282 (19 dic 2026): Torneo de Clanes los domingos** (`servidor/torneo.js` nuevo funcionamiento).
 - **v281 (19 dic 2026): progreso hasta 200 KB y aviso de en línea a los amigos.**
 - **v271 y v275 (16 dic 2026): gemas de los tacos y gemas del cofre** (tablas `gemas` y `gemas_bolsa` que se crean solas, `POST /api/gema` y `POST /api/cofre/abrir`). Sin esto, comprar gemas da error.
 - **v259 a v262 (15 dic 2026): Torneo de Clanes** (v262: lista de torneos, cruces y espectador) (archivo nuevo `servidor/torneo.js` y tablas nuevas que se crean solas; v260: mínimo 15 miembros, grupos de 32 y jugadores por méritos). `git pull` y `docker compose up -d --build servidor`. Al reiniciar se cortan las partidas en línea que haya en ese momento.

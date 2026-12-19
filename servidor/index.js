@@ -876,8 +876,8 @@ function nuevaPartida(a, b, extra) {   // a rompe
   TURNO_MESA.set(llave, n + 1);
   const dueMesa = n % 2 === 0 ? a.jug.id : b.jug.id;
   const tor = extra && extra.torneo;   // 15 dic 2026: partida del Torneo de Clanes: cuál partida del duelo es y cómo va
-  avisar(a.jug.id, { t: 'empieza', partida: pid, semilla, rompes: true, rival: pub(b), modo, monto, tuMesa: dueMesa === a.jug.id, torneo: tor ? { n: tor.n, yo: tor.g[a.jug.id] || 0, el: tor.g[b.jug.id] || 0 } : undefined });
-  avisar(b.jug.id, { t: 'empieza', partida: pid, semilla, rompes: false, rival: pub(a), modo, monto, tuMesa: dueMesa === b.jug.id, torneo: tor ? { n: tor.n, yo: tor.g[b.jug.id] || 0, el: tor.g[a.jug.id] || 0 } : undefined });
+  avisar(a.jug.id, { t: 'empieza', partida: pid, semilla, rompes: true, rival: pub(b), modo, monto, tuMesa: dueMesa === a.jug.id, torneo: tor ? { n: tor.n, una: !!tor.una, desempate: !!tor.desempate, yo: tor.g[a.jug.id] || 0, el: tor.g[b.jug.id] || 0 } : undefined });
+  avisar(b.jug.id, { t: 'empieza', partida: pid, semilla, rompes: false, rival: pub(a), modo, monto, tuMesa: dueMesa === b.jug.id, torneo: tor ? { n: tor.n, una: !!tor.una, desempate: !!tor.desempate, yo: tor.g[b.jug.id] || 0, el: tor.g[a.jug.id] || 0 } : undefined });
   if (tor) TORNEO.nueva(pid);   // a los que están mirando ese duelo
 }
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32 * 1024 });
