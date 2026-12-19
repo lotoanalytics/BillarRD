@@ -1,4 +1,14 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Billar RD</title><style>body{margin:0;height:100vh;display:grid;place-items:center;background:#050913;color:#e8eefc;font:16px system-ui,sans-serif;text-align:center;padding:20px}
-b{display:block;font-size:26px;color:#ffd23f;margin-bottom:8px}button{margin-top:18px;padding:14px 22px;border:0;border-radius:14px;background:#ffd23f;font-weight:900;font-size:16px}</style></head>
-<body><div><b>Sin conexión</b>La primera vez Billar RD necesita internet para bajar el juego.<br>Revisa tu conexión y prueba otra vez.<br><button onclick="location.reload()">Intentar de nuevo</button></div></body></html>
+<title>Billar RD</title>
+<!-- 19 dic 2026 (v298): la app abre esta página cuando no hay internet. Ya no solo dice «Sin conexión»: trae una copia del juego
+     dentro de la app (carpeta juego/, la arma armar.sh con la lista de sinred.txt) para jugar contra la máquina sin internet. -->
+<style>body{margin:0;height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 60%,#050913 100%);color:#e8eefc;font:16px system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}
+img{width:84px;height:84px;border-radius:20px;margin-bottom:10px}b{display:block;font-size:26px;color:#ffd23f;margin-bottom:6px}p{margin:0 0 6px;color:#b9c6e4}
+.bt{display:block;width:min(340px,86vw);margin:14px auto 0;padding:15px 20px;border:0;border-radius:14px;font-weight:900;font-size:17px;cursor:pointer}
+.oro{background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;box-shadow:0 6px 18px #ffc21a44}.azul{background:#14264a;color:#fff;border:1px solid #2d4a7a}</style></head>
+<body><div><img src="juego/icono-192.png" alt="" onerror="this.remove()"><b>Sin internet</b><p>Puedes jugar contra la máquina mientras tanto.</p><p>Las monedas, la tienda y las partidas en línea vuelven cuando haya internet.</p>
+<button class="bt oro" id="jugar">🎱 Jugar contra la máquina</button><button class="bt azul" id="otra">Intentar de nuevo con internet</button></div>
+<script>
+document.getElementById('jugar').onclick=()=>{try{sessionStorage.setItem('billar_sincuenta','1')}catch(e){}location.href='juego/index.html'};
+document.getElementById('otra').onclick=()=>{location.href='https://billar.guaninstudio.com/jugar/'};
+</script></body></html>

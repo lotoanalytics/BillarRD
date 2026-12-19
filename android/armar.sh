@@ -8,6 +8,10 @@ SITIO=$(tr -d ' \n\r' < sitio.txt)
 if [ "$SITIO" = "PENDIENTE" ] || [ -z "$SITIO" ]; then echo "Falta la dirección del juego en android/sitio.txt"; exit 1; fi
 node -e "const f='capacitor.config.json',c=require('./'+f);c.server.url='$SITIO'.replace(/\/$/,'')+'/jugar/';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
 echo "La app abrirá: $(node -p "require('./capacitor.config.json').server.url")"
+# 19 dic 2026 (v298): copia del juego DENTRO de la app para jugar contra la máquina sin internet (www/juego/, lista en sinred.txt)
+rm -rf www/juego && mkdir -p www/juego
+grep -v '^#' sinred.txt | while read -r f; do [ -n "$f" ] && [ -f "../web/jugar/$f" ] && mkdir -p "www/juego/$(dirname "$f")" && cp "../web/jugar/$f" "www/juego/$f"; done
+echo "Copia sin internet: $(find www/juego -type f | wc -l) archivos, $(du -sh www/juego | cut -f1)"
 npm install --no-audit --no-fund
 npx cap add android
 npx @capacitor/assets generate --android --iconBackgroundColor '#050913' --splashBackgroundColor '#050913' || echo "AVISO: no se pudo generar el ícono"
@@ -25,6 +29,9 @@ PAQ=$(grep -m1 '^package ' "$MA")
 cat > "$MA" <<JAVA
 $PAQ
 
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
@@ -40,6 +47,30 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         pantallaCompleta();
         afinarVisor();
+        sinInternet();
+    }
+
+    // 19 dic 2026 (v298, «sin conexión la pantalla se queda negra»): si al abrir no hay internet, la app no intenta bajar el juego
+    // (se quedaba negra esperando): abre la página de la app con «Jugar contra la máquina» (copia del juego dentro de la app).
+    private void sinInternet() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            boolean hay = false;
+            if (cm != null && cm.getActiveNetwork() != null) {
+                NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+                hay = nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            }
+            if (hay) return;
+            String url = null;
+            try { url = (String) getBridge().getClass().getMethod("getErrorUrl").invoke(getBridge()); } catch (Exception e) {}
+            if (url == null) {
+                try { url = getBridge().getClass().getMethod("getLocalUrl").invoke(getBridge()) + "/index.html"; } catch (Exception e) {}
+            }
+            if (url == null) url = "https://localhost/index.html";
+            getBridge().getWebView().loadUrl(url);
+        } catch (Exception e) {
+            // si algo falla, la app sigue como siempre
+        }
     }
 
     // 14 dic 2026: en la app de Play se veían parpadeos al abrir ventanas y al arrancar, y en el navegador (Chrome) no.

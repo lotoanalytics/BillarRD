@@ -1158,6 +1158,7 @@ body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([
 .torbox.dueno{border-color:#ff9df066;background:#3a146033}.torbox.dueno small{display:block;color:#ff9df0;font-weight:900;letter-spacing:1px;margin-bottom:4px}
 .torbtns{display:flex;gap:8px;flex-wrap:wrap}
 .torent,.tdlisto,.torbtns button{min-height:42px;padding:0 18px;border:0;border-radius:12px;font:900 14px system-ui;color:#2a1000;background:linear-gradient(180deg,#ffe680,#f0a818);cursor:pointer}
+.tcerr{filter:grayscale(.85) brightness(.8);cursor:not-allowed!important;opacity:.85}.torent.tcerr small{color:#3a2a00}.tcerr small,#mchal small{display:block;font-size:11px;font-weight:800;opacity:.9;margin-top:2px}
 .torent.torbig{display:block;width:100%;min-height:54px;font-size:18px;margin-top:8px;box-shadow:0 0 18px #ffc83d66}   /* 19 dic 2026: «Buscar torneo» grande */
 .torsal,.torbtns .torsal{min-height:38px;padding:0 14px;border-radius:12px;border:1px solid #ff8a9a66;background:#ff4d5e22;color:#ffc2ca;font:800 13px system-ui;cursor:pointer}
 .torduelo{padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#0e3a5e,#14244a);border:1px solid #6fd3ff55;text-align:center}
@@ -3822,7 +3823,9 @@ function cargarReales(){if(typeof SERVIDOR==='undefined')return;realesT=Date.now
     if(!$('mapa').hidden){try{drawTabla();ligaCard()}catch(_){}}}).catch(()=>{})}
 setInterval(()=>{if(!$('mapa').hidden&&Date.now()-realesT>30000)cargarReales()},5000);
 const realJ=x=>({id:'real:'+x.id,n:x.n,foto:x.foto||'',pm:x.pm||'',prov:x.prov||'',xp:x.xp||0,w:x.w||0,l:x.l2||0,esc:x.fase==='liga'?x.l*3+(x.e-1):undefined,real:true,clanObj:x.clan?normClanLite(x.clan):undefined});
-function topLiga(l){const L=JUGADORES_PRUEBA.filter(j=>typeof j.esc==='number'&&Math.floor(j.esc/3)===l).map(j=>({id:j.id,j,e:j.esc%3+1,pts:ptsBot(j)}));
+// 19 dic 2026 (regla del dueño): los jugadores de prueba (robots) solo se ven en Amigos › Buscar. En el Mapa de Reyes, la Clasificación
+// y las Divisiones solo salen personas reales (y tú); si no hay nadie, se ve vacío.
+function topLiga(l){const L=[];
   for(const x of REALES)if(x.fase==='liga'&&x.l===l)L.push({id:'real:'+x.id,j:realJ(x),e:x.e,pts:x.pts,real:true});
   if(LIGA.fase==='liga'&&LIGA.l===l)L.push({id:'yo',j:yo(),e:LIGA.e,pts:LIGA.pts,yo:true});
   return L.sort((a,b)=>b.e-a.e||b.pts-a.pts)}
@@ -3972,17 +3975,21 @@ const ligaTope=()=>LIGA.l===LIGA_ULT&&LIGA.e===3;
 const guardDeVerdad=()=>LIGA.fase==='liga'&&ligaTope()&&LIGA.pts>=LIGA_META;
 // GUARDIAN_PRUEBA (pedido del dueño, 13 dic 2026): mientras el dueño ajusta al Guardián, el botón está abierto para todos
 // (también para Reyes y Retadores). Esas partidas de prueba no cambian puntos ni coronas. Cuando el dueño lo confirme: poner false.
+// 19 dic 2026 (regla del dueño): «Buscar partida» del Mapa de Reyes y «Buscar torneo» del Torneo de Clanes quedan CERRADOS
+// con el letrero «La temporada iniciará pronto». Todos pueden entrar a ver las posiciones y cómo se juega. Para abrir: true.
+const TEMPORADA_ABIERTA=false,TEMP_TXT='La temporada iniciará pronto';
 const GUARDIAN_PRUEBA=false;   // 13 dic 2026: el dueño ya lo probó; el Guardián se reta solo en Diamante ★★★ con 100 puntos
 const guardListo=()=>GUARDIAN_PRUEBA||guardDeVerdad();
 function guardBoton(){const b=$('mguard');if(!b)return;b.hidden=!GUARDIAN_PRUEBA&&(LIGA.fase!=='liga'||LIGA.l<0);const ok=guardListo();b.classList.toggle('lock',!ok);
   b.innerHTML=ok?'⚔️ Retar al Guardián':'🔒 Retar al Guardián<small>Diamante ★★★ con '+LIGA_META+' puntos</small>'}
+function mchalTxt(){const b=$('mchal');if(!b)return;b.classList.toggle('tcerr',!TEMPORADA_ABIERTA);b.innerHTML=TEMPORADA_ABIERTA?'Buscar partida':'🔒 Buscar partida<small>'+TEMP_TXT+'</small>'}
 function ligaCard(){const c=$('lcard');if(!c)return;
   if(LIGA.fase!=='liga'){const LR=listaReyes(),k=LR.length>=CORONAS?LR[LR.length-1]:null;
     if(soyRey()){c.style.setProperty('--lc','#ffd23f');const n=estRey(LIGA.rp),sig=n<5?(n+1)*100:0;
       const rk=myRank();c.innerHTML=`<img class="lescu lcor" alt="" src="${CROWN[FRAME_OF[tIdx(rk)]]}"><b>Rey ${romano(rk)}</b><span class="est">${n?'★'.repeat(n):'Rey'}</span><div class="lb"><i style="width:${sig?(LIGA.rp%100):100}%"></i></div><small>${LIGA.rp} puntos${sig?' · '+sig+' para '+'★'.repeat(n+1):' · ¡Rey de 5 estrellas!'}</small><small>${myRank()===1?'Rey de Reyes':'Quien te pase en puntos te quita el puesto'}</small>`}
     else{c.style.setProperty('--lc','#ff7a59');c.innerHTML=`<img class="lescu" alt="" src="${ESCUDO_RET}"><b>Retador</b><small>Tienes ${LIGA.rp} puntos</small><small>Rey ${romano(CORONAS)}: ${k?esc(k.n)+' con '+k.pts:'hay coronas libres'}</small><div class="lb"><i style="width:${k?Math.min(100,LIGA.rp/(k.pts+1)*100):100}%"></i></div><small>${k?'Te faltan '+Math.max(1,k.pts+1-LIGA.rp)+' para entrar a las coronas':'¡Juega y entras a las coronas!'}</small>`}
-    $('mchal').textContent='Buscar partida';guardBoton();return}
-  $('mchal').textContent='Buscar partida';guardBoton();
+    mchalTxt();guardBoton();return}
+  mchalTxt();guardBoton();
   guardBoton();
   if(LIGA.l<0){c.style.setProperty('--lc','#ffd23f');c.innerHTML=`<b>Clasificación</b><small>Juega ${LIGA_CAL} partidas para saber en qué liga empiezas</small><div class="lb"><i style="width:${LIGA.cal/LIGA_CAL*100}%"></i></div><small>${LIGA.cal} de ${LIGA_CAL} jugadas · ${plural(LIGA.calW,'ganada','ganadas')}</small>`+(!BLOQUEOS?`<button class="lprueba" id="lprueba">🧪 Prueba: escoger mi rango</button>`:'');if($('lprueba'))$('lprueba').onclick=()=>abrirRangoPrueba();return}
   const L=LIGAS[LIGA.l];c.style.setProperty('--lc',L.c);
@@ -4089,7 +4096,7 @@ function miEscalon(){return LIGA.fase==='rey'?ESC_REY:LIGA.fase==='retador'?ESC_
 function ajusteRacha(r){return r>=5?2:r>=3?1:r<=-3?-1:0}
 function escalonRival(mio,racha,tope){const j=Math.random();let t=mio+ajusteRacha(racha)+(j<.15?-1:j>.85?1:0);return Math.max(0,Math.min(tope,t))}
 const dificultadDe=t=>t<=3?0:t<=7?1:t<=11?2:3;  // 3 = experto (Guardián)
-function buscarLiga(){
+function buscarLiga(){if(!TEMPORADA_ABIERTA){sUI('error');toast('🔒 '+TEMP_TXT+'. Mientras, puedes ver las posiciones.');return}
   const guard=false;   // 13 dic 2026: al Guardián se le reta con su propio botón (retarGuardian)
   // 13 dic 2026 (dueño): en el Mapa de Reyes «Buscar partida» es SOLO contra personas (nunca la máquina). Si no hay nadie buscando,
   // no se juega: se queda buscando hasta que alguien aparezca o el jugador cancele. La única máquina del Mapa es el Guardián.
@@ -4160,7 +4167,7 @@ const soyRetador=()=>LIGA.fase==='retador';
 const estRey=pts=>Math.min(5,Math.floor(pts/100));
 const estReyTxt=pts=>{const n=estRey(pts);return n?'★'.repeat(n):'sin estrellas'};
 // toda la élite (los que le ganaron al Guardián) ordenada por puntos; empate: el que llegó primero va arriba
-function eliteTodos(){return REINO.elite.map(e=>e.id==='yo'?{id:'yo',prov:MYPROV||e.prov,n:miNombre(),pts:LIGA.rp,t:e.t,yo:true}:{id:e.id,prov:e.prov,n:e.n,pts:e.pts,t:e.t})
+function eliteTodos(){return REINO.elite.filter(e=>e&&e.id==='yo').map(e=>e.id==='yo'?{id:'yo',prov:MYPROV||e.prov,n:miNombre(),pts:LIGA.rp,t:e.t,yo:true}:{id:e.id,prov:e.prov,n:e.n,pts:e.pts,t:e.t})
   .concat(REALES.filter(x=>x.fase==='rey'||x.fase==='retador').map(x=>({id:'real:'+x.id,prov:x.prov,n:x.n,pts:x.rp,t:x.t||Date.now(),real:x})))
   .sort((a,b)=>b.pts-a.pts||a.t-b.t)}
 function listaReyes(){return eliteTodos().slice(0,CORONAS)}
@@ -4471,6 +4478,7 @@ const CLANES_PRUEBA=[
   {id:'c3',n:'Banda Este',tag:'BES',prov:'La Romana',m:12,copas:4310,lema:'Del Este pa\' to\' el país',col:[7,4]},
   {id:'c4',n:'Tacos de Oro',tag:'ORO',prov:'Puerto Plata',m:18,copas:6020,lema:'Puro efecto',col:[6,4],aura:'fuego'},
   {id:'c5',n:'Sur Bravo',tag:'SUR',prov:'Barahona',m:9,copas:2875,lema:'Del Sur con fuerza',col:[3,9],aura:'plata'}];
+CLANES_PRUEBA.forEach(c=>{c.m=0;c.copas=0});JUGADORES_PRUEBA.forEach(j=>{delete j.clan});   // 19 dic 2026 (regla del dueño): clanes de prueba sin nadie adentro
 let CLAN=null;try{CLAN=JSON.parse(localStorage.getItem('billar_clan')||'null')}catch(_){}
 const saveClan=()=>{try{localStorage.setItem('billar_clan',JSON.stringify(CLAN))}catch(_){}drawSide()};
 /* ---------- Fondo del cuadro de «Mi clan» (12 dic 2026) ----------
@@ -4608,7 +4616,8 @@ let SOLIC=null;try{SOLIC=JSON.parse(localStorage.getItem('billar_clan_sol')||'nu
 const saveSol=()=>{try{localStorage.setItem('billar_clan_sol',JSON.stringify(SOLIC))}catch(_){}};
 const ROL_TXT={lider:'👑 Líder',admin:'⭐ Admin',miembro:'Miembro'};
 const jugPorId=id=>id==='yo'?yo():id[0]==='r'?(PERS[id]||(CLAN&&CLAN._raw&&normClan(CLAN._raw),PERS[id])):JUGADORES_PRUEBA.find(j=>j.id===id);
-function miembrosPrueba(c){if(c._mb)return c._mb;let h=7;for(const ch of c.id)h=(h*31+ch.charCodeAt(0))>>>0;
+function miembrosPrueba(c){return c._mb=[];   // 19 dic 2026 (regla del dueño): los clanes de prueba se ven, pero sin nadie adentro
+  if(c._mb)return c._mb;let h=7;for(const ch of c.id)h=(h*31+ch.charCodeAt(0))>>>0;
   const rnd=()=>{h=(h*1103515245+12345)>>>0;return h/4294967296};
   const propios=JUGADORES_PRUEBA.filter(j=>j.clan===c.tag),otros=JUGADORES_PRUEBA.filter(j=>!j.clan&&j.id[0]==='b');
   for(let i=otros.length-1;i>0;i--){const k=rnd()*(i+1)|0;[otros[i],otros[k]]=[otros[k],otros[i]]}
@@ -4801,6 +4810,7 @@ function torListaHTML(lista,d){
       if(m.ocupado)tx='⚔️ Tu clan está jugando un torneo ahora. ¡Mira tu cruce abajo!';
       else if(busca){tx=`🔎 <b>Buscando torneo…</b> ${d.buscando||0} de ${d.necesita||32} clanes. Cuando se junten ${d.necesita||32}, empieza solo y a cada uno le llega su partida.`;if(m.puede&&!TOR_DEMO)bt='<button class="torsal" id="torins">Dejar de buscar</button>'}
       else if(falta)tx=`Tu clan necesita mínimo ${min} miembros para el torneo. Ahora tiene ${m.m||0}.`;
+      else if(!TEMPORADA_ABIERTA){tx='🔒 <b>'+TEMP_TXT+'.</b> Mientras, mira cómo se juega y las posiciones.';bt='<button class="torent torbig tcerr" disabled>🔒 Buscar torneo<small>'+TEMP_TXT+'</small></button>'}
       else if(d.abierto||d.dueno){tx=d.abierto?'¡Hoy hay torneo! Tu clan puede buscar todo el día, y si lo eliminan, puede volver a buscar.':'Hoy no es domingo, pero tú (dueño) puedes buscar para probar.';if(m.puede&&!TOR_DEMO)bt='<button class="torent torbig" id="torins">🔎 Buscar torneo</button>';else tx+=' Solo el líder o un colíder puede tocar «Buscar torneo».'}
       else tx='El domingo a las 7:00 a. m. el líder o un colíder de tu clan podrá tocar «Buscar torneo».';
       h+=`<div class="torbox"><p>${tx}</p>${bt}</div>`}
@@ -4985,12 +4995,13 @@ function ptorBuscarHTML(d){
   if(!CUENTA.yo)return'<div class="tor"><p class="fnone">El Torneo de Clanes es con clanes de verdad. Entra con Google para jugarlo.</p></div>';
   if(!d)return'<div class="tor"><p class="fnone">No se pudo cargar el torneo. Prueba otra vez en un momento.</p></div>';
   const m=d.miClan,nec=d.necesita||32,cola=d.cola||[],busca=m&&(m.buscando||m.inscrito);let h='<div class="tor ptorbus">';
-  h+=`<div class="torcab"><span class="tork">⚔️ TORNEO DE CLANES</span>${d.abierto?`<h3>🟢 ¡Abierto hoy hasta las 12:00 de la noche!</h3>`:`<h3>Abre el domingo a las 7:00 a. m.</h3><p>Faltan <b data-cuenta="${d.abre}">${torCuenta((d.abre||0)-torAhora())}</b></p>`}</div>`;
+  h+=`<div class="torcab"><span class="tork">⚔️ TORNEO DE CLANES</span>${!TEMPORADA_ABIERTA?`<h3>🔒 ${TEMP_TXT}</h3><p>Los domingos de 7:00 a. m. a 12:00 de la noche, cuando empiece la temporada.</p>`:d.abierto?`<h3>🟢 ¡Abierto hoy hasta las 12:00 de la noche!</h3>`:`<h3>Abre el domingo a las 7:00 a. m.</h3><p>Faltan <b data-cuenta="${d.abre}">${torCuenta((d.abre||0)-torAhora())}</b></p>`}</div>`;
   let tx='',bt='';
   if(!m)tx='Para jugar el torneo tienes que estar en un clan. Búscalo en Clanes o crea el tuyo.';
   else if(busca){tx=`🔎 <b>Buscando torneo…</b> ${cola.length} de ${nec} clanes. Cuando se junten ${nec}, empieza solo. Puedes seguir usando el juego: te avisamos.`;
     bt='<button class="torent torbig" id="ptseguir">Seguir usando el juego</button>'+(m.puede?'<button class="torsal" id="torins">Dejar de buscar</button>':'')}
   else if((m.m||0)<(d.minimo||15)&&!d.dueno)tx=`Tu clan necesita mínimo ${d.minimo||15} miembros para el torneo. Ahora tiene ${m.m||0}.`;
+  else if(!TEMPORADA_ABIERTA){tx='🔒 <b>'+TEMP_TXT+'.</b> Mientras, mira cómo se juega y las posiciones.';bt='<button class="torent torbig tcerr" disabled>🔒 BUSCAR TORNEO<small>'+TEMP_TXT+'</small></button>'}
   else if(d.abierto||d.dueno){if(m.puede){tx=d.abierto?'Toca «Buscar torneo»: el juego empareja a tu clan con los otros que estén buscando.':'Hoy no es domingo, pero tú (dueño) puedes buscar para probar.';bt='<button class="torent torbig" id="torins">🔎 BUSCAR TORNEO</button>'}
     else tx='El líder o un colíder de tu clan es el que toca «Buscar torneo». Cuando lo haga, aquí verás el emparejamiento.'}
   else tx='El domingo a las 7:00 a. m. el líder o un colíder de tu clan podrá tocar «Buscar torneo».';
