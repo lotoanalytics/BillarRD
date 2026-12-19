@@ -851,6 +851,9 @@ Lo que pidió el dueño:
 - Se quitaron los «Empieza en» de los cruces (la partida empieza sola).
 - Servidor: `/api/torneo` trae `cola` (los clanes buscando en orden) y, cuando un clan entra o sale de la búsqueda, se les avisa a todos los que están buscando para que lo vean al momento.
 
+### v286 (19 dic 2026) — La vista previa de mesas y tacos abre con el dibujo ya puesto
+El dueño veía que al abrir una mesa (o un taco) salía primero la mesa de un color y después el dibujo de golpe: la imagen se empezaba a bajar al abrir la vista previa. Ahora `verMesa`/`verTaco` esperan a que la imagen esté cargada (`pvAntes`, `esperaImg`) y mientras sale «Cargando…» con una ruedita (si tarda más de 5 s, abre igual). Si la imagen ya estaba bajada, abre al momento. El texto del botón de volver (regalos, cofre, evento) se guarda aunque la vista abra un poquito después (`pvBackTxt`). Probado con la imagen bajando lento a propósito: primero «Cargando…» y después la mesa con su dibujo.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

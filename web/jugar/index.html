@@ -616,6 +616,8 @@ body.prevon #btaco{visibility:hidden}
 #ptor .ptcab{display:flex;align-items:center;gap:14px;padding:4px 2px 8px}#ptor .ptcab b{flex:1;font:900 24px system-ui;color:#fff}
 #ptor .ptvol{border:0;background:none;color:#ffd23f;font:900 18px system-ui;cursor:pointer}#ptor .ptx2{width:46px;height:46px;border-radius:12px;border:1px solid #ffffff33;background:#0b1730;color:#fff;font:900 20px system-ui}
 #ptorb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}#ptor .torsal{margin-top:8px}
+#pvcarga{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0006}#pvcarga[hidden]{display:none}
+#pvcarga i{width:38px;height:38px;border-radius:50%;border:4px solid #ffffff33;border-top-color:#ffd23f;animation:pvgira .8s linear infinite}#pvcarga b{font:900 15px system-ui;color:#fff}@keyframes pvgira{to{transform:rotate(360deg)}}
 #tacoinfo{position:fixed;z-index:41;top:max(64px,calc(env(safe-area-inset-top) + 58px));right:max(92px,calc(env(safe-area-inset-right) + 86px));width:176px;padding:6px 9px 8px;border-radius:14px;border:1px solid #7fd8ff77;background:linear-gradient(180deg,#14305aee,#0a1a33f2);box-shadow:0 6px 20px #000a,0 0 14px #36c6ff33;color:#fff;text-align:center;cursor:pointer}
 #tacoinfo[hidden]{display:none}#tacoinfo small{display:block;font:900 9.5px system-ui;letter-spacing:1px;color:#8fe6ff}#tacoinfo>b{display:block;font:900 12px system-ui;color:#ffd23f;margin:1px 0 2px}#tacoinfo .tig{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
 #tacoinfo .ticue{height:10px;margin:4px 2px 2px;background-size:100% 100%;border-radius:3px}#tacoinfo em{font:700 11px system-ui;color:#9fb4d6;font-style:normal}
@@ -5099,7 +5101,17 @@ function pvMuestra(){$('pvgema').hidden=true;if(PV_PARTIDA)return;
 function pvDevolver(){const P=PV_PARTIDA;if(!P)return;PV_PARTIDA=null;
   balls=P.balls;cue=P.cue;apex=P.apex;shot=P.shot;G.state=P.st;G.turn=P.turn;G.aim=P.aim;G.ballInHand=P.bih;G.kitchen=P.kit;G.pull=P.pull;G.spin=P.spin;G.aiAnim=P.aiAnim;GOLPE=P.golpe;
   if(P.fuego&&typeof FUEGO!=='undefined')FUEGO.p=P.fuego}
-function verMesa(k,volver){$('pvback').textContent='‹ Volver a la tienda';pvMuestra();prevTipo='m';prevK=k;prevVol=volver;prev3d=view3d;tableTheme=k;buildTable();
+// 19 dic 2026 (el dueño veía la mesa primero de un color y después el dibujo de golpe): la vista previa espera a que la imagen
+// de la mesa (o del taco) esté cargada antes de abrirse; mientras, sale «Cargando…». Si tarda más de 5 s, se abre igual.
+function esperaImg(img,src){return new Promise(ok=>{if(!img||!src)return ok();if(!img.getAttribute('src'))img.src=src;
+  const listo=()=>{try{(img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(ok)}catch(_){ok()}};
+  if(img.complete&&img.naturalWidth)return listo();const t=setTimeout(ok,5000);
+  img.addEventListener('load',()=>{clearTimeout(t);listo()},{once:true});img.addEventListener('error',()=>{clearTimeout(t);ok()},{once:true})})}
+let PV_BACK=null;function pvBackTxt(t){$('pvback').textContent=t;if($('prev').hidden)PV_BACK=t}   // el texto del botón de volver, aunque la vista previa abra un poquito después
+function pvCargando(on){let c=$('pvcarga');if(!c){c=document.createElement('div');c.id='pvcarga';c.innerHTML='<i></i><b>Cargando…</b>';document.body.appendChild(c)}c.hidden=!on}
+async function pvAntes(img,src,fn){if(img&&src&&!(img.complete&&img.naturalWidth&&img.getAttribute('src'))){const tm=setTimeout(()=>pvCargando(true),120);await esperaImg(img,src);clearTimeout(tm);pvCargando(false)}fn()}
+function verMesa(k,volver){pvAntes(TIMG[k],TSRC[k],()=>verMesa0(k,volver))}
+function verMesa0(k,volver){$('pvback').textContent=PV_BACK||'‹ Volver a la tienda';PV_BACK=null;pvMuestra();prevTipo='m';prevK=k;prevVol=volver;prev3d=view3d;tableTheme=k;buildTable();
   $('pvn').textContent=THEMES[k].n;pvLargo();pvBoton('mesa',k,theme===k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
   document.body.classList.add('prevon');closeMenu();$('home').hidden=true;$('prev').hidden=false}
@@ -5141,7 +5153,8 @@ async function comprarGema(k,t,n){if(!CUENTA.yo){$('pgema').hidden=true;abrirEnt
   catch(e){toast(e.message||'No se pudo comprar la gema');pintarGemas()}}
 $('pvview').onclick=()=>{$('view').click();$('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D'};
 function pvLargo(){const n=$('pvn');n.closest('.pvt').classList.toggle('largo',n.textContent.length>13)}   // nombre largo: letra más chica, así los botones no bajan a otra fila encima de la mesa
-function verTaco(k,volver){$('pvback').textContent='‹ Volver a la tienda';pvMuestra();prevTipo='t';prevK=k;prevVol=volver;prev3d=view3d;prevTaco=tacoSel;tacoSel=k;barCue();
+function verTaco(k,volver){pvAntes(CIMG[k],CSRC[k],()=>verTaco0(k,volver))}
+function verTaco0(k,volver){$('pvback').textContent=PV_BACK||'‹ Volver a la tienda';PV_BACK=null;pvMuestra();prevTipo='t';prevK=k;prevVol=volver;prev3d=view3d;prevTaco=tacoSel;tacoSel=k;barCue();
   $('pvcue').src=CSRC[k];$('pvcue').hidden=false;pvAnimar(k);document.body.classList.add('prevtaco');
   $('pvn').textContent=nombreTaco(k);pvLargo();pvBoton('taco',k,prevTaco===k);gemaBoton(k);
   $('pvview').textContent=view3d?'Ver desde arriba':'Ver en 3D';
@@ -5372,7 +5385,7 @@ $('mtemp').onclick=abrirTemporada;$('mtemp').hidden=!TEMPORADA.activa;
 $('ptempx').onclick=()=>{$('ptemp').hidden=true};
 $('ptemp').onclick=e=>{if(e.target.id==='ptemp'){$('ptemp').hidden=true;return}
   const x=e.target.closest('[data-r]');if(!x)return;const[t,k]=x.dataset.r.split(':');
-  if(t==='taco'&&esMio('taco:'+k)){$('ptemp').hidden=true;$('mapa').hidden=true;verTaco(+k,()=>{openMap();abrirTemporada()});$('pvback').textContent='‹ Volver a los regalos'}};
+  if(t==='taco'&&esMio('taco:'+k)){$('ptemp').hidden=true;$('mapa').hidden=true;verTaco(+k,()=>{openMap();abrirTemporada()});pvBackTxt('‹ Volver a los regalos')}};
 async function recogerPremio(i){if(!CUENTA.yo)return;
   try{const r=await api('POST','/api/recoger',{casilla:i});const yo=CUENTA.yo;yo.recogidos=[...(yo.recogidos||[]),i];
     if(r.monedas!=null){STATS.monedas=r.monedas;yo.monedas=r.monedas;saveStats()}
@@ -5419,7 +5432,7 @@ function cofreAbrir(){const o=$('pcofre');if(o.classList.contains('abriendo'))re
   Promise.all([pide,espera]).then(([r])=>{COFRE_TOCO=r;$('cfgn').textContent=cofreNombre(r);$('cfgimg').innerHTML=cofreImg(r,true);$('cfgusar').textContent=r.gema?'Ponérsela a un taco':'Usar';$('cfgana').hidden=false;try{sMonedaFin()}catch(_){}})
     .catch(e=>{o.classList.remove('abriendo');toast(e.message||'No se pudo abrir el cofre')})}
 function verDesde(tipo,k,de){const vuelve=()=>{closeMenu();de==='cofre'?abrirCofre():abrirInvita()};$(de==='cofre'?'pcofre':'pinv').hidden=true;$('home').hidden=true;
-  if(tipo==='mesa')verMesa(k,vuelve);else verTaco(k,vuelve);$('pvback').textContent=de==='cofre'?'‹ Volver al cofre':'‹ Volver al evento'}
+  if(tipo==='mesa')verMesa(k,vuelve);else verTaco(k,vuelve);pvBackTxt(de==='cofre'?'‹ Volver al cofre':'‹ Volver al evento')}
 function cofreVer(r){if(r.gema){toast(cofreNombre(r)+': se guarda en tu bolsa y te la pones en el taco que quieras (💎 GEMAS)');return}if(r.mesa!=null)verDesde('mesa',r.mesa,'cofre');else if(r.taco!=null)verDesde('taco',r.taco,'cofre');else toast(cofreNombre(r)+': se pone en la tarjeta de tu perfil')}
 $('evcofre').onclick=abrirCofre;$('pcofrex').onclick=()=>{$('pcofre').hidden=true};
 $('cfabrir').onclick=cofreAbrir;$('cfcofre').onclick=cofreAbrir;
