@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const { Pool } = require('pg');
 const torneoDeClanes = require('./torneo');
+const VG = require('./vigilancia');
 const { COFRE_DENTRO, TACO_BASE, GEMA_TIPOS, GEMA_NIVEL, CATALOGO, DE_PLAY, GRATIS, PAGO_MAQUINA, PAGO_LIGA, PAGO_GUARDIAN, MONEDAS_INICIO, META_INV, PREMIOS_INV } = require('./catalogo');
 
 const PUERTO = process.env.PUERTO || 3000;
@@ -83,6 +84,7 @@ async function prepararDB() {
         creado timestamptz not null default now())`);
       // código de 4 dígitos de cada jugador (para buscarlo y agregarlo de amigo) y la lista de amigos
       await db.query('alter table jugadores add column if not exists codigo int unique');
+      await db.query('alter table jugadores add column if not exists vg jsonb');   // 19 dic 2026: el cuaderno de la vigilancia contra trampas (vigilancia.js)
       await db.query(`create table if not exists amigos(
         jugador bigint not null references jugadores(id) on delete cascade,
         amigo bigint not null references jugadores(id) on delete cascade,
@@ -677,6 +679,10 @@ const RUTAS = {
     const obj = String(c.objeto || ''), [tipo, val] = obj.split(':');
     const corona = (tipo === 'mesa' || tipo === 'taco') && +val >= 2 && +val <= 6;
     if (!['mesa', 'taco', 'marco'].includes(tipo)) throw Object.assign(new Error('Tipo desconocido'), { codigo: 400 });
+    if (corona && !esDueno(j)) {   // 19 dic 2026 (vigilancia): la mesa y el taco de corona son solo del Rey de esa corona (con un puesto de margen)
+      const r = await puestoRey(j.id);
+      if (!r || Math.abs(mesaDePuesto(r) - +val) > 1) throw Object.assign(new Error('Esa corona no es tuya'), { codigo: 403 });
+    }
     if (!GRATIS.has(obj) && !corona && !esDueno(j)) {
       const tiene = (await db.query('select 1 from cosas where jugador=$1 and objeto=$2 and (vence is null or vence>now())', [j.id, obj])).rowCount;
       if (!tiene) throw Object.assign(new Error('Primero tienes que comprarlo'), { codigo: 403 });
@@ -699,33 +705,48 @@ const RUTAS = {
     });
   },
 
+  // 19 dic 2026 (vigilancia): al EMPEZAR una partida contra la máquina el celular avisa; al terminar, si no pasaron 30 segundos, no se paga ni se cuenta
+  'POST /api/partida/empieza': async (req, c, j) => { INICIOS.set(Number(j.id), Date.now()); return { ok: true }; },
+
   // al terminar una partida: el servidor calcula el premio con su propia tabla
+  // 19 dic 2026: solo si avisó el principio (30 s antes como mínimo), con tope por día (150 ganadas y 30,000 monedas) y se anota en el cuaderno
   'POST /api/partida': async (req, c, j) => {
-    const gano = !!c.gano;
+    const gano = !!c.gano, ini = INICIOS.get(Number(j.id));
+    INICIOS.delete(Number(j.id));
+    const valida = esDueno(j) || (ini && Date.now() - ini >= VG.MIN_PARTIDA);
     return enTransaccion(async cx => {
-      const yo = (await cx.query('select monedas, ultimo_pago from jugadores where id=$1 for update', [j.id])).rows[0];
-      let pago = 0, motivo = '';
+      const yo = (await cx.query('select monedas, ultimo_pago, vg from jugadores where id=$1 for update', [j.id])).rows[0];
+      const vg = yo.vg || {};
+      let pago = 0, motivo = '', aviso = '';
+      const modo = ['guardian', 'liga', 'casual', 'maquina'].includes(c.modo) ? c.modo : 'maquina';
+      const cuenta = valida && VG.anotar(vg, gano, modo);
+      if (!valida) aviso = ini ? 'Esta partida no cuenta: terminó en menos de 30 segundos' : 'Esta partida no cuenta: no se vio cuándo empezó';
+      else if (!cuenta) aviso = 'Ya llegaste al tope de partidas ganadas de hoy: esta no cuenta';
       if (c.apuesta) {
         const a = (await cx.query(`select * from apuestas where id=$1 and jugador=$2 and estado='abierta' for update`, [+c.apuesta, j.id])).rows[0];
         if (!a) throw Object.assign(new Error('Esa apuesta no existe o ya se cobró'), { codigo: 400 });
-        await cx.query('update apuestas set estado=$2 where id=$1', [a.id, gano ? 'ganada' : 'perdida']);
-        if (gano) { pago = 2 * Number(a.monto); motivo = 'ganó la apuesta #' + a.id; }
-      } else if (gano) {
+        const ok = gano && cuenta;
+        await cx.query('update apuestas set estado=$2 where id=$1', [a.id, ok ? 'ganada' : gano ? 'devuelta' : 'perdida']);
+        if (ok) { pago = Number(a.monto) + VG.pagable(vg, Number(a.monto)); motivo = 'ganó la apuesta #' + a.id; }
+        else if (gano) { pago = Number(a.monto); motivo = 'devolución de la apuesta #' + a.id + ' (no contó)'; }   // no se pierde lo apostado
+      } else if (gano && cuenta) {
         // una partida de verdad dura más de 15 segundos: así nadie cobra mil veces seguidas a mano
         if (yo.ultimo_pago && Date.now() - new Date(yo.ultimo_pago).getTime() < 15000)
           throw Object.assign(new Error('Muy rápido'), { codigo: 429 });
-        const modo = String(c.modo || '');
-        pago = modo === 'guardian' ? PAGO_GUARDIAN
+        const base = modo === 'guardian' ? PAGO_GUARDIAN
           : (modo === 'liga' || modo === 'casual') ? (PAGO_LIGA[+c.lvl] ?? PAGO_LIGA[0])
           : (PAGO_MAQUINA[+c.dif] ?? PAGO_MAQUINA[0]);
-        motivo = 'ganó (' + (modo || 'maquina') + ')';
+        pago = esDueno(j) ? base : VG.pagable(vg, base);
+        if (!pago) aviso = 'Ya ganaste el máximo de monedas de hoy (' + VG.DIA_MONEDAS.toLocaleString('en-US') + ')';
+        motivo = 'ganó (' + modo + ')';
       }
       let saldo = Number(yo.monedas);
       if (pago > 0) {
         saldo = await mover(cx, j.id, pago, motivo);
         await cx.query('update jugadores set ultimo_pago=now() where id=$1', [j.id]);
       }
-      return { pago, monedas: saldo };
+      await cx.query('update jugadores set vg=$2 where id=$1', [j.id, vg]);
+      return { pago, monedas: saldo, aviso: aviso || undefined };
     });
   },
 
@@ -772,10 +793,18 @@ const RUTAS = {
     const datos = c.datos && typeof c.datos === 'object' ? c.datos : {};
     if (JSON.stringify(datos).length > 200 * 1024)   // 19 dic 2026: antes 32 KB; a un jugador con mucho guardado se le rechazaba y su nivel se quedaba viejo para los demás
     throw Object.assign(new Error('Progreso muy grande'), { codigo: 400 });
-    const antes = llaveRango(j.progreso);
-    await db.query('update jugadores set progreso=$2, ultima_vez=now() where id=$1', [j.id, datos]);
-    if (llaveRango(datos) !== antes) avisarClasificacion();   // alguien subió o bajó: que los demás lo vean al instante
-    return { ok: true };
+    // 19 dic 2026 (vigilancia): el servidor no acepta subidas imposibles (nivel, ganadas, liga, coronas); devuelve lo corregido
+    const r = await enTransaccion(async cx => {
+      const yo = (await cx.query('select progreso, vg, ultima_vez from jugadores where id=$1 for update', [j.id])).rows[0];
+      const confiar = !!yo.ultima_vez && new Date(yo.ultima_vez).getTime() < Date.parse('2026-12-19T14:30:00Z');   // ver revisarProgreso
+      const rev = VG.revisarProgreso(yo.progreso || {}, datos, yo.vg, esDueno(j), confiar);
+      await cx.query('update jugadores set progreso=$2, vg=$3, ultima_vez=now() where id=$1', [j.id, rev.datos, rev.vg]);
+      if (Object.keys(rev.corregido).length) console.log('Vigilancia: progreso corregido', j.id, Object.keys(rev.corregido).join(','));
+      return { antes: yo.progreso, rev };
+    });
+    if (llaveRango(r.rev.datos) !== llaveRango(r.antes)) avisarClasificacion();   // alguien subió o bajó: que los demás lo vean al instante
+    const corregido = r.rev.corregido;
+    return Object.keys(corregido).length ? { ok: true, corregido } : { ok: true };
   },
 
   // Clasificación de personas reales (10 dic 2026): liga, estrellas y puntos, y Reyes y Retadores, de todos los que jugaron en 60 días.
@@ -829,6 +858,8 @@ const server = http.createServer(async (req, res) => {
    - si alguien se va o se desconecta, le avisa al otro (gana el que se quedó). */
 const SOCK = new Map();          // jugador → conexión
 const RETOS = new Map();         // reto → { de, a, hasta }
+const QUEJAS = new Map();        // 19 dic 2026: jugador → cuántas partidas mandó a anular hoy
+const INICIOS = new Map();       // 19 dic 2026: jugador → cuándo empezó su partida contra la máquina (vigilancia)
 const PARTIDAS = new Map();      // partida → { j: [id1, id2], monto, ap: {jugador: apuesta}, res: {jugador: ganó?} }
 const COLA = new Map();          // los que están en «Buscar partida» esperando a otra persona: jugador → { ws, monto, apuesta, desde }
 let numReto = 0, numPartida = 0;
@@ -891,6 +922,89 @@ async function cerrarPartida(pid, ganador) {
   for (const id of p.j) { const w = SOCK.get(Number(id)); if (w && w.partida === pid) w.partida = null; }
   if (p.monto > 0) await liquidar(p, ganador);
   if (p.duelo) await TORNEO.resultado(p, ganador).catch(e => console.error('torneo', e));   // 15 dic 2026: partida del Torneo de Clanes
+  if (ganador != null && !p.anulada) await anotarEnLinea(p, ganador).catch(e => console.error('vigilancia', e));
+}
+// 19 dic 2026 (vigilancia): las partidas en línea las cuenta el servidor (récord, experiencia, liga) y él mismo paga
+// el premio de ganar en Buscar partida sin apuesta y en el Mapa de Reyes (50 monedas). Antes lo cobraba el celular con /api/partida.
+async function anotarEnLinea(p, ganador) {
+  const modo = p.duelo ? 'torneo' : p.modo === 'liga' ? 'liga' : p.modo === 'casual' ? 'casual' : '';
+  if (!modo) return;   // las amistosas no cuentan
+  for (const id of p.j) {
+    const gano = Number(id) === Number(ganador);
+    const r = await enTransaccion(async cx => {
+      const yo = (await cx.query('select monedas, vg, correo from jugadores where id=$1 for update', [id])).rows[0]; if (!yo) return null;
+      const vg = yo.vg || {}, cuenta = VG.anotar(vg, gano, modo);
+      let pago = 0, saldo = Number(yo.monedas);
+      if (gano && cuenta && !(p.monto > 0) && modo !== 'torneo') {
+        pago = esDueno(yo) ? PAGO_LIGA[0] : VG.pagable(vg, PAGO_LIGA[0]);
+        if (pago) saldo = await mover(cx, id, pago, 'ganó en línea (' + modo + ')');
+      }
+      await cx.query('update jugadores set vg=$2 where id=$1', [id, vg]);
+      return { pago, saldo };
+    });
+    if (r && r.pago) avisar(id, { t: 'pagado', pago: r.pago, monedas: r.saldo });
+  }
+}
+// 19 dic 2026 (vigilancia): ¿qué taco puede usar de verdad? (el que dice, si es suyo; si no, el Clásico) y sus rayas con gemas
+async function poderReal(id, taco) {
+  const j = (await db.query('select id, correo, progreso from jugadores where id=$1', [id])).rows[0]; if (!j) return { f: 0, p: 0, g: 0, t: 0 };
+  taco = Math.floor(+taco || 0);
+  let suyo = esDueno(j) || GRATIS.has('taco:' + taco);
+  if (!suyo && taco >= 2 && taco <= 6) { const L = leer(j.progreso, 'billar_liga'); suyo = !!L && (L.fase === 'rey' || L.fase === 'retador'); }   // corona: basta con ser de la élite
+  if (!suyo) suyo = (await db.query('select 1 from cosas where jugador=$1 and objeto=$2 and (vence is null or vence>now())', [id, 'taco:' + taco])).rowCount > 0;
+  if (!suyo) return { f: 0, p: 0, g: 0, t: 0, taco: 0 };
+  const gm = await db.query('select tipo, rayas from gemas where jugador=$1 and taco=$2', [id, taco]);
+  const g = {}; for (const x of gm.rows) g[x.tipo] = x.rayas;
+  return { ...VG.poderTaco(taco, g), taco };
+}
+// 19 dic 2026: el puesto de Rey (1–32) según lo que guardó cada uno (lo mismo que ve el juego en el Mapa de Reyes); 0 = no es Rey
+async function puestoRey(id) {
+  const r = await db.query(`select id, nombre, foto, marco, progreso from jugadores
+    where progreso ? 'billar_liga' and ultima_vez > now() - interval '60 days'`);
+  const elite = r.rows.map(filaRango).filter(f => f && (f.fase === 'rey' || f.fase === 'retador'))
+    .sort((a, b) => b.rp - a.rp || (a.t || 0) - (b.t || 0));
+  const i = elite.findIndex(f => Number(f.id) === Number(id));
+  return i >= 0 && i < 32 ? i + 1 : 0;
+}
+const mesaDePuesto = r => r === 1 ? 2 : r <= 3 ? 3 : r <= 8 ? 4 : r <= 16 ? 5 : 6;   // igual que tableForRank del juego
+function finDe(ws, yo, d) {
+  const pid = ws.partida, p = PARTIDAS.get(pid); if (!p) return;
+  // 19 dic 2026 (vigilancia): en todas las partidas se espera lo que dicen los dos (antes las sin apuesta se cerraban sin ganador)
+  const otro = p.j.find(x => x !== yo); p.res[yo] = !!d.gano; ws.partida = null;
+  if (p.res[otro] !== undefined)   // los dos dijeron: si están de acuerdo se paga; si no, se devuelve a cada uno
+    return cerrarPartida(pid, p.res[yo] !== p.res[otro] ? (p.res[yo] ? yo : otro) : null);
+  clearTimeout(p.tm); p.tm = setTimeout(() => cerrarPartida(pid, p.res[yo] ? yo : otro), 30000);
+}
+async function relevar(pid, ws, yo, d) {
+  const p = PARTIDAS.get(pid); if (!p) return;
+  const otro = p.j.find(x => x !== yo);
+  const dd = d.d && typeof d.d === 'object' ? d.d : {};
+  // 19 dic 2026 (vigilancia): el equipo lo pone el servidor (rayas y tiempo del taco que de verdad tiene, y su récord guardado)
+  if (dd.k === 'equipo') {
+    const pw = await poderReal(yo, dd.taco); (p.pw = p.pw || {})[yo] = pw;
+    dd.pw = { f: pw.f, p: pw.p, g: pw.g, t: pw.t }; dd.tt = 30 + 2 * pw.t; if (pw.taco === 0) dd.taco = 0;
+    const pr = (await db.query('select progreso from jugadores where id=$1', [yo])).rows[0];
+    const S = leer(pr && pr.progreso, 'billar_stats') || {};
+    dd.pf = { ...(dd.pf && typeof dd.pf === 'object' ? dd.pf : {}), xp: Math.round(+S.xp || 0), w: Math.round(+S.w || 0), l: Math.round(+S.l || 0), elite: !!S.elite };
+  }
+  // cada tiro se revisa: fuerza, giro y potencia no pueden pasar de lo que da su taco. Si pasa, perdió por trampa.
+  if (dd.k === 'tiro') {
+    if (!(p.pw && p.pw[yo])) (p.pw = p.pw || {})[yo] = await poderReal(yo, ((await db.query('select taco from jugadores where id=$1', [yo])).rows[0] || {}).taco);
+    const rompe = !p.tiros; p.tiros = (p.tiros || 0) + 1;
+    const malo = VG.tiroMalo(dd, p.pw[yo], rompe);
+    if (malo) return trampa(p, pid, yo, 'tiro imposible (' + malo + ')');
+  }
+  avisar(otro, { t: 'p', d: dd });
+  if (p.duelo) TORNEO.relevo(p, yo, dd);   // 15 dic 2026: torneo: también a los que están mirando
+}
+// 19 dic 2026 (vigilancia): el servidor vio un tiro imposible: el que lo mandó pierde y queda anotado
+async function trampa(p, pid, quien, por) {
+  const otro = p.j.find(x => x !== quien);
+  console.log('Vigilancia: trampa', quien, por, 'partida', pid);
+  try { await db.query(`update jugadores set vg = jsonb_set(coalesce(vg,'{}'::jsonb), '{trampas}', to_jsonb(coalesce((vg->>'trampas')::int,0)+1)) where id=$1`, [quien]); } catch (e) {}
+  avisar(quien, { t: 'anulada', motivo: 'Perdiste: tu celular mandó un tiro que no es posible con tu taco.' });
+  avisar(otro, { t: 'abandono', motivo: 'trampa' });
+  return cerrarPartida(pid, otro);
 }
 // alguien se fue a la mitad (botón Inicio o se le cayó la conexión): gana el otro
 function seFue(ws, motivo) {
@@ -982,10 +1096,8 @@ wss.on('connection', ws => {
         COLA.delete(yo); COLA.delete(wd.jug.id);
         return nuevaPartida(wd, ws, { modo: 'amigo' });   // rompe el que retó
       }
-      if (d.t === 'p') {   // algo de la partida (tiro, estado, apuntar): se le pasa al otro tal cual
-        const p = PARTIDAS.get(ws.partida); if (!p) return;
-        const otro = p.j.find(x => x !== yo); avisar(otro, { t: 'p', d: d.d });
-        if (p.duelo) TORNEO.relevo(p, yo, d.d);   // 15 dic 2026: torneo: también a los que están mirando
+      if (d.t === 'p') {   // algo de la partida (tiro, estado, apuntar): se le pasa al otro (19 dic 2026: en orden, uno detrás de otro, porque ahora se revisa)
+        const pid = ws.partida; ws.pq = (ws.pq || Promise.resolve()).then(() => relevar(pid, ws, yo, d)).catch(e => console.error('relevar', e));
         return;
       }
       // «Buscar partida»: primero se busca a otra persona que esté buscando con la misma apuesta
@@ -1017,14 +1129,19 @@ wss.on('connection', ws => {
         return nuevaPartida(c.ws, ws, { modo, monto, ap });   // rompe el que llevaba más rato buscando
       }
       if (d.t === 'dejar-buscar') { if (COLA.get(yo) && COLA.get(yo).ws === ws) { COLA.delete(yo); ws.send(JSON.stringify({ t: 'busqueda-cancelada' })); } return; }
-      if (d.t === 'fin') {   // terminó normal: cada celular dice si ganó
-        const pid = ws.partida, p = PARTIDAS.get(pid); if (!p) return;
-        if (!(p.monto > 0) && !p.duelo) return cerrarPartida(pid);   // 15 dic 2026: en el torneo también se espera lo que dicen los dos
-        const otro = p.j.find(x => x !== yo); p.res[yo] = !!d.gano;
-        if (p.res[otro] !== undefined)   // los dos dijeron: si están de acuerdo se paga; si no, se devuelve a cada uno
-          return cerrarPartida(pid, p.res[yo] !== p.res[otro] ? (p.res[yo] ? yo : otro) : null);
-        clearTimeout(p.tm); p.tm = setTimeout(() => cerrarPartida(pid, p.res[yo] ? yo : otro), 30000);
+      if (d.t === 'fin') {   // terminó normal: cada celular dice si ganó (19 dic 2026: en la misma fila que los tiros, para que llegue después del último)
+        ws.pq = (ws.pq || Promise.resolve()).then(() => finDe(ws, yo, d)).catch(e => console.error('fin', e));
         return;
+      }
+      if (d.t === 'trampa') {   // 19 dic 2026: el celular vio que el tiro del otro no da lo que dice (bolas metidas desde lejos): la partida se anula
+        const pid = ws.partida, p = PARTIDAS.get(pid); if (!p) return;
+        const otro = p.j.find(x => x !== yo), hoy = VG.diaRD();
+        const q = QUEJAS.get(yo); const n = q && q.dia === hoy ? q.n + 1 : 1; QUEJAS.set(yo, { dia: hoy, n });
+        console.log('Vigilancia: aviso de trampa', yo, 'contra', otro, String(d.por || '').slice(0, 80), 'aviso #' + n);
+        if (n > 3) return ws.send(JSON.stringify({ t: 'trampa-ignorada' }));   // el que avisa demasiado (más de 3 al día) ya no anula nada: sigue la partida
+        p.anulada = true;
+        for (const id of p.j) avisar(id, { t: 'anulada', motivo: Number(id) === Number(yo) ? 'Se anuló: el tiro del otro jugador no era posible.' : 'Se anuló la partida: tu celular mandó un tiro que no coincide.' });
+        return cerrarPartida(pid, null);
       }
       if (d.t === 'torneo-listo') return TORNEO.listo(ws);
       if (d.t === 'mirar') return TORNEO.mirar(ws, d);          // mirar un duelo del torneo sin jugar

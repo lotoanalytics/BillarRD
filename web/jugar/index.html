@@ -2940,7 +2940,7 @@ function over(w,why){
     // con cuenta: el servidor paga con su propia tabla y su número manda
     if(CUENTA.yo){const modo=isGuard()?'guardian':G.liga?(G.liga.casual?'casual':'liga'):'maquina';
       api('POST','/api/partida',{modo,gano:w===0,dif:+$('diff').value,lvl:G.liga?G.liga.lvl:0,apuesta:G.liga&&G.liga.apuestaId||undefined})
-        .then(x=>{STATS.monedas=x.monedas;CUENTA.yo.monedas=x.monedas;guardarYo();saveStats();drawHome();setTimeout(()=>subirProgreso(),1500)})
+        .then(x=>{STATS.monedas=x.monedas;CUENTA.yo.monedas=x.monedas;guardarYo();saveStats();drawHome();if(x.aviso)setTimeout(()=>toast(x.aviso),1500);setTimeout(()=>subirProgreso(),1500)})
         .catch(()=>api('GET','/api/yo').then(x=>aplicarCuenta(x.yo)).catch(()=>{}))}
     if(r.sube===NIVEL_ONLINE||r.sube===NIVEL_REYES)$('op').textContent+=' '+(r.sube===NIVEL_ONLINE?'Se abrió Buscar partida.':'Se abrió el Mapa de Reyes.');
     ox.textContent=(ap?(w===0?'Ganaste la apuesta: +'+fmtM(ap)+' monedas · ':'Perdiste la apuesta: −'+fmtM(ap)+' monedas · '):pago?'+'+fmtM(pago)+' monedas · ':'')+(r.x?'+'+r.x+' XP':'Sin XP')+(r.sube?' · ¡Subiste a nivel '+r.sube+'!'+(r.sube===NIVEL_ONLINE?' Se abrió Buscar partida.':r.sube===NIVEL_REYES?' Se abrió el Mapa de Reyes.':''):'')}
@@ -3019,7 +3019,9 @@ function escogeTacoRival(){if(G.online){G.rivalTaco=null;return}
     const pool=STORE_T.map(x=>x.t),nm=G.liga&&G.liga.rival?String(G.liga.rival.n||''):'';let h=7;for(const ch of nm)h=(h*31+ch.charCodeAt(0))|0;
     G.rivalTaco=nm?pool[Math.abs(h)%pool.length]:pool[Math.floor(Math.random()*pool.length)];needTaco(G.rivalTaco)}catch(_){G.rivalTaco=0}}
 function poderesBase(k){const b=TACO_BASE[k]||[0,0,0,0];return{f:b[0],p:b[1],g:b[2],t:b[3]}}
-function newGame(){escogeTacoRival();GOLPE=null;try{fondoGuardian()}catch(_){}if(typeof FUEGO!=="undefined"){FUEGO.p=[];FUEGO.on=false}
+function newGame(){escogeTacoRival();GOLPE=null;
+  // 19 dic 2026 (vigilancia): se le avisa al servidor que empezó una partida contra la máquina; al terminar paga solo si pasaron 30 s
+  try{if(CUENTA.yo&&!G.online&&!G.mirarIA)api('POST','/api/partida/empieza',{}).catch(()=>{})}catch(_){}try{fondoGuardian()}catch(_){}if(typeof FUEGO!=="undefined"){FUEGO.p=[];FUEGO.on=false}
   G.mst={tiros:0,bolas:0,faltas:0};
   window.updHA&&window.updHA();
   {const vsGuard=(G.liga&&G.liga.guard)||!!G.provGame;   // 14 dic 2026 (regla del dueño): contra un Guardián siempre se juega en la mesa Clásica (con el fondo de su establecimiento)
@@ -5287,7 +5289,14 @@ function datosProgreso(){const d={};for(const k of SYNC){const v=localStorage.ge
   return d}
 function subirProgreso(ahora){if(!CUENTA.yo)return;const d=datosProgreso(),s=JSON.stringify(d);if(s===progUlt)return;progUlt=s;
   if(ahora){try{fetch(SERVIDOR+'/api/progreso',{method:'POST',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+CUENTA.pase},body:JSON.stringify({datos:d})})}catch(_){}return}
-  api('POST','/api/progreso',{datos:d}).catch(()=>{progUlt=''})}
+  api('POST','/api/progreso',{datos:d}).then(r=>{if(r&&r.corregido)aplicarCorregido(r.corregido)}).catch(()=>{progUlt=''})}
+// 19 dic 2026 (vigilancia): el servidor no aceptó algo del progreso (más ganadas, nivel o liga de lo que vio jugar): se pone lo suyo
+function aplicarCorregido(c){try{for(const k in c)if(typeof c[k]==='string')localStorage.setItem(k,c[k]);
+  if(c.billar_stats){const s=JSON.parse(c.billar_stats);for(const k of['w','l','xp','guardW'])if(s[k]!=null)STATS[k]=s[k];if(!s.elite)delete STATS.elite;try{localStorage.setItem('billar_stats',JSON.stringify(STATS))}catch(_){}}
+  if(c.billar_liga){LIGA=Object.assign({cal:0,calW:0,l:-1,e:1,pts:0,serie:null,fase:'liga',rp:0,racha:0},JSON.parse(c.billar_liga))}
+  if(c.billar_reino){REINO=JSON.parse(c.billar_reino)}
+  progUlt=JSON.stringify(datosProgreso());try{ligaCard()}catch(_){}try{drawHome()}catch(_){}try{hud()}catch(_){}
+  console.warn('El servidor corrigió el progreso:',Object.keys(c).join(', '))}catch(e){console.error(e)}}
 setInterval(()=>subirProgreso(),60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)subirProgreso(true)});
 // entrar con Google
@@ -5598,7 +5607,10 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     if(d.t==='empieza')return empezar(d);
     if(d.t==='busqueda-cancelada')return aMaquina();
     if(d.t==='liquidado')return liquidado(d);
-    if(d.t==='abandono'){if(G.online&&G.state!=='over'){G.online.recibido=true;over(0,d.motivo==='conexion'?'A '+G.online.rival.nombre+' se le cayó la conexión y no volvió. Ganaste.':G.online.rival.nombre+' se fue de la partida. Ganaste.')}return}   // 14 dic 2026: se dice por qué
+    if(d.t==='pagado')return pagado(d,0);   // 19 dic 2026: premio de ganar en línea, pagado por el servidor
+    if(d.t==='anulada')return anulada(d);   // 19 dic 2026: la partida se anuló por un tiro imposible
+    if(d.t==='trampa-ignorada'){const O=G.online;if(O&&O.trampaPend){const q=O.trampaPend;O.trampaPend=null;aplicar(q)}return}
+    if(d.t==='abandono'){if(G.online&&G.state!=='over'){G.online.recibido=true;over(0,d.motivo==='conexion'?'A '+G.online.rival.nombre+' se le cayó la conexión y no volvió. Ganaste.':d.motivo==='trampa'?'El celular de '+G.online.rival.nombre+' mandó un tiro que no es posible con su taco: perdió por trampa. Ganaste.':G.online.rival.nombre+' se fue de la partida. Ganaste.')}return}   // 14 dic 2026: se dice por qué
     if(d.t==='p'&&G.online)return jugada(d.d)}
   // ---- retos ----
   function retar(a){if(!CUENTA.yo){abrirEntrar();return}if(!vivo){toast('Conectando… prueba otra vez en un momento');conectar();return}
@@ -5622,6 +5634,19 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     $('lbx').onclick=()=>{if(busq!==b)return;mandar({t:'dejar-buscar'});clearTimeout(b.tf);busq=null;cerrarBusca()};
     if(!mandar({t:'buscar',modo:'liga'})){clearTimeout(b.tf);busq=null;cerrarBusca();toast('No hay conexión con el servidor. Intenta otra vez en un momento.')}}
   function aMaquina(){if(!busq)return;if(busq.liga){clearTimeout(busq.tf);busq=null;cerrarBusca();return}const f=busq.siNo;clearInterval(busq.tm);clearTimeout(busq.tf);busq=null;f()}
+  function pagado(d,n){STATS.monedas=d.monedas;if(CUENTA.yo){CUENTA.yo.monedas=d.monedas;guardarYo()}saveStats();
+    if($('over').hidden){if(n<3)setTimeout(()=>pagado(d,n+1),700);return}
+    const antes=d.monedas-d.pago;$('ovpr').insertAdjacentHTML('afterbegin','<span class="m"><i class="coin"></i>+'+fmtM(d.pago)+'</span>');monedasVuelan({antes,neto:d.pago,despues:d.monedas})}
+  function anulada(d){const O=G.online;if(!O)return;O.recibido=true;O.terminada=true;O.trampaPend=null;G.state='over';clearTimeout(O.tmTrampa);
+    $('ot').textContent='Partida anulada';$('op').textContent=d.motivo||'';$('ovpr').innerHTML='';const ox=$('oxp');if(ox)ox.textContent='';$('tomap').hidden=true;
+    $('over').classList.remove('gano');$('over').classList.add('perdio');$('ovic').textContent='⚠️';$('ovk').textContent='PARTIDA ANULADA';$('ovsal').textContent=fmtM(STATS.monedas);
+    $('again').textContent=O.modo==='torneo'?'Ver el torneo':O.modo==='casual'||O.modo==='liga'?'Buscar otra':'Revancha';setTimeout(()=>{$('over').hidden=false},400)}
+  // 19 dic 2026 (vigilancia): después del tiro del otro, este celular ya hizo el mismo tiro. Si el otro dice que metió bolas
+  // que aquí quedaron lejos de toda tronera, el tiro no era posible: se avisa al servidor y la partida se anula.
+  function revisarEstado(d){if(!d||!Array.isArray(d.b))return '';if(balls.some(b=>!b.in&&!b.sink&&Math.hypot(b.vx||0,b.vy||0)>.05))return '';
+    const lejos=(x,y)=>Math.min(...PV.map(q=>Math.hypot(q[0]-x,q[1]-y)));let malas=0;
+    for(const[n,x,y,i]of d.b){if(n===0)continue;const b=balls.find(q=>q.n===n);if(!b)continue;if(i&&!b.in&&!b.sink&&lejos(b.x,b.y)>10*R)malas++}
+    return malas?malas+' bola'+(malas>1?'s':'')+' metida'+(malas>1?'s':'')+' desde lejos':''}
   function liquidado(d){const O=G.online;STATS.monedas=d.monedas;if(CUENTA.yo){CUENTA.yo.monedas=d.monedas;guardarYo()}saveStats();drawHome&&drawHome();
     if($('over').hidden){if(!d.re&&G.online&&G.online.terminada){d.re=1;setTimeout(()=>liquidado(d),900)}return}const m=d.monto;
     if(d.devuelta){$('ovpr').innerHTML='<span class="x">↩ Apuesta devuelta</span>';$('ovsal').textContent=fmtM(d.monedas);return}
@@ -5679,7 +5704,12 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
       const av=document.querySelector('#p1 .av');if(av)av.dataset.k='';hud();if(CSRC[tk]&&CIMG[tk]){O.rivalTaco=tk;needTaco(tk)}
       if(!O.miMesa&&THEMES[mk]&&mk!==0&&mk!==15&&mk!==38&&tableTheme!==mk){tableTheme=mk;needImgs(mk);buildTable()}return}
     if(d.k==='mira'){if(G.state!=='rival')return;if(!O.veo||!G.miraMeta){G.aim=d.a;if(G.ballInHand){cue.x=cue.px=d.cx;cue.y=cue.py=d.cy}G.aiPower=(d.j||0)*100}G.miraMeta={a:d.a,cx:d.cx,cy:d.cy,j:d.j||0,mv:d.mv?1:0};O.veo=true;return}
-    if(d.k==='tiro'){O.veo=false;G.miraMeta=null;cue.x=cue.px=d.cx;cue.y=cue.py=d.cy;cue.in=false;O.spin={x:d.sx,y:d.sy};O.fz=+d.f||1;G.aim=d.a;G.turn=1;shoot(d.a,d.p);return}
+    if(d.k==='tiro'){if(G.state==='aim'&&!O.espectador)return;   // 19 dic 2026 (vigilancia): un tiro del otro cuando te toca a ti no vale
+      O.veo=false;G.miraMeta=null;
+      // 19 dic 2026 (vigilancia): la blanca solo se mueve si el otro tenía bola en mano; potencia 0–100 y giro hasta lo máximo de un taco
+      const cx=+d.cx,cy=+d.cy;if(isFinite(cx)&&isFinite(cy)&&(G.ballInHand||Math.hypot(cx-cue.x,cy-cue.y)<2*R)){cue.x=cue.px=clamp(cx,R,W-R);cue.y=cue.py=clamp(cy,R,H-R)}
+      cue.in=false;const sx=+d.sx||0,sy=+d.sy||0,sl=Math.hypot(sx,sy),sm=1.35;O.spin=sl>sm?{x:sx/sl*sm,y:sy/sl*sm}:{x:sx,y:sy};O.fz=+d.f||1;
+      const a=isFinite(+d.a)?+d.a:G.aim;G.aim=a;G.turn=1;O.revisar=!O.espectador;shoot(a,clamp(+d.p||0,0,100));return}
     if(d.k==='pideEstado'){if(O.espectador)return;if(G.state!=='moving')estado(null);return}
     if(d.k==='boca'){const pp=d.p===0?0:1,i=+d.i;if(!ESQUINAS.includes(i))return;if(G.state==='moving'||O.pend){(O.bocas=O.bocas||[]).push([pp,i]);return}ponerBoca(pp,i);if(G.state==='boca'&&G.boca&&G.boca.espera){const f=G.boca.fin;setTimeout(()=>{if(G.state==='boca')f()},400)}return}
     if(d.k==='estado'){if(G.state==='moving'){O.pend=d;clearTimeout(O.tmPend);O.tmPend=setTimeout(()=>{if(O.pend===d&&G.state==='moving'){G.state='espera';aplicar(d)}},6000);return}aplicar(d)}}
@@ -5690,6 +5720,8 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     if(G.state==='espera')p({k:'pideEstado'});else if(G.state==='aim'||G.state==='rival')estado(null)}
   function finTiroRival(){G.state='espera';const d=G.online.pend;if(d)aplicar(d)}
   function aplicar(d){const O=G.online;O.pend=null;clearTimeout(O.tmPend);
+    if(O.revisar&&!O.espectador&&d&&!d.__A){O.revisar=false;const m=revisarEstado(d);
+      if(m){O.trampaPend=d;mandar({t:'trampa',por:m});clearTimeout(O.tmTrampa);O.tmTrampa=setTimeout(()=>{if(O.trampaPend===d){O.trampaPend=null;aplicar(d)}},6000);return}}
     for(const[n,x,y,i,pi,ps]of d.b){const b=balls.find(q=>q.n===n);if(!b)continue;b.x=b.px=x;b.y=b.py=y;b.vx=b.vy=b.wx=b.wy=b.wz=0;
       if(i){if(!b.in){b.in=true}b.sink=null}else{b.in=false;b.sink=null}if(pi>=0){b.pidx=pi;b.pseq=ps}else{delete b.pidx}}
     const dA=!!d.__A;   // 15 dic 2026: el que mira recibe también lo del jugador A, que no hay que voltear
@@ -5710,14 +5742,12 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
       $('op').textContent=why+' '+casualOver(w);
       if(O.monto)$('ovpr').innerHTML='<span class="x">⏳ Cobrando la apuesta…</span><span class="x">+'+r.x+' XP</span>';
       else{$('ovpr').innerHTML=(r.x?'<span class="x">+'+r.x+' XP</span>':'');
-        if(w===0&&CUENTA.yo)api('POST','/api/partida',{modo:'casual',gano:true,lvl:0}).then(x=>{const antes=STATS.monedas;STATS.monedas=x.monedas;CUENTA.yo.monedas=x.monedas;guardarYo();saveStats();
-          if(!$('over').hidden&&x.monedas>antes){$('ovpr').insertAdjacentHTML('afterbegin','<span class="m"><i class="coin"></i>+'+fmtM(x.monedas-antes)+'</span>');monedasVuelan({antes,neto:x.monedas-antes,despues:x.monedas})}}).catch(()=>{})}}
+        /* 19 dic 2026: el premio de ganar lo paga el servidor solo (mensaje 'pagado'); antes lo cobraba el celular */}}
     else if(O.modo==='liga'){   // Mapa de Reyes contra una persona: cuenta para la liga (puntos, estrellas, coronas), XP y premio
       const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas);O.xp=r.x;if(w===0)STATS.w++;else STATS.l++;saveStats();
       try{medirPartida(w===0)}catch(_){}const[t,m]=ligaOver(w);if(t)$('ot').textContent=t;$('op').textContent=why+' '+m;window.updHA&&window.updHA();
       $('ovpr').innerHTML=(r.x?'<span class="x">+'+r.x+' XP</span>':'');$('tomap').hidden=false;
-      if(w===0&&CUENTA.yo)api('POST','/api/partida',{modo:'liga',gano:true,lvl:G.liga?G.liga.lvl:0}).then(x=>{const antes=STATS.monedas;STATS.monedas=x.monedas;CUENTA.yo.monedas=x.monedas;guardarYo();saveStats();
-        if(!$('over').hidden&&x.monedas>antes){$('ovpr').insertAdjacentHTML('afterbegin','<span class="m"><i class="coin"></i>+'+fmtM(x.monedas-antes)+'</span>');monedasVuelan({antes,neto:x.monedas-antes,despues:x.monedas})}}).catch(()=>{})}
+      /* 19 dic 2026: el premio lo paga el servidor (mensaje 'pagado') */}
     else if(O.modo==='torneo'){   // 15 dic 2026: partida del Torneo de Clanes: cuenta para el récord y da XP (sin monedas); el duelo es a 2 de 3
       const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas);O.xp=r.x;if(w===0)STATS.w++;else STATS.l++;saveStats();
       const t=O.torneo||{yo:0,el:0},yo=t.yo+(w===0?1:0),el=t.el+(w===0?0:1);
