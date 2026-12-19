@@ -810,6 +810,13 @@ El dueño aclaró que el perfil y el taco son **dos cosas distintas**:
 - **Botón «TACO»** (`#btaco`) arriba a la derecha de la mesa, encima de EFECTO, con el dibujito de tu taco. Al tocarlo se abre **en grande** (`#ptaco`) «Los tacos de esta partida»: tu taco y el del rival, cada uno con su nombre, su dibujo y las 4 barras (Fuerza, Puntería, Giro, Tiempo). Tocar otra vez, «✕ Cerrar» o fuera lo cierra.
 - **La máquina y los rivales de prueba (Buscar partida, Mapa de Reyes) ya no dicen «Sin poderes»:** cada uno juega con un taco de la tienda (cada rival siempre el mismo; la máquina uno al azar cada partida, `escogeTacoRival`), se ve en la mesa cuando le toca y sus poderes salen en la pantalla de los tacos (los de fábrica, `poderesBase`). Los Guardianes siguen con el Taco Clásico. En línea sale el taco de verdad del rival con sus gemas. (La puntería de la máquina no cambia: los poderes de la máquina son para mostrar.)
 
+### v281 (19 dic 2026) — El nivel del amigo sale igual en todas partes y «en línea» al momento
+El dueño jugaba con un amigo: en la partida el perfil del amigo decía nivel 20, pero en Amigos salía 16; y el «en línea» tardaba en salir.
+- **Por qué el nivel no cuadraba:** en la partida se ve el nivel que el celular del amigo manda en ese momento; en Amigos, el que está guardado en el servidor. El progreso se subía cada minuto y el servidor **rechazaba** el progreso de más de 32 KB (un jugador con mucho guardado, como el reino y los reyes, se pasa), así que su nivel se quedaba viejo para los demás.
+- **Arreglo:** el servidor acepta hasta 200 KB (`POST /api/progreso`, y el cuerpo hasta 260 KB). Y cada vez que cambian tus números (nivel, ganadas…) se suben a los 4 segundos (`saveStats`), no cada minuto.
+- **En línea al momento:** cuando alguien se conecta o se va, el servidor les avisa al instante a sus amigos (mensaje `amigo-linea`, `avisarPresencia`); antes se veía al refrescar la lista (cada 20 s). Si se le va la señal, se nota en unos 20 s (lo que tarda el servidor en ver que la conexión murió).
+- **Falta subir al servidor** (junto con lo demás pendiente).
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -822,6 +829,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v281 (19 dic 2026): progreso hasta 200 KB y aviso de en línea a los amigos.**
 - **v271 y v275 (16 dic 2026): gemas de los tacos y gemas del cofre** (tablas `gemas` y `gemas_bolsa` que se crean solas, `POST /api/gema` y `POST /api/cofre/abrir`). Sin esto, comprar gemas da error.
 - **v259 a v262 (15 dic 2026): Torneo de Clanes** (v262: lista de torneos, cruces y espectador) (archivo nuevo `servidor/torneo.js` y tablas nuevas que se crean solas; v260: mínimo 15 miembros, grupos de 32 y jugadores por méritos). `git pull` y `docker compose up -d --build servidor`. Al reiniciar se cortan las partidas en línea que haya en ese momento.
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.

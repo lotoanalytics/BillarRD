@@ -4169,7 +4169,8 @@ function nivelNec(m){return m==='online'?NIVEL_ONLINE:m==='reyes'?NIVEL_REYES:1}
 function bloqueado(m){return BLOQUEOS&&nivelDe(STATS.xp).n<nivelNec(m)}
 function ganarXP(gano,bolas){if(G.abandono)return{x:0,sube:0};const mult=isGuard()?2:[1,1.5,2][+$('diff').value]||1;
   const x=Math.round(((gano?100:30)+10*bolas)*mult),antes=nivelDe(STATS.xp).n;STATS.xp+=x;const ahora=nivelDe(STATS.xp).n;return{x,sube:ahora>antes?ahora:0}}
-const saveStats=()=>{try{localStorage.setItem('billar_stats',JSON.stringify(STATS))}catch(_){}};
+// 19 dic 2026: cada vez que cambian tus números (nivel, ganadas…), se suben al servidor a los 4 segundos (antes cada minuto), así tus amigos ven tu nivel de verdad
+const saveStats=()=>{try{localStorage.setItem('billar_stats',JSON.stringify(STATS))}catch(_){}clearTimeout(saveStats.tm);saveStats.tm=setTimeout(()=>{try{subirProgreso()}catch(_){}},4000)};
 let NAME='Jugador';try{NAME=localStorage.getItem('billar_nombre')||'Jugador'}catch(_){}
 let homeMode=0;
 const hcards=[...document.querySelectorAll('.hcard')],hcar=$('hcar');
@@ -5479,6 +5480,9 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     if(d.t==='rival-cortado'){if(G.online&&!G.online.terminada)setMsg('A '+G.online.rival.nombre+' se le cortó la conexión. Esperándolo hasta '+(d.seg||45)+' s…');return}
     if(d.t==='rival-volvio'){if(G.online&&!G.online.terminada){setMsg(G.online.rival.nombre+' volvió. Sigue la partida.');resincronizar(0)}return}
     if(d.t==='auth-mal')return;
+    if(d.t==='amigo-linea'){   // 19 dic 2026: un amigo se conectó o se fue: se ve al momento
+      const a=(AMR||[]).find(x=>Number(x.id)===Number(d.id));if(a){a.enLinea=!!d.en;if(!d.en)a.jugando=false;try{drawSide()}catch(_){}}
+      const L=$('freales');if(L&&L.offsetParent)refrescarAmigos();return}
     if(d.t==='amigo-nuevo'){toast('👥 '+d.de.nombre+' te agregó de amigo');refrescarAmigos();amigosHome();return}
     if(d.t==='reto')return retoRecibido(d);
     if(d.t==='reto-cancelado'){if(retoIn&&retoIn.reto===d.reto)cerrarRetoIn();return}

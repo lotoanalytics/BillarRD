@@ -714,7 +714,8 @@ const RUTAS = {
   // guardar el progreso (nivel, liga, coronas…); por ahora lo manda el celular
   'POST /api/progreso': async (req, c, j) => {
     const datos = c.datos && typeof c.datos === 'object' ? c.datos : {};
-    if (JSON.stringify(datos).length > 32 * 1024) throw Object.assign(new Error('Progreso muy grande'), { codigo: 400 });
+    if (JSON.stringify(datos).length > 200 * 1024)   // 19 dic 2026: antes 32 KB; a un jugador con mucho guardado se le rechazaba y su nivel se quedaba viejo para los demás
+    throw Object.assign(new Error('Progreso muy grande'), { codigo: 400 });
     const antes = llaveRango(j.progreso);
     await db.query('update jugadores set progreso=$2, ultima_vez=now() where id=$1', [j.id, datos]);
     if (llaveRango(datos) !== antes) avisarClasificacion();   // alguien subió o bajó: que los demás lo vean al instante
@@ -752,7 +753,7 @@ const server = http.createServer(async (req, res) => {
     return enviar(res, 404, { error: 'No existe' });
   }
   try {
-    const cuerpo = req.method === 'POST' ? await leerCuerpo(req, ruta === 'POST /api/clan/fondo' ? 1200 * 1024 : 64 * 1024) : {};
+    const cuerpo = req.method === 'POST' ? await leerCuerpo(req, ruta === 'POST /api/clan/fondo' ? 1200 * 1024 : ruta === 'POST /api/progreso' ? 260 * 1024 : 64 * 1024) : {};
     let j = null;
     if (!LIBRES.has(ruta)) { j = await quienEs(req); if (!j) return enviar(res, 401, { error: 'Tienes que entrar con tu cuenta' }); }
     enviar(res, 200, await fn(req, cuerpo, j));
@@ -802,6 +803,10 @@ let tmClasif = null;
 function avisarClasificacion() {   // se junta: si varios cambian a la vez, un solo aviso
   if (tmClasif) return;
   tmClasif = setTimeout(() => { tmClasif = null; const m = JSON.stringify({ t: 'clasif' }); for (const w of wss.clients) if (w.readyState === 1) w.send(m); }, 1500);
+}
+// 19 dic 2026: cuando alguien se conecta o se va, a sus amigos les llega al momento (antes lo veían cada 20 s, al refrescar)
+async function avisarPresencia(id, en) {
+  try { const r = await db.query('select jugador from amigos where amigo=$1', [Number(id)]); for (const x of r.rows) avisar(x.jugador, { t: 'amigo-linea', id: Number(id), en: !!en }); } catch (e) {}
 }
 function avisar(id, msg) { const w = SOCK.get(Number(id)); if (w && w.readyState === 1) w.send(JSON.stringify(msg)); }
 async function sonAmigos(a, b) { return (await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [a, b])).rowCount > 0; }
@@ -896,7 +901,9 @@ wss.on('connection', ws => {
           viejo.jug = null; viejo.close();
         }
         ws.jug = { id: Number(j.id), nombre: j.nombre, foto: j.foto, codigo: j.codigo };
+        const yaEstaba = !!viejo;
         SOCK.set(ws.jug.id, ws);
+        if (!yaEstaba) avisarPresencia(ws.jug.id, true);
         return ws.send(JSON.stringify({ t: 'auth-ok' }));
       }
       if (!ws.jug) return;
@@ -979,7 +986,7 @@ wss.on('connection', ws => {
   });
   ws.on('close', () => {
     TORNEO.dejar(ws);
-    if (ws.jug) { if (ws.partida) { const pid = ws.partida; ws.partida = null; seCorto(ws.jug.id, pid); } const c = COLA.get(ws.jug.id); if (c && c.ws === ws) COLA.delete(ws.jug.id); if (SOCK.get(ws.jug.id) === ws) SOCK.delete(ws.jug.id); }
+    if (ws.jug) { if (ws.partida) { const pid = ws.partida; ws.partida = null; seCorto(ws.jug.id, pid); } const c = COLA.get(ws.jug.id); if (c && c.ws === ws) COLA.delete(ws.jug.id); if (SOCK.get(ws.jug.id) === ws) { SOCK.delete(ws.jug.id); avisarPresencia(ws.jug.id, false); } }
   });
   ws.send(JSON.stringify({ t: 'hola', conectados: wss.clients.size }));
 });
