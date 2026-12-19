@@ -2184,7 +2184,10 @@ function updateCam(dt,snap){
   const view=[r[0],u[0],-f[0],0, r[1],u[1],-f[1],0, r[2],u[2],-f[2],0, -V.dot(r,e),-V.dot(u,e),V.dot(f,e),1];
   // cerca y lejos ajustados a la distancia de la cámara: con la vista de arriba la cámara está muy alta y, con 5 a 20000, el celular
   // no distinguía qué pieza va delante (las bandas, bocas y biseles parpadeaban). (10 dic 2026)
-  const dd=Math.hypot(e[0]-C.at[0],e[1]-C.at[1],e[2]-C.at[2]),n=Math.max(5,dd-1600),fa=dd+2600,t=1/Math.tan(C.fov*Math.PI/360);
+  // 19 dic 2026 (v296, «en 3D las bandas de las esquinas parpadean»): en la vista 3D el «cerca» se quedaba en 5 y en celulares con
+  // poca precisión de profundidad las piezas de las esquinas (bocas, biseles y bandas) se peleaban por quién va delante. Ahora el cerca
+  // es como mínimo 25 y crece con la altura de la cámara (la cámara nunca está más cerca que eso de la mesa): unas 5–10 veces más precisión.
+  const dd=Math.hypot(e[0]-C.at[0],e[1]-C.at[1],e[2]-C.at[2]),n=Math.max(25,dd-1600,e[1]*.25),fa=dd+2600,t=1/Math.tan(C.fov*Math.PI/360);
   const pr=[t/aspect,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0];
   const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=pr[k*4+j]*view[i*4+k];o[i*4+j]=s}
   C.mvp=new Float32Array(o);C.focal=ch/2*t;

@@ -899,6 +899,9 @@ El dueño: «cuando toco Invitar amigos, el escudo hace un parpadeo». Causa: el
 ### v295 (19 dic 2026) — Las personas reales en Amigos › Buscar
 El dueño: «en Buscar están los jugadores de prueba, pero la gente que va entrando no aparece. Que las personas reales caigan arriba de los de prueba, en una sola lista (sin dividir «de prueba» y «reales»); los de prueba siempre se quedan abajo; arriba se van posicionando los mejores y los más activos». Servidor: `GET /api/jugadores?q=` (con cuenta): personas reales que jugaron en los últimos 60 días (menos tú), con su código, si están en línea o jugando y si ya son tus amigos; orden: en línea primero, después las que jugaron en 7 días, y por experiencia (nivel); hasta 60. Busca por nombre o provincia. Juego: en Amigos › Buscar, la caja `#fbreal` va arriba de los jugadores de prueba, sin títulos; cada persona con su marco, ícono, rango, nivel, provincia, punto de en línea y **＋ Agregar** (o «Amigo»); tocar la fila abre su perfil. Sin cuenta se ven solo los de prueba. Versión de prueba copiada igual. `CACHE` → `billar-rd-v295`.
 
+### v296 (19 dic 2026) — En 3D las esquinas de las bandas ya no parpadean
+El dueño: «en 3D hay cosas que parpadean, por ejemplo las bandas de las esquinas». Causa: en la vista 3D el plano «cerca» de la cámara se quedaba en 5 (el arreglo del 10 dic solo lo subía en la vista de arriba), y en celulares con poca precisión de profundidad (16 bits) a 1000 de distancia el celular no distinguía piezas a menos de ~3 unidades: bocas, biseles y puntas de las bandas se peleaban por quién va delante. Ahora `n = máx(25, dd − 1600, altura de la cámara × 0.25)`: unas 5–10 veces más precisión. Comprobado en 3D (apuntando y con el taco cerca de la banda): no se corta nada. Versión de prueba copiada igual. `CACHE` → `billar-rd-v296`. Solo juego (no hay que subir el servidor).
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
