@@ -414,7 +414,8 @@ body.liviano :is(#evreg,#evcofre,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.f
 .cbr{background:center/100% 100% no-repeat;mix-blend-mode:screen;animation:cbrl 1.5s ease-in-out infinite}
 @keyframes cbrl{0%,100%{opacity:.7}50%{opacity:1}}
 .au-rayo .cfx>i{background-image:url(img/clan_fx_rayo.webp)}.au-rayo .cbr{background-image:url(img/clan_fx_rayo_borde.webp)}
-.au-rayo .cfx>i{width:4000%;animation:cfxa 4.8s steps(40) infinite}   /* relámpagos: 40 cuadros de 120 ms, uno cada segundo más o menos */
+.au-rayo .cfx>i{width:4000%;animation:cfxa 4.8s steps(40) infinite}
+.cescw .cfx.cfxr{z-index:3;mix-blend-mode:screen}.cescw .cfx.cfxr>i{background-image:url(img/clan_fx_rayo_frente.webp);width:4000%;animation:cfxa 4.8s steps(40) infinite}   /* 19 dic 2026: relámpagos encima de las alas */   /* relámpagos: 40 cuadros de 120 ms, uno cada segundo más o menos */
 .cfx.cfx2{z-index:2;mix-blend-mode:screen}.au-rayo .cfx2>i{background-image:url(img/clan_fx_rayo_frente.webp)}
 /* alas encendidas: fuego fijo (sin golpes); el cuadro es el de las alas (680 × 426) con 40 px a los lados, 70 arriba y 30 abajo; 40 cuadros de 75 ms */
 .cescw.cal>.cfx,.cescw.cal>.cbr{inset:-16.432% -5.882% -7.042%}
@@ -430,6 +431,7 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 .clau{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
 .clau button{width:auto;flex:0 0 auto;display:inline-block;margin:0;min-height:0;padding:4px 9px;border-radius:999px;border:1px solid #ffffff2a;background:#0b1730;color:#cfe0ff;font:800 11px system-ui;cursor:pointer}
 .clau button.on{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f,0 0 10px #ffd23f88}
+.clau button.lk{opacity:.8;filter:saturate(.6)}.clau button small{margin-left:6px;padding:1px 6px;border-radius:999px;background:#000a;color:#fff;font:900 9.5px system-ui}   /* 19 dic 2026: alas cerradas (se ven, no se usan) */
 .clau .au-plata{background:linear-gradient(135deg,#8593a8,#e4ebf4);color:#0b1730}.clau .au-oro{background:linear-gradient(135deg,#8a5a00,#ffcf3a);color:#1a1000}.clau .au-platino{background:linear-gradient(135deg,#0b3aa8,#2e9bff,#c6ecff);color:#fff}
 .clau .au-rayo{background:linear-gradient(135deg,#14245e,#3f8cff,#d8eeff);color:#fff}
 .clau .au-diamante{background:linear-gradient(135deg,#4a1280,#b05cff,#f0c8ff);color:#fff}.clau .au-fuego{background:linear-gradient(135deg,#7a0d02,#ff5a00,#ffc000);color:#fff}
@@ -4465,8 +4467,14 @@ function elegirFondoClan(listo){const inp=document.createElement('input');inp.ty
 // efecto alrededor del borde del escudo (12 dic 2026). Por ahora se escoge libre en la ventana del escudo; después lo dará el nivel del clan.
 // 13 dic 2026: los efectos de llama brotan como el de Relámpagos. Los nombres de dentro se quedan (el servidor ya los acepta):
 // diamante = Llama morada, platino = Llama azul. «Oro» ya no se ofrece: un clan que lo tenga se ve con Fuego infernal.
-const AURAS_CLAN={plata:'Llama plateada',diamante:'Llama morada',platino:'Llama azul',fuego:'Fuego infernal',rayo:'Relámpagos'};
-const auraDe=a=>a==='oro'?'fuego':AURAS_CLAN[a]?a:'';
+// 19 dic 2026 (reglas del dueño): son ALAS, y se abren con trofeos del Torneo de Clanes (1 por cada cruce ganado): plateadas 10,
+// moradas 20, azules 30, de fuego 40. Los relámpagos (que se pueden poner junto con las alas: «plata+rayo») solo los usa el clan del dueño.
+const AURAS_CLAN={plata:'Alas plateadas',diamante:'Alas moradas',platino:'Alas azules',fuego:'Alas de fuego'};
+const ALAS_TROF={plata:10,diamante:20,platino:30,fuego:40};
+const auraDe=a=>{a=String(a||'').split('+')[0];return a==='oro'?'fuego':(AURAS_CLAN[a]||a==='rayo')?a:''};
+const rayoDe=a=>{const p=String(a||'').split('+');return p[0]==='rayo'||p[1]==='rayo'};
+const clanTodo=c=>!!(c&&c.todo)||esDueno();
+const alaAbierta=(k,c)=>!ALAS_TROF[k]||clanTodo(c)||((c&&c.trofeos)||0)>=ALAS_TROF[k];
 const BAND_COL=[['Azul','#2f55b5'],['Rojo','#c41f2b'],['Verde','#1f8a3c'],['Morado','#6b2fb0'],['Negro','#232329'],['Blanco','#ecebe4'],['Dorado','#d4a12a'],['Naranja','#e06a14'],['Rosado','#e04a95'],['Celeste','#3fa9e6']];
 const ALAS_CLAN=['plata','diamante','platino','fuego'];   // 13 dic 2026: con estos efectos el escudo lleva alas de su color y las llamas salen de las alas
 const ESC={img:null,mk:null,listo:null,base:{},cache:{},esp:{}};
@@ -4517,9 +4525,10 @@ function clanEscHTML(c,cls){const col=colClan(c),tag=(c&&c.tag||'').toUpperCase(
   // 14 dic 2026: en la lista de «Buscar clanes» el escudo va quieto: solo el escudo y su brillo, sin las llamas que se mueven.
   // Con 8 o 10 escudos moviéndose a la vez la lista daba brincos al deslizarla en celulares medianos. Las llamas se ven al entrar al clan.
   if(cls==='cesc-f'||cls==='cesc-t')return `<span class="cescw${cal} au-${au} ${cls} quieto">${im}<i class="cbr"></i></span>`;   // cesc-t: el del torneo, también quieto
-  return `<span class="cescw${cal} au-${au}${cls?' '+cls:''}"><span class="cfx"><i></i></span>${im}<i class="cbr"></i><span class="cfx cfx2"><i></i></span></span>`}
+  const ry=rayoDe(c&&c.aura)&&au!=='rayo'?'<span class="cfx cfxr"><i></i></span>':'';   // alas + relámpagos
+  return `<span class="cescw${cal} au-${au}${cls?' '+cls:''}"><span class="cfx"><i></i></span>${im}<i class="cbr"></i><span class="cfx cfx2"><i></i></span>${ry}</span>`}
 // ventana para crear el clan (o cambiar el escudo del tuyo)
-function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan(CLAN):[0,1],aura=editar&&CLAN?auraDe(CLAN.aura):'';
+function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan(CLAN):[0,1],aura=editar&&CLAN?String(CLAN.aura||'').replace(/^oro/,'fuego'):'';const cc=editar?CLAN:null;
   $('clnom').value=editar&&CLAN?CLAN.n:'';$('cltag').value=editar&&CLAN?CLAN.tag:'';$('clnom').disabled=!!editar;
   $('clk').textContent=editar?'TU CLAN':'NUEVO CLAN';$('clh').textContent=editar?'Cambiar el escudo':'Crear clan';$('clgo').textContent=editar?'Guardar':'Crear clan';
   col=colClan({col});
@@ -4527,15 +4536,23 @@ function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan
   const nomCol=i=>col[i]<0?'Original':BAND_COL[col[i]][0],fondoCol=i=>col[i]<0?ORIG[i]:BAND_COL[col[i]][1];
   const sw=(i)=>(i>=2?`<button data-c="${i}" data-j="-1" title="Original" style="--b:${ORIG[i]}" class="orig${col[i]<0?' on':''}"></button>`:'')+BAND_COL.map((b,j)=>`<button data-c="${i}" data-j="${j}" title="${b[0]}" style="--b:${b[1]}" class="${col[i]===j?'on':''}"></button>`).join('');
   const ver=()=>{const t=$('cltag').value.replace(/[^0-9A-Za-zÑñ]/g,'').toUpperCase().slice(0,4);if($('cltag').value!==t)$('cltag').value=t;
-    $('clesc').innerHTML=clanEscHTML({tag:t,col,aura});$('clau').innerHTML=[['','Ninguno'],...Object.entries(AURAS_CLAN)].map(([k,n])=>`<button data-au="${k}" class="${k?'au-'+k:''}${k===aura?' on':''}">${n}</button>`).join('');$('cls0').innerHTML=sw(parte);
+    $('clesc').innerHTML=clanEscHTML({tag:t,col,aura});const base=auraDe(aura),ry=rayoDe(aura);
+    $('clau').innerHTML=[['','Ninguno'],...Object.entries(AURAS_CLAN)].map(([k,n])=>{const ab=alaAbierta(k,cc);return`<button data-au="${k}" class="${k?'au-'+k:''}${k===base?' on':''}${ab?'':' lk'}">${n}${ab?'':`<small>🔒 ${ALAS_TROF[k]} 🏆</small>`}</button>`}).join('')+
+      `<button data-ry="1" class="au-rayo${ry?' on':''}${clanTodo(cc)?'':' lk'}">⚡ Relámpagos${clanTodo(cc)?'':'<small>🔒 Cerrado</small>'}</button>`;$('cls0').innerHTML=sw(parte);
     $('clpt').innerHTML=PARTES.map((n,i)=>`<button data-pt="${i}" class="${i===parte?'on':''}"><i style="background:${fondoCol(i)}"></i>${n}</button>`).join('');
     $('cln0').textContent=PARTES[parte]+': '+nomCol(parte)};
   ver();$('cltag').oninput=ver;
   o.querySelector('.clcols').onclick=e=>{const p=e.target.closest('[data-pt]');if(p){parte=+p.dataset.pt;ver();return}const b=e.target.closest('[data-c]');if(!b)return;col[+b.dataset.c]=+b.dataset.j;ver()};
-  $('clau').onclick=e=>{const b=e.target.closest('[data-au]');if(!b)return;aura=b.dataset.au;ver()};
+  $('clau').onclick=e=>{const r=e.target.closest('[data-ry]');
+    if(r){const base=auraDe(aura),ry=!rayoDe(aura);if(ry&&!clanTodo(cc))toast('Los relámpagos todavía no están abiertos: puedes verlos, pero no usarlos');aura=ry?(base&&base!=='rayo'?base+'+rayo':'rayo'):(base==='rayo'?'':base);ver();return}
+    const b=e.target.closest('[data-au]');if(!b)return;const k=b.dataset.au;
+    if(!alaAbierta(k,cc))toast(AURAS_CLAN[k]+': se abren con '+ALAS_TROF[k]+' trofeos del Torneo de Clanes (cada cruce ganado es un trofeo). Puedes verlas, pero no usarlas todavía.');
+    aura=k?(rayoDe(aura)?k+'+rayo':k):(rayoDe(aura)?'rayo':'');ver()};
   $('clx').onclick=()=>{o.hidden=true};o.onclick=e=>{if(e.target===o)o.hidden=true};
   $('clgo').onclick=()=>{const n=$('clnom').value.trim(),t=$('cltag').value.trim().toUpperCase();
     if(!editar&&n.length<3){toast('Ponle un nombre de 3 letras o más');return}if(t.length<2){toast('Ponle siglas de 2 a 4 letras');return}
+    {const b0=auraDe(aura);if(b0&&b0!=='rayo'&&!alaAbierta(b0,cc)){toast(AURAS_CLAN[b0]+' todavía están cerradas: tu clan necesita '+ALAS_TROF[b0]+' trofeos.');return}
+     if(rayoDe(aura)&&!clanTodo(cc)){toast('Los relámpagos todavía no están abiertos.');return}}
     if(conCuentaClan()){$('clgo').disabled=true;
       clanApi(editar?'/api/clan/editar':'/api/clan/crear',editar?{tag:t,col:[...col],aura}:{n,tag:t,prov:MYPROV,col:[...col],aura}).then(r=>{$('clgo').disabled=false;if(!r)return;
         if(editar)toast('Guardaste el escudo de '+CLAN.n);else{SOLIC=null;saveSol();sUI('usar');toast('Creaste el clan '+n)}
@@ -4544,7 +4561,7 @@ function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan
     else{CLAN={id:'mio',n,tag:t,prov:MYPROV,m:1,copas:0,lema:'',col:[...col],aura,miembros:[],admins:[],sols:[]};SOLIC=null;saveSol();saveClan();toast('Creaste el clan '+n)}
     o.hidden=true;if(abrirCrearClan.listo)abrirCrearClan.listo()};
   o.hidden=false;if(!editar)setTimeout(()=>$('clnom').focus(),50)}
-function clanRow(c){const mio=CLAN&&CLAN.id===c.id,sol=SOLIC&&SOLIC.id===c.id;return `<button class="frow crow" data-cl="${c.id}">${clanEscHTML(c,'cesc-f')}<span class="fi"><b>${esc(c.n)}</b><small>${c.m} miembros · ${fmtM(c.copas)} copas · ${esc(c.prov)}</small></span><em class="${mio?'amigo':sol?'enviada':''}">${mio?'Tu clan':sol?'Enviada':'Ver'}</em></button>`}
+function clanRow(c){const mio=CLAN&&CLAN.id===c.id,sol=SOLIC&&SOLIC.id===c.id;return `<button class="frow crow" data-cl="${c.id}">${clanEscHTML(c,'cesc-f')}<span class="fi"><b>${esc(c.n)}</b><small>${c.trofeos?'🏆 '+c.trofeos+' trofeos · ':''}${c.m} miembros · ${fmtM(c.copas)} copas · ${esc(c.prov)}</small></span><em class="${mio?'amigo':sol?'enviada':''}">${mio?'Tu clan':sol?'Enviada':'Ver'}</em></button>`}
 /* ---------- Clanes por dentro (12 dic 2026) ----------
    En «Buscar clanes» cada clan dice «Ver»: se entra al clan (escudo, datos y sus jugadores con su rol) y ahí está
    «Solicitar unirse». Las solicitudes las aceptan el líder del clan y los que él ponga de administradores.
@@ -4613,7 +4630,7 @@ function avisoClan(d){
   refrescarMiClan()}
 function vistaClan(c,mbs,acc){const L=$('clist'),fondo=fondoDe(c);
   const yoM=mbs.find(m=>m.id==='yo');
-  L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${yoM?`<span class="crolm"><small>Tu lugar</small><span class="crol ${yoM.rol}">${ROL_TXT[yoM.rol]}</span></span>`:''}${clanEscHTML(c,'cesc-m')}<h4>${esc(c.n)}</h4><p>${mbs.length} ${mbs.length===1?'miembro':'miembros'} · ${fmtM(c.copas||0)} copas${c.prov?' · '+esc(c.prov):''}${c.lema?' · «'+esc(c.lema)+'»':''}</p>${acc}</div>
+  L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${yoM?`<span class="crolm"><small>Tu lugar</small><span class="crol ${yoM.rol}">${ROL_TXT[yoM.rol]}</span></span>`:''}${clanEscHTML(c,'cesc-m')}<h4>${esc(c.n)}</h4><p>${c.trofeos?'🏆 '+c.trofeos+' '+(c.trofeos===1?'trofeo':'trofeos')+' · ':''}${mbs.length} ${mbs.length===1?'miembro':'miembros'} · ${fmtM(c.copas||0)} copas${c.prov?' · '+esc(c.prov):''}${c.lema?' · «'+esc(c.lema)+'»':''}</p>${acc}</div>
     <p class="fsub">JUGADORES DEL CLAN (${mbs.length})</p>${mbs.map(m=>filaClan(m)).join('')}`;L.scrollTop=0}
 function verClan(id){const L=$('clist');L.dataset.v='v';L.dataset.id=id;if($('cq'))$('cq').hidden=true;
   const volver=e=>{if(e.target.closest('#cvolver')){clanesView(CLAN_ULT.tab,CLAN_ULT.q);return true}const x=e.target.closest('[data-j]');if(x){const j=jugPorId(x.dataset.j);if(j)verPerfil(j,()=>verClan(id));return true}};
@@ -4960,7 +4977,7 @@ function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
 function clanDePerfil(j){
   const c=j.yo?CLAN:j.clanObj?j.clanObj:(j.clan?CLANES_PRUEBA.find(x=>x.tag===j.clan)||{tag:j.clan,n:'Clan '+j.clan}:null);
   if(!c)return `<div class="fclan vacio"><span class="ftag">—</span><div><small>CLAN</small><b>Sin clan</b><em>${j.yo?'Crea o únete a uno en Clanes':'Todavía no está en ningún clan'}</em></div></div>`;
-  return `<div class="fclan">${clanEscHTML(c,'cesc-p')}<div><small>CLAN</small><b>${esc(c.n||'')}</b>${c.lema?`<em>«${esc(c.lema)}»</em>`:''}<span class="fcd">${c.m?`<i>👥 ${c.m} ${c.m===1?'miembro':'miembros'}</i>`:''}${c.copas?`<i>🏆 ${fmtM(c.copas)} copas</i>`:''}${c.prov?`<i>📍 ${esc(c.prov)}</i>`:''}</span></div></div>`}
+  return `<div class="fclan">${clanEscHTML(c,'cesc-p')}<div><small>CLAN</small><b>${esc(c.n||'')}</b>${c.lema?`<em>«${esc(c.lema)}»</em>`:''}<span class="fcd">${c.m?`<i>👥 ${c.m} ${c.m===1?'miembro':'miembros'}</i>`:''}${c.trofeos?`<i>🏆 ${c.trofeos} ${c.trofeos===1?'trofeo':'trofeos'}</i>`:''}${c.copas?`<i>🎱 ${fmtM(c.copas)} copas</i>`:''}${c.prov?`<i>📍 ${esc(c.prov)}</i>`:''}</span></div></div>`}
 function rangoDePerfil(j){
   if(j.r)return{img:CROWN[FRAME_OF[tIdx(j.r)]],n:'Rey '+romano(j.r),s:j.prov?'Rey de '+j.prov:'Corona',c:'#ffd23f'};
   if(j.ret)return{img:ESCUDO_RET,n:'Retador',s:j.prov?'de '+j.prov:'',c:'#ff7a59'};

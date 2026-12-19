@@ -832,6 +832,17 @@ Nuevas reglas del dueño (reemplazan las del lunes con rondas cada noche y duelo
 ### v283 (19 dic 2026) — «Buscando rival…» ya no deja ver la mesa vieja
 Al darle a «Buscar partida» (o «Buscar otra» al terminar) se veía detrás, oscurecida, la mesa de la última partida, con su marcador. Ahora la pantalla de búsqueda (`#lbusca`) tiene un fondo azul entero (degradado), así no se ve nada de la partida anterior.
 
+### v284 (19 dic 2026) — Alas del escudo con trofeos del torneo, relámpagos con alas y nombres únicos
+Reglas del dueño:
+- Los efectos del escudo ahora se llaman **alas**: plateadas, moradas, azules y de fuego.
+- **Trofeos:** cada cruce que el clan gana en el Torneo de Clanes es 1 trofeo (el dueño escogió «cada cruce ganado»; el campeón de un cuadro de 32 se lleva 5). Los de torneos de prueba no cuentan. Columna `clanes.trofeos`; `clanPub` trae `trofeos`.
+- **Alas que se abren:** plateadas con 10 trofeos, moradas 20, azules 30, de fuego 40. Una vez abiertas, quedan para siempre (el clan sigue sumando trofeos). Las cerradas **se ven** al crear o cambiar el escudo (con 🔒 y los trofeos que faltan, y se pueden probar en el dibujo), pero **no se pueden guardar** (el servidor también lo revisa: `auraPermitida`).
+- **Relámpagos:** se pueden poner **junto con las alas** (aura «plata+rayo»: los relámpagos van encima). Cerrados para todos menos el clan del dueño.
+- **El clan del dueño** (cualquier clan donde esté una cuenta del dueño, `todo`) tiene todas las alas y los relámpagos abiertos.
+- Los trofeos se ven en «Buscar clanes» (los de más trofeos salen primero), dentro del clan y en el perfil.
+- **Nombres únicos:** un nombre de jugador que ya tiene otro no se puede usar (`POST /api/nombre`, sin importar mayúsculas). Los nombres de clan ya eran únicos.
+- **Falta subir al servidor** (junto con lo demás pendiente).
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -844,6 +855,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v284 (19 dic 2026): trofeos y alas de los clanes, nombres únicos.**
 - **v282 (19 dic 2026): Torneo de Clanes los domingos** (`servidor/torneo.js` nuevo funcionamiento).
 - **v281 (19 dic 2026): progreso hasta 200 KB y aviso de en línea a los amigos.**
 - **v271 y v275 (16 dic 2026): gemas de los tacos y gemas del cofre** (tablas `gemas` y `gemas_bolsa` que se crean solas, `POST /api/gema` y `POST /api/cofre/abrir`). Sin esto, comprar gemas da error.

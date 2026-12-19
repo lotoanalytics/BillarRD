@@ -112,6 +112,7 @@ async function prepararDB() {
         fondo_v int not null default 0,   -- sube cada vez que se cambia el fondo (para que los celulares bajen el nuevo)
         creado timestamptz not null default now())`);
       await db.query('create unique index if not exists clanes_nombre on clanes (lower(nombre))');
+      await db.query('alter table clanes add column if not exists trofeos int not null default 0');   // 19 dic 2026: cruces ganados en el Torneo de Clanes
       await db.query(`create table if not exists clan_miembros(
         jugador bigint primary key references jugadores(id) on delete cascade,
         clan bigint not null references clanes(id) on delete cascade,
@@ -292,10 +293,12 @@ const mal = (t, c = 400) => Object.assign(new Error(t), { codigo: c });
 const qs = req => new URL(req.url, 'http://x').searchParams;
 function ganadas(p) { const S = leer(p || {}, 'billar_stats') || {}; return Math.round(S.w || S.ganadas || 0); }
 async function clanPub(id) {
-  const c = (await db.query('select id, nombre, tag, prov, lema, col, aura, fondo_v from clanes where id=$1', [id])).rows[0];
+  const c = (await db.query('select id, nombre, tag, prov, lema, col, aura, fondo_v, trofeos from clanes where id=$1', [id])).rows[0];
   if (!c) return null;
-  const m = (await db.query('select j.progreso from clan_miembros m join jugadores j on j.id=m.jugador where m.clan=$1', [id])).rows;
-  return { id: Number(c.id), n: c.nombre, tag: c.tag, prov: c.prov, lema: c.lema, col: c.col, aura: c.aura, fondo: c.fondo_v, m: m.length, copas: m.reduce((a, x) => a + ganadas(x.progreso), 0) };
+  const m = (await db.query('select j.progreso, j.correo from clan_miembros m join jugadores j on j.id=m.jugador where m.clan=$1', [id])).rows;
+  const delDueno = m.some(x => x.correo && DUENOS.has(String(x.correo).toLowerCase()));
+  return { id: Number(c.id), n: c.nombre, tag: c.tag, prov: c.prov, lema: c.lema, col: c.col, aura: c.aura, fondo: c.fondo_v, m: m.length, copas: m.reduce((a, x) => a + ganadas(x.progreso), 0),
+    trofeos: Number(c.trofeos) || 0, todo: delDueno };   // todo = el clan del dueño: todas las alas y los relámpagos
 }
 async function miembro(jid) { return (await db.query('select clan, rol from clan_miembros where jugador=$1', [jid])).rows[0] || null; }
 // el clan con sus jugadores (y, si el que pregunta es líder o administrador, las solicitudes)
@@ -325,8 +328,22 @@ async function avisarClan(clan, msg, soloJefes) {
 function datosEscudo(b) {
   const tag = String(b.tag || '').toUpperCase().replace(/[^0-9A-ZÑ]/g, '').slice(0, 4);
   const col = (Array.isArray(b.col) ? b.col : []).slice(0, 5).map(x => Math.max(-1, Math.min(9, Math.round(+x || 0))));
-  const aura = ['', 'plata', 'oro', 'platino', 'diamante', 'fuego', 'rayo'].includes(b.aura) ? b.aura : '';
+  // 19 dic 2026: el aura puede ser alas + relámpagos («plata+rayo»)
+  let [base, extra] = String(b.aura || '').split('+');
+  if (base === 'oro') base = 'fuego';
+  base = ['', 'plata', 'platino', 'diamante', 'fuego', 'rayo'].includes(base) ? base : '';
+  const aura = base && extra === 'rayo' && base !== 'rayo' ? base + '+rayo' : base;
   return { tag, col: JSON.stringify(col.length >= 2 ? col : [0, 1]), aura };
+}
+// 19 dic 2026 (reglas del dueño): las alas se ganan con trofeos del Torneo de Clanes (1 trofeo por cada cruce ganado):
+// plateadas 10, moradas 20, azules 30, de fuego 40. Los relámpagos, solo el clan del dueño. El clan del dueño tiene todo abierto.
+const ALAS_TROFEOS = { plata: 10, diamante: 20, platino: 30, fuego: 40 };
+function auraPermitida(aura, trofeos, todo) {
+  if (!aura || todo) return;
+  const [base, extra] = aura.split('+');
+  if (base === 'rayo' || extra === 'rayo') throw mal('Los relámpagos todavía no están abiertos.');
+  const t = ALAS_TROFEOS[base];
+  if (t && trofeos < t) throw mal(`Esas alas se abren con ${t} trofeos del Torneo de Clanes. Tu clan tiene ${trofeos}.`);
 }
 // el clan de varias personas a la vez (para su perfil): id de jugador → { id, n, tag, col, aura, lema, prov, m }
 async function clanesDe(ids) {
@@ -342,7 +359,7 @@ const RUTAS_CLAN = {
     const q = String(qs(req).get('q') || '').trim().toLowerCase().slice(0, 30);
     const r = await db.query(`select c.id from clanes c left join clan_miembros m on m.clan=c.id
       where $1='' or lower(c.nombre) like '%'||$1||'%' or lower(c.tag) like '%'||$1||'%' or lower(c.prov) like '%'||$1||'%'
-      group by c.id order by count(m.jugador) desc, c.id limit 60`, [q]);
+      group by c.id order by c.trofeos desc, count(m.jugador) desc, c.id limit 60`, [q]);   // 19 dic 2026: los de más trofeos primero
     const lista = []; for (const x of r.rows) { const c = await clanPub(x.id); if (c) lista.push(c); }
     return { clanes: lista };
   },
@@ -364,6 +381,7 @@ const RUTAS_CLAN = {
     if (await miembro(j.id)) throw mal('Ya estás en un clan');
     const id = await enTransaccion(async cx => {
       let c;
+      auraPermitida(e.aura, 0, esDueno(j));
       try { c = (await cx.query('insert into clanes(nombre,tag,prov,lema,col,aura) values($1,$2,$3,$4,$5,$6) returning id',
         [n, e.tag, String(b.prov || '').slice(0, 40), String(b.lema || '').slice(0, 60), e.col, e.aura])).rows[0]; }
       catch (x) { if (x.code === '23505') throw mal('Ya hay un clan con ese nombre'); throw x; }
@@ -376,6 +394,7 @@ const RUTAS_CLAN = {
   'POST /api/clan/editar': async (req, b, j) => {   // escudo (siglas, colores, efecto) y lema: solo el líder
     const m = await miembro(j.id); if (!m || m.rol !== 'lider') throw mal('Solo el líder puede cambiar el escudo', 403);
     const e = datosEscudo(b); if (e.tag.length < 2) throw mal('Ponle siglas de 2 a 4 letras');
+    { const cp = await clanPub(m.clan); auraPermitida(e.aura, cp ? cp.trofeos : 0, esDueno(j) || (cp && cp.todo)); }
     await db.query('update clanes set tag=$2, col=$3, aura=$4, lema=coalesce($5,lema) where id=$1', [m.clan, e.tag, e.col, e.aura, b.lema == null ? null : String(b.lema).slice(0, 60)]);
     avisarClan(m.clan, { t: 'clan-cambio' });
     return { clan: await clanDetalle(m.clan, j) };
@@ -527,6 +546,9 @@ const RUTAS = {
   'POST /api/nombre': async (req, c, j) => {
     const n = limpioNombre(c.nombre);
     if (n.length < 2) throw Object.assign(new Error('El nombre debe tener al menos 2 letras'), { codigo: 400 });
+    // 19 dic 2026 (regla del dueño): un nombre que ya tiene otro jugador (o un clan) no se puede usar
+    const otro = await db.query('select 1 from jugadores where lower(nombre)=lower($1) and id<>$2 limit 1', [n, j.id]);
+    if (otro.rowCount) throw Object.assign(new Error('Ese nombre ya lo tiene otro jugador. Escoge otro.'), { codigo: 400 });
     await db.query('update jugadores set nombre=$2 where id=$1', [j.id, n]);
     return { nombre: n };
   },

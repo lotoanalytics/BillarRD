@@ -398,6 +398,9 @@ module.exports = function torneoDeClanes(ctx) {
       gana = ca !== cb ? (ca > cb ? c.clan_a : c.clan_b) : (Math.random() < .5 ? c.clan_a : c.clan_b);
     }
     await db.query(`update torneo_cruces set ganador=$2, da=$3, db=$4, pa=$5, pb=$6, estado='listo' where id=$1`, [c.id, gana, da, dbb, pa, pb]);
+    // 19 dic 2026: cada cruce ganado = 1 trofeo para el clan (los de los torneos de prueba no cuentan); con trofeos se abren las alas del escudo
+    const tp = (await db.query('select prueba from torneos where id=$1', [c.torneo])).rows[0];
+    if (gana && tp && !tp.prueba) await db.query('update clanes set trofeos=trofeos+1 where id=$1', [gana]);
     for (const x of [c.clan_a, c.clan_b]) avisarClanTodos(x, { t: 'torneo-cambio' });
   }
 
