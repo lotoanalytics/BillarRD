@@ -5768,7 +5768,8 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
       const av=document.querySelector('#p1 .av');if(av)av.dataset.k='';hud();if(CSRC[tk]&&CIMG[tk]){O.rivalTaco=tk;needTaco(tk)}
       if(!O.miMesa&&THEMES[mk]&&mk!==0&&mk!==15&&mk!==38&&tableTheme!==mk){tableTheme=mk;needImgs(mk);buildTable()}return}
     if(d.k==='mira'){if(G.state!=='rival')return;if(!O.veo||!G.miraMeta){G.aim=d.a;if(G.ballInHand){cue.x=cue.px=d.cx;cue.y=cue.py=d.cy}G.aiPower=(d.j||0)*100}G.miraMeta={a:d.a,cx:d.cx,cy:d.cy,j:d.j||0,mv:d.mv?1:0};O.veo=true;return}
-    if(d.k==='tiro'){if(G.state==='aim'&&!O.espectador)return;   // 19 dic 2026 (vigilancia): un tiro del otro cuando te toca a ti no vale
+    if(d.k==='tiro'){   // 19 dic 2026 (v299): se quitó «si te toca a ti, el tiro del otro no vale» (v288): en el turno del otro este celular
+      // también está en «aim», así que se ignoraba TODO tiro del rival y la jugada no se veía (las bolas saltaban al final). Video del dueño.
       O.veo=false;G.miraMeta=null;
       // 19 dic 2026 (vigilancia): la blanca solo se mueve si el otro tenía bola en mano; potencia 0–100 y giro hasta lo máximo de un taco
       const cx=+d.cx,cy=+d.cy;if(isFinite(cx)&&isFinite(cy)&&(G.ballInHand||Math.hypot(cx-cue.x,cy-cue.y)<2*R)){cue.x=cue.px=clamp(cx,R,W-R);cue.y=cue.py=clamp(cy,R,H-R)}

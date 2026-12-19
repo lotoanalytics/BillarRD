@@ -136,7 +136,10 @@ function poderTaco(taco, gemas) {
 // ¿el tiro es posible? (f: fuerza multiplicada, p: potencia 0–100, sx/sy: giro ya multiplicado). Devuelve el motivo o ''.
 function tiroMalo(d, pw, rompe) {
   const f = num(d.f || 1), p = num(d.p), sx = num(d.sx), sy = num(d.sy);
-  const fMax = 1 + (rompe ? .05 : .018) * pw.f   // 19 dic 2026 (v293): al romper hasta +50% (antes +30%), gMax = 1 + .035 * pw.g;
+  // 19 dic 2026 (v293): al romper hasta +50% (antes +30%).
+  // v299: OJO, en v293 este comentario quedó en la misma línea y se «comió» gMax: el servidor fallaba en cada tiro y NO se lo pasaba
+  // al otro celular (el otro no veía la jugada, solo el resultado). Separado en su propia línea.
+  const fMax = 1 + (rompe ? .05 : .018) * pw.f, gMax = 1 + .035 * pw.g;
   if (!isFinite(f) || f > fMax + .002 || f < .999) return 'fuerza';
   if (!(p >= 0 && p <= 100.001)) return 'potencia';
   if (Math.hypot(sx, sy) > gMax + .002) return 'giro';

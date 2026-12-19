@@ -1072,17 +1072,24 @@ async function relevar(pid, ws, yo, d) {
   const dd = d.d && typeof d.d === 'object' ? d.d : {};
   // 19 dic 2026 (vigilancia): el equipo lo pone el servidor (rayas y tiempo del taco que de verdad tiene, y su récord guardado)
   if (dd.k === 'equipo') {
-    const pw = await poderReal(yo, dd.taco); (p.pw = p.pw || {})[yo] = pw;
-    dd.pw = { f: pw.f, p: pw.p, g: pw.g, t: pw.t }; dd.tt = 30 + 2 * pw.t; if (pw.taco === 0) dd.taco = 0;
-    const pr = (await db.query('select progreso from jugadores where id=$1', [yo])).rows[0];
-    const S = leer(pr && pr.progreso, 'billar_stats') || {};
-    dd.pf = { ...(dd.pf && typeof dd.pf === 'object' ? dd.pf : {}), xp: Math.round(+S.xp || 0), w: Math.round(+S.w || 0), l: Math.round(+S.l || 0), elite: !!S.elite };
+    try {
+      const pw = await poderReal(yo, dd.taco); (p.pw = p.pw || {})[yo] = pw;
+      dd.pw = { f: pw.f, p: pw.p, g: pw.g, t: pw.t }; dd.tt = 30 + 2 * pw.t; if (pw.taco === 0) dd.taco = 0;
+      const pr = (await db.query('select progreso from jugadores where id=$1', [yo])).rows[0];
+      const S = leer(pr && pr.progreso, 'billar_stats') || {};
+      dd.pf = { ...(dd.pf && typeof dd.pf === 'object' ? dd.pf : {}), xp: Math.round(+S.xp || 0), w: Math.round(+S.w || 0), l: Math.round(+S.l || 0), elite: !!S.elite };
+    } catch (e) { console.error('Vigilancia: no se pudo revisar el equipo (se pasa igual)', e.message); }
   }
+
   // cada tiro se revisa: fuerza, giro y potencia no pueden pasar de lo que da su taco. Si pasa, perdió por trampa.
+  // v299: si la revisión misma falla (un error del servidor), el tiro se pasa igual: un error nuestro nunca debe parar la partida
   if (dd.k === 'tiro') {
-    if (!(p.pw && p.pw[yo])) (p.pw = p.pw || {})[yo] = await poderReal(yo, ((await db.query('select taco from jugadores where id=$1', [yo])).rows[0] || {}).taco);
-    const rompe = !p.tiros; p.tiros = (p.tiros || 0) + 1;
-    const malo = VG.tiroMalo(dd, p.pw[yo], rompe);
+    let malo = '';
+    try {
+      if (!(p.pw && p.pw[yo])) (p.pw = p.pw || {})[yo] = await poderReal(yo, ((await db.query('select taco from jugadores where id=$1', [yo])).rows[0] || {}).taco);
+      const rompe = !p.tiros; p.tiros = (p.tiros || 0) + 1;
+      malo = VG.tiroMalo(dd, p.pw[yo], rompe);
+    } catch (e) { console.error('Vigilancia: no se pudo revisar el tiro (se pasa igual)', e.message); }
     if (malo) return trampa(p, pid, yo, 'tiro imposible (' + malo + ')');
   }
   avisar(otro, { t: 'p', d: dd });

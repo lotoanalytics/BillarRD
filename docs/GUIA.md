@@ -914,6 +914,12 @@ Pedido del dueño:
   - **App:** dentro de la app va una copia del juego para jugar contra la máquina (`android/www/juego/`, 98 archivos, ~5 MB; la lista está en `android/sinred.txt` y la copia `armar.sh`). `MainActivity` revisa al abrir si hay internet; si no hay, abre la página de la app **«Sin internet»** con **«🎱 Jugar contra la máquina»** (abre la copia sin cuenta) e «Intentar de nuevo con internet». En la copia no hay monedas, tienda ni partidas en línea (y guarda su progreso aparte). **Necesita la versión nueva de la app en Google Play** (el cambio en `android/` arma el paquete nuevo).
 - Probado: botones cerrados en el mapa y el torneo; Clasificación vacía con «Sin Rey todavía»; página «Sin internet» → partida contra la máquina con la copia de la app. Versión de prueba copiada igual. `CACHE` → `billar-rd-v298`.
 
+### v299 (19 dic 2026) — URGENTE: en línea no se veía la jugada del otro
+Video del dueño jugando con una persona real: después de que el otro apunta y tira, la jugada no se ve; las bolas aparecen de golpe donde quedaron. Dos errores míos:
+1. **Servidor (v293):** en `vigilancia.js` el comentario de la rotura de +50% quedó en la misma línea que `gMax` y lo dejó comentado; desde que se subió v293 (3:16 p. m.) **cada tiro hacía fallar `relevar`** y el servidor no se lo pasaba al otro celular (solo llegaba el `estado` final). Arreglado (en su línea), y ahora si la revisión de un tiro o del equipo falla por un error del servidor, **el mensaje se pasa igual** (un error nuestro nunca para la partida).
+2. **Juego (v288):** «un tiro del otro cuando te toca a ti no vale» miraba `G.state==='aim'`, pero en el turno del otro el celular también puede estar en `aim`; se quitó.
+Comprobado con dos celulares en local: en el tiro de uno, el otro pasa a `moving` (ve la jugada). La prueba de v288 (6 tiros sin aviso de trampa) no lo detectó porque no revisaba que se viera el tiro. Versión de prueba copiada igual. `CACHE` → `billar-rd-v299`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -926,6 +932,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **URGENTE v299 (19 dic 2026): arreglo de `vigilancia.js`** (en línea no se ve la jugada del otro hasta que se suba). `git pull`; `docker compose up -d --build servidor`; registro: «Google listo», «Base de datos lista».
 - **v298 (19 dic 2026): app nueva en Google Play** con la copia para jugar sin internet: bajar el `.aab` que arma GitHub y subirlo en Play Console (nueva versión).
 - **v295 (19 dic 2026): personas reales en Amigos › Buscar** (`GET /api/jugadores`). `git pull`; `docker compose up -d --build servidor`; registro: «Google listo», «Base de datos lista».
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
