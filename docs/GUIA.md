@@ -829,6 +829,9 @@ Nuevas reglas del dueño (reemplazan las del lunes con rondas cada noche y duelo
 - Servidor (`servidor/torneo.js`): `enVentana`, `proximaApertura`, `jugadoresDe(clan, soloEnLinea)`, desempate con duelo `orden 99`, `ocupado2`; `/api/torneo` trae `abierto`, `abre`, `buscando`, `necesita`, `miClan.buscando/ocupado`. Probado en la computadora: 2 clanes, 2 duelos que empezaron solos, campeón; y un empate 1–1 que se resolvió con el desempate.
 - **Falta subir al servidor** (junto con lo demás pendiente).
 
+### v283 (19 dic 2026) — «Buscando rival…» ya no deja ver la mesa vieja
+Al darle a «Buscar partida» (o «Buscar otra» al terminar) se veía detrás, oscurecida, la mesa de la última partida, con su marcador. Ahora la pantalla de búsqueda (`#lbusca`) tiene un fondo azul entero (degradado), así no se ve nada de la partida anterior.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
