@@ -950,14 +950,13 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
-- **URGENTE v299 (19 dic 2026): arreglo de `vigilancia.js`** (en línea no se ve la jugada del otro hasta que se suba). `git pull`; `docker compose up -d --build servidor`; registro: «Google listo», «Base de datos lista».
-- **v298 (19 dic 2026): app nueva en Google Play** con la copia para jugar sin internet: bajar el `.aab` que arma GitHub y subirlo en Play Console (nueva versión).
-- **v295 (19 dic 2026): personas reales en Amigos › Buscar** (`GET /api/jugadores`). `git pull`; `docker compose up -d --build servidor`; registro: «Google listo», «Base de datos lista».
+- **v298/v304: app nueva en Google Play** con la copia para jugar sin internet: bajar el `.aab` más nuevo que arma GitHub (versión 12 o mayor) y subirlo en Play Console (nueva versión).
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.
 
 **Hechos:**
+- 20 dic 2026, 8:15–8:17 a. m.: **v295 + v299** (personas reales en Amigos › Buscar con `GET /api/jugadores`, y el arreglo URGENTE de `vigilancia.js`: ya se ve la jugada del otro en línea). `git pull`; `docker compose up -d --build servidor` (la base de datos siguió encendida, «Running»); registro: «Servidor de Billar RD en el puerto 3000 (Google listo)», «Base de datos lista».
 - 19 dic 2026, 3:12–3:16 p. m.: **v293, rotura de +50% en línea** (`vigilancia.js` acepta `.05` al romper; `vig: 2`). La ventana de PowerShell se había quedado en modo «Seleccionar» (se pausa al hacer clic adentro; se sale con Esc). `git pull`; `docker compose up -d --build servidor`; registro: «Google listo», «Base de datos lista». El robot no se tocó.
 - 19 dic 2026, 2:40–2:48 p. m.: **v291, panel del dueño y visitas.** `git pull`; el dueño puso su `ADMIN_CLAVE` en el `.env` (primero se coló la línea de ejemplo `AQUI_TU_CLAVE`; se borró con `sed -i '/ADMIN_CLAVE=AQUI_TU_CLAVE/d' .env` y `grep -c ADMIN_CLAVE .env` dio 1); `docker compose up -d --build servidor`; registro: «Google listo», «Base de datos lista». El robot no se tocó.
 - 19 dic 2026, 2:10–2:13 p. m.: **v290, invitar amigos al clan** (tabla `clan_invitaciones`, `/api/clan/invitar`, `/api/clan/invitacion`). `git pull`; `docker compose up -d --build servidor`; registro: «Google listo», «Base de datos lista». El robot no se tocó.
