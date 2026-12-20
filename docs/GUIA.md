@@ -920,6 +920,9 @@ Video del dueño jugando con una persona real: después de que el otro apunta y 
 2. **Juego (v288):** «un tiro del otro cuando te toca a ti no vale» miraba `G.state==='aim'`, pero en el turno del otro el celular también puede estar en `aim`; se quitó.
 Comprobado con dos celulares en local: en el tiro de uno, el otro pasa a `moving` (ve la jugada). La prueba de v288 (6 tiros sin aviso de trampa) no lo detectó porque no revisaba que se viera el tiro. Versión de prueba copiada igual. `CACHE` → `billar-rd-v299`.
 
+### v300 (19 dic 2026) — Trono Dorado con diseño nuevo
+El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde con un gran escudo de leones y corona en el medio, adornos dorados en las 4 esquinas del paño y madera dorada con diamantes. Revisada con `alinear_mesa.py` (umbral 22): venía un poco más chica y con otra medida (756 × 1344), huecos corridos 7–14 px parejos hacia el centro → agrandado parejo 3.0 % de ancho y 2.4 % de alto; después, todos los huecos a menos de 2 px. Archivos con **nombre nuevo** (regla de imágenes cambiadas): `mesa_t2_grok2.jpg`, `vista_mesa_t2_grok2.jpg`, `mini_mesa_t2_grok2.jpg` y la foto de la Tienda `tienda_mesa_t2b.webp` (sacada con `mesa3D_css(2)` con fondo transparente; el juego ahora usa `tiendaImg(k)` / `TIENDA_IMG` para las fotos de Tienda, Colección y cofre). Se borraron las imágenes viejas de la 2. Bandas al color de la imagen (`top #115b37`, `face #0d4a2c`, `jaw #0a3b23`). Probado en vista previa 3D y desde arriba; los 6 huecos ampliados: uno solo, redondo y centrado. Versión de prueba copiada igual. `CACHE` → `billar-rd-v300`. Solo juego.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

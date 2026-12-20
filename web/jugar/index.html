@@ -1655,7 +1655,8 @@ CSRC[7]='img/taco_t7_r.webp';
 TSRC[6]='img/mesa_t6_grok.jpg';CSRC[6]='img/taco_t6_r.webp';   // Guardián de la otra plataforma sobre la base, huecos alineados (10 dic 2026)
 TSRC[5]='img/mesa_t5_grok.jpg';CSRC[5]='img/taco_t5_r.webp';   // Oro Esmeralda de la otra plataforma sobre la base, huecos alineados (10 dic 2026)
 TSRC[4]='img/mesa_t4_grok.jpg';CSRC[4]='img/taco_t4_r.webp';   // Amatista Real de la otra plataforma sobre la base, con los 6 huecos alineados (10 dic 2026)
-TSRC[2]='img/mesa_t2_grok.jpg';   // imagen de Grok hecha sobre nuestra mesa exportada (cae en su sitio), 10 dic 2026   // imagen hecha a la medida de la mesa (10 dic 2026)
+TSRC[2]='img/mesa_t2_grok2.jpg';   // 19 dic 2026 (v300): Trono Dorado con el diseño nuevo del dueño (verde con escudo de leones y corona), agrandado 3 % parejo
+  //   // imagen de Grok hecha sobre nuestra mesa exportada (cae en su sitio), 10 dic 2026   // imagen hecha a la medida de la mesa (10 dic 2026)
 CSRC[2]='img/taco_t2_r.webp';
 TSRC[3]='img/mesa_t3_grok3.jpg';   // versión con la estrella sola en el centro (pedido del dueño, 10 dic 2026)
 CSRC[3]='img/taco_t3_r.webp';
@@ -1859,7 +1860,7 @@ function staticItem(verts,col,tex,cut){const b=gl.createBuffer();gl.bindBuffer(g
 const tv5=(x,y,h)=>[...wp(x,y,h),...uvOf(x,y)];
 const THEMES=[{n:'Clásica vieja',wall:'#1c0a03',sk0:'#4a1e12',sk1:'#3a170d',top:'#1f5a36',face:'#164829',jaw:'#0f361e'},
   {n:'Futurista',wall:'#05070a',sk0:'#14171c',sk1:'#0e1014',top:'#1061a0',face:'#0c4c7e',jaw:'#08385d'},
-  {n:'Trono Dorado',wall:'#140c02',sk0:'#2e1d0e',sk1:'#22150a',top:'#1a5e3b',face:'#134a2e',jaw:'#0f3d26'},
+  {n:'Trono Dorado',wall:'#140c02',sk0:'#2e1d0e',sk1:'#22150a',top:'#115b37',face:'#0d4a2c',jaw:'#0a3b23'},
   {n:'Platino Real',wall:'#05080f',sk0:'#9aa3b2',sk1:'#6f7888',top:'#0a2f7a',face:'#08255f',jaw:'#061c49'},
   {n:'Amatista Real',wall:'#0c0614',sk0:'#3a2258',sk1:'#2a1842',top:'#3f2555',face:'#2f1b42',jaw:'#23142f'},
   {n:'Oro Esmeralda',wall:'#0a0803',sk0:'#6b5320',sk1:'#4a3a16',top:'#0f4121',face:'#0b3119',jaw:'#082412'},
@@ -5135,7 +5136,7 @@ function nombreTaco(k){return k===0?'Taco Clásico':'Taco '+THEMES[k].n}   // la
 function tacoSlot(k,label){const ep=TACO_EPICO.includes(k);return itCard(`data-c="${k}"`+(ep?' data-epico="1"':''),tacoSel===k,(ep?'<span class="itepi">ÉPICO</span>':'')+`<div class="itcue" style="${tacoThumb(k)}"></div>`,esc(nombreTaco(k)),label,'Toca para verlo en la mesa',ep?'#c45cff':'#ffd23f')}   // (16 dic 2026: los poderes ya no salen aquí, solo en 💎 GEMAS, decisión del dueño)
 function secTienda(t,txt){return `<div class="tsec${t?' '+t:''}">${txt}</div>`}
 function useTaco(k){tacoSel=k;try{localStorage.setItem('billar_taco',k)}catch(_){}barCue();if(typeof servidorUsar==='function')servidorUsar('taco:'+k)}
-function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_grok':k===3?'_grok3':k===4||k===5||k===6||k===10||k===1||k===7||k===8||k===22||k===9||k===11||k===12||k===13||k===14||k===16||k===17||k===18||k===19||k===20||k===21?'_grok':'')+".jpg')":'background:#2d4a7a'}
+function thumbOf(k){const st=STORE.find(x=>x.t===k&&x.sw);if(st)return 'background:'+st.sw;return (TSRC[k]||k===22)?"background-image:url('img/mini_mesa_t"+k+(k===2?'_grok2':k===3?'_grok3':k===4||k===5||k===6||k===10||k===1||k===7||k===8||k===22||k===9||k===11||k===12||k===13||k===14||k===16||k===17||k===18||k===19||k===20||k===21?'_grok':'')+".jpg')":'background:#2d4a7a'}
 function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch(_){}$('mesa').textContent=THEMES[theme].n;if(!G.challenge){tableTheme=theme;buildTable()}}
 /* Tarjetas de la Tienda y la Colección (estilo futurista): esquinas cortadas, línea de luz arriba,
    esquineros brillantes y la cosa grande. La mesa sale en 3D, completa, con faldón y patas (CSS 3D sobre
@@ -5143,7 +5144,9 @@ function useTheme(k){theme=k;try{localStorage.setItem('billar_mesa',theme)}catch
 function vistaMesa(k){const m=(TSRC[k]||'').match(/(_grok\d*)\.jpg$/);return 'img/vista_mesa_t'+k+(m?m[1]:'')+'.jpg'}   // 11 dic 2026: sale del nombre de la imagen de la mesa (antes era una lista a mano y las mesas nuevas salían vacías)
 // 14 dic 2026: en la tienda y la colección las mesitas ya no se arman en 3D con CSS (era pesado y se veían a medias al moverse rápido en celulares medianos):
 // se usa una foto de esa misma mesita, sacada una vez (img/tienda_mesa_tK.webp, fondo transparente). mesa3D_css queda para sacar fotos nuevas.
-function mesa3D(k){return `<div class="m3d"><img class="m3img" src="img/tienda_mesa_t${k}.webp" alt="" decoding="async" loading="eager"></div>`}
+const TIENDA_IMG={2:'img/tienda_mesa_t2b.webp'};   // 19 dic 2026: foto de Tienda con nombre nuevo cuando la mesa cambia de diseño
+const tiendaImg=k=>TIENDA_IMG[k]||'img/tienda_mesa_t'+k+'.webp';
+function mesa3D(k){return `<div class="m3d"><img class="m3img" src="${tiendaImg(k)}" alt="" decoding="async" loading="eager"></div>`}
 function mesa3D_css(k){const T=THEMES[k],st=STORE.find(x=>x.t===k&&x.sw),top=st?'background:'+st.sw:(TSRC[k]||k===22)?"background:"+T.top+" url('"+vistaMesa(k)+"') center/100% 100% no-repeat":'background:'+T.top;   // 14 dic 2026: el color de la mesa debajo, para que mientras baja la imagen no se vea la mesa vacía
   return `<div class="m3d" style="--sk:${T.sk0};--sk2:${T.sk1}"><div class="m3p"><div class="m3top" style="${top}"></div><i class="m3f"></i><i class="m3r"></i><i class="m3g a"></i><i class="m3g b"></i><i class="m3g c"></i><i class="m3g d"></i></div><span class="m3sh"></span></div>`}
 function itCard(attr,on,vis,nombre,etiqueta,ver,color){return `<button class="it${on?' on':''}" ${attr} style="--g:${color||'#3fd0ff'}"><span class="itc a"></span><span class="itc b"></span>${on?'<span class="itok">EN USO</span>':''}<div class="itv">${vis}</div><div class="iti"><b>${nombre}</b><em>${on?'Ya lo tienes puesto':etiqueta}</em>${ver?`<span class="itver">${ver}</span>`:''}</div></button>`}
@@ -5279,7 +5282,7 @@ openHome();
   // Si algo no baja (sin internet), a los 12 s se entra igual.
   // también se bajan desde el principio los dibujos de la tienda y la colección (mesas, tacos y marcos), así al abrirlas ya están
   const EXTRA=[];try{const urls=new Set();
-    for(const k of Object.keys(THEMES))urls.add('img/tienda_mesa_t'+k+'.webp');
+    for(const k of Object.keys(THEMES))urls.add(tiendaImg(+k));
     for(const k of Object.keys(CSRC)){const m=String(tacoThumb(+k)||'').match(/url\(['"]?([^'")]+)/);if(m)urls.add(m[1])}
     for(const x of PMARCOS)if(x.mini&&!x.cofre)urls.add(x.mini);
     for(const u of urls){const I=new Image();I.decoding='async';I.src=u;EXTRA.push(I);I.onload=()=>{try{I.decode().catch(()=>{})}catch(_){}}}}catch(_){}
@@ -5486,7 +5489,7 @@ const COFRE={precio:'US$4.99',   // 19 dic 2026: precio que puso el dueño (Goog
 function nombreGema(g){const t=GEMA_TIPOS.find(x=>x[0]===g[0]),n=GEMA_NIV.find(x=>x[0]===+g[1]);return 'Gema '+(n?n[1]:'')+' de '+(t?t[1]:'')}
 const bolsaGemas=()=>(CUENTA.yo&&CUENTA.yo.bolsa)||{};
 function cofreNombre(r){if(r.gema)return nombreGema(r.gema)+' (+'+r.gema[1]+')';if(r.mesa!=null)return 'Mesa '+THEMES[r.mesa].n;if(r.taco!=null)return nombreTaco(r.taco);const pm=PMARCOS.find(x=>x.id===r.marco);return 'Marco '+(pm?pm.n:r.marco)}
-function cofreImg(r,grande){if(r.gema)return `<img alt="" src="img/gema2_${r.gema}.webp" style="border-radius:6px;object-fit:contain;${r.gema[1]==='3'?(grande?'width:76px;height:140px':'width:26px;height:48px'):(grande?'width:128px;height:120px':'width:47px;height:44px')}">`;if(r.mesa!=null)return `<img alt="" src="img/tienda_mesa_t${r.mesa}.webp">`;if(r.taco!=null)return `<span class="cftaco" style="${tacoThumb(r.taco)}"></span>`;
+function cofreImg(r,grande){if(r.gema)return `<img alt="" src="img/gema2_${r.gema}.webp" style="border-radius:6px;object-fit:contain;${r.gema[1]==='3'?(grande?'width:76px;height:140px':'width:26px;height:48px'):(grande?'width:128px;height:120px':'width:47px;height:44px')}">`;if(r.mesa!=null)return `<img alt="" src="${tiendaImg(r.mesa)}">`;if(r.taco!=null)return `<span class="cftaco" style="${tacoThumb(r.taco)}"></span>`;
   const pm=PMARCOS.find(x=>x.id===r.marco);return `<img alt="" src="${pm?pm.mini:'img/cofre_caja.svg'}"${grande?'':' style="border-radius:6px"'}>`}
 function abrirCofre(){const d=esDueno();$('cfprecio').textContent=COFRE.precio?'Precio: '+COFRE.precio:'Precio: muy pronto';
   $('cfabrirs').textContent=d?'Modo prueba del dueño (gratis)':(!enAppNativa?'Se compra en la app de Google Play':COFRE.precio+' con Google Play');
