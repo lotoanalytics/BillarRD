@@ -19,7 +19,7 @@ img/mini_pmarco_rosa.jpg
 img/modo_maquina.webp
 img/modo_online.webp
 img/modo_reyes.webp
-img/modo_torneo.webp
+img/modo_torneo2.webp
 img/taco_t0_r.webp
 img/taco_t10_r.webp
 img/taco_t11_r.webp

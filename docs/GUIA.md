@@ -929,6 +929,8 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
 
 - **Los 12 íconos de provincia que faltaban: ya están los 32 (19 dic 2026, v303).** El dueño los mandó juntos y preguntó si había alguno repetido: no, eran justo los 12 que faltaban (Peravia mango y dunas, Puerto Plata teleférico, Samaná ballena, Sánchez Ramírez pepita de oro, San Cristóbal pergamino, San José de Ocoa aguacate, San Juan habichuelas, San Pedro de Macorís bate y pelota, Santiago Monumento, Santiago Rodríguez casabe y leche, Valverde guineos, Santo Domingo Faro a Colón). Recortados en círculo ajustado al borde dorado, fondo transparente, 320 × 320 → `img/prov_<nombre>.webp`, y añadidos a `ICONOS`. Revisado con un script: las 32 provincias tienen ícono y todos los archivos existen. «Tu foto» ahora los muestra **en orden alfabético** (`ICONO_LISTA` ordenada) y se quitó el aviso «Van a ir saliendo los íconos de las 32 provincias». Los Guardianes del mapa y los jugadores de relleno de esas provincias los toman solos. CACHE `billar-rd-v303`.
 
+- **Imagen nueva de la tarjeta «TORNEO DE CLANES» (19 dic 2026, v304).** El dueño la cambió porque la anterior tenía una espada; la nueva tiene tacos (mapa del país iluminado, escudo «CLAN TEAM» con corona y alas, bola 8 y tacos). Se achicó a 540 × 960 como las otras tarjetas → `img/modo_torneo2.webp` (nombre nuevo; la vieja `modo_torneo.webp` se borró). También se cambió en `android/sinred.txt` para la copia sin internet de la app (eso arma una versión nueva de la app). CACHE `billar-rd-v304`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
