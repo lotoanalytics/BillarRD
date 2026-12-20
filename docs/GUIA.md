@@ -938,6 +938,13 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Movimiento (vista de arriba):** arrastrar ya no pone la mira donde está el dedo (cerca de la blanca brincaba). Ahora el dedo la empuja de lado: sigue al dedo con 70 % de su movimiento, y más suave cerca de la blanca (`miraArrastre`, `MIRA_GANA=.7`, `MIRA_MINDIST=200`). Tocar y soltar sigue apuntando a ese punto. La vista 3D no cambió.
   - CACHE `billar-rd-v305`.
 
+- **Números de las bolas más nítidos (20 dic 2026, v306).** El dueño: «los números de la bola se ven borrosos, de baja calidad», igual en la computadora y en el celular; pidió hacerlo con el mayor cuidado.
+  - **Causa:** el número ocupaba solo ~44 % de su círculo, el círculo era chico (.5) y la imagen era de 128; al achicarse en la bola se veía como una manchita.
+  - **Arreglo (solo el número, nada más de la bola):** imagen de 256 (`DS`), número más grande y centrado midiendo el dibujo (`hacerDigitos`), círculo un poco más grande (.56) con orilla más definida, y `texture2D(...,-.6)` para que use la versión más fina de la imagen.
+  - **Probado** en tamaño Galaxy A72 y de computadora, vista de arriba y 3D, con fotos de antes y después: se leen claros y sin errores.
+  - **Tropiezo y lección:** un comentario `//` puesto dentro del texto del sombreado de la bola se comió la llave `}` del final y el juego no arrancaba. La prueba lo agarró antes de subir. **Nunca poner comentarios `//` dentro de los textos de los sombreados.**
+  - CACHE `billar-rd-v306`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

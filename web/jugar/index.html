@@ -1713,13 +1713,16 @@ function ortho(m){let[a,b,c,d,e,f]=m;let l=Math.hypot(a,b,c);a/=l;b/=l;c/=l;cons
 function randRot(){const u=Math.random()*2-1,t=Math.random()*6.283,s=Math.sqrt(1-u*u);return rotM(s*Math.cos(t),s*Math.sin(t),u,Math.random()*6.283)}
 
 /* números pintados */
-const DIGC={},DS=128;   // 16 dic 2026: 128 (antes 64) para que el número salga nítido
+const DIGC={},DS=256;   // 20 dic 2026 (v306): 256 (antes 128) y el número más grande dentro del círculo: se veía chiquito y borroso   // 16 dic 2026: 128 (antes 64) para que el número salga nítido
 // 13 dic 2026: los números se pueden volver a dibujar (hacerDigitos). Al mandar el juego a segundo plano, Android puede borrar
 // los dibujos guardados; al volver, las bolas salían con un punto NEGRO en vez del número. glRehacer los vuelve a dibujar.
 function hacerDigitos(){for(let n=1;n<16;n++){const c=DIGC[n]||document.createElement('canvas');c.width=c.height=DS;const x=c.getContext('2d');
-  x.fillStyle='#fff';x.fillRect(0,0,DS,DS);x.fillStyle='#000';x.font=`900 ${n>9?64:78}px Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';
-  if(n>9){x.save();x.translate(DS/2,0);x.scale(.86,1);x.fillText(n,0,DS/2+5);x.restore()}else x.fillText(n,DS/2,DS/2+5);   // los de 2 cifras, un poco más angostos para que quepan grandes
-  if(n===6||n===9)x.fillRect(DS/2-14,DS/2+40,28,7);DIGC[n]=c}}
+  // 20 dic 2026 (v306, «los números de la bola se ven borrosos, de baja calidad»): el número llena más su círculo
+  // (antes ~44 % del alto, ahora ~56 %) y se centra midiendo el dibujo de verdad, no a ojo.
+  x.fillStyle='#fff';x.fillRect(0,0,DS,DS);x.fillStyle='#000';const f=n>9?DS*.62:DS*.78;x.font=`900 ${f}px Arial,sans-serif`;x.textAlign='center';x.textBaseline='alphabetic';
+  const m=x.measureText(String(n)),asc=m.actualBoundingBoxAscent||f*.716,des=m.actualBoundingBoxDescent||0,by=DS/2+(asc-des)/2;
+  if(n>9){x.save();x.translate(DS/2,0);x.scale(.8,1);x.fillText(n,0,by);x.restore()}else x.fillText(n,DS/2,by);   // los de 2 cifras, un poco más angostos para que quepan grandes
+  if(n===6||n===9)x.fillRect(DS/2-DS*.1,by+DS*.04,DS*.2,DS*.045);DIGC[n]=c}}
 hacerDigitos();
 
 /* ---------- mesa ---------- */
@@ -1793,13 +1796,15 @@ function shader(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SH
   return{p,u,vs,fs}}
 const VS='attribute vec3 aP;attribute vec2 aT;uniform mat4 uM;varying vec2 vT;void main(){vT=aT;gl_Position=uM*vec4(aP,1.);}';
 const PB=shader(VS,'precision mediump float;varying vec2 vT;uniform sampler2D uS;uniform vec4 uC;uniform float uU,uCut;void main(){vec4 c=uU>.5?texture2D(uS,vT)*uC:uC;if(c.a<uCut)discard;if(uCut>0.)c.a=1.;c.rgb=min(c.rgb*1.3,1.);gl_FragColor=c;}');
+// 20 dic 2026 (v306): el círculo del número un poco más grande (.56, antes .5), su orilla más definida y el número más nítido
+// (texture2D con -.6: usa una versión más fina de la imagen). OJO: nada de comentarios con // dentro del texto del sombreado.
 const PBall=shader(VS,`precision highp float;varying vec2 vT;uniform sampler2D uS;uniform vec3 uB,uR,uUp,uF;uniform float uK,uE;uniform mat3 uRot;
 void main(){float d2=dot(vT,vT);if(d2>1.)discard;float nz=sqrt(1.-d2);vec3 nv=vec3(vT,nz);
 vec3 w=uR*vT.x+uUp*vT.y-uF*nz;vec3 l=uRot*vec3(w.x,w.z,-w.y);vec3 col=uB;
 float e=1.4/max(uE,1.);   // 16 dic 2026: orillas suaves (antes un corte seco que se veía serruchado en la franja de las rayadas)
 if(uK<.5){col=mix(col,vec3(.82,.16,.16),smoothstep(.975-e*.4,.975+e*.4,abs(l.z)));}
 else{if(uK>1.5)col=mix(col,vec3(.957,.945,.91),smoothstep(.56-e,.56+e,abs(l.z)));
- if(abs(l.x)>.72){vec2 q=vec2(l.x>0.?l.y:-l.y,-l.z)/.5;float r2=dot(q,q);if(r2<1.)col=mix(texture2D(uS,q*.5+.5).rgb,col,smoothstep(.82,1.,r2));}}
+ if(abs(l.x)>.72){vec2 q=vec2(l.x>0.?l.y:-l.y,-l.z)/.56;float r2=dot(q,q);if(r2<1.)col=mix(texture2D(uS,q*.5+.5,-.6).rgb,col,smoothstep(.9,1.,r2));}}
 vec3 L=normalize(vec3(-.36,.52,.78)),Hh=normalize(L+vec3(0.,0.,1.));
 float df=max(0.,dot(nv,L)),sp=pow(max(0.,dot(nv,Hh)),60.),sh=.5+.72*df-.18*d2*d2*d2;
 gl_FragColor=vec4(col*sh+vec3(sp*.95),clamp((1.-sqrt(d2))*uE,0.,1.));}`);
