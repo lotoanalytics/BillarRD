@@ -931,6 +931,13 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
 
 - **Imagen nueva de la tarjeta «TORNEO DE CLANES» (19 dic 2026, v304).** El dueño la cambió porque la anterior tenía una espada; la nueva tiene tacos (mapa del país iluminado, escudo «CLAN TEAM» con corona y alas, bola 8 y tacos). Se achicó a 540 × 960 como las otras tarjetas → `img/modo_torneo2.webp` (nombre nuevo; la vieja `modo_torneo.webp` se borró). También se cambió en `android/sinred.txt` para la copia sin internet de la app (eso arma una versión nueva de la app). CACHE `billar-rd-v304`.
 
+- **La mira, arreglada (20 dic 2026, v305).** El dueño: «se siente muy superficial», «la banda se la come antes de llegar», «si la bola está orillada y apunto a la otra boca se desaparece la línea entera».
+  - **Causa:** la mira usaba un rectángulo a R de las bandas, no la mesa de verdad. Con la blanca pegada a la banda y apuntando casi paralelo, la distancia daba 0 y se borraba todo; y cerca de las troneras las líneas se cortaban antes de la boca aunque la bola sí entrara.
+  - **Arreglo:** `rayoParedes` calcula con LAS MISMAS gomas (`SEG`) y huecos (`HOYO`) de la física. La línea llega a donde la bola de verdad toca la goma, y por la boca de una tronera entra hasta el hueco (también las líneas de después del choque: `hastaBanda` usa lo mismo). Si la bola ya está tocando una goma, esa goma solo cuenta cuando se apunta claramente hacia ella (más de ~3,5°).
+  - **Probado contra la física** (tirando la bola de verdad con `physTick`): en 7 de 8 tiros la mira y la física coinciden al punto (banda o hueco, mismo lugar). El octavo es la bola pegada a la banda y casi paralela: la física marca un roce sin importancia y la bola sigue pegada a la banda, que es lo que ahora enseña la mira.
+  - **Movimiento (vista de arriba):** arrastrar ya no pone la mira donde está el dedo (cerca de la blanca brincaba). Ahora el dedo la empuja de lado: sigue al dedo con 70 % de su movimiento, y más suave cerca de la blanca (`miraArrastre`, `MIRA_GANA=.7`, `MIRA_MINDIST=200`). Tocar y soltar sigue apuntando a ese punto. La vista 3D no cambió.
+  - CACHE `billar-rd-v305`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
