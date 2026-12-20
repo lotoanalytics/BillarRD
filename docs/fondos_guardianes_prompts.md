@@ -2,7 +2,7 @@
 
 Ya están los 32 Guardianes en el juego: todos los fondos de abajo se pueden hacer.
 
-El fondo sale detrás de la mesa Clásica **solo cuando juegas contra ese Guardián**. Santiago ya está hecho.
+El fondo sale detrás de la mesa Clásica **solo cuando juegas contra ese Guardián**. Hechos: Santiago, Santo Domingo, Distrito Nacional, La Altagracia, La Vega y del 5 (Puerto Plata) al 24 (El Seibo). **Faltan del 25 al 31:** Dajabón, San José de Ocoa, Santiago Rodríguez, Bahoruco, Independencia, Pedernales y Elías Piña.
 
 ## Cómo usarlo
 
