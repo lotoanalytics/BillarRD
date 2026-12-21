@@ -4370,7 +4370,8 @@ function elegirFoto(){let o=$('picon');if(!o){o=document.createElement('div');o.
   $('pfsub').onclick=()=>{o.hidden=true;$('fin').click()};$('pfx').onclick=()=>{o.hidden=true};o.onclick=e=>{if(e.target===o)o.hidden=true};
   if($('pfdel'))$('pfdel').onclick=()=>{FOTO=null;try{localStorage.removeItem('billar_foto')}catch(_){}o.hidden=true;fotoCambio()};
   o.querySelector('.pigrid').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;FOTO=b.dataset.ic;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}o.hidden=true;fotoCambio()}}
-function fotoCambio(){try{drawMap()}catch(_){}const av=document.querySelector('#p0 .av');if(av)av.dataset.k='';window.updHA&&window.updHA();if(!$('home').hidden)drawHome()}
+function fotoCambio(deServidor){try{drawMap()}catch(_){}const av=document.querySelector('#p0 .av');if(av)av.dataset.k='';window.updHA&&window.updHA();if(!$('home').hidden)drawHome()
+  if(!deServidor)try{subirProgreso(true)}catch(_){}}   // v320: el ícono se guarda en la cuenta al momento (no al minuto)
 function homePlay(){audio();const m=hcards[homeMode].dataset.m;
   if(bloqueado(m)){$('soont').textContent='🔒 Nivel '+nivelNec(m);$('soonp').textContent=(m==='online'?'Buscar partida':'El Mapa de Reyes')+' se abre en el nivel '+nivelNec(m)+'. Juega con la máquina para ganar experiencia y subir de nivel.';$('soon').hidden=false;return}
   if(m==='torneo'){abrirTorneoPantalla();return}   // 19 dic 2026: la pantalla del Torneo de Clanes (Buscar torneo)
@@ -5491,7 +5492,12 @@ const etiTienda=obj=>quedan(obj)||(esMio(obj)?'Ya es tuya · toca para usar':pre
 // lo que te toca: pasa los datos del servidor al juego
 function aplicarCuenta(yo){CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;saveStats();
   NAME=yo.nombre||NAME;try{localStorage.setItem('billar_nombre',NAME)}catch(_){}
-  if(yo.foto&&!localStorage.getItem('billar_foto'))FOTO=yo.foto;
+  // 21 dic 2026 (v320, «cambié mi foto por un ícono del juego y cada vez que entro sale mi foto otra vez»): el ícono escogido se
+  // guarda en la cuenta (progreso.billar_foto) y se trae de ahí al entrar, igual que la mesa, el taco y el marco. Una foto subida
+  // del celular (data:) se respeta. Si no hay ícono guardado, sigue la foto de Google como antes.
+  const pfS=yo.progreso&&typeof yo.progreso.billar_foto==='string'?yo.progreso.billar_foto:'';
+  if(pfS.startsWith('img/')&&!(FOTO&&FOTO.startsWith('data:'))){if(FOTO!==pfS){FOTO=pfS;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}try{fotoCambio(true)}catch(_){}}}
+  else if(yo.foto&&!localStorage.getItem('billar_foto'))FOTO=yo.foto;
   if(yo.mesa===0||yo.mesa==='0')yo.mesa=22;   // la Clásica vieja ya no existe: la del servidor pasa a la Clásica (22)
   if(+yo.mesa!==38&&esMio('mesa:'+yo.mesa)){theme=+yo.mesa;try{localStorage.setItem('billar_mesa',theme)}catch(_){}if(!G.challenge&&$('prev').hidden){tableTheme=theme;buildTable()}}
   else if(!esMio('mesa:'+theme)){theme=22;tableTheme=22;buildTable()}
@@ -5504,7 +5510,7 @@ function servidorUsar(obj){if(CUENTA.yo)api('POST','/api/usar',{objeto:obj}).the
 // subir el progreso (cuando cambia), y al cerrar el juego
 let progUlt='';
 function datosProgreso(){const d={};for(const k of SYNC){const v=localStorage.getItem(k);if(v!==null)d[k]=v}
-  if(FOTO&&FOTO.startsWith('img/'))d.billar_foto=FOTO;   // el ícono del juego que escogiste (para que los demás lo vean en la Clasificación)
+  d.billar_foto=FOTO&&FOTO.startsWith('img/')?FOTO:'';   // v320: '' = sin ícono (así, si lo quitas, no vuelve al entrar)   // el ícono del juego que escogiste (para que los demás lo vean en la Clasificación)
   return d}
 function subirProgreso(ahora){if(!CUENTA.yo)return;const d=datosProgreso(),s=JSON.stringify(d);if(s===progUlt)return;progUlt=s;
   if(ahora){try{fetch(SERVIDOR+'/api/progreso',{method:'POST',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+CUENTA.pase},body:JSON.stringify({datos:d})})}catch(_){}return}
@@ -5526,6 +5532,7 @@ async function entrarConGoogle(cred){$('pentmsg').textContent='Entrando…';
       if(!antes&&!localStorage.getItem('billar_respaldo_local')){const b={};for(const k of SYNC.concat(['billar_mesa','billar_taco','billar_pmarco','billar_nombre']))if(localStorage.getItem(k)!==null)b[k]=localStorage.getItem(k);localStorage.setItem('billar_respaldo_local',JSON.stringify(b))}
       for(const k of SYNC.concat(['billar_mesa','billar_taco','billar_pmarco','billar_foto']))localStorage.removeItem(k);
       const p=r.yo.progreso||{};for(const k of SYNC)if(typeof p[k]==='string')localStorage.setItem(k,p[k]);
+      if(typeof p.billar_foto==='string'&&p.billar_foto.startsWith('img/'))localStorage.setItem('billar_foto',p.billar_foto);   // v320: el ícono de la cuenta
       localStorage.setItem('billar_cuenta_id',String(r.yo.id));localStorage.setItem('billar_nombre',r.yo.nombre);
       CUENTA.yo=r.yo;guardarYo();sessionStorage.setItem('billar_bienvenida',r.nuevo?'nuevo':'otra');location.reload();return}
     aplicarCuenta(r.yo);$('pentrar').hidden=true;toast('¡Hola, '+r.yo.nombre+'!')}

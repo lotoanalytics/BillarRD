@@ -1020,6 +1020,12 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
 
 - **El aviso de la tuerquita es un punto rojo (21 dic 2026, v319).** Captura del dueño: con un mensaje sin ver, arriba de la tuerquita salía una barrita amarilla en vez del punto rojo. Causa: el punto es un `<i>` y la regla vieja `.hmenu i` (las rayitas del menú de antes: 20 × 2,5 px, amarilla) le ganaba. Arreglo: el punto va con `.hmenu .gaviso` (12 px, rojo, redondo). Probado con captura: punto rojo arriba a la derecha de la tuerquita. CACHE `billar-rd-v319`.
 
+- **El ícono de la foto se queda (21 dic 2026, v320).** El dueño cambió su foto por un ícono del juego y cada vez que entraba salía otra vez su foto de Google.
+  - **Causa:** el ícono se guardaba solo en el celular (`billar_foto`). Se subía a la cuenta (para que los demás lo vean), pero **nunca se traía de vuelta**: al entrar en otro aparato (app de Play / navegador) o con el guardado del celular vacío, el juego ponía la foto de Google. Además se subía hasta un minuto después, y si quitabas el ícono la cuenta lo seguía teniendo.
+  - **Arreglo:** al entrar, el ícono guardado en la cuenta (`progreso.billar_foto`) manda, igual que la mesa, el taco y el marco (una foto subida del celular se respeta). Al escoger o quitar el ícono se guarda en la cuenta **al momento** (`fotoCambio` → `subirProgreso(true)`), y quitarlo guarda «sin ícono» (`''`). Al entrar con otra cuenta también se trae su ícono. No necesita el servidor (ya guardaba el dato).
+  - **Probado:** con el celular sin nada guardado y la cuenta con el ícono de Azua, al entrar queda el ícono de Azua (no la foto de Google). Sin errores.
+  - CACHE `billar-rd-v320`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
