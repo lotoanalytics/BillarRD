@@ -1832,17 +1832,21 @@ function shader(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SH
   return{p,u,vs,fs}}
 const VS='attribute vec3 aP;attribute vec2 aT;uniform mat4 uM;varying vec2 vT;void main(){vT=aT;gl_Position=uM*vec4(aP,1.);}';
 const PB=shader(VS,'precision mediump float;varying vec2 vT;uniform sampler2D uS;uniform vec4 uC;uniform float uU,uCut;void main(){vec4 c=uU>.5?texture2D(uS,vT)*uC:uC;if(c.a<uCut)discard;if(uCut>0.)c.a=1.;c.rgb=min(c.rgb*1.3,1.);gl_FragColor=c;}');
+// 21 dic 2026 (v314, «el círculo del número se ve como un serrucho y el brillo tapa el número»): la orilla del círculo se suaviza
+// según lo grande que se ve la bola en pantalla (kq, unos 2 píxeles; antes era tan fina que salía escalonada) y sobre el círculo
+// del número el brillo de la luz casi no se pinta (nm) y no se pasa de blanco: el número siempre se lee.
 // 20 dic 2026 (v306): el círculo del número un poco más grande (.56, antes .5), su orilla más definida y el número más nítido
 // (texture2D con -.6: usa una versión más fina de la imagen). OJO: nada de comentarios con // dentro del texto del sombreado.
 const PBall=shader(VS,`precision highp float;varying vec2 vT;uniform sampler2D uS;uniform vec3 uB,uR,uUp,uF;uniform float uK,uE;uniform mat3 uRot;
 void main(){float d2=dot(vT,vT);if(d2>1.)discard;float nz=sqrt(1.-d2);vec3 nv=vec3(vT,nz);
-vec3 w=uR*vT.x+uUp*vT.y-uF*nz;vec3 l=uRot*vec3(w.x,w.z,-w.y);vec3 col=uB;
+vec3 w=uR*vT.x+uUp*vT.y-uF*nz;vec3 l=uRot*vec3(w.x,w.z,-w.y);vec3 col=uB;float nm=0.;
 float e=1.4/max(uE,1.);   // 16 dic 2026: orillas suaves (antes un corte seco que se veía serruchado en la franja de las rayadas)
 if(uK<.5){col=mix(col,vec3(.82,.16,.16),smoothstep(.975-e*.4,.975+e*.4,abs(l.z)));}
 else{if(uK>1.5)col=mix(col,vec3(.957,.945,.91),smoothstep(.56-e,.56+e,abs(l.z)));
- if(abs(l.x)>.72){vec2 q=vec2(l.x>0.?l.y:-l.y,-l.z)/.56;float r2=dot(q,q);if(r2<1.)col=mix(texture2D(uS,q*.5+.5,-.6).rgb,col,smoothstep(.9,1.,r2));}}
+ if(abs(l.x)>.72){vec2 q=vec2(l.x>0.?l.y:-l.y,-l.z)/.56;float rq=length(q),kq=clamp(1.8/(max(uE,1.)*.56),.05,.4);if(rq<1.){nm=1.-smoothstep(1.-kq,1.,rq);col=mix(col,texture2D(uS,q*.5+.5,-.6).rgb,nm);}}}
 vec3 L=normalize(vec3(-.36,.52,.78)),Hh=normalize(L+vec3(0.,0.,1.));
 float df=max(0.,dot(nv,L)),sp=pow(max(0.,dot(nv,Hh)),60.),sh=.5+.72*df-.18*d2*d2*d2;
+sp*=1.-.85*nm;sh=mix(sh,min(sh,1.),nm);
 gl_FragColor=vec4(col*sh+vec3(sp*.95),clamp((1.-sqrt(d2))*uE,0.,1.));}`);
 let vbuf=gl.createBuffer();
 function texCrear(c,mip){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
@@ -1884,7 +1888,8 @@ const bolsaTex=texFrom(cvs(64,128,(c)=>{const g=c.createLinearGradient(0,0,0,128
   c.fillStyle=g;c.fillRect(0,0,64,128);c.globalAlpha=.06;for(let i=0;i<64;i+=4){c.fillStyle=i%8?'#000':'#3a3028';c.fillRect(i,0,2,48)}}),false);   // cuero de la bolsa (casi negro: desde arriba se ve un solo hueco)
 // hueco de la Clásica Pro (como en 8 Ball Pool): orilla café oscuro con luz arriba a la izquierda, centro negro
 const huecoTex=texFrom(cvs(128,128,(c)=>{c.fillStyle='#000';c.fillRect(0,0,128,128);const g=c.createRadialGradient(76,76,6,64,64,64);g.addColorStop(0,'#000');g.addColorStop(.55,'#050302');g.addColorStop(.85,'#1c0f08');g.addColorStop(.97,'#2e1a0e');g.addColorStop(1,'#000');c.fillStyle=g;c.beginPath();c.arc(64,64,64,0,7);c.fill()}),false);
-const ringTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.arc(64,64,58,0,7);c.stroke()}),false);
+// 21 dic 2026 (v314, como 8 Ball Pool): el círculo del choque blanco con borde negro, igual que la raya
+const ringTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='rgba(0,0,0,.9)';c.lineWidth=13;c.beginPath();c.arc(64,64,56,0,7);c.stroke();c.strokeStyle='#fff';c.lineWidth=6;c.beginPath();c.arc(64,64,56,0,7);c.stroke()}),true);
 const digTex={};for(let n=1;n<16;n++)digTex[n]=texFrom(DIGC[n],true);   // con mipmaps: se ve limpio aunque la bola sea chiquita
 
 // geometría fija de la mesa
@@ -3480,26 +3485,40 @@ function drawPocketBlink(now){if(G.state==='over')return;const resp=.82+.18*Math
       flatLine(o,px+Math.cos(a1)*rr,py+Math.sin(a1)*rr,px+Math.cos(a2)*rr,py+Math.sin(a2)*rr,w,h)}tris(o,col,null)}}}
 // 15 dic 2026 (pedido del dueño): la línea de apuntar más gruesa y con textura: orilla oscura fina, centro claro con brillo
 // y unas flechitas suaves que corren hacia donde va la blanca. La textura es blanca para que tome el color de cada mesa.
-let GUIA_TEX=null,GUIA_FLECHA=null;
+let GUIA_TEX=null,GUIA_FLECHA=null,GUIA_PUNTA=null;
+// perfil de la raya a lo ancho (0 a 1): [posición, opacidad del negro] o -1 = blanco. Lo usan la raya y su punta redonda.
+const PERFIL_GUIA=[[0,0],[.1,.55],[.2,.92],[.3,.92],[.34,-1],[.66,-1],[.7,.92],[.8,.92],[.9,.55],[1,0]];
+function perfilGuia(u){u=Math.abs(u-.5)+.5;if(u<=PERFIL_GUIA[5][0])return [255,1];let a=PERFIL_GUIA[5],b=PERFIL_GUIA[9];for(let i=5;i<9;i++)if(u>=PERFIL_GUIA[i][0]&&u<=PERFIL_GUIA[i+1][0]){a=PERFIL_GUIA[i];b=PERFIL_GUIA[i+1];break}
+  const f=(u-a[0])/((b[0]-a[0])||1),blanco=x=>x[1]<0,ca=blanco(a)?255:0,cb=blanco(b)?255:0,aa=blanco(a)?1:a[1],ab=blanco(b)?1:b[1];
+  return [Math.round(ca+(cb-ca)*f),aa+(ab-aa)*f]}
 function guiaTexturas(){if(GUIA_TEX)return;
   GUIA_TEX=texFrom(cvs(64,8,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);
     // 16 dic 2026 (el dueño, viendo 8 Ball Pool): blanca lisa y limpia con una orilla oscura fina
     // 19 dic 2026 (v290, «se ve como un serrucho»): orillas suaves (sin saltos de color de un píxel) y la textura con mipmaps,
     // así la línea fina no sale escalonada en el celular. Antes: blanco duro pegado a la orilla negra y sin mipmaps.
-    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.14,'rgba(0,0,0,.28)');g.addColorStop(.26,'rgba(0,0,0,.42)');
-    g.addColorStop(.36,'rgba(255,255,255,.97)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(.64,'rgba(255,255,255,.97)');
-    g.addColorStop(.74,'rgba(0,0,0,.42)');g.addColorStop(.86,'rgba(0,0,0,.28)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}),true);
+    // 21 dic 2026 (v314, como 8 Ball Pool): centro blanco liso con un BORDE NEGRO de verdad a cada lado (antes una sombra suave casi invisible)
+    for(const[u,a]of PERFIL_GUIA)g.addColorStop(u,a<0?'rgba(255,255,255,1)':'rgba(0,0,0,'+a+')');c.fillStyle=g;c.fillRect(0,0,w,h)}),true);
+  // la punta redonda: media luna con el mismo perfil (u = distancia al centro)
+  GUIA_PUNTA=texFrom(cvs(64,32,(c,w,h)=>{const im=c.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const r=Math.hypot((x+.5-w/2)/(w/2),(y+.5)/(w/2)),
+      k=(y*w+x)*4;if(r>=1)continue;const [cc,a]=perfilGuia(.5+r/2);im.data[k]=im.data[k+1]=im.data[k+2]=cc;im.data[k+3]=Math.round(a*255)}c.putImageData(im,0,0)}),true);
   GUIA_FLECHA=texFrom(cvs(64,64,(c,w,h)=>{c.lineCap='round';c.lineJoin='round';
     c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=13;c.beginPath();c.moveTo(18,12);c.lineTo(44,32);c.lineTo(18,52);c.stroke();
     c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.moveTo(18,12);c.lineTo(44,32);c.lineTo(18,52);c.stroke()}),false)}
 function lineaTex(out,x1,y1,x2,y2,w,h){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l*w/2,ny=dx/l*w/2;
   addQuad(out,[...wp(x1+nx,y1+ny,h),0,.5],[...wp(x2+nx,y2+ny,h),0,.5],[...wp(x2-nx,y2-ny,h),1,.5],[...wp(x1-nx,y1-ny,h),1,.5])}
+// 21 dic 2026 (v314): punta redonda al final de una raya (media luna que sale del extremo x2,y2, del mismo ancho)
+function puntaTex(out,x1,y1,x2,y2,w,h){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,nx=-uy*w/2,ny=ux*w/2,fx=ux*w/2,fy=uy*w/2;
+  addQuad(out,[...wp(x2+nx,y2+ny,h),0,0],[...wp(x2+nx+fx,y2+ny+fy,h),0,1],[...wp(x2-nx+fx,y2-ny+fy,h),1,1],[...wp(x2-nx,y2-ny,h),1,0])}
 // 19 dic 2026 (v293, «la raya traspasa la mesa»): las líneas de después del choque llegan como mucho a la banda (o a la boca de la tronera).
 // 20 dic 2026 (v305): con las gomas y huecos de verdad (rayoParedes): por la boca de una tronera la línea entra hasta el hueco
 // (antes se cortaba antes de la boca y parecía que la bola no iba a entrar).
-function hastaBanda(x,y,dx,dy,L){return rayoParedes(x,y,dx,dy,L).t}
+// 21 dic 2026 (v314, «la raya se corta mucho antes de llegar al borde de la banda»): rayoParedes da dónde para el CENTRO de la bola
+// (a un radio de la goma). La raya ahora sigue hasta la goma misma (lo que se ve), sin salirse de la mesa. Si la frena el largo
+// (la puntería) o la boca de una tronera, queda igual que antes.
+function hastaBanda(x,y,dx,dy,L){const r=rayoParedes(x,y,dx,dy,L);if(!r.banda||r.t>=L)return r.t;
+  const c=-(dx*r.nx+dy*r.ny);return r.t+Math.min(2.5*R,R/Math.max(.35,c))}
 function drawGuide(){guiaTexturas();
-  const a=G.aim,ca=Math.cos(a),sa=Math.sin(a),r=castRay(cue.x,cue.y,a),ex=cue.x+ca*r.t,ey=cue.y+sa*r.t,v=[],v2=[],fl=[];
+  const a=G.aim,ca=Math.cos(a),sa=Math.sin(a),r=castRay(cue.x,cue.y,a),ex=cue.x+ca*r.t,ey=cue.y+sa*r.t,v=[],v2=[],fl=[],pv=[],pv2=[];
   lineaTex(v,cue.x+ca*R,cue.y+sa*R,ex-ca*R,ey-sa*R,9,.9);   // 19 dic 2026: 7.5 → 9 (con las orillas suaves se veía más fina)
   {const L=r.t-2*R,paso=42,des=(performance.now()/24)%paso;   // flechitas que corren por la línea
     for(let d=des;d<L-6;d+=paso){const px=cue.x+ca*(R+d),py=cue.y+sa*(R+d),s2=8;
@@ -3507,13 +3526,13 @@ function drawGuide(){guiaTexturas();
               [...wp(px-ca*s2+sa*s2,py-sa*s2-ca*s2,1),0,0],[...wp(px+ca*s2-sa*s2,py+sa*s2+ca*s2,1),1,1],[...wp(px-ca*s2-sa*s2,py-sa*s2+ca*s2,1),0,1])}}
   const pun=G.turn===0&&!(G.online&&G.online.espectador)?poderes(tacoSel).p:0,L1=80+12*pun,L2=40+6*pun;   // 16 dic 2026: la puntería alarga las dos líneas
   if(r.hit){let nx=r.hit.x-ex,ny=r.hit.y-ey;const d=Math.hypot(nx,ny);nx/=d;ny/=d;
-    {const Lb=hastaBanda(r.hit.x,r.hit.y,nx,ny,R+L1);if(Lb>R+2)lineaTex(v,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*Lb,r.hit.y+ny*Lb,9.5,.9)}
+    {const Lb=hastaBanda(r.hit.x,r.hit.y,nx,ny,R+L1);if(Lb>R+2){lineaTex(v,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*Lb,r.hit.y+ny*Lb,9.5,.9);puntaTex(pv,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*Lb,r.hit.y+ny*Lb,9.5,.9)}}
     const dt=ca*nx+sa*ny,tx=ca-dt*nx,ty=sa-dt*ny,tl=Math.hypot(tx,ty);
-    if(tl>.05){const ux=tx/tl,uy=ty/tl,Lb=hastaBanda(ex,ey,ux,uy,R+L2);if(Lb>R+2)lineaTex(v2,ex+ux*R,ey+uy*R,ex+ux*Lb,ey+uy*Lb,6.6,.9)}}
+    if(tl>.05){const ux=tx/tl,uy=ty/tl,Lb=hastaBanda(ex,ey,ux,uy,R+L2);if(Lb>R+2){lineaTex(v2,ex+ux*R,ey+uy*R,ex+ux*Lb,ey+uy*Lb,6.6,.9);puntaTex(pv2,ex+ux*R,ey+uy*R,ex+ux*Lb,ey+uy*Lb,6.6,.9)}}}
   // color de la línea: blanca, salvo en mesas de paño claro (Hielo), donde va oscura para que se vea
   const gc=THEMES[tableTheme].guia||[1,1,1];
   const bad=G.turn===0&&r.hit&&!legalFirst(r.hit.n),lc=bad?[1,.25,.25,.95]:[...gc,.9];
-  tris(v,lc,GUIA_TEX);if(!bad)tris(v2,[...gc,.85],GUIA_TEX);const FLECHAS=false;if(FLECHAS&&fl.length)tris(fl,bad?[1,.6,.6,.8]:[...gc,.75],GUIA_FLECHA);   // 16 dic 2026: sin flechitas, como 8 Ball Pool (para volver: FLECHAS=true)
+  tris(v,lc,GUIA_TEX);if(pv.length)tris(pv,lc,GUIA_PUNTA);if(!bad){tris(v2,[...gc,.85],GUIA_TEX);if(pv2.length)tris(pv2,[...gc,.85],GUIA_PUNTA)}const FLECHAS=false;if(FLECHAS&&fl.length)tris(fl,bad?[1,.6,.6,.8]:[...gc,.75],GUIA_FLECHA);   // 16 dic 2026: sin flechitas, como 8 Ball Pool (para volver: FLECHAS=true)
   // el círculo del choque, del mismo tamaño que se ven las bolas (16 dic 2026: un comentario mal puesto lo había tapado y no salía)
   const g=[];billboard(g,wp(ex,ey,R*BOLA_VISTA),(bad?R*1.25:R)*BOLA_VISTA);tris(g,bad?[1,1,1,1]:[...gc,.95],bad?forbidTex:ringTex);
 }

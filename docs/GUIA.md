@@ -988,6 +988,13 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado:** consultas nuevas en una base de datos de prueba (Postgres 16); el juego con datos de prueba en tamaño de celular (punto rojo, Buzón con los tres tipos, Entrar/✕, perfil con los dos botones y la confirmación); el panel mandando un mensaje. Sin errores. **Falta subir el servidor** (sección 9.0): hasta entonces el Buzón dice que no se pudo abrir y «Invitar al clan» solo funciona con amigos.
   - CACHE `billar-rd-v313`.
 
+- **Mira hasta la banda, mira como 8 Ball Pool y números de las bolas limpios (21 dic 2026, v314).** El dueño mandó capturas (y una marcada en rojo):
+  - **La raya se cortaba antes de la banda:** la de la bola tocada terminaba como un radio antes de la goma. Causa: `rayoParedes` da dónde para el centro de la bola, y la raya se dibujaba hasta ahí. Ahora `hastaBanda` la alarga hasta la goma misma (lo que se ve), como mucho 2,5 radios, sin salirse de la mesa. Si lo que la frena es el largo (la puntería del taco) o la boca de una tronera, queda igual. Medido: un tiro derecho a la banda pasa de 45 a 60 (un radio más).
+  - **Estilo 8 Ball Pool:** la raya era blanca con una sombra casi invisible. Ahora centro blanco liso con borde negro a cada lado (`PERFIL_GUIA`), punta redonda al final de las rayas de después del choque (`GUIA_PUNTA`, `puntaTex`: media luna con el mismo perfil) y el círculo del choque blanco con borde negro.
+  - **Números:** la orilla del círculo blanco del número era tan fina que salía escalonada («serrucho»); ahora se suaviza unos 2 píxeles según lo grande que se ve la bola (`kq`). El brillo de la luz tapaba el número cuando quedaba arriba a la izquierda; ahora sobre el círculo el brillo baja un 85 % y no se pasa de blanco (`nm`).
+  - **Probado** en tamaño de celular, vista de arriba y 3D, con capturas de antes y después (mira y bolas). Sin errores. (Ojo: nada de comentarios con // dentro del sombreado.)
+  - CACHE `billar-rd-v314`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

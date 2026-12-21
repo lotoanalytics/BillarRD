@@ -11,11 +11,13 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 - Fricción de deslizamiento 0.2 (`MUS`), rodamiento 0.01 (`MUR`), choque entre bolas 0.94. La bola desliza y luego rueda. 12 pasos por cuadro.
 - **Bandas y troneras de verdad:** gomas como segmentos (`SEG`, con las bocas en ángulo) y huecos (`HOYO`, cae si el centro entra a `r-1`). Banda pierde más fuerza mientras más duro llega (0.9 a 0.6).
 - Cada rotura sale distinta.
+- **Número de la bola (v314):** la orilla del círculo blanco se suaviza unos 2 píxeles según lo grande que se ve la bola (`kq`), y sobre el círculo el brillo de la luz baja un 85 % y no se pasa de blanco (`nm`): el número siempre se lee.
 - **Dibujo de la bola** (sombreado `PBall`): color, franja de las rayadas con orilla suave, número en un círculo blanco (`.56` de radio) con imagen de 256 (`DS`, `hacerDigitos`) y `texture2D(...,-.6)` para nitidez. Tamaño en pantalla `BOLA_VISTA=1`.
 - **OJO:** nunca poner comentarios `//` dentro de los textos de los sombreados (se come el código que sigue y el juego no arranca).
 
 ## Cambios (los más nuevos arriba)
 
+- v314 · 21 dic 2026 — El círculo del número se veía como un serrucho y el brillo tapaba el número → orilla suavizada según el tamaño en pantalla (`kq`) y sobre el círculo el brillo casi no se pinta (`nm`)
 - v306 · 20 dic 2026 — Números de las bolas más nítidos
 - v270 · 16 dic 2026 — bolas al tamaño de antes y menos trabajo cuando la mesa está quieta
 - v267 · 16 dic 2026 — números de las bolas más grandes y nítidos
