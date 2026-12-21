@@ -144,6 +144,12 @@ async function prepararDB() {
         creado timestamptz not null default now())`);
       await db.query('create index if not exists buzon_jugador on buzon(jugador, creado desc)');
       await db.query('alter table jugadores add column if not exists buzon_visto timestamptz');   // hasta cuándo ya vio el buzón (el punto rojo)
+      // 21 dic 2026: la amistad es una solicitud que el otro acepta (se queda 30 días en su Buzón y en Amigos)
+      await db.query(`create table if not exists amigo_solicitudes(
+        de bigint not null references jugadores(id) on delete cascade,
+        para bigint not null references jugadores(id) on delete cascade,
+        creado timestamptz not null default now(),
+        primary key (de, para))`);
       for (const r of (await db.query('select id from jugadores where codigo is null')).rows) await darCodigo(db, r.id);
       dbOk = true;
       console.log('Base de datos lista');
@@ -875,11 +881,18 @@ const RUTAS = {
     const r = (await db.query('select id, nombre from jugadores where codigo=$1', [cod])).rows[0];
     if (!r) throw Object.assign(new Error('No hay nadie con ese código'), { codigo: 404 });
     if (String(r.id) === String(j.id)) throw Object.assign(new Error('Ese es tu propio código'), { codigo: 400 });
-    // la amistad queda de los dos lados
-    const nuevo = (await db.query('insert into amigos(jugador,amigo) values($1,$2),($2,$1) on conflict do nothing', [j.id, r.id])).rowCount;
-    if (nuevo) await db.query(`insert into buzon(jugador,tipo,datos) values($1,'amigo',$2)`, [r.id, JSON.stringify({ id: Number(j.id), nombre: j.nombre })]);   // 21 dic 2026: queda en su Buzón
-    avisar(r.id, { t: 'amigo-nuevo', de: { id: j.id, nombre: j.nombre } });
-    return { ok: true, nombre: r.nombre };
+    // 21 dic 2026: ya no queda de una vez: se le manda una SOLICITUD que acepta en Amigos o en su Buzón (30 días).
+    // Si el otro ya te había mandado una a ti, quedan amigos de una vez.
+    if (await sonAmigos(j.id, r.id)) return { ok: true, nombre: r.nombre, amigos: true };
+    if ((await db.query(`select 1 from amigo_solicitudes where de=$1 and para=$2 and creado > now() - interval '30 days'`, [r.id, j.id])).rowCount) {
+      await hacerAmigos(r.id, j.id);
+      return { ok: true, nombre: r.nombre, amigos: true };
+    }
+    const hoy = (await db.query(`select count(*)::int n from amigo_solicitudes where de=$1 and creado > now() - interval '1 day'`, [j.id])).rows[0].n;
+    if (hoy >= 50) throw Object.assign(new Error('Ya mandaste 50 solicitudes hoy. Mañana puedes mandar más.'), { codigo: 429 });
+    await db.query(`insert into amigo_solicitudes(de,para) values($1,$2) on conflict (de,para) do update set creado=now()`, [j.id, r.id]);
+    avisar(r.id, { t: 'amigo-sol', de: { id: Number(j.id), nombre: j.nombre } });
+    return { ok: true, nombre: r.nombre, enviada: true };
   },
   // 19 dic 2026: las personas reales en Amigos › Buscar (arriba de los jugadores de prueba, en una sola lista).
   // Primero los que están en línea, después los que jugaron en los últimos 7 días, y por nivel (experiencia). Hasta 60.
@@ -890,21 +903,32 @@ const RUTAS = {
         and ($2 = '' or nombre ilike '%'||$2||'%' or coalesce(progreso->>'billar_prov','') ilike '%'||$2||'%')
       order by activo desc, ultima_vez desc limit 500`, [j.id, q.replace(/[%_\\]/g, '')]);
     const am = new Set((await db.query('select amigo from amigos where jugador=$1', [j.id])).rows.map(x => Number(x.amigo)));
-    const lista = r.rows.map(x => ({ ...pubRango(x), codigo: x.codigo, activo: !!x.activo, enLinea: enLinea(x.id), jugando: jugando(x.id), yaEsAmigo: am.has(Number(x.id)) }))
+    const en = new Set((await db.query('select para from amigo_solicitudes where de=$1', [j.id])).rows.map(x => Number(x.para)));
+    const lista = r.rows.map(x => ({ ...pubRango(x), codigo: x.codigo, activo: !!x.activo, enLinea: enLinea(x.id), jugando: jugando(x.id), yaEsAmigo: am.has(Number(x.id)), enviada: en.has(Number(x.id)) }))
       .sort((a, b) => (b.enLinea - a.enLinea) || (b.activo - a.activo) || (b.xp - a.xp)).slice(0, 60);
     return { jugadores: await conClan(lista) };
   },
-  // 21 dic 2026: el Buzón: mensajes del sistema (para todos), «te agregó de amigo» y las invitaciones a clanes
+  // 21 dic 2026: aceptar o rechazar una solicitud de amistad
+  'POST /api/amigos/responder': async (req, c, j) => {
+    const de = Number(c.de);
+    const s = (await db.query(`delete from amigo_solicitudes where de=$1 and para=$2 returning 1`, [de, j.id])).rowCount;
+    if (!s) throw Object.assign(new Error('Esa solicitud ya no está'), { codigo: 404 });
+    if (c.acepta) await hacerAmigos(de, j.id);
+    return { ok: true };
+  },
+  // 21 dic 2026: el Buzón: mensajes del sistema (para todos), solicitudes de amistad, «aceptó tu solicitud» y las invitaciones a clanes
   'GET /api/buzon': async (req, c, j) => {
+    await vencerSolicitudes();
     const yo = (await db.query('select buzon_visto from jugadores where id=$1', [j.id])).rows[0] || {};
     const it = (await db.query(`select id, tipo, titulo, texto, datos, creado from buzon
       where (jugador=$1 or jugador is null) and creado > now() - interval '60 days' order by creado desc limit 40`, [j.id])).rows
       .map(x => ({ id: Number(x.id), tipo: x.tipo, titulo: x.titulo, texto: x.texto, datos: x.datos || {}, creado: x.creado, mio: x.tipo !== 'sistema' }));
     const m = await miembro(j.id);
     const inv = m ? [] : (await db.query(`select i.clan, i.creado, c.nombre, c.tag, c.col, c.aura, p.nombre por, (select count(*)::int from clan_miembros x where x.clan=c.id) n
-      from clan_invitaciones i join clanes c on c.id=i.clan left join jugadores p on p.id=i.por where i.jugador=$1 order by i.creado desc limit 10`, [j.id])).rows
+      from clan_invitaciones i join clanes c on c.id=i.clan left join jugadores p on p.id=i.por where i.jugador=$1 and i.creado > now() - interval '30 days' order by i.creado desc limit 10`, [j.id])).rows
       .map(x => ({ id: Number(x.clan), n: x.nombre, tag: x.tag, col: x.col, aura: x.aura, por: x.por || '', m: x.n, creado: x.creado }));
-    return { visto: yo.buzon_visto || null, items: it, inv };
+    const sols = await solicitudesPara(j.id);
+    return { visto: yo.buzon_visto || null, items: it, inv, sols };
   },
   'POST /api/buzon/visto': async (req, c, j) => { await db.query('update jugadores set buzon_visto=now() where id=$1', [j.id]); return { ok: true }; },
   'POST /api/buzon/borrar': async (req, c, j) => {   // solo lo tuyo (los mensajes del sistema no se borran)
@@ -915,9 +939,12 @@ const RUTAS = {
     return { ok: true };
   },
   'GET /api/amigos': async (req, c, j) => {
+    await vencerSolicitudes();
+    const sols = await solicitudesPara(j.id);
+    const env = (await db.query('select para from amigo_solicitudes where de=$1', [j.id])).rows.map(x => Number(x.para));
     const r = await db.query(`select p.id, p.nombre, p.foto, p.codigo, p.marco, p.progreso from amigos a join jugadores p on p.id=a.amigo
       where a.jugador=$1 order by p.nombre`, [j.id]);
-    return { amigos: await conClan(r.rows.map(x => ({ ...pubRango(x), codigo: x.codigo, enLinea: enLinea(x.id), jugando: jugando(x.id) }))) };
+    return { amigos: await conClan(r.rows.map(x => ({ ...pubRango(x), codigo: x.codigo, enLinea: enLinea(x.id), jugando: jugando(x.id) }))), sols, enviadas: env };
   },
 
   // guardar el progreso (nivel, liga, coronas…); por ahora lo manda el celular
@@ -1031,6 +1058,28 @@ async function avisarPresencia(id, en) {
     for (const x of r.rows) avisar(x.jugador, { t: 'amigo-linea', id: Number(id), en: !!en }); } catch (e) {}
 }
 function avisar(id, msg) { const w = SOCK.get(Number(id)); if (w && w.readyState === 1) w.send(JSON.stringify(msg)); }
+// 21 dic 2026: solicitudes de amistad
+async function hacerAmigos(de, para) {   // la amistad de los dos lados; al que la mandó le llega el aviso y queda en su Buzón
+  await db.query('insert into amigos(jugador,amigo) values($1,$2),($2,$1) on conflict do nothing', [de, para]);
+  await db.query('delete from amigo_solicitudes where (de=$1 and para=$2) or (de=$2 and para=$1)', [de, para]);
+  const p = (await db.query('select nombre from jugadores where id=$1', [para])).rows[0] || {};
+  await db.query(`insert into buzon(jugador,tipo,datos) values($1,'amigo-ok',$2)`, [de, JSON.stringify({ id: Number(para), nombre: p.nombre || '' })]);
+  avisar(de, { t: 'amigo-acepto', de: { id: Number(para), nombre: p.nombre || '' } });
+  avisar(para, { t: 'amigo-nuevo-ok' });
+}
+async function solicitudesPara(id) {
+  const r = await db.query(`select s.creado, j.id, j.nombre, j.foto, j.codigo, j.marco, j.progreso from amigo_solicitudes s join jugadores j on j.id=s.de
+    where s.para=$1 and s.creado > now() - interval '30 days' order by s.creado desc limit 30`, [id]);
+  return conClan(r.rows.map(x => ({ ...pubRango(x), codigo: x.codigo, enLinea: enLinea(x.id), creado: x.creado })));
+}
+let ultVence = 0;
+async function vencerSolicitudes() {   // lo que pasa de 30 días se borra solo (una vez por hora como mucho)
+  if (Date.now() - ultVence < 3600e3) return; ultVence = Date.now();
+  try {
+    await db.query(`delete from amigo_solicitudes where creado < now() - interval '30 days'`);
+    await db.query(`delete from clan_invitaciones where creado < now() - interval '30 days'`);
+  } catch (e) {}
+}
 async function sonAmigos(a, b) { return (await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [a, b])).rowCount > 0; }
 // paga la apuesta de una partida entre dos personas: el ganador se lleva las dos; si no se sabe quién ganó, se le devuelve a cada uno lo suyo
 async function liquidar(p, ganador) {

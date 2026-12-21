@@ -8,12 +8,14 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 - Amigos por código, retos, «en línea» al momento. Amigos › Buscar: personas reales arriba (`GET /api/jugadores`: en línea primero, luego las más activas), robots de prueba debajo.
 - Perfil moderno con marco, liga, nivel, medallas y clan; «Mi perfil» en Amigos; tocar el marco del rival en la partida abre su perfil.
+- **Solicitudes de amistad (v315):** «Agregar» manda una solicitud (`amigo_solicitudes`). Al otro le llega al momento (`amigo-sol`), sale arriba en Amigos › Mis amigos (la pestaña abre sola y lleva el número) y en el Buzón con Aceptar / ✕; a los 30 días se borra sola. Si los dos se mandan, quedan amigos de una vez. Al aceptar, al que la mandó le llega «aceptó tu solicitud» (aviso y Buzón). En Buscar y en el perfil sale «Solicitud enviada». Tope: 50 por día.
 - Perfil de una persona real: «＋ Agregar amigo» (servidor) y «🛡️ Invitar al clan», uno al lado del otro. Al agregar a alguien, a esa persona le queda «Fulano te agregó de amigo» en su Buzón.
 - Íconos de provincia para quien no pone foto.
 - Detalle: `billar-rd-amigos`.
 
 ## Cambios (los más nuevos arriba)
 
+- v315 · 21 dic 2026 — La amistad es una solicitud que se acepta: llega al momento, sale en Amigos › Mis amigos y en el Buzón 30 días
 - v313 · 21 dic 2026 — Perfil de una persona real: «＋ Agregar amigo» de verdad (antes salía la solicitud de prueba) y «🛡️ Invitar al clan»; «te agregó de amigo» queda en el Buzón
 - v295 · 19 dic 2026 — Las personas reales en Amigos › Buscar
 - 8 dic 2026 — Jugadores de relleno con nombre de persona

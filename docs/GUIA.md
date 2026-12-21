@@ -995,6 +995,14 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado** en tamaño de celular, vista de arriba y 3D, con capturas de antes y después (mira y bolas). Sin errores. (Ojo: nada de comentarios con // dentro del sombreado.)
   - CACHE `billar-rd-v314`.
 
+- **La amistad es una solicitud que se acepta (21 dic 2026, v315).** Pedido del dueño: que las solicitudes sigan llegando al instante, se vean en Amigos (y las de clan en Clanes) y se queden pendientes en el Buzón 30 días por si no se aceptan en el momento.
+  - **Antes:** «Agregar» hacía amigos de una vez, sin preguntar. **Ahora:** manda una solicitud (`amigo_solicitudes`). Al otro le llega al momento («📨 Fulano te mandó una solicitud de amistad»), sale arriba en Amigos › Mis amigos (la pestaña abre sola con el número en rojo) y en el Buzón con ✓ Aceptar / ✕. En el perfil de quien te la mandó sale «✓ Aceptar solicitud».
+  - Al aceptar quedan amigos los dos y al que la mandó le llega «👥 Fulano aceptó tu solicitud» (aviso y Buzón). Si los dos se mandan solicitud, quedan amigos de una vez. En Buscar y en el perfil sale «Solicitud enviada». Tope: 50 solicitudes por día.
+  - **30 días:** las solicitudes de amistad y las invitaciones a clanes de más de 30 días ya no salen y se borran solas (`vencerSolicitudes`). En el Buzón dice «se borra sola a los 30 días».
+  - Los amigos que ya había se quedan igual.
+  - **Probado:** consultas en la base de prueba; el juego con datos de prueba (Buzón con la solicitud, Aceptar la quita y avisa, Amigos abre en «Mis amigos» con el número). Sin errores. **Necesita el servidor** (junto con la v313, sección 9.0); hasta entonces «Agregar» sigue haciendo amigos de una vez, como antes.
+  - CACHE `billar-rd-v315`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -1007,7 +1015,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
-- **v313 (21 dic 2026): Buzón, mensajes del sistema e invitar al clan a cualquiera.** `cd /opt/billar/codigo && git pull`; `cd servidor && docker compose up -d --build servidor`; `docker compose logs --tail 5 servidor` → «Google listo» y «Base de datos lista» (crea sola la tabla `buzon`). Después probar en el panel del dueño un mensaje de prueba y borrarlo.
+- **v313 + v315 (21 dic 2026): Buzón, mensajes del sistema, invitar al clan a cualquiera y solicitudes de amistad.** (crea solas las tablas `buzon` y `amigo_solicitudes`) `cd /opt/billar/codigo && git pull`; `cd servidor && docker compose up -d --build servidor`; `docker compose logs --tail 5 servidor` → «Google listo» y «Base de datos lista» (crea sola la tabla `buzon`). Después probar en el panel del dueño un mensaje de prueba y borrarlo.
 - **v298/v304: app nueva en Google Play** con la copia para jugar sin internet: bajar el `.aab` más nuevo que arma GitHub (versión 12 o mayor) y subirlo en Play Console (nueva versión).
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)

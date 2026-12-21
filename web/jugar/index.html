@@ -4451,7 +4451,7 @@ const PANELS={
   prov:['Mi provincia',()=>`<p>Escoge la provincia que vas a representar en el Mapa de Reyes.</p><div class="pgrid">${PROV.map(p=>p[0]).sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<button data-n="${esc(n)}" class="${n===MYPROV?'on':''}">${esc(n)}</button>`).join('')}</div>`],
   buzon:['Buzón',()=>'<div id="buzlist" class="buzlist"><p class="fnone">Buscando tus mensajes…</p></div>'],
   amigos:['Amigos',()=>`${codigoHTML()}<input id="fq" class="fq" placeholder="Busca por nombre o provincia" autocomplete="off">
-    <div class="mtabs" id="ftabs"><button class="on" data-f="b">Buscar</button><button data-f="m">Mis amigos</button></div>
+    <div class="mtabs" id="ftabs"><button class="${SOLS.length?'':'on'}" data-f="b">Buscar</button><button class="${SOLS.length?'on':''}" data-f="m">Mis amigos${SOLS.length?' <span class="bznuevo">'+SOLS.length+'</span>':''}</button></div>
     <div id="flist"></div>`],
   clanes:['Clanes',()=>`<div class="mtabs" id="cltabs"><button class="on" data-f="b">Buscar clanes</button><button data-f="m">Mi clan</button><button data-f="t">🏆 Torneo</button></div>
     <input id="cq" class="fq" placeholder="Busca por nombre, siglas o provincia" autocomplete="off">
@@ -4764,13 +4764,13 @@ function avisoClan(d){
 // ===== 21 dic 2026: Buzón (pedido del dueño) =====
 // Mensajes del sistema (los manda el dueño desde su panel, para todos), «Fulano te agregó de amigo» y las invitaciones a clanes
 // (antes había que entrar a Clanes › Mi clan para verlas). Lo no visto pone un punto rojo en la tuerquita y en la tarjeta Buzón.
-let BUZON={items:[],inv:[],visto:null,ok:false},BUZ_VISTO_ANT=0;
+let BUZON={items:[],inv:[],sols:[],visto:null,ok:false},BUZ_VISTO_ANT=0;
 const bzT=x=>Date.parse(x&&x.creado)||0;
-function buzonNuevos(){if(!BUZON.ok)return 0;const v=BUZON.visto?Date.parse(BUZON.visto):0;return BUZON.items.filter(x=>bzT(x)>v).length+BUZON.inv.filter(x=>bzT(x)>v).length}
+function buzonNuevos(){if(!BUZON.ok)return 0;const v=BUZON.visto?Date.parse(BUZON.visto):0;return BUZON.items.filter(x=>bzT(x)>v).length+BUZON.inv.filter(x=>bzT(x)>v).length+(BUZON.sols||[]).filter(x=>bzT(x)>v).length}
 function buzonPunto(){const n=CUENTA.pase?buzonNuevos():0;if($('gaviso'))$('gaviso').hidden=!n;if($('miaviso'))$('miaviso').hidden=!n}
 function buzonAbierto(){return !!($('buzlist')&&!$('menu').hidden&&!$('mpanel').hidden)}
 async function refrescarBuzon(){if(!CUENTA.pase)return;
-  try{const r=await api('GET','/api/buzon');BUZON={items:r.items||[],inv:r.inv||[],visto:r.visto,ok:true};buzonPunto();if(buzonAbierto()){pintarBuzon();marcarVisto()}}
+  try{const r=await api('GET','/api/buzon');BUZON={items:r.items||[],inv:r.inv||[],sols:r.sols||[],visto:r.visto,ok:true};if(r.sols)SOLS=r.sols;buzonPunto();if(buzonAbierto()){pintarBuzon();marcarVisto()}}
   catch(_){const L=$('buzlist');if(L&&!BUZON.ok)L.innerHTML='<p class="fnone">No se pudo abrir el buzón ahora. Prueba otra vez en un rato.</p>'}}
 async function marcarVisto(){if(!buzonNuevos())return;BUZON.visto=new Date().toISOString();buzonPunto();try{await api('POST','/api/buzon/visto',{})}catch(_){}}
 function bzFecha(t){const d=new Date(t);if(isNaN(d))return '';const hora=d.toLocaleTimeString('es-DO',{hour:'numeric',minute:'2-digit'});
@@ -4779,10 +4779,11 @@ function pintarBuzon(){const L=$('buzlist');if(!L)return;
   if(!CUENTA.pase){L.innerHTML='<p class="fnone">Entra con tu cuenta de Google para recibir mensajes, amigos nuevos e invitaciones a clanes.</p>';return}
   if(!BUZON.ok){L.innerHTML='<p class="fnone">Buscando tus mensajes…</p>';return}
   const v=BUZ_VISTO_ANT,nv=x=>bzT(x)>v?' nuevo':'',tag=x=>bzT(x)>v?'<span class="bznuevo">Nuevo</span>':'';
-  let h=BUZON.inv.map(c=>`<div class="bzit${nv(c)}"><div class="bzesc">${clanEscHTML(c,'cesc-f')}</div><div class="bzt"><b>Invitación a un clan${tag(c)}</b><p>${esc(c.por||'Alguien')} te invitó a ${esc(c.n)} · ${c.m} ${c.m===1?'miembro':'miembros'}</p><small>${bzFecha(c.creado)}</small></div><div class="bzb cbtns"><button class="cacc" data-bzent="${c.id}">✓ Entrar</button><button class="crech" data-bzno="${c.id}" aria-label="Rechazar">✕</button></div></div>`).join('');
+  let h=(BUZON.sols||[]).map(a=>`<div class="bzit${nv(a)}"><div class="bzi">👥</div><div class="bzt"><b>Solicitud de amistad${tag(a)}</b><p>${esc(a.nombre)} quiere ser tu amigo</p><small>${bzFecha(a.creado)} · se borra sola a los 30 días</small></div><div class="bzb cbtns"><button class="cacc" data-sa="${a.id}">✓ Aceptar</button><button class="crech" data-sr="${a.id}" aria-label="Rechazar">✕</button></div></div>`).join('');
+  h+=BUZON.inv.map(c=>`<div class="bzit${nv(c)}"><div class="bzesc">${clanEscHTML(c,'cesc-f')}</div><div class="bzt"><b>Invitación a un clan${tag(c)}</b><p>${esc(c.por||'Alguien')} te invitó a ${esc(c.n)} · ${c.m} ${c.m===1?'miembro':'miembros'}</p><small>${bzFecha(c.creado)} · se borra sola a los 30 días</small></div><div class="bzb cbtns"><button class="cacc" data-bzent="${c.id}">✓ Entrar</button><button class="crech" data-bzno="${c.id}" aria-label="Rechazar">✕</button></div></div>`).join('');
   h+=BUZON.items.map(x=>x.tipo==='sistema'
     ?`<div class="bzit${nv(x)}"><div class="bzi">📢</div><div class="bzt"><b>${esc(x.titulo)}${tag(x)}</b><p>${esc(x.texto)}</p><small>Billar RD · ${bzFecha(x.creado)}</small></div></div>`
-    :x.tipo==='amigo'?`<div class="bzit${nv(x)}"><div class="bzi">👥</div><div class="bzt"><b>${esc(x.datos.nombre||'Alguien')} te agregó de amigo${tag(x)}</b><small>${bzFecha(x.creado)}</small></div><div class="bzb cbtns">${(AMR||[]).some(a=>+a.id===+x.datos.id)?`<button class="cacc" data-bzver="${x.datos.id}">Ver perfil</button>`:''}<button class="crech" data-bzdel="${x.id}" aria-label="Borrar">✕</button></div></div>`:'').join('');
+    :x.tipo==='amigo'||x.tipo==='amigo-ok'?`<div class="bzit${nv(x)}"><div class="bzi">👥</div><div class="bzt"><b>${esc(x.datos.nombre||'Alguien')} ${x.tipo==='amigo-ok'?'aceptó tu solicitud de amistad':'te agregó de amigo'}${tag(x)}</b><small>${bzFecha(x.creado)}</small></div><div class="bzb cbtns">${(AMR||[]).some(a=>+a.id===+x.datos.id)?`<button class="cacc" data-bzver="${x.datos.id}">Ver perfil</button>`:''}<button class="crech" data-bzdel="${x.id}" aria-label="Borrar">✕</button></div></div>`:'').join('');
   L.innerHTML=h||'<p class="fnone">No tienes mensajes todavía. Aquí te llegan las novedades del juego, los amigos nuevos y las invitaciones a clanes.</p>';
   L.onclick=async e=>{const t=e.target.closest('button');if(!t)return;
     if(t.dataset.bzent||t.dataset.bzno){const id=+(t.dataset.bzent||t.dataset.bzno),si=!!t.dataset.bzent;t.disabled=true;
@@ -5248,13 +5249,14 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
 // toca a un jugador para ver su perfil: Amigos, Buscar, Clasificación, el clan, el rival en la partida…
 const idReal=j=>+String(j.id).replace('real:','');
 function perfilRealBotones(j){const id=idReal(j),am=(AMR||[]).some(a=>+a.id===id);
-  let h=am?'<button class="fbtn" disabled>✓ Ya son amigos</button>':j.codigo?'<button class="fbtn" id="fradd">＋ Agregar amigo</button>':'';
+  let h=am?'<button class="fbtn" disabled>✓ Ya son amigos</button>':SOLS.some(x=>+x.id===id)?`<button class="fbtn" data-sa="${id}">✓ Aceptar solicitud</button>`
+    :SOLS_ENV.has(id)?'<button class="fbtn" disabled>📨 Solicitud enviada</button>':j.codigo?'<button class="fbtn" id="fradd">＋ Agregar amigo</button>':'';
   if(conCuentaClan()&&CLAN&&CLAN.srv)h+=j.clanObj?`<button class="fbtn alt" disabled>🛡️ ${j.clanObj.sid&&j.clanObj.sid===CLAN.sid?'Está en tu clan':'Ya tiene clan'}</button>`
     :CINV_YA.has(id)?'<button class="fbtn alt" disabled>🛡️ Invitado al clan ✓</button>':'<button class="fbtn cinv" id="frinv">🛡️ Invitar al clan</button>';
   return '<div class="fbrow">'+h+'</div>'}
 function perfilRealAcciones(j){const id=idReal(j);
   if($('fradd'))$('fradd').onclick=async()=>{const b=$('fradd');b.disabled=true;
-    try{const r=await api('POST','/api/amigos/agregar',{codigo:j.codigo});sUI('usar');toast('👥 '+r.nombre+' ya es tu amigo');b.textContent='✓ Ya son amigos';try{refrescarAmigos();amigosHome()}catch(_){}}
+    try{const r=await agregarAmigo(j.codigo);if(r.enviada){SOLS_ENV.add(id);b.textContent='📨 Solicitud enviada'}else b.textContent='✓ Ya son amigos'}
     catch(e){b.disabled=false;toast(e.message)}};
   if($('frinv'))$('frinv').onclick=async()=>{const b=$('frinv');
     if(!b.classList.contains('cconf')){b.classList.add('cconf');b.textContent='¿Invitar a '+String(j.n).split(' ')[0]+'? Toca otra vez';sUI('abrir');
@@ -5397,7 +5399,8 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
   else{$('mlist').hidden=true;$('mpanel').hidden=false;$('mdraw').classList.add('enp')}
   $('mptitle').textContent=t;$('mpbody').innerHTML=f();
   if(b.dataset.p==='buzon')abrirBuzon();
-  if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
+  if(b.dataset.p==='amigos'){let tab=SOLS.length?'m':'b';   // 21 dic 2026: con solicitudes pendientes abre en «Mis amigos»
+amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
     $('ftabs').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;tab=x.dataset.f;$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));amigosList(tab,$('fq').value)};
     montarCodigo()}
   if(b.dataset.p==='clanes'){refrescarMiClan();let tab=CLAN?'m':'b';const setT=t=>{tab=t;$('cltabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f===t));$('cq').hidden=t!=='b';clanesView(t,$('cq').value)};setT(tab);
@@ -5802,6 +5805,9 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
       const L=$('freales');if(L&&L.offsetParent)refrescarAmigos();return}
     if(d.t==='amigo-nuevo'){toast('👥 '+d.de.nombre+' te agregó de amigo');refrescarAmigos();amigosHome();refrescarBuzon();return}
     if(d.t==='buzon'){refrescarBuzon();return}   // 21 dic 2026: mensaje nuevo del sistema
+    if(d.t==='amigo-sol'){sUI('abrir');toast('📨 '+d.de.nombre+' te mandó una solicitud de amistad');refrescarBuzon();refrescarAmigos();amigosHome();return}
+    if(d.t==='amigo-acepto'){sUI('usar');toast('👥 '+d.de.nombre+' aceptó tu solicitud. ¡Ya son amigos!');SOLS_ENV.delete(+d.de.id);refrescarBuzon();refrescarAmigos();amigosHome();return}
+    if(d.t==='amigo-nuevo-ok'){amigosHome();return}
     if(d.t==='reto')return retoRecibido(d);
     if(d.t==='reto-cancelado'){if(retoIn&&retoIn.reto===d.reto)cerrarRetoIn();return}
     if(d.t==='reto-enviado'){if(retoOut)retoOut.reto=d.reto;return}
@@ -6002,35 +6008,52 @@ function amigoRealRow(a){const j=personaJ(a),pf=pmFila(j.pm);return `<div class=
 let tmAmigos=0;
 async function refrescarAmigos(){const L=$('freales');clearTimeout(tmAmigos);if(!L||!CUENTA.yo)return;
   tmAmigos=setTimeout(()=>{if($('freales')&&!$('mpanel').hidden)refrescarAmigos()},10000);   // el punto de «en línea» se pone al día solo
-  try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];L.innerHTML=r.amigos.length?'<p class="fsub">TUS AMIGOS</p>'+r.amigos.map(amigoRealRow).join(''):'<p class="fnone">Todavía no tienes amigos con cuenta. Pídeles su código y búscalos arriba.</p>'}
+  try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];guardarSols(r);
+    L.innerHTML=(SOLS.length?`<p class="fsub">SOLICITUDES DE AMISTAD (${SOLS.length})</p>`+SOLS.map(solRow).join(''):'')+
+      (r.amigos.length?'<p class="fsub">TUS AMIGOS</p>'+r.amigos.map(amigoRealRow).join(''):'<p class="fnone">Todavía no tienes amigos con cuenta. Pídeles su código y búscalos arriba.</p>')}
   catch(_){L.innerHTML='<p class="fnone">No se pudo cargar tu lista ahora.</p>'}}
 function montarCodigo(){const q=$('fcq');if(!q)return;
   const buscar=async()=>{const c=q.value.replace(/\D/g,'');const R=$('fcres');if(c.length!==4){sUI('error');R.innerHTML='<p class="pentmsg">El código tiene 4 números</p>';return}
     R.innerHTML='<p class="fnone">Buscando…</p>';
     try{const{jugador:j}=await api('POST','/api/buscar-codigo',{codigo:c});BUSCADO=j;
       const pj=personaJ(j),pf=pmFila(pj.pm);R.innerHTML=`<div class="frow freal${pf.c}" data-a="${j.id}"${pf.st}>${pfHTML(pj.r||0,'',44,null,pj)}<span class="fi"><b>${esc(j.nombre)}${rangoChico(pj)}</b><small>${personaSub(pj)} · #${j.codigo}${j.enLinea?' · En línea':''}</small></span>
-        ${j.soyYo?'<em>Eres tú</em>':j.yaEsAmigo?'<em class="amigo">Amigo</em>':`<button class="fadd" data-c="${j.codigo}">＋ Agregar</button>`}</div>`}
+        ${j.soyYo?'<em>Eres tú</em>':j.yaEsAmigo?'<em class="amigo">Amigo</em>':j.enviada||SOLS_ENV.has(+j.id)?'<em class="amigo">Solicitud enviada</em>':`<button class="fadd" data-c="${j.codigo}">＋ Agregar</button>`}</div>`}
     catch(e){sUI('error');R.innerHTML='<p class="pentmsg">'+esc(e.message)+'</p>'}};
   $('fcgo').onclick=buscar;q.oninput=()=>{q.value=q.value.replace(/\D/g,'').slice(0,4);if(q.value.length===4)buscar()};
   $('fcres').onclick=async e=>{const b=e.target.closest('.fadd');if(!b)return;b.disabled=true;
-    try{const r=await api('POST','/api/amigos/agregar',{codigo:b.dataset.c});sUI('usar');toast('👥 '+r.nombre+' ya es tu amigo');b.outerHTML='<em class="amigo">Amigo</em>';refrescarAmigos()}
+    try{const r=await agregarAmigo(b.dataset.c);b.outerHTML=r.html}
     catch(err){b.disabled=false;toast(err.message)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('.fret');if(!b||b.disabled)return;enLinea.retar({id:+b.dataset.r,nombre:b.dataset.n})});
 // tocar a un amigo de verdad (o al que encontraste por código) abre su perfil, como con los demás
-document.addEventListener('click',e=>{if(e.target.closest('.fret,.fadd'))return;const f=e.target.closest('.frow.freal[data-a]');if(!f)return;const id=+f.dataset.a;
-  const a=AMR.find(x=>+x.id===id)||BREALES.find(x=>+x.id===id)||(BUSCADO&&+BUSCADO.id===id?BUSCADO:null);if(a)verPerfil(personaJ(a))});
+document.addEventListener('click',e=>{if(e.target.closest('.fret,.fadd,.cbtns'))return;const f=e.target.closest('.frow.freal[data-a]');if(!f)return;const id=+f.dataset.a;
+  const a=AMR.find(x=>+x.id===id)||BREALES.find(x=>+x.id===id)||SOLS.find(x=>+x.id===id)||(BUSCADO&&+BUSCADO.id===id?BUSCADO:null);if(a)verPerfil(personaJ(a))});
 let BUSCADO=null,BREALES=[],BREALES_Q=null,tmBReal=0;
 // 19 dic 2026: personas reales para Amigos › Buscar (las pide al servidor; primero en línea, después las más activas y de más nivel)
 function buscarReales(q){clearTimeout(tmBReal);tmBReal=setTimeout(async()=>{try{const r=await api('GET','/api/jugadores?q='+encodeURIComponent(q));
   BREALES=r.jugadores||[];BREALES_Q=q;const L=$('fbreal');if(L&&($('fq')?$('fq').value.trim().toLowerCase():'')===q)L.innerHTML=BREALES.map(amigoBuscaRow).join('')}catch(_){}},q?300:0)}
 function amigoBuscaRow(a){const j=personaJ(a),pf=pmFila(j.pm);return `<div class="frow freal${pf.c}" data-a="${a.id}"${pf.st}>${pfHTML(j.r||0,'',44,null,j)}<span class="fi"><b>${esc(a.nombre)}${rangoChico(j)}</b><small>${a.enLinea||a.jugando?`<i class="fdot ${a.jugando?'jg':'on'}"></i>${a.jugando?'Jugando':'En línea'} · `:''}${personaSub(j)}</small></span>
-  ${a.yaEsAmigo?'<em class="amigo">Amigo</em>':`<button class="fadd" data-c="${a.codigo}">＋ Agregar</button>`}</div>`}
+  ${a.yaEsAmigo?'<em class="amigo">Amigo</em>':a.enviada||SOLS_ENV.has(+a.id)?'<em class="amigo">Solicitud enviada</em>':`<button class="fadd" data-c="${a.codigo}">＋ Agregar</button>`}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('#fbreal .fadd');if(!b)return;b.disabled=true;
-  try{const r=await api('POST','/api/amigos/agregar',{codigo:b.dataset.c});sUI('usar');toast('👥 '+r.nombre+' ya es tu amigo');const x=BREALES.find(y=>String(y.codigo)===b.dataset.c);if(x)x.yaEsAmigo=true;b.outerHTML='<em class="amigo">Amigo</em>'}
+  try{const r=await agregarAmigo(b.dataset.c);const x=BREALES.find(y=>String(y.codigo)===b.dataset.c);if(x){if(r.enviada)x.enviada=true;else x.yaEsAmigo=true}b.outerHTML=r.html}
   catch(err){b.disabled=false;toast(err.message)}});
 if(CUENTA.pase)enLinea.conectar();
 // amigos de verdad para el cuadro del inicio (se ponen al día cada 20 s mientras se ve el inicio)
-async function amigosHome(){if(!CUENTA.yo)return;try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];drawSide()}catch(_){}}
+async function amigosHome(){if(!CUENTA.yo)return;try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];guardarSols(r);drawSide()}catch(_){}}
+// ===== 21 dic 2026: la amistad es una SOLICITUD que el otro acepta (pedido del dueño) =====
+// Llega al momento (aviso), sale arriba en Amigos y se queda en el Buzón 30 días. Si los dos se mandan, quedan amigos de una vez.
+var SOLS=[],SOLS_ENV=new Set();
+function guardarSols(r){if(r&&r.sols)SOLS=r.sols;if(r&&r.enviadas)SOLS_ENV=new Set(r.enviadas.map(Number))}
+function solRow(a){const j=personaJ(a),pf=pmFila(j.pm);return `<div class="frow freal${pf.c}" data-a="${a.id}"${pf.st}>${pfHTML(j.r||0,'',44,null,j)}<span class="fi"><b>${esc(a.nombre)}${rangoChico(j)}</b><small>Quiere ser tu amigo · ${personaSub(j)}</small></span>
+  <span class="cbtns"><button class="cacc" data-sa="${a.id}">✓ Aceptar</button><button class="crech" data-sr="${a.id}" aria-label="Rechazar">✕</button></span></div>`}
+async function agregarAmigo(codigo){const r=await api('POST','/api/amigos/agregar',{codigo});sUI('usar');
+  if(r.enviada){toast('📨 Le mandaste una solicitud de amistad a '+r.nombre);return{...r,html:'<em class="amigo">Solicitud enviada</em>'}}
+  toast('👥 '+r.nombre+' ya es tu amigo');try{refrescarAmigos();amigosHome()}catch(_){}return{...r,html:'<em class="amigo">Amigo</em>'}}
+async function responderAmistad(id,si,b){if(b)b.disabled=true;
+  try{await api('POST','/api/amigos/responder',{de:id,acepta:si});SOLS=SOLS.filter(x=>+x.id!==+id);BUZON.sols=(BUZON.sols||[]).filter(x=>+x.id!==+id);
+    if(si){sUI('usar');toast('👥 ¡Ya son amigos!')}buzonPunto();if(buzonAbierto())pintarBuzon();refrescarAmigos();amigosHome();
+    const o=$('fprof');if(o&&!o.hidden&&b&&o.contains(b))b.outerHTML=si?'<button class="fbtn" disabled>✓ Ya son amigos</button>':''}
+  catch(e){if(b)b.disabled=false;sUI('error');toast(e.message)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sa],[data-sr]');if(!b)return;e.stopPropagation();responderAmistad(+(b.dataset.sa||b.dataset.sr),!!b.dataset.sa,b)},true);
 amigosHome();setInterval(()=>{if(!$('home').hidden&&!document.hidden)amigosHome()},20000);drawSide();
 if(CUENTA.yo)setTimeout(()=>cargarTorneo().then(ptorTarjeta),1500);   // 19 dic 2026: la tarjeta del torneo dice si tu clan está buscando
 /* ---------- SUBIDA DE DIVISIÓN (pedido del dueño) ----------
