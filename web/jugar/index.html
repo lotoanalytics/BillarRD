@@ -474,6 +474,12 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 .crolm{position:absolute;left:10px;bottom:9px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:4px 8px 5px;border-radius:10px;background:#000a}
 .crolm small{color:#b9c8e2;font:800 9px system-ui;letter-spacing:.08em;text-transform:uppercase}
 .crolm .crol{margin:0}
+.pcolf{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#000a}.pcolf[hidden]{display:none}
+.pcolbox{width:min(560px,92vw);padding:16px;border-radius:18px;border:1px solid #2d4a7a;background:#0f1d38;text-align:center}.pcolbox>b{font-size:18px}
+.pcolgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.pcolgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:12px;border:2px solid transparent;background:#0b1630;color:#dfe8f7;font:700 13px system-ui;cursor:pointer}
+.pcolgrid button i{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 40%),var(--c);box-shadow:0 0 0 2px #0006}
+.pcolgrid button.on{border-color:#ffd23f}.pcolx{padding:10px 22px;border-radius:12px;border:1px solid #ffffff33;background:#0b1630;color:#fff;font:700 15px system-ui}
 .cmed{position:absolute;top:8px;right:8px;z-index:3;margin:0;width:auto;min-height:0;padding:3px 9px;border-radius:999px;border:1px solid #ffffff33;background:#000a;color:#ffe9a8;font:800 11px system-ui;cursor:pointer}
 .crol{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font:900 10px system-ui;vertical-align:middle;background:#ffffff1a;color:#cfe0ff}
 .crol.lider{background:linear-gradient(90deg,#ffd23f,#e09a00);color:#2a1800}.crol.admin{background:#7c4dff55;color:#e9dcff;border:1px solid #a98bff88}
@@ -4741,7 +4747,39 @@ function normClan(c){if(!c)return null;const n=normClanLite(c),lite={...n};delet
   const pj=p=>{const k=p.yo?'yo':'r'+p.id;if(!p.yo){const j=personaJ(p);j.clanObj=lite;j.enLinea=p.enLinea;PERS[k]=j}return k};
   n.mb=(c.miembros||[]).map(p=>({id:pj(p),rol:p.rol}));n.rol=c.miRol||'';n.solsP=(c.sols||[]).map(p=>{const k='r'+p.id,j=personaJ(p);j.enLinea=p.enLinea;PERS[k]=j;return k});
   delete n.miembros;delete n.sols;n._raw=c;return n}
-const fondoDe=c=>c&&c.srv?(c.fondo?SERVIDOR+'/api/clan/fondo?id='+c.sid+'&v='+c.fondo:''):(c&&c.id==='mio'?fondoClan():'');
+// 21 dic 2026 (regla del dueño): hasta que haya revisión de imágenes, solo el clan del dueño lleva imagen (el servidor manda
+// «fondo» solo para ese). Los demás: fondo con bolas de billar del color que escojan (fcol) y su nombre grande a los lados.
+const fondoDe=c=>c&&c.srv?(c.fondo?SERVIDOR+'/api/clan/fondo?id='+c.sid+'&v='+c.fondo:fondoBolas(c.n,c.fcol)):(c&&c.id==='mio'?fondoBolas(c.n,c.fcol):'');
+const FONDO_COLORES=[['Azul','#1f4fd1'],['Rojo','#c81e2c'],['Verde','#138a3e'],['Morado','#6b2fc4'],['Dorado','#c99a1a'],['Naranja','#e0661a'],['Rosado','#d6337f'],['Turquesa','#0fa3a3'],['Plateado','#8c97a8'],['Negro','#2a2f3a']];
+const FONDO_CACHE={},BOLA_COL=['#f2c200','#1d4fd8','#d42020','#6a2bbf','#f07010','#128a3a','#8a1c1c','#151515'];
+function mezclaHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function dibBolaFondo(x,bx,by,r,n){const col=BOLA_COL[(n-1)%8],raya=n>8;
+  x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.ellipse(bx+r*.18,by+r*.92,r*.95,r*.28,0,0,7);x.fill();
+  x.save();x.beginPath();x.arc(bx,by,r,0,7);x.clip();
+  x.fillStyle=raya?'#f4f1e8':col;x.fillRect(bx-r,by-r,2*r,2*r);if(raya){x.fillStyle=col;x.fillRect(bx-r,by-r*.56,2*r,r*1.12)}
+  x.fillStyle='#f8f6ee';x.beginPath();x.arc(bx,by,r*.42,0,7);x.fill();
+  x.fillStyle='#111';x.font=`800 ${Math.round(r*.46)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),bx,by+r*.03);
+  const sg=x.createRadialGradient(bx-r*.38,by-r*.42,r*.04,bx,by,r*1.04);sg.addColorStop(0,'rgba(255,255,255,.8)');sg.addColorStop(.22,'rgba(255,255,255,.1)');sg.addColorStop(.65,'rgba(0,0,0,0)');sg.addColorStop(1,'rgba(0,0,0,.6)');
+  x.fillStyle=sg;x.fillRect(bx-r,by-r,2*r,2*r);x.restore()}
+function fondoBolas(nombre,ci){ci=Math.max(0,Math.min(9,Math.round(+ci||0)));const k=ci+'|'+nombre;if(FONDO_CACHE[k])return FONDO_CACHE[k];
+  try{const W=1600,H=480,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),c=FONDO_COLORES[ci][1];
+    const g=x.createRadialGradient(W/2,H*.5,30,W/2,H*.5,W*.6);g.addColorStop(0,mezclaHex(c,'#ffffff',.12));g.addColorStop(.4,mezclaHex(c,'#000000',.38));g.addColorStop(1,mezclaHex(c,'#000000',.85));x.fillStyle=g;x.fillRect(0,0,W,H);
+    let sd=7;for(const ch of String(nombre))sd=(sd*31+ch.charCodeAt(0))>>>0;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+    const nums=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].sort(()=>rnd()-.5);   // sin números repetidos
+    const bolas=[];for(let i=0;i<80&&bolas.length<15;i++){const lado=i%2?1:-1,r=24+rnd()*30,bx=W/2+lado*(250+rnd()*500),by=190+rnd()*(H-225);
+      if(bolas.some(b=>Math.hypot(b.x-bx,b.y-by)<b.r+r+8))continue;bolas.push({x:bx,y:by,r,n:nums[bolas.length]})}
+    bolas.sort((a,b)=>a.y-b.y).forEach(b=>dibBolaFondo(x,b.x,b.y,b.r,b.n));
+    const t=String(nombre||'').toUpperCase().slice(0,16);let fs=80;const fu=()=>{x.font=`italic 900 ${fs}px system-ui,-apple-system,Roboto,sans-serif`};fu();while(x.measureText(t).width>470&&fs>30){fs-=4;fu()}
+    x.textBaseline='middle';x.textAlign='center';x.lineJoin='round';
+    for(const cx of [W*.21,W*.79]){x.lineWidth=fs*.17;x.strokeStyle='rgba(4,6,12,.85)';x.strokeText(t,cx,112);
+      const tg=x.createLinearGradient(0,112-fs/2,0,112+fs/2);tg.addColorStop(0,'#ffffff');tg.addColorStop(.47,'#cfd8e6');tg.addColorStop(.53,'#7c89a2');tg.addColorStop(1,'#eef2f8');x.fillStyle=tg;x.fillText(t,cx,112);
+      x.lineWidth=2.5;x.strokeStyle=mezclaHex(c,'#ffffff',.45);x.strokeText(t,cx,112)}
+    return FONDO_CACHE[k]=cv.toDataURL('image/jpeg',.86)}catch(_){return ''}}
+function elegirColorFondo(listo){let o=$('pcolf');if(!o){o=document.createElement('div');o.id='pcolf';o.className='pcolf';document.body.appendChild(o)}
+  const ya=CLAN&&+CLAN.fcol||0;
+  o.innerHTML=`<div class="pcolbox"><b>🎨 Color del fondo</b><div class="pcolgrid">${FONDO_COLORES.map(([n,c],i)=>`<button data-fc="${i}" class="${i===ya?'on':''}" style="--c:${c}"><i></i>${n}</button>`).join('')}</div><button class="pcolx" id="pcolx">Cerrar</button></div>`;
+  o.hidden=false;o.onclick=async e=>{if(e.target===o||e.target.id==='pcolx'){o.hidden=true;return}const b=e.target.closest('[data-fc]');if(!b)return;
+    o.querySelectorAll('[data-fc]').forEach(x=>x.disabled=true);const r=await clanApi('/api/clan/fondo',{color:+b.dataset.fc});o.hidden=true;if(r){sUI('usar');toast('🎨 Color del fondo: '+FONDO_COLORES[+b.dataset.fc][0])}listo&&listo()}}
 let CLANES_SRV=null,tmClanQ=0,clanMigrando=false,CINV_ABIERTO=false;var INV_CLAN=[],CINV_YA=new Set();   // 19 dic 2026: invitaciones a clanes
 // tu clan del servidor (al abrir el juego, al abrir Clanes y cuando llega un aviso)
 async function refrescarMiClan(){if(!conCuentaClan())return;
@@ -4861,8 +4899,8 @@ function miClanView(){const L=$('clist');
     if(lider||(srv&&rol==='admin'&&m.rol==='miembro'))h+=`<button class="crech" data-sacar="${m.id}" title="Expulsar del clan">Expulsar</button>`;return h};
   ponerHTML(L,`<div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>
       <button class="cmenub" id="cmenub">⚙️ Opciones</button>
-      <div class="cmenu" id="cmenu" hidden>${lider?`<button id="cedit">✏️ Cambiar escudo</button><button id="cfondo">🖼️ ${fondo?'Cambiar fondo':'Poner fondo'}</button>${fondo?'<button id="cfquita">✕ Quitar fondo</button>':''}<hr>`:''}<button id="cleave" class="cmsalir">🚪 Abandonar el clan</button></div>
-      ${lider?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}<h4>${esc(CLAN.n)}</h4><p>${mbs.length} ${mbs.length===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p>
+      <div class="cmenu" id="cmenu" hidden>${lider?`<button id="cedit">✏️ Cambiar escudo</button>${CLAN.todo?`<button id="cfondo">🖼️ ${CLAN.fondo?'Cambiar fondo':'Poner fondo'}</button>${CLAN.fondo?'<button id="cfquita">✕ Quitar fondo</button>':''}`:''}<hr>`:''}<button id="cleave" class="cmsalir">🚪 Abandonar el clan</button></div>
+      ${lider&&CLAN.todo?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':jefe&&srv?'<button class="cmed" id="ccolor" title="Color del fondo">🎨 Color</button>':''}${clanEscHTML(CLAN,'cesc-m')}<h4>${esc(CLAN.n)}</h4><p>${mbs.length} ${mbs.length===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p>
       <span class="crolm"><small>Tu lugar</small><span class="crol ${rol}">${ROL_TXT[rol]}</span></span></div>
     ${sols.length?`<p class="fsub csolt">📩 SOLICITUDES PARA ENTRAR (${sols.length})</p>`+sols.map(id=>filaClan({id},`<button class="cacc" data-acc="${id}">✓ Aceptar</button><button class="crech" data-rech="${id}">✕</button>`)).join(''):''}
     ${srv?`<button class="cnuevo cinvb" id="cinvb">${CINV_ABIERTO?'✕ Cerrar':'➕ Invitar amigos'}</button><div id="cinvbox">${CINV_ABIERTO?invitarHTML():''}</div>`:''}
@@ -4883,6 +4921,7 @@ function miClanView(){const L=$('clist');
     if(e.target.closest('#cfondo')){elegirFondoClan(()=>clanesView('m'));return}
     if(e.target.closest('#cfquita')){if(srv){if(await clanApi('/api/clan/fondo',{img:''}))toast('Quitaste el fondo')}else{try{localStorage.removeItem('billar_clan_fondo')}catch(_){}toast('Quitaste el fondo')}clanesView('m');return}
     if(e.target.closest('#cmed')){copiarTexto(MEDIDAS_FONDO_CLAN);toast('Medidas copiadas: 2400 × 720');return}
+    if(e.target.closest('#ccolor')){sUI('abrir');elegirColorFondo(()=>clanesView('m'));return}
     if(e.target.closest('#cleave')){if(!confirmar(B,'¿Seguro? Toca otra vez'))return;const n=CLAN.n;if(srv){B.disabled=true;const r=await clanApi('/api/clan/salir',{});if(!r)return;toast('Saliste de '+n+(r.nuevoLider?' · ahora el líder es '+r.nuevoLider:''))}else toast('Saliste de '+n);CLAN=null;saveClan();clanesView('m');return}
     const ac=e.target.closest('[data-acc]');if(ac){const id=ac.dataset.acc,n=nom(id);
       if(srv){B.disabled=true;if(await clanApi('/api/clan/responder',{jugador:num(id),acepta:true})){sUI('usar');toast('Aceptaste a '+n+' en tu clan')}clanesView('m');return}

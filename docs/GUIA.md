@@ -1026,6 +1026,13 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado:** con el celular sin nada guardado y la cuenta con el ícono de Azua, al entrar queda el ícono de Azua (no la foto de Google). Sin errores.
   - CACHE `billar-rd-v320`.
 
+- **Fondo del clan con bolas y color, sin imágenes de los jugadores (21 dic 2026, v321).** Regla del dueño: hasta que haya revisión automática de imágenes, nadie puede poner una imagen de fondo en su clan (podrían poner algo que perjudique el juego). La única que se queda es la de su clan (Moderadores).
+  - **Juego:** los clanes sin imagen llevan un fondo dibujado en el juego (`fondoBolas`, 1600 × 480): fondo oscuro del color escogido con luz en el centro, 15 bolas de billar (sin números repetidos, siempre en el mismo sitio para cada clan) a los lados del escudo y el nombre del clan grande, plateado y en cursiva a los dos lados, como en la imagen del dueño pero con bolas en vez de relámpagos. Donde estaba «📐 2400 × 720» ahora sale «🎨 Color» (líder y administradores) con 10 colores: Azul, Rojo, Verde, Morado, Dorado, Naranja, Rosado, Turquesa, Plateado y Negro. «Poner / Cambiar / Quitar fondo» y las medidas solo salen en el clan del dueño (`CLAN.todo`).
+  - **Servidor:** columna `clanes.fondo_color` (0 a 9); `POST /api/clan/fondo {color}` para líder o administradores; subir imagen solo si el clan es del dueño (`clanDelDueno`); `clanPub` manda la imagen (`fondo`) solo del clan del dueño y el color (`fcol`) de todos; `GET /api/clan/fondo` solo entrega la del clan del dueño. Las imágenes viejas de otros clanes no se borran (por si con la revisión se vuelven a usar).
+  - **Probado** en tamaño de celular: fondo azul y rosado con el nombre «Los Duros», botón 🎨 Color y su ventana con los 10 colores. Sin errores.
+  - **Necesita el servidor** (sección 9.0): hasta entonces el juego ya dibuja el fondo con bolas (azul) para los que no tienen imagen, pero el color no se guarda y las imágenes viejas de otros clanes todavía se ven.
+  - CACHE `billar-rd-v321`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -1038,6 +1045,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v321 (21 dic 2026): fondo del clan con color y sin imágenes (salvo el clan del dueño).** `cd /opt/billar/codigo && git pull`; `cd servidor && docker compose up -d --build servidor`; `docker compose logs --tail 5 servidor` → «Google listo» y «Base de datos lista» (crea sola la columna `fondo_color`).
 - **v298/v304: app nueva en Google Play** con la copia para jugar sin internet: bajar el `.aab` más nuevo que arma GitHub (versión 12 o mayor) y subirlo en Play Console (nueva versión).
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)

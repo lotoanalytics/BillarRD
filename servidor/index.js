@@ -114,7 +114,8 @@ async function prepararDB() {
         fondo_v int not null default 0,   -- sube cada vez que se cambia el fondo (para que los celulares bajen el nuevo)
         creado timestamptz not null default now())`);
       await db.query('create unique index if not exists clanes_nombre on clanes (lower(nombre))');
-      await db.query('alter table clanes add column if not exists trofeos int not null default 0');   // 19 dic 2026: cruces ganados en el Torneo de Clanes
+      await db.query('alter table clanes add column if not exists trofeos int not null default 0');
+      await db.query('alter table clanes add column if not exists fondo_color int not null default 0');   // 21 dic 2026: color del fondo con bolas (0 a 9)   // 19 dic 2026: cruces ganados en el Torneo de Clanes
       await db.query(`create table if not exists clan_miembros(
         jugador bigint primary key references jugadores(id) on delete cascade,
         clan bigint not null references clanes(id) on delete cascade,
@@ -337,12 +338,18 @@ const MAX_CLAN = 50;
 const mal = (t, c = 400) => Object.assign(new Error(t), { codigo: c });
 const qs = req => new URL(req.url, 'http://x').searchParams;
 function ganadas(p) { const S = leer(p || {}, 'billar_stats') || {}; return Math.round(S.w || S.ganadas || 0); }
+async function clanDelDueno(id) {   // 21 dic 2026: ¿el clan tiene entre sus miembros una cuenta del dueño?
+  const m = (await db.query('select j.correo from clan_miembros m join jugadores j on j.id=m.jugador where m.clan=$1', [id])).rows;
+  return m.some(x => x.correo && DUENOS.has(String(x.correo).toLowerCase()));
+}
 async function clanPub(id) {
-  const c = (await db.query('select id, nombre, tag, prov, lema, col, aura, fondo_v, trofeos from clanes where id=$1', [id])).rows[0];
+  const c = (await db.query('select id, nombre, tag, prov, lema, col, aura, fondo_v, fondo_color, trofeos from clanes where id=$1', [id])).rows[0];
   if (!c) return null;
   const m = (await db.query('select j.progreso, j.correo from clan_miembros m join jugadores j on j.id=m.jugador where m.clan=$1', [id])).rows;
   const delDueno = m.some(x => x.correo && DUENOS.has(String(x.correo).toLowerCase()));
-  return { id: Number(c.id), n: c.nombre, tag: c.tag, prov: c.prov, lema: c.lema, col: c.col, aura: c.aura, fondo: c.fondo_v, m: m.length, copas: m.reduce((a, x) => a + ganadas(x.progreso), 0),
+  // 21 dic 2026 (regla del dueño): mientras no haya revisión de imágenes, solo el clan del dueño muestra su imagen de fondo;
+  // los demás llevan el fondo con bolas del color que escojan (fcol)
+  return { id: Number(c.id), n: c.nombre, tag: c.tag, prov: c.prov, lema: c.lema, col: c.col, aura: c.aura, fondo: delDueno ? c.fondo_v : 0, fcol: Number(c.fondo_color) || 0, m: m.length, copas: m.reduce((a, x) => a + ganadas(x.progreso), 0),
     trofeos: Number(c.trofeos) || 0, todo: delDueno };   // todo = el clan del dueño: todas las alas y los relámpagos
 }
 async function miembro(jid) { return (await db.query('select clan, rol from clan_miembros where jugador=$1', [jid])).rows[0] || null; }
@@ -483,9 +490,19 @@ const RUTAS_CLAN = {
     return { clan: await clanDetalle(m.clan, j) };
   },
   'POST /api/clan/fondo': async (req, b, j) => {   // poner o quitar la imagen de fondo: solo el líder
+    // 21 dic 2026: el color del fondo con bolas (líder o administradores)
+    if (b.color !== undefined) {
+      const m = await miembro(j.id); if (!m || (m.rol !== 'lider' && m.rol !== 'admin')) throw mal('Solo el líder y los administradores pueden cambiar el color', 403);
+      const n = Math.max(0, Math.min(9, Math.round(Number(b.color) || 0)));
+      await db.query('update clanes set fondo_color=$2 where id=$1', [m.clan, n]);
+      avisarClan(m.clan, { t: 'clan-cambio' });
+      return { clan: await clanDetalle(m.clan, j) };
+    }
     const m = await miembro(j.id); if (!m || m.rol !== 'lider') throw mal('Solo el líder puede cambiar el fondo', 403);
     let img = null;
     if (b.img) {
+      // 21 dic 2026 (regla del dueño): hasta que haya revisión automática de imágenes, solo el clan del dueño puede subir imagen
+      if (!(await clanDelDueno(m.clan))) throw mal('Por ahora los fondos con imagen están apagados. Escoge un color para tu fondo.', 403);
       const t = String(b.img); if (!t.startsWith('data:image/jpeg;base64,')) throw mal('La imagen tiene que ser JPG');
       img = Buffer.from(t.slice(23), 'base64'); if (img.length > 900 * 1024) throw mal('La imagen pesa mucho');
     }
@@ -990,7 +1007,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url.startsWith('/api/clan/fondo?')) {   // la imagen de fondo de un clan (la ven todos)
     try {
       const id = Number(new URL(req.url, 'http://x').searchParams.get('id'));
-      const f = (await db.query('select fondo from clanes where id=$1', [id])).rows[0];
+      const f = (await clanDelDueno(id)) ? (await db.query('select fondo from clanes where id=$1', [id])).rows[0] : null;   // 21 dic 2026: solo el del dueño
       if (!f || !f.fondo) { res.writeHead(404, { 'access-control-allow-origin': '*' }); return res.end(); }
       res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', 'access-control-allow-origin': '*' });
       return res.end(f.fondo);
