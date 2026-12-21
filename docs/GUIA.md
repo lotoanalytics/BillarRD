@@ -1045,13 +1045,13 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
-- **v321 (21 dic 2026): fondo del clan con color y sin imágenes (salvo el clan del dueño).** `cd /opt/billar/codigo && git pull`; `cd servidor && docker compose up -d --build servidor`; `docker compose logs --tail 5 servidor` → «Google listo» y «Base de datos lista» (crea sola la columna `fondo_color`).
 - **v298/v304: app nueva en Google Play** con la copia para jugar sin internet: bajar el `.aab` más nuevo que arma GitHub (versión 12 o mayor) y subirlo en Play Console (nueva versión).
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
 4. **(Propuesta, el dueño decide) Actualización automática del servidor:** dejar una tarea en el servidor que revise GitHub cada 5 minutos y, si cambió algo en `servidor/`, haga `git pull` y reinicie solo. Así no haría falta entrar para actualizar.
 
 **Hechos:**
+- 21 dic 2026, 7:38–7:39 p. m.: **v321** (fondo del clan con color; imagen solo el clan del dueño). Los 3 pasos de siempre; el dueño confirmó «quedó bien».
 - 21 dic 2026, 5:00–5:02 p. m.: **v318** (mensaje de bienvenida automático). `git pull` (6 archivos); `docker compose up -d --build servidor` (base de datos «Running», servidor «Started»); registro con «Base de datos lista» (el dueño lo confirmó sin foto).
 - 21 dic 2026, 4:53–4:55 p. m.: **v313 + v315 + v317** (Buzón y mensajes del sistema, invitar al clan a cualquiera, solicitudes de amistad con 30 días, provincia de todos los jugadores). `git pull` (32 archivos); `docker compose up -d --build servidor` (la base de datos siguió «Running»); registro: «Servidor de Billar RD en el puerto 3000 (Google listo)», «Base de datos lista». El robot de LotoAnalytics (mismo servidor) no se tocó.
 - 20 dic 2026, 8:15–8:17 a. m.: **v295 + v299** (personas reales en Amigos › Buscar con `GET /api/jugadores`, y el arreglo URGENTE de `vigilancia.js`: ya se ve la jugada del otro en línea). `git pull`; `docker compose up -d --build servidor` (la base de datos siguió encendida, «Running»); registro: «Servidor de Billar RD en el puerto 3000 (Google listo)», «Base de datos lista».
