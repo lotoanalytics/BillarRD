@@ -20,6 +20,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v318 · 21 dic 2026 — Mensaje de bienvenida en el Buzón, una sola vez a cada jugador (🎱)
 - v313 · 21 dic 2026 — Buzón en el menú (mensajes del sistema, amigos nuevos e invitaciones a clanes) con punto rojo en la tuerquita
 - v312 · 21 dic 2026 — En la app de Play el fondo del inicio «brincaba» (unos cuadros más cerca y corrido) al volver de una sección → la cámara lenta del fondo (`.hfmov`) ya no se pausa nunca
 - v311 · 21 dic 2026 — En la app de Play (calidad alta) el inicio volvía «por pedacitos» (primero fondo y carrusel, después barra, Eventos y Amigos/Clan) → con una sección abierta todo el inicio queda quieto (`body.menuab #home *` en pausa)

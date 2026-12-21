@@ -143,6 +143,7 @@ async function prepararDB() {
         datos jsonb,
         creado timestamptz not null default now())`);
       await db.query('create index if not exists buzon_jugador on buzon(jugador, creado desc)');
+      await db.query(`create unique index if not exists buzon_bienvenida on buzon(jugador) where tipo='bienvenida'`);   // una sola bienvenida por jugador
       await db.query('alter table jugadores add column if not exists buzon_visto timestamptz');   // hasta cuándo ya vio el buzón (el punto rojo)
       // 21 dic 2026: la amistad es una solicitud que el otro acepta (se queda 30 días en su Buzón y en Amigos)
       await db.query(`create table if not exists amigo_solicitudes(
@@ -919,10 +920,14 @@ const RUTAS = {
   // 21 dic 2026: el Buzón: mensajes del sistema (para todos), solicitudes de amistad, «aceptó tu solicitud» y las invitaciones a clanes
   'GET /api/buzon': async (req, c, j) => {
     await vencerSolicitudes();
+    // 21 dic 2026: mensaje de bienvenida, una sola vez a cada jugador (los nuevos y los que ya tenían cuenta)
+    await db.query(`insert into buzon(jugador,tipo,titulo,texto) values($1,'bienvenida',$2,$3) on conflict (jugador) where tipo='bienvenida' do nothing`,
+      [j.id, `¡Bienvenido a Billar RD, ${String(j.nombre || 'jugador').slice(0, 40)}! 🎱`,
+       'Gracias por jugar con nosotros. Aquí te llegan las novedades del juego, las solicitudes de amistad y las invitaciones a clanes.\nEmpieza jugando contra la máquina, sube de nivel y entra al Mapa de Reyes para pelear la corona de tu provincia. ¡Suerte en la mesa!']);
     const yo = (await db.query('select buzon_visto from jugadores where id=$1', [j.id])).rows[0] || {};
     const it = (await db.query(`select id, tipo, titulo, texto, datos, creado from buzon
       where (jugador=$1 or jugador is null) and creado > now() - interval '60 days' order by creado desc limit 40`, [j.id])).rows
-      .map(x => ({ id: Number(x.id), tipo: x.tipo, titulo: x.titulo, texto: x.texto, datos: x.datos || {}, creado: x.creado, mio: x.tipo !== 'sistema' }));
+      .map(x => ({ id: Number(x.id), tipo: x.tipo, titulo: x.titulo, texto: x.texto, datos: x.datos || {}, creado: x.creado, mio: x.tipo !== 'sistema' && x.tipo !== 'bienvenida' }));
     const m = await miembro(j.id);
     const inv = m ? [] : (await db.query(`select i.clan, i.creado, c.nombre, c.tag, c.col, c.aura, p.nombre por, (select count(*)::int from clan_miembros x where x.clan=c.id) n
       from clan_invitaciones i join clanes c on c.id=i.clan left join jugadores p on p.id=i.por where i.jugador=$1 and i.creado > now() - interval '30 days' order by i.creado desc limit 10`, [j.id])).rows

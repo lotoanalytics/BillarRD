@@ -1014,6 +1014,10 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Necesita el servidor** (junto con la v313/v315): hasta entonces sale «Nivel 1 · Sin liga» sin provincia para los que no tienen liga.
   - CACHE `billar-rd-v317`.
 
+- **Mensaje de bienvenida automático (21 dic 2026, v318).** Pedido del dueño: que a cada jugador le llegue un mensaje de bienvenida al entrar. Texto aprobado por el dueño: «¡Bienvenido a Billar RD, {nombre}! 🎱 — Gracias por jugar con nosotros. Aquí te llegan las novedades del juego, las solicitudes de amistad y las invitaciones a clanes. Empieza jugando contra la máquina, sube de nivel y entra al Mapa de Reyes para pelear la corona de tu provincia. ¡Suerte en la mesa!».
+  - Le llega **una sola vez** a cada jugador (nuevos y los que ya tenían cuenta), la primera vez que se abre el Buzón (al entrar al juego): `GET /api/buzon` lo mete con `tipo='bienvenida'`; un índice único (`buzon_bienvenida`) impide que se repita. Sale nuevo, con el punto rojo, con 🎱 y firmado «Billar RD». El texto está fijo en el servidor (`servidor/index.js`, buscar «bienvenida»).
+  - CACHE `billar-rd-v318`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -1026,6 +1030,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v318 (21 dic 2026): mensaje de bienvenida.** `cd /opt/billar/codigo && git pull`; `cd servidor && docker compose up -d --build servidor`; `docker compose logs --tail 5 servidor` → «Google listo» y «Base de datos lista».
 - **v298/v304: app nueva en Google Play** con la copia para jugar sin internet: bajar el `.aab` más nuevo que arma GitHub (versión 12 o mayor) y subirlo en Play Console (nueva versión).
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
