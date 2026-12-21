@@ -1,0 +1,36 @@
+# Billar RD — Clanes y Torneo de Clanes
+
+Parte de la guía dividida por tema. **Antes de cambiar algo de este tema, leer solo este documento.** El detalle completo de cada cambio está en `docs/GUIA.md` (sección 8) de GitHub: buscar el título.
+
+Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo funciona ahora» que cambiaron y se agrega una línea arriba en «Cambios» (fecha · versión · qué fallaba → cómo se arregló).
+
+## Cómo funciona ahora
+
+- Clanes de verdad en el servidor: escudo con efectos (llamas, relámpagos, alas), siglas de color, invitar amigos al clan (`clan_invitaciones`).
+- **Torneo de Clanes** los domingos: mínimo 15 miembros, grupos de 32, «CLAN VS CLAN» con reloj, espectador. Pantalla propia; tarjeta del inicio `img/modo_torneo2.webp`.
+- Trofeos del torneo en las alas del escudo.
+- Clanes de prueba visibles pero vacíos.
+- Detalle completo: `billar-rd-clanes`.
+
+## Cambios (los más nuevos arriba)
+
+- v304 · 19 dic 2026 — Imagen nueva de la tarjeta «TORNEO DE CLANES»
+- v294 · 19 dic 2026 — El escudo ya no parpadea al tocar «Invitar amigos»
+- v285 · 19 dic 2026 — Pantalla propia del Torneo de Clanes y Clanes › Torneo solo con la lista
+- v284 · 19 dic 2026 — Alas del escudo con trofeos del torneo, relámpagos con alas y nombres únicos
+- v282 · 19 dic 2026 — Torneo de Clanes los domingos, desde el inicio
+- v263 · 16 dic 2026 — escudos con alas bien hechos en el torneo
+- v261 · 15 dic 2026 — el torneo se ve como lista «CLAN VS CLAN» con reloj
+- v260 · 15 dic 2026 — torneo con mínimo de 15 miembros, grupos de 32 y jugadores por méritos
+- v259 · 15 dic 2026 — Torneo de Clanes
+- v217 · 14 dic 2026 — Lista de clanes fluida
+- 8 dic 2026 — Amigos y Clanes en el inicio
+- 8 dic 2026 — Perfil más futurista y con el clan
+- 9 dic 2026 — Inicio: tu división en el perfil, logo en una línea y cuadro Amigos/Clan
+- 12 dic 2026 — Escudo del clan con las siglas y banderas de colores
+- 12 dic 2026 — Efecto en el borde del escudo del clan
+- 12 dic 2026 — Fondo del cuadro de «Mi clan» con la imagen que quiera el clan
+- 12 dic 2026 — Clanes por dentro: «Ver», «Solicitar unirse», líder y administradores
+- 13 dic 2026 — Cuadro de «Mi clan» más limpio: botón Opciones, «Tu lugar» y Expulsar
+- 13 dic 2026 — Efectos de llama del escudo del clan rehechos como el de Relámpagos
+- 13 dic 2026 — Alas en el escudo del clan

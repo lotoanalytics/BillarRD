@@ -1,0 +1,30 @@
+# Billar RD — Pantallas, menús, ventanas y navegación
+
+Parte de la guía dividida por tema. **Antes de cambiar algo de este tema, leer solo este documento.** El detalle completo de cada cambio está en `docs/GUIA.md` (sección 8) de GitHub: buscar el título.
+
+Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo funciona ahora» que cambiaron y se agrega una línea arriba en «Cambios» (fecha · versión · qué fallaba → cómo se arregló).
+
+## Cómo funciona ahora
+
+- Pantallas por `id`: `#home` inicio · `#menu` · `#mapa` Mapa de Reyes · `#pperf` perfil · `#pdiv` divisiones · `#papu` apuesta · `#over` fin de partida · `#prev` vista previa · pantallas de Clanes, Amigos, Tienda, Colección, Torneo.
+- **Inicio:** tarjeta del perfil, carrusel de modos (Jugar con la máquina, Buscar partida, Mapa de Reyes, Torneo de Clanes), menú en la tuerquita ⚙️ al lado del logo.
+- Las ventanas se muestran solo cuando están listas (v233/v234) y sin desenfoque (v. 13 dic) para evitar parpadeos.
+- Celular parado → «Gira tu celular» (a propósito).
+- **Nunca** pedir pantalla completa dentro de la app de Android (causa parpadeo).
+- Coordinación (regla del dueño): si cambia cómo se ve algo (liga, corona, escudo, nombre, nivel), revisar Inicio, perfiles, mapa, Clasificación, Divisiones, búsqueda de rival, Amigos, Clanes y fin de partida.
+- Panel del dueño en la página (`web/index.html`): tocar 5 veces el logo, clave `ADMIN_CLAVE`.
+
+## Cambios (los más nuevos arriba)
+
+- v292 · 19 dic 2026 — El panel del dueño es una pantalla aparte (computadora)
+- v234 · 14 dic 2026 — Entrada al juego limpia y más espera antes de mostrar ventanas
+- v233 · 14 dic 2026 — Las ventanas se muestran solo cuando están listas
+- v221 · 14 dic 2026 — «Abandonar» más chiquito
+- v220 · 14 dic 2026 — El «Turno de …» del medio ya no descuadra la pantalla
+- v200 · 13 dic 2026 — Menú siempre pintado
+- 8 dic 2026 — Menú más cómodo de lado
+- 8 dic 2026 — Inicio nuevo de lado
+- 8 dic 2026 — Ventana de «Jugar con la máquina» nueva y con premio
+- 13 dic 2026 — Botón «Abandonar» en la partida y la máquina ya no sigue jugando sola
+- 13 dic 2026 — El menú es una tuerquita al lado del logo
+- 13 dic 2026 — Sin desenfoque en las ventanas

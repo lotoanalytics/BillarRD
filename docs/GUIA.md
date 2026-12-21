@@ -1,5 +1,7 @@
 # Billar RD — Guía del proyecto
 
+> **Desde el 21 dic 2026 la guía está dividida por tema en `docs/temas/`** (empezar por `billar-rd-00-indice.md`). Este archivo queda como historial completo.
+
 Guía viva del juego **Billar RD**: qué es, cómo está hecho, cada arreglo con su **por qué**, y las reglas de trabajo para seguir con la misma precisión. Se actualiza cada vez que se cambia algo.
 
 - **Código del juego:** repositorio de GitHub **`lotoanalytics/BillarRD`** (esta guía vive también aquí, en `docs/GUIA.md`, y en el proyecto de Claude como `billar-rd-guia.md`).
