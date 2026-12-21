@@ -1003,6 +1003,11 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado:** consultas en la base de prueba; el juego con datos de prueba (Buzón con la solicitud, Aceptar la quita y avisa, Amigos abre en «Mis amigos» con el número). Sin errores. **Necesita el servidor** (junto con la v313, sección 9.0); hasta entonces «Agregar» sigue haciendo amigos de una vez, como antes.
   - CACHE `billar-rd-v315`.
 
+- **La raya de la bola tocada ya no desaparece de golpe (21 dic 2026, v316).** Videos del dueño: con la bola que se va a golpear casi pegada a la banda de arriba, al mover la mira un poquito la raya de esa bola saltaba de larga a corta y al revés.
+  - **Causa:** la regla «con la bola pegada a una banda, esa banda solo cuenta si se apunta claramente hacia ella (más de ~3,5°)» se hizo para la BLANCA pegada (para que su línea no se borrara), pero también se usaba en las rayas de después del choque. Medido con la bola a 0,2 de la banda: hasta 3,4° la raya medía 166 (se ignoraba la banda) y a 3,6° de golpe 41.
+  - **Arreglo:** las rayas de después del choque ya no usan esa regla (`rayoParedes(…, sinToque)` en `hastaBanda`). Ahora cambian poco a poco: 60 (0,5°), 49 (1°), 43 (2°), 41 (3,4°), 41 (3,6°), 39 (8°). La línea de la blanca sigue igual.
+  - CACHE `billar-rd-v316`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

@@ -3396,14 +3396,14 @@ function aimAndShoot(angle,speed,spin){
 // Antes, con la blanca pegada a la banda y apuntando casi paralelo, el rectángulo daba distancia 0 y se borraba todo.
 // Ahora, si la bola ya está tocando una goma, esa goma solo cuenta cuando se apunta claramente hacia ella.
 const MIRA_TOQUE=.5,MIRA_ENTRA=.06;   // tocando = a menos de medio punto; «hacia ella» = más de ~3,5 grados
-function rayoParedes(x,y,dx,dy,max){let bt=max,res={t:max,nx:0,ny:0,hoyo:null,banda:false};
+function rayoParedes(x,y,dx,dy,max,sinToque){let bt=max,res={t:max,nx:0,ny:0,hoyo:null,banda:false};
   const tome=(t,nx,ny,hoyo)=>{if(t<bt){bt=t;res={t,nx,ny,hoyo,banda:hoyo==null}}};
   for(const g of SEG){const gl=Math.sqrt(g.l2);let nx=-g.dy/gl,ny=g.dx/gl,s0=(x-g.ax)*nx+(y-g.ay)*ny;
     if(s0<0){nx=-nx;ny=-ny;s0=-s0}const sd=dx*nx+dy*ny;
-    if(sd<0){const toca=s0<R+MIRA_TOQUE;if(!toca||sd<-MIRA_ENTRA){const t=Math.max(0,(s0-R)/-sd),u=((x+dx*t-g.ax)*g.dx+(y+dy*t-g.ay)*g.dy)/g.l2;
+    if(sd<0){const toca=!sinToque&&s0<R+MIRA_TOQUE;if(!toca||sd<-MIRA_ENTRA){const t=Math.max(0,(s0-R)/-sd),u=((x+dx*t-g.ax)*g.dx+(y+dy*t-g.ay)*g.dy)/g.l2;
       if(u>=0&&u<=1)tome(t,nx,ny,null)}}
     for(const[cx,cy]of[[g.ax,g.ay],[g.ax+g.dx,g.ay+g.dy]]){const fx=x-cx,fy=y-cy,f2=fx*fx+fy*fy,b=fx*dx+fy*dy;if(b>=0)continue;
-      const fl=Math.sqrt(f2),toca=fl<R+MIRA_TOQUE;if(toca&&b/fl>-MIRA_ENTRA)continue;
+      const fl=Math.sqrt(f2),toca=!sinToque&&fl<R+MIRA_TOQUE;if(toca&&b/fl>-MIRA_ENTRA)continue;
       const di=b*b-(f2-R*R);if(di<0)continue;const t=Math.max(0,-b-Math.sqrt(di)),px=x+dx*t-cx,py=y+dy*t-cy,pl=Math.hypot(px,py)||1;tome(t,px/pl,py/pl,null)}}
   HOYO.forEach((h,i)=>{const fx=x-h.x,fy=y-h.y,b=fx*dx+fy*dy,di=b*b-(fx*fx+fy*fy-h.k2);if(b<0&&di>=0){const t=-b-Math.sqrt(di);if(t>0)tome(t,0,0,i)}});
   // por si acaso (no debería pasar): no salir de la mesa
@@ -3515,7 +3515,10 @@ function puntaTex(out,x1,y1,x2,y2,w,h){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,d
 // 21 dic 2026 (v314, «la raya se corta mucho antes de llegar al borde de la banda»): rayoParedes da dónde para el CENTRO de la bola
 // (a un radio de la goma). La raya ahora sigue hasta la goma misma (lo que se ve), sin salirse de la mesa. Si la frena el largo
 // (la puntería) o la boca de una tronera, queda igual que antes.
-function hastaBanda(x,y,dx,dy,L){const r=rayoParedes(x,y,dx,dy,L);if(!r.banda||r.t>=L)return r.t;
+// 21 dic 2026 (v316, «la raya desaparece de golpe»): con la bola tocada pegada a una banda, la regla de «la banda solo cuenta si se
+// apunta claramente hacia ella» (pensada para la BLANCA pegada) hacía que la raya saltara de larga a corta al pasar los ~3,5°.
+// Las rayas de después del choque ya no usan esa regla (sinToque): cambian de largo poco a poco, como se movería la bola.
+function hastaBanda(x,y,dx,dy,L){const r=rayoParedes(x,y,dx,dy,L,true);if(!r.banda||r.t>=L)return r.t;
   const c=-(dx*r.nx+dy*r.ny);return r.t+Math.min(2.5*R,R/Math.max(.35,c))}
 function drawGuide(){guiaTexturas();
   const a=G.aim,ca=Math.cos(a),sa=Math.sin(a),r=castRay(cue.x,cue.y,a),ex=cue.x+ca*r.t,ey=cue.y+sa*r.t,v=[],v2=[],fl=[],pv=[],pv2=[];
