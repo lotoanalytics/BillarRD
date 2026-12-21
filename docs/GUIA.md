@@ -962,6 +962,11 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado:** se compararon los escudos de antes y de ahora (relámpagos, alas platino, alas platino + relámpagos, alas de fuego) parados en los mismos momentos (0, 0.5, 1.3, 2.9 y 4.1 s): iguales (diferencia media menor de 0.4 de 255). Sin errores de página. En la app solo lo puede confirmar el dueño en su celular.
   - CACHE `billar-rd-v309`.
 
+- **Efectos del escudo sin mezcla de brillo (21 dic 2026, v310).** Con la v309 se quitó el parpadeo al cambiar de sección (medido en el video del dueño: ningún cuadro con la barra borrada), pero en la app de Play, en calidad alta, el inicio seguía dando «brincos». El dueño apuntó a la causa: empezó cuando los relámpagos se pusieron también encima de las alas (v289, 19 dic) y con el torneo; en calidad liviana (efectos quietos) va bien. Revisado el historial del 19 dic: lo único animado que se agregó fueron las capas de relámpagos del escudo con alas (`cfxrb`, `cbrr` y `cfxr` encima de todo), dos de ellas con **mezcla de brillo** (`mix-blend-mode:screen`). Con la mezcla, cada cuadro de la animación obliga a volver a mezclar todo lo que hay debajo; Chrome lo aguanta, el visor de la app no.
+  - **Arreglo:** las capas de los efectos (`.cbr`, `.cfx2`, `.cfxr`) van sin mezcla. Los dibujos ya traen su transparencia.
+  - **Probado:** escudos con alas platino + relámpagos, solo relámpagos y alas de fuego, parados en 0.3, 1.3 y 2.9 s: se ven igual (diferencia media menor de 0.5 de 255; el relámpago queda un pelito más blanco). Sin errores de página.
+  - CACHE `billar-rd-v310`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

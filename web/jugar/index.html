@@ -415,19 +415,22 @@ body.liviano :is(#evreg,#evcofre,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.f
    8 × 5 (archivos *_g.webp, ~3,200 px) y se cambia de cuadro moviendo el fondo (fila a fila, mismo orden y misma velocidad).
    La tira gigante ahogaba a la app de Play (su visor dibuja por adelantado también lo escondido): escudo a saltos y el inicio
    parpadeaba al volver de una sección. cfxx recorre las 8 columnas en 1/5 del tiempo; cfxy baja las 5 filas en el tiempo completo. */
+/* 21 dic 2026 (v310): las capas de los efectos del escudo ya no usan mezcla de brillo (mix-blend-mode:screen). Los dibujos ya traen
+   su transparencia y se ven igual (comparado: diferencia media menor de 0.5 de 255). Con la mezcla, cada cuadro de los relámpagos
+   (sobre todo los de delante, puestos el 19 dic) obligaba a la app de Play a volver a mezclar todo lo de debajo: brincos en el inicio. */
 @keyframes cfxx{from{background-position-x:0%}to{background-position-x:114.2857%}}
 @keyframes cfxy{from{background-position-y:0%}to{background-position-y:125%}}
-.cbr{background:center/100% 100% no-repeat;mix-blend-mode:screen;animation:cbrl 1.5s ease-in-out infinite}
+.cbr{background:center/100% 100% no-repeat;animation:cbrl 1.5s ease-in-out infinite}
 @keyframes cbrl{0%,100%{opacity:.7}50%{opacity:1}}
 .au-rayo .cfx>i{background-image:url(img/clan_fx_rayo_g.webp)}.au-rayo .cbr{background-image:url(img/clan_fx_rayo_borde.webp)}
 .au-rayo .cfx>i{width:100%;background-size:800% 500%;animation:cfxx .96s steps(8) infinite,cfxy 4.8s steps(5) infinite}
-.cescw .cfx.cfxr{z-index:3;mix-blend-mode:screen}.cescw .cfx.cfxr>i{background-image:url(img/clan_fx_rayo_frente_g.webp);width:100%;background-size:800% 500%;animation:cfxx .96s steps(8) infinite,cfxy 4.8s steps(5) infinite}   /* 19 dic 2026: relámpagos encima de las alas */
+.cescw .cfx.cfxr{z-index:3}.cescw .cfx.cfxr>i{background-image:url(img/clan_fx_rayo_frente_g.webp);width:100%;background-size:800% 500%;animation:cfxx .96s steps(8) infinite,cfxy 4.8s steps(5) infinite}   /* 19 dic 2026: relámpagos encima de las alas */
 /* 19 dic 2026 (v289): alas + relámpagos = el MISMO efecto de relámpagos de antes (detrás, borde y delante), del tamaño del escudo del medio
    (el escudo de 504 en el lienzo de 680 de las alas: 88 px a cada lado), no estirado a lo ancho de las alas */
 .cescw .cfx.cfxrb>i{background-image:url(img/clan_fx_rayo_g.webp);width:100%;background-size:800% 500%;animation:cfxx .96s steps(8) infinite,cfxy 4.8s steps(5) infinite}
 .cescw .cbr.cbrr{background-image:url(img/clan_fx_rayo_borde.webp);animation:cbrl 1.5s ease-in-out infinite;opacity:1}
 .cescw.cal>.cfx.cfxr,.cescw.cal>.cfx.cfxrb,.cescw.cal>.cbr.cbrr{inset:-32.864% 2.647% -10.563%}   /* relámpagos: 40 cuadros de 120 ms, uno cada segundo más o menos */
-.cfx.cfx2{z-index:2;mix-blend-mode:screen}.au-rayo .cfx2>i{background-image:url(img/clan_fx_rayo_frente_g.webp)}
+.cfx.cfx2{z-index:2}.au-rayo .cfx2>i{background-image:url(img/clan_fx_rayo_frente_g.webp)}
 /* alas encendidas: fuego fijo (sin golpes); el cuadro es el de las alas (680 × 426) con 40 px a los lados, 70 arriba y 30 abajo; 40 cuadros de 75 ms */
 .cescw.cal>.cfx,.cescw.cal>.cbr{inset:-16.432% -5.882% -7.042%}
 .cescw.cal .cfx>i{width:100%;background-size:800% 500%;animation:cfxx .6s steps(8) infinite,cfxy 3s steps(5) infinite}.cescw.cal>.cbr{animation:none;opacity:.85}.cescw.cal .cfx2{mix-blend-mode:normal}
