@@ -133,6 +133,17 @@ async function prepararDB() {
         por bigint references jugadores(id) on delete set null,
         creado timestamptz not null default now(),
         primary key (jugador, clan))`);
+      // 21 dic 2026: el Buzón. jugador = para quién (null = mensaje del sistema para todos). tipo: 'sistema' o 'amigo'.
+      await db.query(`create table if not exists buzon(
+        id bigserial primary key,
+        jugador bigint references jugadores(id) on delete cascade,
+        tipo text not null,
+        titulo text not null default '',
+        texto text not null default '',
+        datos jsonb,
+        creado timestamptz not null default now())`);
+      await db.query('create index if not exists buzon_jugador on buzon(jugador, creado desc)');
+      await db.query('alter table jugadores add column if not exists buzon_visto timestamptz');   // hasta cuándo ya vio el buzón (el punto rojo)
       for (const r of (await db.query('select id from jugadores where codigo is null')).rows) await darCodigo(db, r.id);
       dbOk = true;
       console.log('Base de datos lista');
@@ -404,12 +415,16 @@ const RUTAS_CLAN = {
       .map(x => ({ id: Number(x.clan), n: x.nombre, tag: x.tag, col: x.col, aura: x.aura, por: x.por || '', m: x.n }));
     return { clan: m ? await clanDetalle(m.clan, j) : null, sol: s ? Number(s.clan) : null, inv };
   },
-  // 19 dic 2026: invitar a un amigo al clan (cualquiera del clan, solo a sus amigos que no tengan clan)
+  // 19 dic 2026: invitar al clan (cualquiera del clan). 21 dic 2026: a cualquier jugador (desde su perfil), no solo amigos;
+  // hasta 30 invitaciones por día por persona para que nadie llene buzones.
   'POST /api/clan/invitar': async (req, b, j) => {
     const m = await miembro(j.id); if (!m) throw mal('No estás en un clan');
     const otro = Number(b.jugador);
-    if (!(await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [j.id, otro])).rowCount) throw mal('Solo puedes invitar a tus amigos');
+    if (!otro || otro === Number(j.id)) throw mal('No puedes invitarte a ti');
+    if (!(await db.query('select 1 from jugadores where id=$1', [otro])).rowCount) throw mal('Ese jugador ya no existe', 404);
     if (await miembro(otro)) throw mal('Esa persona ya está en un clan');
+    const hoy = (await db.query(`select count(*)::int n from clan_invitaciones where por=$1 and creado > now() - interval '1 day'`, [j.id])).rows[0].n;
+    if (hoy >= 30) throw mal('Ya invitaste a 30 personas hoy. Mañana puedes invitar más.');
     const c = await clanPub(m.clan);
     if (c.m >= MAX_CLAN) throw mal('Tu clan está lleno (' + MAX_CLAN + ')');
     await db.query(`insert into clan_invitaciones(jugador,clan,por) values($1,$2,$3) on conflict (jugador,clan) do update set por=excluded.por, creado=now()`, [otro, m.clan, j.id]);
@@ -572,6 +587,16 @@ const RUTAS = {
       throw Object.assign(new Error('Clave incorrecta'), { codigo: 403 });
     }
     ADMIN_FALLOS.delete(ip);
+    // 21 dic 2026: mensajes del sistema para el Buzón de todos los jugadores
+    if (b.accion === 'mensaje') {
+      const titulo = String(b.titulo || '').trim().slice(0, 80), texto = String(b.texto || '').trim().slice(0, 1000);
+      if (!titulo || !texto) throw mal('Pon el título y el mensaje');
+      await db.query(`insert into buzon(jugador,tipo,titulo,texto) values(null,'sistema',$1,$2)`, [titulo, texto]);
+      for (const id of SOCK.keys()) avisar(id, { t: 'buzon' });   // los conectados ven el punto rojo al momento
+    } else if (b.accion === 'borrar-mensaje') {
+      await db.query(`delete from buzon where id=$1 and jugador is null`, [Number(b.id)]);
+    }
+    const mensajes = (await db.query(`select id, titulo, texto, creado from buzon where jugador is null order by creado desc limit 20`)).rows.map(x => ({ ...x, id: Number(x.id) }));
     const q = async (sql) => (await db.query(sql)).rows[0];
     const hoy = `(now() at time zone 'America/Santo_Domingo')::date`;
     const v = await q(`select
@@ -583,7 +608,7 @@ const RUTAS = {
       count(*) filter (where ultima_vez > now() - interval '1 day')::int activos_dia, count(*) filter (where ultima_vez > now() - interval '7 days')::int activos_7 from jugadores`);
     const dias = (await db.query(`select to_char(dia,'DD/MM') d, count(distinct quien)::int n from visitas where dia>${hoy}-14 group by dia order by dia`)).rows;
     return { ok: true, enLinea: SOCK.size, conectados: wss.clients.size, jugando: PARTIDAS.size * 2, buscando: COLA.size,
-      visitas: v, jugadores: j, dias, hora: new Date().toISOString() };
+      visitas: v, jugadores: j, dias, mensajes, hora: new Date().toISOString() };
   },
   // evento «Invita y gana»: alguien entró por el enlace de un jugador (ruta libre, también sin cuenta)
   'POST /api/invitacion': async (req, b) => {
@@ -851,7 +876,8 @@ const RUTAS = {
     if (!r) throw Object.assign(new Error('No hay nadie con ese código'), { codigo: 404 });
     if (String(r.id) === String(j.id)) throw Object.assign(new Error('Ese es tu propio código'), { codigo: 400 });
     // la amistad queda de los dos lados
-    await db.query('insert into amigos(jugador,amigo) values($1,$2),($2,$1) on conflict do nothing', [j.id, r.id]);
+    const nuevo = (await db.query('insert into amigos(jugador,amigo) values($1,$2),($2,$1) on conflict do nothing', [j.id, r.id])).rowCount;
+    if (nuevo) await db.query(`insert into buzon(jugador,tipo,datos) values($1,'amigo',$2)`, [r.id, JSON.stringify({ id: Number(j.id), nombre: j.nombre })]);   // 21 dic 2026: queda en su Buzón
     avisar(r.id, { t: 'amigo-nuevo', de: { id: j.id, nombre: j.nombre } });
     return { ok: true, nombre: r.nombre };
   },
@@ -867,6 +893,22 @@ const RUTAS = {
     const lista = r.rows.map(x => ({ ...pubRango(x), codigo: x.codigo, activo: !!x.activo, enLinea: enLinea(x.id), jugando: jugando(x.id), yaEsAmigo: am.has(Number(x.id)) }))
       .sort((a, b) => (b.enLinea - a.enLinea) || (b.activo - a.activo) || (b.xp - a.xp)).slice(0, 60);
     return { jugadores: await conClan(lista) };
+  },
+  // 21 dic 2026: el Buzón: mensajes del sistema (para todos), «te agregó de amigo» y las invitaciones a clanes
+  'GET /api/buzon': async (req, c, j) => {
+    const yo = (await db.query('select buzon_visto from jugadores where id=$1', [j.id])).rows[0] || {};
+    const it = (await db.query(`select id, tipo, titulo, texto, datos, creado from buzon
+      where (jugador=$1 or jugador is null) and creado > now() - interval '60 days' order by creado desc limit 40`, [j.id])).rows
+      .map(x => ({ id: Number(x.id), tipo: x.tipo, titulo: x.titulo, texto: x.texto, datos: x.datos || {}, creado: x.creado, mio: x.tipo !== 'sistema' }));
+    const m = await miembro(j.id);
+    const inv = m ? [] : (await db.query(`select i.clan, i.creado, c.nombre, c.tag, c.col, c.aura, p.nombre por, (select count(*)::int from clan_miembros x where x.clan=c.id) n
+      from clan_invitaciones i join clanes c on c.id=i.clan left join jugadores p on p.id=i.por where i.jugador=$1 order by i.creado desc limit 10`, [j.id])).rows
+      .map(x => ({ id: Number(x.clan), n: x.nombre, tag: x.tag, col: x.col, aura: x.aura, por: x.por || '', m: x.n, creado: x.creado }));
+    return { visto: yo.buzon_visto || null, items: it, inv };
+  },
+  'POST /api/buzon/visto': async (req, c, j) => { await db.query('update jugadores set buzon_visto=now() where id=$1', [j.id]); return { ok: true }; },
+  'POST /api/buzon/borrar': async (req, c, j) => {   // solo lo tuyo (los mensajes del sistema no se borran)
+    await db.query('delete from buzon where id=$1 and jugador=$2', [Number(c.id), j.id]); return { ok: true };
   },
   'POST /api/amigos/quitar': async (req, c, j) => {
     await db.query('delete from amigos where (jugador=$1 and amigo=$2) or (jugador=$2 and amigo=$1)', [j.id, +c.id]);
@@ -984,7 +1026,9 @@ function avisarClasificacion() {   // se junta: si varios cambian a la vez, un s
 }
 // 19 dic 2026: cuando alguien se conecta o se va, a sus amigos les llega al momento (antes lo veían cada 20 s, al refrescar)
 async function avisarPresencia(id, en) {
-  try { const r = await db.query('select jugador from amigos where amigo=$1', [Number(id)]); for (const x of r.rows) avisar(x.jugador, { t: 'amigo-linea', id: Number(id), en: !!en }); } catch (e) {}
+  // 21 dic 2026: también a los de su clan (el punto verde en el cuadro del clan)
+  try { const r = await db.query(`select jugador from amigos where amigo=$1 union select m2.jugador from clan_miembros m1 join clan_miembros m2 on m2.clan=m1.clan where m1.jugador=$1 and m2.jugador<>$1`, [Number(id)]);
+    for (const x of r.rows) avisar(x.jugador, { t: 'amigo-linea', id: Number(id), en: !!en }); } catch (e) {}
 }
 function avisar(id, msg) { const w = SOCK.get(Number(id)); if (w && w.readyState === 1) w.send(JSON.stringify(msg)); }
 async function sonAmigos(a, b) { return (await db.query('select 1 from amigos where jugador=$1 and amigo=$2', [a, b])).rowCount > 0; }

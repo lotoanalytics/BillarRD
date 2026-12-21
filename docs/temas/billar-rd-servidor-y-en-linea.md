@@ -13,10 +13,12 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 - **En línea:** cada celular manda solo el tiro (ángulo, fuerza, efecto) y el otro lo repite con la misma física (`physTick`). El servidor (`relevar`) revisa cada tiro antes de pasarlo (`vigilancia.js`, `tiroMalo`); si falla la revisión, deja pasar el tiro (no corta partidas legales). 45 s para volver si se corta la conexión.
 - **Vigilancia contra trampas** (`servidor/vigilancia.js`): techos al progreso (nivel, liga, coronas), tope de monedas por día, partida mínima de 30 s, tacos/mesas de corona solo para reyes. `POST /api/partida/empieza` antes de cada partida.
 - **Compras:** Google Play (cuenta de servicio, clave en `/opt/billar/secreto/play.json`, nunca en GitHub). Cofre Misterioso US$4.99 (`cofre_misterioso`).
+- **Buzón:** tabla `buzon` (jugador null = mensaje del sistema para todos; `amigo` = te agregó de amigo) y `jugadores.buzon_visto`. `GET /api/buzon` (mensajes de 60 días + invitaciones a clanes), `POST /api/buzon/visto`, `POST /api/buzon/borrar`. El panel del dueño (`POST /api/admin` con `accion: 'mensaje'` o `'borrar-mensaje'`) manda a todos y avisa a los conectados (`{t:'buzon'}`).
 - Firewall de Hetzner `protecsion-robot`: SSH (22) solo desde la IP de la casa del dueño; 80 y 443 abiertos.
 
 ## Cambios (los más nuevos arriba)
 
+- v313 · 21 dic 2026 — Buzón (tabla `buzon`), mensajes del sistema desde el panel del dueño, invitar al clan a cualquiera y presencia también a los del clan
 - v299 · 19 dic 2026 — URGENTE: en línea no se veía la jugada del otro
 - v291 · 19 dic 2026 — Página con nuestro dominio y Google Play, panel del dueño y versión de prueba
 - v288 · 19 dic 2026 — Protección contra trampas (vigilancia en el servidor)

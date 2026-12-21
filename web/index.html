@@ -222,6 +222,13 @@ footer{padding:40px 0;color:#6d84aa;font-size:13px;text-align:center;border-top:
         <div class="admsec"><h4>📊 Ahora mismo</h4><div class="admg" id="admahora"></div></div>
         <div class="admsec"><h4>🎱 Jugadores con cuenta</h4><div class="admg" id="admjug"></div></div>
         <div class="admsec admancho"><h4>👥 Visitas (personas distintas)</h4><div class="admg" id="admvis"></div><p class="admsub">Últimos 14 días</p><div class="admbar" id="admdias"></div></div>
+        <div class="admsec admancho"><h4>📢 Mensaje para todos los jugadores (Buzón)</h4>
+          <p>Le llega al Buzón de todos, con el punto rojo en la tuerquita. Úsalo para novedades, eventos o avisos.</p>
+          <input id="admmt" class="admin2" maxlength="80" placeholder="Título (ej.: ¡Nueva mesa en la Tienda!)">
+          <textarea id="admmx" class="admin2" maxlength="1000" rows="4" placeholder="Mensaje"></textarea>
+          <div class="btns"><button class="btn oro" id="admmok">📨 Mandar a todos</button></div>
+          <p class="admnota" id="admmerr"></p>
+          <div id="admmlist"></div></div>
         <div class="admsec"><h4>🧪 Versión de prueba</h4>
           <p>Aquí probamos los cambios antes de pasarlos al juego. Usa tu misma cuenta y el mismo servidor.</p>
           <div class="btns"><a class="btn oro" href="prueba/" target="_blank" rel="noopener">📲 Abrir e instalar la app de prueba</a></div>
@@ -246,6 +253,10 @@ footer{padding:40px 0;color:#6d84aa;font-size:13px;text-align:center;border-top:
 .admtop h3{font-size:clamp(22px,2.6vw,32px);font-weight:900;line-height:1.1}.admtop small{color:var(--sub);font-size:13px}
 .admgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
 .admancho{grid-column:1/-1}
+.admin2{display:block;width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #2d4a7a;background:#050913;color:#fff;font:inherit;font-size:16px;margin:8px 0}
+textarea.admin2{resize:vertical}
+.admm{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #ffffff14}.admm div{flex:1;min-width:0}.admm b{display:block}.admm p{margin:4px 0;white-space:pre-wrap;word-wrap:break-word}.admm small{color:var(--sub)}
+.admm button{flex:none;background:#3a1420;color:#ffb3b3;border:1px solid #ff6b6b55;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
 .admsec{background:#0d1730;border:1px solid #ffffff14;border-radius:18px;padding:18px}.admsec h4{font-size:16px;font-weight:900;color:var(--oro);margin-bottom:12px}
 .admsec p{color:var(--sub);font-size:14px;margin-bottom:12px}
 .admg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
@@ -270,13 +281,23 @@ footer{padding:40px 0;color:#6d84aa;font-size:13px;text-align:center;border-top:
   $('admx').onclick=cerrar;
   function n(x){return (x||0).toLocaleString('es-DO')}
   function caja(v,t,c){return '<div'+(c?' class="'+c+'"':'')+'><b>'+n(v)+'</b><small>'+t+'</small></div>'}
-  function pedir(){return fetch(API+'/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clave:clave})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'No se pudo');return d})})}
+  function pedir(extra){var b={clave:clave};for(var k in (extra||{}))b[k]=extra[k];return fetch(API+'/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'No se pudo');return d})})}
   function pintar(d){$('admahora').innerHTML=caja(d.enLinea,'En línea ahora','on')+caja(d.jugando,'Jugando en línea')+caja(d.buscando,'Buscando rival');
     var v=d.visitas;$('admvis').innerHTML=caja(v.per_hoy,'Hoy')+caja(v.pag_hoy,'Hoy en la página')+caja(v.jue_hoy,'Hoy en el juego')+caja(v.per_7,'Últimos 7 días')+caja(v.per_30,'Últimos 30 días')+caja(v.per_todo,'Desde que se cuenta');
     var mx=Math.max.apply(null,d.dias.map(function(x){return x.n}).concat([1]));
     $('admdias').innerHTML=d.dias.map(function(x){return '<div style="height:'+Math.max(2,x.n/mx*100)+'%"><i>'+x.n+'</i><span>'+x.d+'</span></div>'}).join('');
     var j=d.jugadores;$('admjug').innerHTML=caja(j.total,'Registrados')+caja(j.nuevos_hoy,'Nuevos hoy')+caja(j.activos_dia,'Jugaron en 24 h')+caja(j.activos_7,'Jugaron en 7 días');
-    $('admhora').textContent='Billar RD · se actualiza solo cada 10 segundos · '+new Date(d.hora).toLocaleTimeString('es-DO')}
+    $('admhora').textContent='Billar RD · se actualiza solo cada 10 segundos · '+new Date(d.hora).toLocaleTimeString('es-DO');
+    // 21 dic 2026: los últimos mensajes mandados al Buzón de todos
+    var ms=d.mensajes||[],e=function(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    $('admmlist').innerHTML=ms.length?'<p class="admsub">Mandados (los ven todos durante 60 días)</p>'+ms.map(function(m){return '<div class="admm"><div><b>'+e(m.titulo)+'</b><p>'+e(m.texto)+'</p><small>'+new Date(m.creado).toLocaleString('es-DO')+'</small></div><button data-mb="'+m.id+'">Borrar</button></div>'}).join(''):''}
+  $('admmok').onclick=function(){var t=$('admmt').value.trim(),x=$('admmx').value.trim();if(!t||!x){$('admmerr').textContent='Pon el título y el mensaje.';return}
+    var b=$('admmok');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Toca otra vez para mandarlo a todos';setTimeout(function(){b.dataset.ok='';b.textContent='📨 Mandar a todos'},5000);return}
+    b.dataset.ok='';b.disabled=true;$('admmerr').textContent='Mandando…';
+    pedir({accion:'mensaje',titulo:t,texto:x}).then(function(d){$('admmt').value='';$('admmx').value='';$('admmerr').textContent='✓ Mandado a todos los jugadores.';pintar(d)})
+      .catch(function(err){$('admmerr').textContent=err.message}).then(function(){b.disabled=false;b.textContent='📨 Mandar a todos'})};
+  $('admmlist').onclick=function(ev){var b=ev.target.closest('[data-mb]');if(!b)return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Borrar? Toca otra vez';return}
+    b.disabled=true;pedir({accion:'borrar-mensaje',id:+b.dataset.mb}).then(pintar).catch(function(err){$('admmerr').textContent=err.message})};
   function entrar(){clave=$('admin').value;$('admerr').textContent='Revisando…';
     pedir().then(function(d){$('admclave').hidden=true;$('admpanel').hidden=false;pintar(d);clearInterval(tmPanel);tmPanel=setInterval(function(){if($('adm').hidden)return;pedir().then(pintar).catch(function(){})},10000)})
       .catch(function(e){$('admerr').textContent=e.message;clave=''})}

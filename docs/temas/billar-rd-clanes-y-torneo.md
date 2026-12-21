@@ -9,6 +9,8 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 - Clanes de verdad en el servidor: escudo con efectos (llamas, relámpagos, alas), siglas de color, invitar amigos al clan (`clan_invitaciones`).
 - **Torneo de Clanes** los domingos: mínimo 15 miembros, grupos de 32, «CLAN VS CLAN» con reloj, espectador. Pantalla propia; tarjeta del inicio `img/modo_torneo2.webp`.
 - Trofeos del torneo en las alas del escudo.
+- **Invitar al clan:** cualquiera del clan invita a cualquier jugador desde su perfil (botón azul «🛡️ Invitar al clan»; el primer toque pregunta, el segundo invita). Si ya tiene clan sale apagado. Tope: 30 invitaciones por día. Las invitaciones llegan al **Buzón** (Entrar / ✕), además de Clanes › Mi clan.
+- **Punto verde:** los miembros conectados salen en verde en el cuadro del clan del inicio y en Mi clan; el servidor avisa al momento a los del clan cuando alguien se conecta o se va.
 - Efectos de 40 cuadros (relámpagos y alas): cada dibujo es una **cuadrícula de 8 × 5** (`img/clan_fx_*_g.webp`) y se cambia de cuadro moviendo el fondo (`cfxx` columnas, `cfxy` filas). **Nunca** volver a tiras gigantes: la app de Play se ahoga (v309). Las capas de los efectos van **sin mezcla de brillo** (`mix-blend-mode`): los dibujos ya traen su transparencia (v310).
 - Clanes de prueba visibles pero vacíos.
 - «Mi clan» y «Buscar clanes» se dibujan con `ponerHTML`: al llegar los datos del servidor solo se redibuja si algo cambió (antes los escudos con efectos parpadeaban).
@@ -16,6 +18,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v313 · 21 dic 2026 — «Invitar al clan» desde el perfil de cualquier jugador (con confirmación), invitaciones en el Buzón y punto verde de en línea en los miembros del clan
 - v310 · 21 dic 2026 — En la app de Play el inicio daba brincos en calidad alta → las capas de los efectos del escudo ya no usan mezcla de brillo (`mix-blend-mode:screen`); se ven igual
 - v309 · 21 dic 2026 — En la app de Play el escudo se movía a saltos y el inicio parpadeaba al volver de una sección → los efectos de 40 cuadros (relámpagos y alas) pasan de tira de 16,000 px a cuadrícula 8 × 5 (`*_g.webp`)
 - v307 · 21 dic 2026 — Parpadeo al abrir Clanes en calidad alta → solo se redibuja si cambió algo (`ponerHTML`)

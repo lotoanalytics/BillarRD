@@ -979,6 +979,15 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado** en calidad alta: con la Tienda abierta la cámara sigue andando y las luces y las 20 animaciones restantes del inicio quedan en pausa; al volver, todo corre. Sin errores.
   - CACHE `billar-rd-v312`.
 
+- **Buzón, invitar al clan desde el perfil y punto verde en el clan (21 dic 2026, v313).** Pedido del dueño: un buzón en el menú para mensajes del sistema, amistades e invitaciones a clanes (antes la invitación solo se veía entrando a Clanes), punto rojo en la tuerquita cuando hay algo sin ver, «Invitar al clan» al lado de «Agregar amigo» con confirmación, y el punto verde de conectado que en el clan salía apagado.
+  - **Buzón** (tarjeta nueva en el menú): invitaciones a clanes (escudo, quién invitó, Entrar / ✕), mensajes del sistema (📢 título, texto, fecha) y «Fulano te agregó de amigo» (Ver perfil / ✕). Lo nuevo sale con borde dorado y «Nuevo». Punto rojo en la tuerquita (`#gaviso`) y en la tarjeta (`#miaviso`) mientras haya algo sin ver; al abrir se marca visto. Se pide al entrar, al llegar avisos del servidor y cada 3 minutos.
+  - **Panel del dueño** (página, 5 toques al logo): «📢 Mensaje para todos los jugadores»: título y mensaje, «Mandar a todos» (pide confirmar con un segundo toque), y la lista de lo mandado con «Borrar». Los mensajes se ven 60 días.
+  - **Perfil de una persona real:** «＋ Agregar amigo» de verdad (antes ese perfil mostraba la solicitud de amistad de prueba, que no llegaba a nadie) y «🛡️ Invitar al clan» (primer toque: «¿Invitar a Fulano? Toca otra vez»; segundo: invita). Si ya tiene clan sale apagado («Ya tiene clan» o «Está en tu clan»). Como el perfil se abre tocando a un jugador en Amigos, Buscar, Clasificación, el clan o la partida, sirve en todas partes.
+  - **Servidor:** tabla `buzon` y `jugadores.buzon_visto`; `GET /api/buzon`, `POST /api/buzon/visto`, `POST /api/buzon/borrar`; el panel manda con `accion: 'mensaje'` / `'borrar-mensaje'`; al agregar un amigo se le guarda la nota en su buzón; invitar al clan ya no exige ser amigos (tope 30 por día); al conectarse o irse se avisa también a los del clan.
+  - **Punto verde:** el cuadro del clan del inicio solo prendía el tuyo; ahora prende el de cada miembro conectado (y en Mi clan sale «En línea»).
+  - **Probado:** consultas nuevas en una base de datos de prueba (Postgres 16); el juego con datos de prueba en tamaño de celular (punto rojo, Buzón con los tres tipos, Entrar/✕, perfil con los dos botones y la confirmación); el panel mandando un mensaje. Sin errores. **Falta subir el servidor** (sección 9.0): hasta entonces el Buzón dice que no se pudo abrir y «Invitar al clan» solo funciona con amigos.
+  - CACHE `billar-rd-v313`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -991,6 +1000,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v313 (21 dic 2026): Buzón, mensajes del sistema e invitar al clan a cualquiera.** `cd /opt/billar/codigo && git pull`; `cd servidor && docker compose up -d --build servidor`; `docker compose logs --tail 5 servidor` → «Google listo» y «Base de datos lista» (crea sola la tabla `buzon`). Después probar en el panel del dueño un mensaje de prueba y borrarlo.
 - **v298/v304: app nueva en Google Play** con la copia para jugar sin internet: bajar el `.aab` más nuevo que arma GitHub (versión 12 o mayor) y subirlo en Play Console (nueva versión).
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
