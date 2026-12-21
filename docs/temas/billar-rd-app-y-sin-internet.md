@@ -8,7 +8,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 - **Página:** `web/index.html` (`billar.guaninstudio.com`), botón de Google Play, panel del dueño. **Juego:** `/jugar/`. **Versión de prueba:** `/prueba/` (`python3 herramientas/prueba.py copiar|pasar`).
 - Cloudflare publica solo al subir a `main` (proyecto `billarrd`, carpeta `web/`).
-- **Caché (`web/jugar/sw.js`):** `CACHE` (sube con cada cambio, hoy `billar-rd-v307`) + caché fija de imágenes `IMG`. Imagen cambiada → **nombre de archivo nuevo** (mejor) o subir `CACHE`.
+- **Caché (`web/jugar/sw.js`):** `CACHE` (sube con cada cambio; el número actual está en `sw.js`) + caché fija de imágenes `IMG`. Imagen cambiada → **nombre de archivo nuevo** (mejor) o subir `CACHE`.
 - **App de Android** (Capacitor, `com.billarrd.app`): abre el juego publicado. Al cambiar algo en `android/`, GitHub arma APK y `.aab` (versión = número de corrida). Trae una copia del juego para jugar contra la máquina **sin internet** (`android/sinred.txt`: si una imagen de esa lista cambia de nombre, se cambia ahí también).
 - El dueño sube el `.aab` a Play Console él mismo.
 
