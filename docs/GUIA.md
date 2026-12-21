@@ -1008,6 +1008,12 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Arreglo:** las rayas de después del choque ya no usan esa regla (`rayoParedes(…, sinToque)` en `hastaBanda`). Ahora cambian poco a poco: 60 (0,5°), 49 (1°), 43 (2°), 41 (3,4°), 41 (3,6°), 39 (8°). La línea de la blanca sigue igual.
   - CACHE `billar-rd-v316`.
 
+- **Provincia y división de los jugadores reales (21 dic 2026, v317).** Captura del dueño: en Amigos › Buscar los jugadores de prueba salen con «Nivel 29 · Diamante ★★ · Santo Domingo», pero los reales solo con «Nivel 1», y en su perfil no sale la provincia.
+  - **Causa:** (1) la línea de los reales (`personaSub`) no ponía la provincia; (2) el servidor (`pubRango`) solo mandaba la provincia de quien ya tiene liga; los que todavía no entran al Mapa de Reyes (casi todos los nuevos) salían sin provincia y sin nada de división.
+  - **Arreglo:** la línea ahora es «Nivel · división · provincia», y si todavía no tiene liga dice «Sin liga» (lo mismo que dice su perfil). El servidor manda la provincia de todos. La provincia del perfil («De Santiago») sale en cuanto llegue del servidor.
+  - **Necesita el servidor** (junto con la v313/v315): hasta entonces sale «Nivel 1 · Sin liga» sin provincia para los que no tienen liga.
+  - CACHE `billar-rd-v317`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -1020,7 +1026,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
-- **v313 + v315 (21 dic 2026): Buzón, mensajes del sistema, invitar al clan a cualquiera y solicitudes de amistad.** (crea solas las tablas `buzon` y `amigo_solicitudes`) `cd /opt/billar/codigo && git pull`; `cd servidor && docker compose up -d --build servidor`; `docker compose logs --tail 5 servidor` → «Google listo» y «Base de datos lista» (crea sola la tabla `buzon`). Después probar en el panel del dueño un mensaje de prueba y borrarlo.
+- **v313 + v315 + v317 (21 dic 2026): Buzón, mensajes del sistema, invitar al clan a cualquiera y solicitudes de amistad.** (crea solas las tablas `buzon` y `amigo_solicitudes`) `cd /opt/billar/codigo && git pull`; `cd servidor && docker compose up -d --build servidor`; `docker compose logs --tail 5 servidor` → «Google listo» y «Base de datos lista» (crea sola la tabla `buzon`). Después probar en el panel del dueño un mensaje de prueba y borrarlo.
 - **v298/v304: app nueva en Google Play** con la copia para jugar sin internet: bajar el `.aab` más nuevo que arma GitHub (versión 12 o mayor) y subirlo en Play Console (nueva versión).
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)

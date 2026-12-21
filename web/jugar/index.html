@@ -6005,7 +6005,8 @@ function codigoHTML(){if(!CUENTA.yo)return `<div class="fcod sin"><p>Entra con G
     <div class="fcbus"><input id="fcq" inputmode="numeric" maxlength="4" placeholder="Código de tu amigo" autocomplete="off"><button id="fcgo">Buscar</button></div><div id="fcres"></div></div>`}
 // persona real (amigo o búsqueda por código) como un jugador más: su ícono, su marco, su escudo o corona y su nivel (10 dic 2026)
 function personaJ(a){const j=realJ({...a,n:a.nombre||a.n});if(a.fase==='rey'||a.fase==='retador'){const r=rangoId('real:'+a.id);if(r)j.r=r;else j.ret=true;j.esc=undefined}return j}
-function personaSub(j){const nv=nivelDe(j.xp).n;return 'Nivel '+nv+(j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):'')}
+// 21 dic 2026 (v317): como los jugadores de prueba: nivel · división (o «Sin liga» si todavía no entra al Mapa de Reyes) · provincia
+function personaSub(j){const nv=nivelDe(j.xp).n;return 'Nivel '+nv+(j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):j.real?' · Sin liga':'')+(j.prov?' · '+esc(j.prov):'')}
 function amigoRealRow(a){const j=personaJ(a),pf=pmFila(j.pm);return `<div class="frow freal${pf.c}" data-a="${a.id}"${pf.st}>${pfHTML(j.r||0,'',44,null,j)}<span class="fi"><b>${esc(a.nombre)}${rangoChico(j)}</b><small><i class="fdot ${a.jugando?'jg':a.enLinea?'on':''}"></i>${a.jugando?'Jugando':a.enLinea?'En línea':'Fuera de línea'} · ${personaSub(j)} · #${a.codigo}</small></span>
   <button class="fret" data-r="${a.id}" data-n="${esc(a.nombre)}" ${a.enLinea&&!a.jugando?'':'disabled'}>⚔ Retar</button></div>`}
 let tmAmigos=0;

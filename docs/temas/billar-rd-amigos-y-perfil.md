@@ -15,6 +15,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v317 · 21 dic 2026 — Jugadores reales en Amigos/Buscar: «Nivel · división (o Sin liga) · provincia», como los de prueba; el servidor manda la provincia también de quien no tiene liga
 - v315 · 21 dic 2026 — La amistad es una solicitud que se acepta: llega al momento, sale en Amigos › Mis amigos y en el Buzón 30 días
 - v313 · 21 dic 2026 — Perfil de una persona real: «＋ Agregar amigo» de verdad (antes salía la solicitud de prueba) y «🛡️ Invitar al clan»; «te agregó de amigo» queda en el Buzón
 - v295 · 19 dic 2026 — Las personas reales en Amigos › Buscar

@@ -1044,7 +1044,9 @@ function pubRango(x) {
   if (f) return { ...f, nombre: x.nombre };
   const p = x.progreso || {}, S = leer(p, 'billar_stats') || {};
   const foto = typeof p.billar_foto === 'string' && p.billar_foto.startsWith('img/') ? p.billar_foto : (x.foto || '');
-  return { id: Number(x.id), n: x.nombre, nombre: x.nombre, foto, pm: x.marco || '', fase: 'cal', xp: Math.round(S.xp || 0), w: Math.round(S.w || 0), l2: Math.round(S.l || 0) };
+  // 21 dic 2026: también la provincia de quien todavía no tiene liga (antes solo salía la de los que tenían división)
+  let prov = typeof p.billar_prov === 'string' ? p.billar_prov : ''; try { if (prov.startsWith('"')) prov = JSON.parse(prov); } catch (e) {}
+  return { id: Number(x.id), n: x.nombre, nombre: x.nombre, foto, pm: x.marco || '', fase: 'cal', prov: String(prov || '').slice(0, 40), xp: Math.round(S.xp || 0), w: Math.round(S.w || 0), l2: Math.round(S.l || 0) };
 }
 let tmClasif = null;
 function avisarClasificacion() {   // se junta: si varios cambian a la vez, un solo aviso
