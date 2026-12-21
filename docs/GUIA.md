@@ -954,6 +954,13 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Ojo:** `herramientas/revisar_juego.py` da 15 avisos de botones que no encuentra, **también sin este cambio**: la herramienta quedó vieja (temporada cerrada y botones nuevos). Pendiente actualizarla.
   - CACHE `billar-rd-v307`.
 
+- **El inicio ya no parpadea en la app al volver de Clanes, Tienda o Colección (21 dic 2026, v308).** El dueño mandó un video de la app de Play en calidad alta: después de la v307 mejoró, pero al volver de Clanes al inicio (y ahora también desde Tienda y Colección) seguía parpadeando; en el navegador, en calidad alta, no pasa.
+  - **Lo que se vio cuadro por cuadro:** el fondo del bar nunca se borra; lo que desaparece medio segundo, varias veces, es lo de encima (la barra de arriba con el perfil, Tienda, Colección, Provincia y el cuadro Amigos/Clan).
+  - **Causa:** desde el 13 dic el menú cerrado se queda pintado pero invisible (para que abra limpio). Se quedaba pintado con TODO lo de la última sección: el escudo grande del clan con relámpagos y alas (tiras de 40 cuadros muy anchas, varias capas) o las fotos de todas las mesas. El visor de Android de la app tiene menos memoria de video que Chrome; sumado al inicio con sus efectos en calidad alta, se pasaba y soltaba capas un instante.
+  - **Arreglo (solo en la app, `body.enapp`):** con el menú cerrado, el contenido de la sección (`#mpanel`) no se pinta (`visibility:hidden`) y los efectos de los escudos que hay dentro se quitan (`.cfx`, `.cbr`). El marco del menú sigue pintado como antes, y al abrir `listoParaVer` espera a que todo esté pintado antes de mostrarlo. En el navegador no cambia nada.
+  - **Probado** en tamaño de celular como app y como navegador: Clanes, Tienda y Colección abren completas; al cerrar, en la app el contenido queda sin pintar y en el navegador igual que antes; volver a abrir el menú funciona; sin errores. (La memoria real del visor de Android no se puede medir aquí: falta que el dueño lo confirme en su celular.)
+  - CACHE `billar-rd-v308`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

@@ -1055,6 +1055,14 @@ body.liviano :is(#pcofre .cfrayos,#pcofre .cfchis i,#evcofre,#evcofre img,#evcof
    asomándose arriba: el «parpadeo»). La ventana es su propia capa (will-change). */
 #menu[hidden]{display:block;opacity:0;pointer-events:none}#menu[hidden] *{pointer-events:none!important;animation-play-state:paused!important}
 #menu .mdraw{will-change:transform}
+/* 21 dic 2026 (v308, «en la app de Play, en calidad alta, al volver de Clanes, Tienda o Colección al inicio parpadea»): el menú cerrado
+   se quedaba pintado con TODO lo de la última sección (escudos con relámpagos y alas, que son tiras de 40 cuadros muy anchas, y las fotos
+   de las mesas). El visor de Android de la app tiene menos memoria de video que Chrome: sumado al inicio con sus efectos, se pasaba y
+   soltaba capas un instante (se borraban la barra de arriba y el cuadro de Amigos/Clan). Ahora, SOLO en la app, el contenido de la
+   sección se deja de pintar mientras el menú está cerrado (el marco del menú sigue pintado, como en el arreglo del 13 dic). Al abrir,
+   listoParaVer espera a que esté pintado antes de mostrarlo. En el navegador no cambia nada. */
+body.enapp #menu[hidden] #mpanel{visibility:hidden}
+body.enapp #menu[hidden] #mpanel :is(.cfx,.cbr){display:none}
 .mdim{position:absolute;inset:0;background:#000a;animation:mfade .2s}
 .mdraw{position:absolute;top:0;right:0;bottom:0;width:min(380px,88vw);display:flex;flex-direction:column;background:linear-gradient(#13254a,#0a1428);border-left:2px solid #ffd23f55;box-shadow:-10px 0 30px #000a;
   padding:max(12px,env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));animation:mslide .25s ease-out;overflow:hidden}
@@ -6051,6 +6059,7 @@ if(PRUEBA){const b=document.createElement('div');b.id='prueba-letrero';b.textCon
 //  - en la app (Capacitor) no se pide nunca;
 //  - en el navegador se pide una sola vez al primer toque, y otra vez solo si sales de la página y vuelves.
 const enApp=!!(window.Capacitor&&(typeof window.Capacitor.isNativePlatform!=='function'||window.Capacitor.isNativePlatform()));
+if(enApp)document.body.classList.add('enapp');   // v308: reglas solo para la app (ver #menu[hidden] #mpanel)
 if(!enApp&&matchMedia('(pointer:coarse)').matches){let pedir=true;
   const fijar=async()=>{pedir=false;try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(_){}
     try{await screen.orientation.lock('landscape')}catch(_){}};
