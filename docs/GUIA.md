@@ -967,6 +967,12 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado:** escudos con alas platino + relámpagos, solo relámpagos y alas de fuego, parados en 0.3, 1.3 y 2.9 s: se ven igual (diferencia media menor de 0.5 de 255; el relámpago queda un pelito más blanco). Sin errores de página.
   - CACHE `billar-rd-v310`.
 
+- **El inicio ya no vuelve «por pedacitos» en la app (21 dic 2026, v311).** El dueño grabó con la galería, cuadro por cuadro, su video de la app de Play en calidad alta (segundos 2 y 11): al volver al inicio salían primero el fondo del bar y el carrusel, y un instante después la barra de arriba, los botones de Eventos y el cuadro Amigos/Clan. En calidad liviana (desde el segundo 30 del mismo video) cambiaba limpio. (Mis revisiones anteriores no lo vieron porque miré otros cambios del video.)
+  - **Causa:** lo que llegaba tarde era justo lo que seguía **animado debajo del menú** (brillos de los botones de arriba, marco del perfil, escudo del clan, Eventos: 21 animaciones). El fondo, que ya se pausaba con el menú abierto (`body.menuab #hfondo`), salía bien. En liviana todo eso está quieto. El código de cambiar de sección no había cambiado desde el 14 dic: lo que cambió fue cuánto se mueve en el inicio (escudos con efectos, marco de relámpagos, torneo).
+  - **Arreglo:** con una sección abierta, **todo el inicio** queda en pausa (`body.menuab #home *` y sus `::before/::after`), igual que el fondo. Al cerrar, todo sigue desde donde iba.
+  - **Probado** en calidad alta: en el inicio corren 21 animaciones; con la Tienda abierta, 0; al volver, 21 otra vez. Sin errores. En la app lo confirma el dueño.
+  - CACHE `billar-rd-v311`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

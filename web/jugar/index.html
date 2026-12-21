@@ -1123,6 +1123,12 @@ body.liviano :is(#pcofre .cfrayos,#pcofre .cfchis i,#evcofre,#evcofre img,#evcof
 /* 13 dic 2026: tampoco el contenido entra transparente: al cambiar de sección la pantalla nueva sale firme, en su sitio (se veía un parpadeo) */
 .mdraw>*{animation:none}
 body.menuab #hfondo,body.menuab #hfondo *{animation-play-state:paused!important}
+/* 21 dic 2026 (v311): con una sección abierta, TODO el inicio queda quieto (no solo el fondo). El dueño grabó cuadro por cuadro la app de
+   Play en calidad alta: al volver al inicio salían primero el fondo y el carrusel, y la barra de arriba, Eventos y el cuadro Amigos/Clan
+   llegaban un instante después («la sección cambia por pedacitos»). Justo lo que faltaba era lo que seguía animado debajo del menú
+   (brillos de los botones, marco del perfil, escudo del clan, eventos); el fondo, que ya se pausaba, salía bien. En liviana todo
+   está quieto y por eso ahí no pasaba. */
+body.menuab #home *,body.menuab #home *::before,body.menuab #home *::after{animation-play-state:paused!important}
 /* 13 dic 2026: sin desenfoque (backdrop-filter) en ninguna ventana: en muchos Android el primer cuadro salía mal y se veía un parpadeo
    al abrir «Jugar con la máquina», «Buscar partida» y las demás ventanas (al grabar la pantalla no pasa porque Android dibuja distinto).
    Ahora el fondo es oscuro sólido, y mientras hay una ventana encima del inicio, el fondo del inicio se queda quieto. */
