@@ -10,10 +10,12 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 - **Torneo de Clanes** los domingos: mínimo 15 miembros, grupos de 32, «CLAN VS CLAN» con reloj, espectador. Pantalla propia; tarjeta del inicio `img/modo_torneo2.webp`.
 - Trofeos del torneo en las alas del escudo.
 - Clanes de prueba visibles pero vacíos.
+- «Mi clan» y «Buscar clanes» se dibujan con `ponerHTML`: al llegar los datos del servidor solo se redibuja si algo cambió (antes los escudos con efectos parpadeaban).
 - Detalle completo: `billar-rd-clanes`.
 
 ## Cambios (los más nuevos arriba)
 
+- v307 · 21 dic 2026 — Parpadeo al abrir Clanes en calidad alta → solo se redibuja si cambió algo (`ponerHTML`)
 - v304 · 19 dic 2026 — Imagen nueva de la tarjeta «TORNEO DE CLANES»
 - v294 · 19 dic 2026 — El escudo ya no parpadea al tocar «Invitar amigos»
 - v285 · 19 dic 2026 — Pantalla propia del Torneo de Clanes y Clanes › Torneo solo con la lista

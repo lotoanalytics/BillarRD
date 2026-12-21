@@ -12,10 +12,13 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 - Celular parado → «Gira tu celular» (a propósito).
 - **Nunca** pedir pantalla completa dentro de la app de Android (causa parpadeo).
 - Coordinación (regla del dueño): si cambia cómo se ve algo (liga, corona, escudo, nombre, nivel), revisar Inicio, perfiles, mapa, Clasificación, Divisiones, búsqueda de rival, Amigos, Clanes y fin de partida.
+- **Redibujar sin parpadeo:** las listas que se rellenan con datos del servidor usan `ponerHTML(el,h)`: si no cambió nada, no se redibuja (los efectos de los escudos no arrancan de cero). Usarlo en pantallas nuevas que se actualicen solas.
+- `herramientas/revisar_juego.py` está viejo (15 avisos de botones que ya cambiaron): pendiente actualizarlo.
 - Panel del dueño en la página (`web/index.html`): tocar 5 veces el logo, clave `ADMIN_CLAVE`.
 
 ## Cambios (los más nuevos arriba)
 
+- v307 · 21 dic 2026 — En calidad alta parpadeaba al pasar del inicio a Clanes → la lista se redibujaba entera al llegar los datos; ahora solo si cambió algo (`ponerHTML`)
 - v292 · 19 dic 2026 — El panel del dueño es una pantalla aparte (computadora)
 - v234 · 14 dic 2026 — Entrada al juego limpia y más espera antes de mostrar ventanas
 - v233 · 14 dic 2026 — Las ventanas se muestran solo cuando están listas

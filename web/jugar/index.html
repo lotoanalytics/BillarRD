@@ -4744,9 +4744,15 @@ function invitarHTML(){const mio=CLAN&&CLAN.sid;
     const est=a.clan?(Number(a.clan.id)===Number(mio)?'<span class="cest ok cinve">En tu clan</span>':'<span class="cest cinve">Ya tiene clan</span>')
       :CINV_YA.has(Number(a.id))?'<span class="cest ok cinve">Invitado ✓</span>':`<button class="cacc" data-inv="${a.id}">Invitar</button>`;
     return filaClan({id:k},est)}).join('')+'</div>'}
+// 21 dic 2026 (v307, «en calidad alta parpadea al pasar del inicio a Clanes»): al abrir Clanes la pantalla se dibujaba y,
+// al llegar los datos del servidor, se volvía a dibujar entera aunque nada hubiera cambiado. En calidad alta los escudos tienen
+// efectos que se mueven (llamas, relámpagos, alas) y al redibujar arrancaban de cero: eso se veía como un parpadeo.
+// Ahora, si lo que se va a poner es igual a lo que ya está en pantalla, no se toca nada.
+// (se compara lo que se iba a poner y que sigan ahí los mismos elementos: si otra parte del juego cambió la lista, se dibuja)
+function ponerHTML(el,h){if(el._h===h&&el._h0&&el._h0===el.firstElementChild&&el._hn===el.childElementCount)return false;el.innerHTML=h;el._h=h;el._h0=el.firstElementChild;el._hn=el.childElementCount;return true}
 function miClanView(){const L=$('clist');
   if(!CLAN){const invH=INV_CLAN.length?`<p class="fsub csolt">📩 TE INVITARON (${INV_CLAN.length})</p>`+INV_CLAN.map(c=>`<div class="frow cinvr">${clanEscHTML(c,'cesc-f')}<span class="fi"><b>${esc(c.n)}</b><small>Te invitó ${esc(c.por||'un amigo')} · ${c.m} ${c.m===1?'miembro':'miembros'}</small></span><span class="cbtns"><button class="cacc" data-ient="${c.id}">✓ Entrar</button><button class="crech" data-ino="${c.id}">✕</button></span></div>`).join(''):'';
-    L.innerHTML=`${invH}<p class="fnone">Todavía no tienes clan. ${INV_CLAN.length?'Entra al que te invitaron, crea':'Crea'} el tuyo o pide entrar a uno en «Buscar clanes».</p>${SOLIC?`<div class="cest">⏳ Tienes una solicitud enviada a ${esc(((CLANES_SRV||[]).concat(CLANES_PRUEBA).find(c=>c.id===SOLIC.id)||{}).n||'un clan')}</div>`:''}<button class="cnuevo" id="cnuevo2">🛡️ Crear clan</button>`;
+    ponerHTML(L,`${invH}<p class="fnone">Todavía no tienes clan. ${INV_CLAN.length?'Entra al que te invitaron, crea':'Crea'} el tuyo o pide entrar a uno en «Buscar clanes».</p>${SOLIC?`<div class="cest">⏳ Tienes una solicitud enviada a ${esc(((CLANES_SRV||[]).concat(CLANES_PRUEBA).find(c=>c.id===SOLIC.id)||{}).n||'un clan')}</div>`:''}<button class="cnuevo" id="cnuevo2">🛡️ Crear clan</button>`);
     L.onclick=async e=>{if(e.target.closest('#cnuevo2')){abrirCrearClan();return}
       const a=e.target.closest('[data-ient]'),n=e.target.closest('[data-ino]');
       if(a){a.disabled=true;const r=await clanApi('/api/clan/invitacion',{clan:+a.dataset.ient,acepta:true});if(r){INV_CLAN=[];sUI('usar');toast('🎉 ¡Entraste a '+(CLAN&&CLAN.n||'el clan')+'!');drawSide()}else a.disabled=false;clanesView('m');return}
@@ -4758,7 +4764,7 @@ function miClanView(){const L=$('clist');
   const bots=m=>{if(m.id==='yo')return '';let h='';
     if(lider)h+=`<button class="cadm" data-adm="${m.id}" data-es="${m.rol==='admin'?1:''}">${m.rol==='admin'?'Quitar admin':'⭐ Hacer admin'}</button>`;
     if(lider||(srv&&rol==='admin'&&m.rol==='miembro'))h+=`<button class="crech" data-sacar="${m.id}" title="Expulsar del clan">Expulsar</button>`;return h};
-  L.innerHTML=`<div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>
+  ponerHTML(L,`<div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>
       <button class="cmenub" id="cmenub">⚙️ Opciones</button>
       <div class="cmenu" id="cmenu" hidden>${lider?`<button id="cedit">✏️ Cambiar escudo</button><button id="cfondo">🖼️ ${fondo?'Cambiar fondo':'Poner fondo'}</button>${fondo?'<button id="cfquita">✕ Quitar fondo</button>':''}<hr>`:''}<button id="cleave" class="cmsalir">🚪 Abandonar el clan</button></div>
       ${lider?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}<h4>${esc(CLAN.n)}</h4><p>${mbs.length} ${mbs.length===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p>
@@ -4766,7 +4772,7 @@ function miClanView(){const L=$('clist');
     ${sols.length?`<p class="fsub csolt">📩 SOLICITUDES PARA ENTRAR (${sols.length})</p>`+sols.map(id=>filaClan({id},`<button class="cacc" data-acc="${id}">✓ Aceptar</button><button class="crech" data-rech="${id}">✕</button>`)).join(''):''}
     ${srv?`<button class="cnuevo cinvb" id="cinvb">${CINV_ABIERTO?'✕ Cerrar':'➕ Invitar amigos'}</button><div id="cinvbox">${CINV_ABIERTO?invitarHTML():''}</div>`:''}
     <p class="fsub">MIEMBROS (${mbs.length})</p>${mbs.map(m=>filaClan(m,bots(m))).join('')}
-    ${srv?'':'<p class="cnota">Este clan está solo en este celular. Entra con Google para que todos lo vean.</p>'}`;
+    ${srv?'':'<p class="cnota">Este clan está solo en este celular. Entra con Google para que todos lo vean.</p>'}`);
   const nom=id=>{const j=jugPorId(id);return j?j.n:''},num=id=>+String(id).slice(1);
   const confirmar=(b,txt)=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.dataset.txt=b.textContent;b.textContent=txt;b.classList.add('cconf');sUI('error');
     setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=b.dataset.txt;b.classList.remove('cconf')}},3500);return false};
@@ -5063,9 +5069,9 @@ function clanesView(tab,q){const L=$('clist');q=(q||'').trim().toLowerCase();if(
   CLAN_ULT={tab,q};if($('cq'))$('cq').hidden=false;
   const cs=CLANES_PRUEBA.filter(c=>!q||c.n.toLowerCase().includes(q)||c.tag.toLowerCase().includes(q)||c.prov.toLowerCase().includes(q));
   const pintar=()=>{const reales=CLANES_SRV;
-    L.innerHTML=`<button class="cnuevo" id="cnuevo">🛡️ Crear clan</button>`+
+    ponerHTML(L,`<button class="cnuevo" id="cnuevo">🛡️ Crear clan</button>`+
       (reales===null?'<p class="fnone">Buscando clanes…</p>':reales.length?'<p class="fsub">CLANES</p>'+reales.map(clanRow).join(''):'<p class="fnone">'+(q?'No hay clanes de verdad con ese nombre.':'Todavía no hay clanes de verdad. ¡Crea el primero!')+'</p>')+
-      (cs.length?'<p class="fsub">DE PRUEBA</p>'+cs.map(clanRow).join(''):'')};
+      (cs.length?'<p class="fsub">DE PRUEBA</p>'+cs.map(clanRow).join(''):''))};
   pintar();
   clearTimeout(tmClanQ);tmClanQ=setTimeout(()=>{api('GET','/api/clanes?q='+encodeURIComponent(q)).then(r=>{CLANES_SRV=(r.clanes||[]).map(normClanLite)}).catch(()=>{CLANES_SRV=CLANES_SRV||[]})
     .then(()=>{if(L.dataset.v==='b'&&CLAN_ULT.q===q)pintar()})},q?300:0);

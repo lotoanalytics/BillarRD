@@ -947,6 +947,13 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Tropiezo y lección:** un comentario `//` puesto dentro del texto del sombreado de la bola se comió la llave `}` del final y el juego no arrancaba. La prueba lo agarró antes de subir. **Nunca poner comentarios `//` dentro de los textos de los sombreados.**
   - CACHE `billar-rd-v306`.
 
+- **Parpadeo al pasar del inicio a Clanes en calidad alta (21 dic 2026, v307).** El dueño: «en modo alto parpadea mucho cuando salto de una sección a otra, por ejemplo de inicio a clanes».
+  - **Causa:** al abrir Clanes la lista se dibujaba y, cuando llegaban los datos del servidor (`refrescarMiClan` → `repintarClanes`, y la búsqueda de clanes), se volvía a dibujar **entera aunque nada cambiara**. En calidad alta los escudos tienen efectos que se mueven (llamas, relámpagos, alas) y al redibujar arrancaban de cero: eso se ve como parpadeo. En liviano los efectos están quietos y casi no se nota.
+  - **Arreglo:** `ponerHTML(el,h)`: si lo que se va a poner es igual a lo último que se puso y siguen en pantalla los mismos elementos, no se toca nada. Se usa en «Mi clan» (con y sin clan) y en «Buscar clanes».
+  - **Probado** (calidad alta, tamaño Galaxy A72): contando los cambios de la lista, redibujar sin cambios = 0 (antes 2); al cambiar de pestaña sí se dibuja. Abrir un clan, Volver y Crear clan funcionan, sin errores.
+  - **Ojo:** `herramientas/revisar_juego.py` da 15 avisos de botones que no encuentra, **también sin este cambio**: la herramienta quedó vieja (temporada cerrada y botones nuevos). Pendiente actualizarla.
+  - CACHE `billar-rd-v307`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
