@@ -1018,6 +1018,8 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - Le llega **una sola vez** a cada jugador (nuevos y los que ya tenían cuenta), la primera vez que se abre el Buzón (al entrar al juego): `GET /api/buzon` lo mete con `tipo='bienvenida'`; un índice único (`buzon_bienvenida`) impide que se repita. Sale nuevo, con el punto rojo, con 🎱 y firmado «Billar RD». El texto está fijo en el servidor (`servidor/index.js`, buscar «bienvenida»).
   - CACHE `billar-rd-v318`.
 
+- **El aviso de la tuerquita es un punto rojo (21 dic 2026, v319).** Captura del dueño: con un mensaje sin ver, arriba de la tuerquita salía una barrita amarilla en vez del punto rojo. Causa: el punto es un `<i>` y la regla vieja `.hmenu i` (las rayitas del menú de antes: 20 × 2,5 px, amarilla) le ganaba. Arreglo: el punto va con `.hmenu .gaviso` (12 px, rojo, redondo). Probado con captura: punto rojo arriba a la derecha de la tuerquita. CACHE `billar-rd-v319`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

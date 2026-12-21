@@ -20,6 +20,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v319 · 21 dic 2026 — El aviso de la tuerquita salía como una barrita amarilla (lo pisaba `.hmenu i`) → punto rojo de verdad
 - v318 · 21 dic 2026 — Mensaje de bienvenida en el Buzón, una sola vez a cada jugador (🎱)
 - v313 · 21 dic 2026 — Buzón en el menú (mensajes del sistema, amigos nuevos e invitaciones a clanes) con punto rojo en la tuerquita
 - v312 · 21 dic 2026 — En la app de Play el fondo del inicio «brincaba» (unos cuadros más cerca y corrido) al volver de una sección → la cámara lenta del fondo (`.hfmov`) ya no se pausa nunca
