@@ -10,7 +10,6 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 - **Inicio:** tarjeta del perfil, carrusel de modos (Jugar con la máquina, Buscar partida, Mapa de Reyes, Torneo de Clanes), menú en la tuerquita ⚙️ al lado del logo.
 - Las ventanas se muestran solo cuando están listas (v233/v234) y sin desenfoque (v. 13 dic) para evitar parpadeos.
 - Celular parado → «Gira tu celular» (a propósito).
-- **Solo en la app** (`body.enapp`): con el menú cerrado, el contenido de la sección (`#mpanel`) no se pinta, para no gastar la memoria de video del visor de Android (v308).
 - **Nunca** pedir pantalla completa dentro de la app de Android (causa parpadeo).
 - Coordinación (regla del dueño): si cambia cómo se ve algo (liga, corona, escudo, nombre, nivel), revisar Inicio, perfiles, mapa, Clasificación, Divisiones, búsqueda de rival, Amigos, Clanes y fin de partida.
 - **Redibujar sin parpadeo:** las listas que se rellenan con datos del servidor usan `ponerHTML(el,h)`: si no cambió nada, no se redibuja (los efectos de los escudos no arrancan de cero). Usarlo en pantallas nuevas que se actualicen solas.
@@ -19,7 +18,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
-- v308 · 21 dic 2026 — En la app de Play (calidad alta) el inicio parpadeaba al volver de Clanes, Tienda o Colección → el menú cerrado ya no pinta el contenido de la sección, solo en la app (`body.enapp`)
+- v309 · 21 dic 2026 — En la app de Play el inicio parpadeaba (se borraba la barra de arriba un cuadro) al volver de Clanes, Tienda o Colección → la causa eran los efectos de escudo en tiras gigantes; ver `billar-rd-clanes-y-torneo`
 - v307 · 21 dic 2026 — En calidad alta parpadeaba al pasar del inicio a Clanes → la lista se redibujaba entera al llegar los datos; ahora solo si cambió algo (`ponerHTML`)
 - v292 · 19 dic 2026 — El panel del dueño es una pantalla aparte (computadora)
 - v234 · 14 dic 2026 — Entrada al juego limpia y más espera antes de mostrar ventanas

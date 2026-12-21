@@ -411,24 +411,30 @@ body.liviano :is(#evreg,#evcofre,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.f
 .cfx,.cbr{position:absolute;inset:-32.864% -13.889% -10.563%;pointer-events:none}
 .cfx{z-index:-1;overflow:hidden}.cfx>i{position:absolute;top:0;left:0;width:2400%;height:100%;background:0 0/100% 100% no-repeat;animation:cfxa 2.4s steps(24) infinite}
 @keyframes cfxa{to{transform:translateX(-100%)}}
+/* 21 dic 2026 (v309): los efectos de 40 cuadros (relámpagos y alas) ya no son una tira de 16,000 px que se corre: son una cuadrícula de
+   8 × 5 (archivos *_g.webp, ~3,200 px) y se cambia de cuadro moviendo el fondo (fila a fila, mismo orden y misma velocidad).
+   La tira gigante ahogaba a la app de Play (su visor dibuja por adelantado también lo escondido): escudo a saltos y el inicio
+   parpadeaba al volver de una sección. cfxx recorre las 8 columnas en 1/5 del tiempo; cfxy baja las 5 filas en el tiempo completo. */
+@keyframes cfxx{from{background-position-x:0%}to{background-position-x:114.2857%}}
+@keyframes cfxy{from{background-position-y:0%}to{background-position-y:125%}}
 .cbr{background:center/100% 100% no-repeat;mix-blend-mode:screen;animation:cbrl 1.5s ease-in-out infinite}
 @keyframes cbrl{0%,100%{opacity:.7}50%{opacity:1}}
-.au-rayo .cfx>i{background-image:url(img/clan_fx_rayo.webp)}.au-rayo .cbr{background-image:url(img/clan_fx_rayo_borde.webp)}
-.au-rayo .cfx>i{width:4000%;animation:cfxa 4.8s steps(40) infinite}
-.cescw .cfx.cfxr{z-index:3;mix-blend-mode:screen}.cescw .cfx.cfxr>i{background-image:url(img/clan_fx_rayo_frente.webp);width:4000%;animation:cfxa 4.8s steps(40) infinite}   /* 19 dic 2026: relámpagos encima de las alas */
+.au-rayo .cfx>i{background-image:url(img/clan_fx_rayo_g.webp)}.au-rayo .cbr{background-image:url(img/clan_fx_rayo_borde.webp)}
+.au-rayo .cfx>i{width:100%;background-size:800% 500%;animation:cfxx .96s steps(8) infinite,cfxy 4.8s steps(5) infinite}
+.cescw .cfx.cfxr{z-index:3;mix-blend-mode:screen}.cescw .cfx.cfxr>i{background-image:url(img/clan_fx_rayo_frente_g.webp);width:100%;background-size:800% 500%;animation:cfxx .96s steps(8) infinite,cfxy 4.8s steps(5) infinite}   /* 19 dic 2026: relámpagos encima de las alas */
 /* 19 dic 2026 (v289): alas + relámpagos = el MISMO efecto de relámpagos de antes (detrás, borde y delante), del tamaño del escudo del medio
    (el escudo de 504 en el lienzo de 680 de las alas: 88 px a cada lado), no estirado a lo ancho de las alas */
-.cescw .cfx.cfxrb>i{background-image:url(img/clan_fx_rayo.webp);width:4000%;animation:cfxa 4.8s steps(40) infinite}
+.cescw .cfx.cfxrb>i{background-image:url(img/clan_fx_rayo_g.webp);width:100%;background-size:800% 500%;animation:cfxx .96s steps(8) infinite,cfxy 4.8s steps(5) infinite}
 .cescw .cbr.cbrr{background-image:url(img/clan_fx_rayo_borde.webp);animation:cbrl 1.5s ease-in-out infinite;opacity:1}
 .cescw.cal>.cfx.cfxr,.cescw.cal>.cfx.cfxrb,.cescw.cal>.cbr.cbrr{inset:-32.864% 2.647% -10.563%}   /* relámpagos: 40 cuadros de 120 ms, uno cada segundo más o menos */
-.cfx.cfx2{z-index:2;mix-blend-mode:screen}.au-rayo .cfx2>i{background-image:url(img/clan_fx_rayo_frente.webp)}
+.cfx.cfx2{z-index:2;mix-blend-mode:screen}.au-rayo .cfx2>i{background-image:url(img/clan_fx_rayo_frente_g.webp)}
 /* alas encendidas: fuego fijo (sin golpes); el cuadro es el de las alas (680 × 426) con 40 px a los lados, 70 arriba y 30 abajo; 40 cuadros de 75 ms */
 .cescw.cal>.cfx,.cescw.cal>.cbr{inset:-16.432% -5.882% -7.042%}
-.cescw.cal .cfx>i{width:4000%;animation:cfxa 3s steps(40) infinite}.cescw.cal>.cbr{animation:none;opacity:.85}.cescw.cal .cfx2{mix-blend-mode:normal}
-.au-plata .cfx>i{background-image:url(img/clan_fx_plata_alas.webp)}.au-plata .cfx2>i{background-image:url(img/clan_fx_plata_alas_frente.webp)}.au-plata .cbr{background-image:url(img/clan_fx_plata_alas_borde.webp)}
-.au-diamante .cfx>i{background-image:url(img/clan_fx_diamante_alas.webp)}.au-diamante .cfx2>i{background-image:url(img/clan_fx_diamante_alas_frente.webp)}.au-diamante .cbr{background-image:url(img/clan_fx_diamante_alas_borde.webp)}
-.au-platino .cfx>i{background-image:url(img/clan_fx_platino_alas.webp)}.au-platino .cfx2>i{background-image:url(img/clan_fx_platino_alas_frente.webp)}.au-platino .cbr{background-image:url(img/clan_fx_platino_alas_borde.webp)}
-.au-fuego .cfx>i{background-image:url(img/clan_fx_fuego_alas.webp)}.au-fuego .cfx2>i{background-image:url(img/clan_fx_fuego_alas_frente.webp)}.au-fuego .cbr{background-image:url(img/clan_fx_fuego_alas_borde.webp)}
+.cescw.cal .cfx>i{width:100%;background-size:800% 500%;animation:cfxx .6s steps(8) infinite,cfxy 3s steps(5) infinite}.cescw.cal>.cbr{animation:none;opacity:.85}.cescw.cal .cfx2{mix-blend-mode:normal}
+.au-plata .cfx>i{background-image:url(img/clan_fx_plata_alas_g.webp)}.au-plata .cfx2>i{background-image:url(img/clan_fx_plata_alas_frente_g.webp)}.au-plata .cbr{background-image:url(img/clan_fx_plata_alas_borde.webp)}
+.au-diamante .cfx>i{background-image:url(img/clan_fx_diamante_alas_g.webp)}.au-diamante .cfx2>i{background-image:url(img/clan_fx_diamante_alas_frente_g.webp)}.au-diamante .cbr{background-image:url(img/clan_fx_diamante_alas_borde.webp)}
+.au-platino .cfx>i{background-image:url(img/clan_fx_platino_alas_g.webp)}.au-platino .cfx2>i{background-image:url(img/clan_fx_platino_alas_frente_g.webp)}.au-platino .cbr{background-image:url(img/clan_fx_platino_alas_borde.webp)}
+.au-fuego .cfx>i{background-image:url(img/clan_fx_fuego_alas_g.webp)}.au-fuego .cfx2>i{background-image:url(img/clan_fx_fuego_alas_frente_g.webp)}.au-fuego .cbr{background-image:url(img/clan_fx_fuego_alas_borde.webp)}
 @media (prefers-reduced-motion:reduce){.cfx>i,.cbr{animation:none}}
 .cescw.quieto>.cbr{animation:none;opacity:.9}
 /* 14 dic 2026: mientras deslizas una lista, las llamas se detienen un momento (así el dedo va suave) y siguen al soltar */
@@ -1055,14 +1061,6 @@ body.liviano :is(#pcofre .cfrayos,#pcofre .cfchis i,#evcofre,#evcofre img,#evcof
    asomándose arriba: el «parpadeo»). La ventana es su propia capa (will-change). */
 #menu[hidden]{display:block;opacity:0;pointer-events:none}#menu[hidden] *{pointer-events:none!important;animation-play-state:paused!important}
 #menu .mdraw{will-change:transform}
-/* 21 dic 2026 (v308, «en la app de Play, en calidad alta, al volver de Clanes, Tienda o Colección al inicio parpadea»): el menú cerrado
-   se quedaba pintado con TODO lo de la última sección (escudos con relámpagos y alas, que son tiras de 40 cuadros muy anchas, y las fotos
-   de las mesas). El visor de Android de la app tiene menos memoria de video que Chrome: sumado al inicio con sus efectos, se pasaba y
-   soltaba capas un instante (se borraban la barra de arriba y el cuadro de Amigos/Clan). Ahora, SOLO en la app, el contenido de la
-   sección se deja de pintar mientras el menú está cerrado (el marco del menú sigue pintado, como en el arreglo del 13 dic). Al abrir,
-   listoParaVer espera a que esté pintado antes de mostrarlo. En el navegador no cambia nada. */
-body.enapp #menu[hidden] #mpanel{visibility:hidden}
-body.enapp #menu[hidden] #mpanel :is(.cfx,.cbr){display:none}
 .mdim{position:absolute;inset:0;background:#000a;animation:mfade .2s}
 .mdraw{position:absolute;top:0;right:0;bottom:0;width:min(380px,88vw);display:flex;flex-direction:column;background:linear-gradient(#13254a,#0a1428);border-left:2px solid #ffd23f55;box-shadow:-10px 0 30px #000a;
   padding:max(12px,env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));animation:mslide .25s ease-out;overflow:hidden}
@@ -6059,7 +6057,6 @@ if(PRUEBA){const b=document.createElement('div');b.id='prueba-letrero';b.textCon
 //  - en la app (Capacitor) no se pide nunca;
 //  - en el navegador se pide una sola vez al primer toque, y otra vez solo si sales de la página y vuelves.
 const enApp=!!(window.Capacitor&&(typeof window.Capacitor.isNativePlatform!=='function'||window.Capacitor.isNativePlatform()));
-if(enApp)document.body.classList.add('enapp');   // v308: reglas solo para la app (ver #menu[hidden] #mpanel)
 if(!enApp&&matchMedia('(pointer:coarse)').matches){let pedir=true;
   const fijar=async()=>{pedir=false;try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(_){}
     try{await screen.orientation.lock('landscape')}catch(_){}};
