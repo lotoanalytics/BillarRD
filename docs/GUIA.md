@@ -973,6 +973,12 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado** en calidad alta: en el inicio corren 21 animaciones; con la Tienda abierta, 0; al volver, 21 otra vez. Sin errores. En la app lo confirma el dueño.
   - CACHE `billar-rd-v311`.
 
+- **El fondo del inicio ya no «brinca» en la app (21 dic 2026, v312).** El dueño grabó la app y, en la galería, pasó cuadro por cuadro el momento del error: entre dos cuadros seguidos el fondo del bar salta a otro punto de su recorrido (se ve más cerca y corrido, lámparas y gente en otro sitio) y al poco vuelve. Ya se veía también en el cuadro roto del primer video del día («el fondo sale movido»).
+  - **Causa:** la cámara lenta del fondo (`.hfmov`, animación `hfcam` de 36 s) se pausaba al abrir una sección (desde el 13 dic) y se reanudaba al cerrar. Al reanudarla, el visor de la app de Play la mostraba unos cuadros en otro punto del recorrido hasta acomodarse. Chrome no lo hace.
+  - **Arreglo:** la cámara del fondo **no se pausa nunca** (en `body.menuab`, en la pausa de todo el inicio de la v311 y con las ventanas encima). Es solo mover la foto despacio: no pesa. Las lucecitas y lo demás sí se siguen pausando. En liviana sigue quieta siempre (nunca se pausa y arranca).
+  - **Probado** en calidad alta: con la Tienda abierta la cámara sigue andando y las luces y las 20 animaciones restantes del inicio quedan en pausa; al volver, todo corre. Sin errores.
+  - CACHE `billar-rd-v312`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

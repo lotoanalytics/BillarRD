@@ -1122,18 +1122,21 @@ body.liviano :is(#pcofre .cfrayos,#pcofre .cfchis i,#evcofre,#evcofre img,#evcof
    moviéndose detrás: un parpadeo feo); solo su contenido hace la entrada */
 /* 13 dic 2026: tampoco el contenido entra transparente: al cambiar de sección la pantalla nueva sale firme, en su sitio (se veía un parpadeo) */
 .mdraw>*{animation:none}
-body.menuab #hfondo,body.menuab #hfondo *{animation-play-state:paused!important}
+/* 21 dic 2026 (v312): la cámara lenta del fondo (.hfmov) ya NO se pausa al abrir una sección. En la app de Play, al volver a arrancarla,
+   el visor la mostraba unos cuadros en otro punto del recorrido (el fondo «brincaba»: más cerca y corrido) y después volvía.
+   Es solo un movimiento lento de la foto (pesa casi nada), así que sigue siempre; las lucecitas y lo demás sí se pausan.
+   En liviana sigue quieta siempre (no se pausa y arranca: no brinca). */
+body.menuab #hfondo *:not(.hfmov){animation-play-state:paused!important}
 /* 21 dic 2026 (v311): con una sección abierta, TODO el inicio queda quieto (no solo el fondo). El dueño grabó cuadro por cuadro la app de
    Play en calidad alta: al volver al inicio salían primero el fondo y el carrusel, y la barra de arriba, Eventos y el cuadro Amigos/Clan
    llegaban un instante después («la sección cambia por pedacitos»). Justo lo que faltaba era lo que seguía animado debajo del menú
    (brillos de los botones, marco del perfil, escudo del clan, eventos); el fondo, que ya se pausaba, salía bien. En liviana todo
    está quieto y por eso ahí no pasaba. */
-body.menuab #home *,body.menuab #home *::before,body.menuab #home *::after{animation-play-state:paused!important}
+body.menuab #home *:not(.hfmov),body.menuab #home *::before,body.menuab #home *::after{animation-play-state:paused!important}
 /* 13 dic 2026: sin desenfoque (backdrop-filter) en ninguna ventana: en muchos Android el primer cuadro salía mal y se veía un parpadeo
    al abrir «Jugar con la máquina», «Buscar partida» y las demás ventanas (al grabar la pantalla no pasa porque Android dibuja distinto).
    Ahora el fondo es oscuro sólido, y mientras hay una ventana encima del inicio, el fondo del inicio se queda quieto. */
-body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([hidden]),#pinv:not([hidden]),#ptemp:not([hidden])) #hfondo,
-body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([hidden]),#pinv:not([hidden]),#ptemp:not([hidden])) #hfondo *{animation-play-state:paused!important}   /* con una sección abierta, el fondo del inicio (que queda tapado) no se mueve */
+body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([hidden]),#pinv:not([hidden]),#ptemp:not([hidden])) #hfondo *:not(.hfmov){animation-play-state:paused!important}   /* con una sección abierta, el fondo del inicio (que queda tapado) no se mueve */
 .mdraw>*{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
 #mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-content:start}
 #mlist .mi{min-height:88px}

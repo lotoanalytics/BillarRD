@@ -10,7 +10,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 - **Inicio:** tarjeta del perfil, carrusel de modos (Jugar con la máquina, Buscar partida, Mapa de Reyes, Torneo de Clanes), menú en la tuerquita ⚙️ al lado del logo.
 - Las ventanas se muestran solo cuando están listas (v233/v234) y sin desenfoque (v. 13 dic) para evitar parpadeos.
 - Celular parado → «Gira tu celular» (a propósito).
-- Con una sección abierta (`body.menuab`) **todo el inicio** queda en pausa, no solo el fondo: lo que sigue animado debajo del menú la app de Play no lo tiene listo al volver (v311). Si se agrega algo animado al inicio, ya queda incluido.
+- Con una sección abierta (`body.menuab`) **todo el inicio** queda en pausa, no solo el fondo: lo que sigue animado debajo del menú la app de Play no lo tiene listo al volver (v311). Si se agrega algo animado al inicio, ya queda incluido. **Excepción:** la cámara lenta del fondo (`.hfmov`) no se pausa nunca: al reanudarla, la app la mostraba en otro punto (v312).
 - **Nunca** pedir pantalla completa dentro de la app de Android (causa parpadeo).
 - Coordinación (regla del dueño): si cambia cómo se ve algo (liga, corona, escudo, nombre, nivel), revisar Inicio, perfiles, mapa, Clasificación, Divisiones, búsqueda de rival, Amigos, Clanes y fin de partida.
 - **Redibujar sin parpadeo:** las listas que se rellenan con datos del servidor usan `ponerHTML(el,h)`: si no cambió nada, no se redibuja (los efectos de los escudos no arrancan de cero). Usarlo en pantallas nuevas que se actualicen solas.
@@ -19,6 +19,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v312 · 21 dic 2026 — En la app de Play el fondo del inicio «brincaba» (unos cuadros más cerca y corrido) al volver de una sección → la cámara lenta del fondo (`.hfmov`) ya no se pausa nunca
 - v311 · 21 dic 2026 — En la app de Play (calidad alta) el inicio volvía «por pedacitos» (primero fondo y carrusel, después barra, Eventos y Amigos/Clan) → con una sección abierta todo el inicio queda quieto (`body.menuab #home *` en pausa)
 - v309 · 21 dic 2026 — En la app de Play el inicio parpadeaba (se borraba la barra de arriba un cuadro) al volver de Clanes, Tienda o Colección → la causa eran los efectos de escudo en tiras gigantes; ver `billar-rd-clanes-y-torneo`
 - v307 · 21 dic 2026 — En calidad alta parpadeaba al pasar del inicio a Clanes → la lista se redibujaba entera al llegar los datos; ahora solo si cambió algo (`ponerHTML`)
