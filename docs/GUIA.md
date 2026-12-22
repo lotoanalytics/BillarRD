@@ -1049,6 +1049,13 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
 - **Cancelar la búsqueda volvía a la mesa, no al inicio (22 dic 2026, v324).** Captura del dueño: «Búsqueda cancelada» y se quedó en una partida con la máquina (la mesa de práctica que está detrás). Causa: al confirmar la apuesta (`apgo`) se esconde `#home` antes de buscar; mi prueba de la v323 no pasaba por ahí. Ahora el botón hace lo mismo que «Inicio» del final de partida: `G.challenge=G.provGame=G.liga=null; openHome()`. Probado escondiendo `#home` como lo hace el juego: vuelve al inicio, sin errores.
   - CACHE `billar-rd-v324`.
 
+- **Logo nuevo del nombre (22 dic 2026, v325).** Dibujo del dueño sobre la pantalla de carga: «BILLAR» en azul con un taco detrás (la parte de atrás del taco detrás de las letras) apuntando a la bola 8 con la corona del icono de la app, y en el centro de la bola «RD» en vez del 8.
+  - **Imagen:** `img/logo_billar_rd.webp` (1110×470, transparente). Se armó en Chrome con canvas: taco `img/taco_t5.webp` (el dorado) volteado con la punta hacia la bola; «BILLAR» en Roboto 900 cursiva con degradado azul y borde; bola y corona de `android/assets/icon-foreground.png`, círculo blanco con «RD» rojo encima del 8.
+  - **Dónde sale (regla de coordinación):** pantalla de carga (`#carga`), arriba del inicio (`.hlogo`), Mapa de Reyes (`.mh .logo`, clase `logo-img` sin borde), «Bienvenido a» (`#pentrar`) y la portada de la página web (`web/index.html`, `h1`). El menú de arriba de la página web sigue con el icono y el texto.
+  - Agregada a `android/sinred.txt` para que la pantalla de carga la tenga sin internet (entra en la próxima app que se arme).
+  - **Probado:** capturas en tamaño de celular de las 5 partes, sin errores.
+  - CACHE `billar-rd-v325`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

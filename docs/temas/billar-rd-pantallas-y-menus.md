@@ -8,6 +8,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 - Pantallas por `id`: `#home` inicio · `#menu` · `#mapa` Mapa de Reyes · `#pperf` perfil · `#pdiv` divisiones · `#papu` apuesta · `#over` fin de partida · `#prev` vista previa · pantallas de Clanes, Amigos, Tienda, Colección, Torneo.
 - **Inicio:** tarjeta del perfil, carrusel de modos (Jugar con la máquina, Buscar partida, Mapa de Reyes, Torneo de Clanes), menú en la tuerquita ⚙️ al lado del logo.
+- **Logo del juego:** imagen `img/logo_billar_rd.webp` (BILLAR en azul, taco dorado detrás apuntando a la bola 8 con corona y «RD» en el centro). Sale en la pantalla de carga, arriba del inicio, en el Mapa de Reyes, en «Bienvenido a» y en la página web. Si se cambia: nombre de archivo nuevo.
 - **Buscando rival (Partida normal):** botón «Cancelar» mientras busca; vuelve al inicio, se sale de la cola, no arranca la partida contra la máquina y, si había apuesta, el servidor la devuelve (`POST /api/apuesta/cancelar`). Si el servidor no responde, la apuesta queda guardada para la próxima búsqueda.
 - Las ventanas se muestran solo cuando están listas (v233/v234) y sin desenfoque (v. 13 dic) para evitar parpadeos.
 - Celular parado → «Gira tu celular» (a propósito).
@@ -21,6 +22,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v325 · 22 dic 2026 — Logo nuevo (dibujo del dueño) en todas partes donde salía «BILLAR RD»
 - v324 · 22 dic 2026 — Al cancelar la búsqueda se quedaba en la mesa de práctica → ahora vuelve al inicio
 - v323 · 22 dic 2026 — Botón «Cancelar» en «Buscando rival…» de la partida normal (devuelve la apuesta)
 - v319 · 21 dic 2026 — El aviso de la tuerquita salía como una barrita amarilla (lo pisaba `.hmenu i`) → punto rojo de verdad
