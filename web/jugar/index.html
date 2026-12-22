@@ -4174,10 +4174,10 @@ function buscarCasual(){if(CUENTA.yo&&enLinea.vivo)return enLinea.buscar(APUESTA
 const maquinaDificil=()=>{try{return soyRey()||soyRetador()||LIGA.l>=3}catch(_){return false}};
 function buscarCasualMaquina(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
   jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,foto:jc.foto,nv:nvr,tit:'Nivel '+nvr,casual:true};
-  abrirBusca('PARTIDA NORMAL');const ya=(Date.now()-BUSCA.t0)/1000,espera=ya>=6?500:1800+Math.random()*2400;   // si ya buscó personas, enseguida; si no, unos segundos como una búsqueda
+  abrirBusca('PARTIDA NORMAL');$('lbx').hidden=true;const ya=(Date.now()-BUSCA.t0)/1000,espera=ya>=6?500:1800+Math.random()*2400;   // si ya buscó personas, enseguida; si no, unos segundos como una búsqueda
   const ei=typeof jc.esc==='number'?Math.floor(jc.esc/3):-1,ap=APUESTA;
   // 14 dic 2026 (lo vio el dueño): primero sale la pantalla VS tapando todo y DESPUÉS, detrás, se arma la mesa. Antes se veía un instante la mesa y un brinco feo antes del VS.
-  setTimeout(()=>{mostrarVS({n:rival.n,foto:rival.foto,col:rival.col,nv:nvr,rango:ei>=0?{img:ESCUDO[ei]||'',n:escalonTxt(jc.esc)}:null},{monto:ap});
+  setTimeout(()=>{if(BUSCA.cancel)return;mostrarVS({n:rival.n,foto:rival.foto,col:rival.col,nv:nvr,rango:ei>=0?{img:ESCUDO[ei]||'',n:escalonTxt(jc.esc)}:null},{monto:ap});
     requestAnimationFrame(()=>setTimeout(()=>{cerrarBusca();$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:maquinaDificil(),rival,casual:true,apuesta:ap,apuestaId:APUESTA_ID};APUESTA_ID=null;breaker=0;G.score=[0,0];newGame();
       setMsg('Partida normal contra '+rival.n+' (nivel '+nvr+'). ¡Tú rompes!')},30))},espera)}
 function casualOver(w){const gano=w===0;CAS.racha=gano?Math.max(0,CAS.racha)+1:Math.min(0,CAS.racha)-1;CAS[gano?'w':'l']++;saveCas();
@@ -5896,9 +5896,16 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   function responder(acepta){if(!retoIn)return;mandar({t:'responder',reto:retoIn.reto,acepta});cerrarRetoIn()}
   // ---- Buscar partida contra personas ----
   let busq=null;const ESPERA=10;   // 12 dic 2026: 10 s buscando una persona; si no aparece, la máquina (sin avisar)
-  function buscar(monto,apuesta,siNo){conteoBusca(false);abrirBusca('PARTIDA NORMAL');$('lbx').hidden=true;
+  function buscar(monto,apuesta,siNo){conteoBusca(false);abrirBusca('PARTIDA NORMAL');BUSCA.cancel=false;
     if(busq){clearInterval(busq.tm);clearTimeout(busq.tf)}
     const b={siNo};busq=b;b.tf=setTimeout(()=>{if(busq!==b)return;mandar({t:'dejar-buscar'});aMaquina()},ESPERA*1000);
+    // 22 dic 2026 (pedido del dueño): «Cancelar» mientras se busca; si había apuesta, el servidor la devuelve
+    $('lbx').textContent='Cancelar';$('lbx').hidden=false;
+    $('lbx').onclick=async()=>{if(busq!==b)return;mandar({t:'dejar-buscar'});clearTimeout(b.tf);busq=null;BUSCA.cancel=true;cerrarBusca();
+      if(apuesta){try{const r=await api('POST','/api/apuesta/cancelar',{apuesta});APUESTA_ID=null;if(typeof r.monedas==='number'){STATS.monedas=r.monedas;if(CUENTA.yo)CUENTA.yo.monedas=r.monedas;guardarYo();saveStats();drawHome()}
+          toast('Búsqueda cancelada. Te devolvimos las '+fmtM(monto)+' monedas de la apuesta')}
+        catch(e){toast('Búsqueda cancelada. La apuesta queda guardada para tu próxima partida')}}   // si no se pudo devolver, APUESTA_ID sigue y se usa en la próxima búsqueda
+      else toast('Búsqueda cancelada')};
     if(!mandar({t:'buscar',monto,apuesta}))aMaquina()}
   function buscarLigaRed(k){if(busq){clearInterval(busq.tm);clearTimeout(busq.tf)}conteoBusca(false);abrirBusca(k);$('lbt').textContent='Buscando jugadores…';
     const b={liga:true};busq=b;$('lbx').hidden=false;

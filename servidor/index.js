@@ -831,6 +831,19 @@ const RUTAS = {
     });
   },
 
+  // 22 dic 2026: cancelar «Buscar partida» antes de que empiece: se devuelve lo apostado (y se sale de la cola)
+  'POST /api/apuesta/cancelar': async (req, c, j) => {
+    const w = SOCK.get(Number(j.id)) || SOCK.get(String(j.id));
+    if (w && w.partida) throw Object.assign(new Error('Ya estás en una partida'), { codigo: 409 });
+    COLA.delete(Number(j.id)); COLA.delete(String(j.id));
+    return enTransaccion(async cx => {
+      const a = (await cx.query(`select * from apuestas where id=$1 and jugador=$2 and estado='abierta' for update`, [+c.apuesta, j.id])).rows[0];
+      if (!a) { const m = (await cx.query('select monedas from jugadores where id=$1', [j.id])).rows[0]; return { ok: true, monedas: Number(m.monedas) }; }
+      await cx.query(`update apuestas set estado='devuelta' where id=$1`, [a.id]);
+      const saldo = await mover(cx, j.id, Number(a.monto), 'devolución de la apuesta #' + a.id + ' (canceló la búsqueda)');
+      return { ok: true, monedas: saldo };
+    });
+  },
   // 19 dic 2026 (vigilancia): al EMPEZAR una partida contra la máquina el celular avisa; al terminar, si no pasaron 30 segundos, no se paga ni se cuenta
   'POST /api/partida/empieza': async (req, c, j) => { INICIOS.set(Number(j.id), Date.now()); return { ok: true }; },
 

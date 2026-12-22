@@ -19,6 +19,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v323 · 22 dic 2026 — `POST /api/apuesta/cancelar {apuesta}`: saca de la cola y devuelve la apuesta abierta (estado `devuelta`); si ya está en partida responde 409
 - v321 · 21 dic 2026 — `clanes.fondo_color`; `POST /api/clan/fondo {color}` (líder o admin); imagen de fondo solo para el clan del dueño (`clanDelDueno`)
 - v318 · 21 dic 2026 — Bienvenida automática: `GET /api/buzon` mete una vez el mensaje (`tipo='bienvenida'`, índice único por jugador)
 - v315 · 21 dic 2026 — Solicitudes de amistad (`amigo_solicitudes`, `POST /api/amigos/responder`) e invitaciones a clanes que vencen a los 30 días

@@ -1039,6 +1039,13 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado:** vista previa en 3D: el taco de arriba con el gas por las dos orillas y corazones, la barra sin cintas, el taco de la mesa igual. Sin errores ni archivos faltantes.
   - CACHE `billar-rd-v322`.
 
+- **Cancelar la búsqueda de rival (22 dic 2026, v323).** Pedido del dueño con captura de «PARTIDA NORMAL — Buscando rival… 0:11»: que haya al menos una opción de cancelar.
+  - **Antes:** `buscar()` escondía `#lbx`; a los 10 s (`ESPERA`) sin persona se jugaba solo contra la máquina, sin salida.
+  - **Ahora:** `buscar()` muestra «Cancelar». Al tocarlo: `dejar-buscar`, se corta el tiempo, `busq=null`, `BUSCA.cancel=true` (si la máquina ya estaba armando la partida, el `setTimeout` de `buscarCasualMaquina` se detiene) y se cierra la ventana. `buscarCasualMaquina` esconde el botón cuando ya está escogiendo rival.
+  - **Apuesta:** ya se había descontado con `POST /api/apuesta`. Ruta nueva `POST /api/apuesta/cancelar {apuesta}`: saca de `COLA`, pone la apuesta en `devuelta` y devuelve las monedas con `mover` (motivo «canceló la búsqueda»). Si ya entró en partida responde 409. Si falla o el servidor aún no tiene la ruta, `APUESTA_ID` se queda y se usa en la próxima búsqueda (no se pierde nada).
+  - **Probado:** en tamaño de celular: el botón sale, al tocarlo se cierra, a los 11 s no arranca la partida, se llamó la devolución y las monedas subieron. Sin errores. `node --check` del servidor bien.
+  - CACHE `billar-rd-v323`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
@@ -1051,6 +1058,7 @@ El dueño no siempre tiene la PC a mano. **Cada cambio que obligatoriamente haya
 - Van aquí los cambios de la carpeta `servidor/` (y cualquier cosa del `.env`, firewall, Google Cloud, etc.).
 
 **Pendientes ahora:**
+- **v323: devolver la apuesta al cancelar la búsqueda** (`POST /api/apuesta/cancelar`). Los 3 pasos de siempre. Mientras no se pase, «Cancelar» funciona igual pero la apuesta queda guardada para la próxima búsqueda.
 - **v298/v304: app nueva en Google Play** con la copia para jugar sin internet: bajar el `.aab` más nuevo que arma GitHub (versión 12 o mayor) y subirlo en Play Console (nueva versión).
 - **Pasado el 13 dic 2026, 3:50–3:53 p. m.:** `git pull`; `docker compose up -d --build basedatos servidor` (Mapa de Reyes solo contra personas y tope de procesador `cpus: "0.5"`); registro sin errores («Google listo», «Base de datos lista»); limpieza de liga y coronas en el servidor (`UPDATE 4`: los 4 jugadores); copia diaria activada (primera copia `/opt/billar/copias/billar-2026-12-13.sql.gz`, 131K; `/etc/cron.d/billar-copia` a las 4:30 a. m., hora del servidor = hora de RD; `cron` activo). El robot no se tocó.
 - (nada obligatorio; los clanes de verdad se pasaron el 12 dic 2026, 6:27 p. m. — el pendiente de las alas de la v178 ya no hace falta: las alas salen del efecto, que el servidor ya guarda)
