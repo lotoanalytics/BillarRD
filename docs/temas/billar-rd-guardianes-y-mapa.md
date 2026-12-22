@@ -10,11 +10,13 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 - 5 niveles de corona: #1 Trono Dorado, #2–3 Platino Real, #4–8 Amatista Real, #9–16 Oro Esmeralda, #17–32 Guardián. Mesa y taco de cada nivel son exclusivos.
 - **Cómo piensa el Guardián** (`guardianTurn`/`guardianPlan`): simula cada tiro con la física real, prueba seguridades y riesgo; error de puntería muy pequeño. Todos los Guardianes son expertos.
 - Datos en `GUARDIANES` (32 provincias: foto, `fondo` del establecimiento). **Los 32 fondos y los 32 íconos ya están** (`img/guardian_<prov>_fondo.webp`, `img/prov_<nombre>.webp` en `ICONOS`, en orden alfabético en «Tu foto»).
+- El fondo del Guardián se baja al abrir su ventana (`precargaFondoG`) y «Confirmar» espera a que esté listo (máx. 4 s, el botón dice «Preparando…»): la mesa sale ya con el establecimiento, sin pantalla negra antes.
 - Temporada cerrada por ahora (`TEMPORADA_ABIERTA=false`: «La temporada iniciará pronto»).
 - Prompts: `billar-rd-guardianes-prompts`, `billar-rd-iconos-provincias`; fondos en `docs/fondos_guardianes_prompts.md`.
 
 ## Cambios (los más nuevos arriba)
 
+- v327 · 22 dic 2026 — Contra el Guardián salía primero negro y después el fondo → el fondo se prepara antes de armar la mesa
 - v303 · 19 dic 2026 — Los 12 íconos de provincia que faltaban: ya están los 32
 - v302 · 19 dic 2026 — Fondos de los últimos 7 Guardianes: ya tienen establecimiento los 32
 - v301 · 19 dic 2026 — Fondos de 20 Guardianes más

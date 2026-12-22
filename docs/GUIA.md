@@ -1061,6 +1061,9 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
 
 - **Logo nuevo en el resto de la página web (22 dic 2026).** El dueño mandó capturas: en el menú de arriba de la página (icono + «BILLAR RD» en texto) y en la política de privacidad seguía el nombre viejo. Ahora las dos usan `jugar/img/logo_billar_rd2.webp` (menú: `img.logon` de 56 px de alto; sigue siendo el `a.logo` que abre el panel del dueño con 5 toques). En privacidad el logo lleva a la página principal. `web/prueba/` es una copia de pruebas vieja y no se tocó. No cambia `CACHE` (estas páginas no pasan por `sw.js`). Probado en tamaño de celular, sin errores.
 
+- **Pantalla negra antes del fondo del Guardián (22 dic 2026, v327).** El dueño: en la partida contra el Guardián primero salía negro y luego la foto del establecimiento. Causa: `fondoGuardian()` pone la imagen como fondo de `#wrap` al llamar `newGame()`, y ahí es cuando se empezaba a bajar; mientras tanto se veía el color `#120a06`. Arreglo: `precargaFondoG(prov)` baja y prepara (`decode`) la imagen cuando se abre la ventana del Guardián (`retarGuardian` y la del mapa) y la guarda en `FONDOG`; `#pgsi` («Confirmar») espera esa carga, máximo 4 s, con el texto «Preparando…», y después arma la mesa. Probado con la imagen bajando lento: el primer cuadro de la partida ya tiene el fondo. Sin errores.
+  - CACHE `billar-rd-v327`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

@@ -3992,7 +3992,7 @@ function retarGuardian(){if(!MYPROV){toast('Primero escoge tu provincia en el me
   $('pgav').innerHTML=GUARDIAN_FOTO&&gd?`<div class="pgfig"><img class="pgfoto" src="${gd.img}" alt="Guardián ${esc(deProv(MYPROV))}"></div>`:`<div class="pgsil">${ic?`<img src="${ic}" alt="">`:'<b>🛡️</b>'}<i>GUARDIÁN</i></div>`;
   $('pgn').textContent=('GUARDIÁN '+deProv(MYPROV)).toUpperCase();
   $('pgdesc').textContent='El Guardián defiende '+elProv(MYPROV)+'. Para tomar una corona tienes que ganarle una partida.';
-  PG_PROV=MYPROV;$('pgk').textContent='MAPA DE REYES · DIAMANTE ★★★';$('pgchs').innerHTML=PG_CHS;$('pgno').textContent='Ahora no';$('pgsi').textContent='⚔️ Confirmar';$('pgsi').hidden=false;
+  PG_PROV=MYPROV;precargaFondoG(MYPROV);$('pgk').textContent='MAPA DE REYES · DIAMANTE ★★★';$('pgchs').innerHTML=PG_CHS;$('pgno').textContent='Ahora no';$('pgsi').textContent='⚔️ Confirmar';$('pgsi').hidden=false;
   $('pguard').hidden=false;vozGuardian(MYPROV)}
 const PG_CHS=$('pgchs').innerHTML;
 // 14 dic 2026 (pedido del dueño): en el Mapa de Reyes, tocar una provincia SIN Rey abre el perfil de su Guardián (la misma ventana
@@ -4003,10 +4003,18 @@ function verGuardian(prov){const propio=!!GUARDIANES[prov],gd=guardianDe(prov);
   $('pgn').textContent=('GUARDIÁN '+deProv(prov)).toUpperCase();
   $('pgdesc').textContent=propio?'Defiende '+elProv(prov)+' mientras no tenga Rey.':'Todavía no tiene Guardián propio: por ahora la defiende el Guardián de Santo Domingo.';
   $('pgchs').innerHTML='<span>🛡️ Sin Rey todavía: la defiende el Guardián</span><span>💎 Se gana llegando a Diamante ★★★</span><span>👑 El que le gane se queda con la corona</span>';
-  PG_PROV=prov;$('pgno').textContent='Cerrar';$('pgsi').textContent='⚔️ Retar (prueba del dueño)';$('pgsi').hidden=!esDueno();$('pguard').hidden=false}   // 14 dic 2026: el dueño puede retar a cualquier Guardián desde el mapa para probar (partida de prueba: no cambia puntos ni coronas)
+  PG_PROV=prov;precargaFondoG(prov);$('pgno').textContent='Cerrar';$('pgsi').textContent='⚔️ Retar (prueba del dueño)';$('pgsi').hidden=!esDueno();$('pguard').hidden=false}   // 14 dic 2026: el dueño puede retar a cualquier Guardián desde el mapa para probar (partida de prueba: no cambia puntos ni coronas)
 $('pgno').onclick=()=>{$('pguard').hidden=true};
 let PG_PROV='';   // provincia del Guardián que está en la ventana (la tuya al retarlo; la del mapa si el dueño lo prueba desde ahí)
-$('pgsi').onclick=()=>{$('pguard').hidden=true;const PP=PG_PROV||MYPROV,rival={n:'Guardián '+deProv(PP),prov:PP,guard:true};
+/* 22 dic 2026 (lo vio el dueño): contra el Guardián salía primero la pantalla negra y después el fondo del establecimiento,
+   porque la imagen se empezaba a bajar al empezar la partida. Ahora se baja (y se prepara) al abrir la ventana del Guardián
+   y «Confirmar» espera a que esté lista (máximo 4 s) antes de armar la mesa. */
+const FONDOG={};
+function precargaFondoG(prov){const f=prov&&guardianDe(prov).fondo;if(!f)return Promise.resolve();if(FONDOG[f])return FONDOG[f].p;
+  const im=new Image();const p=new Promise(r=>{im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(r)};im.onerror=()=>r()});im.src=f;FONDOG[f]={im,p};return p}
+$('pgsi').onclick=async()=>{const PP0=PG_PROV||MYPROV;if($('pgsi').disabled)return;$('pgsi').disabled=true;const t0=$('pgsi').textContent;$('pgsi').textContent='Preparando…';
+  await Promise.race([precargaFondoG(PP0),new Promise(r=>setTimeout(r,4000))]);$('pgsi').disabled=false;$('pgsi').textContent=t0;
+  $('pguard').hidden=true;const PP=PG_PROV||MYPROV,rival={n:'Guardián '+deProv(PP),prov:PP,guard:true};
   $('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:2,exp:true,rival,guard:true};breaker=0;G.score=[0,0];newGame();
   setMsg('Partida contra el Guardián '+deProv(PP)+'. Gánale y tomas una corona. ¡Tú rompes!')};
 function startGuardian(name){$('mapa').hidden=true;G.liga=null;G.challenge=null;G.provGame={name};breaker=0;G.score=[0,0];newGame();
