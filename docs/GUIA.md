@@ -1046,6 +1046,9 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado:** en tamaño de celular: el botón sale, al tocarlo se cierra, a los 11 s no arranca la partida, se llamó la devolución y las monedas subieron. Sin errores. `node --check` del servidor bien.
   - CACHE `billar-rd-v323`.
 
+- **Cancelar la búsqueda volvía a la mesa, no al inicio (22 dic 2026, v324).** Captura del dueño: «Búsqueda cancelada» y se quedó en una partida con la máquina (la mesa de práctica que está detrás). Causa: al confirmar la apuesta (`apgo`) se esconde `#home` antes de buscar; mi prueba de la v323 no pasaba por ahí. Ahora el botón hace lo mismo que «Inicio» del final de partida: `G.challenge=G.provGame=G.liga=null; openHome()`. Probado escondiendo `#home` como lo hace el juego: vuelve al inicio, sin errores.
+  - CACHE `billar-rd-v324`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

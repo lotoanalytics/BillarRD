@@ -5902,6 +5902,7 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     // 22 dic 2026 (pedido del dueño): «Cancelar» mientras se busca; si había apuesta, el servidor la devuelve
     $('lbx').textContent='Cancelar';$('lbx').hidden=false;
     $('lbx').onclick=async()=>{if(busq!==b)return;mandar({t:'dejar-buscar'});clearTimeout(b.tf);busq=null;BUSCA.cancel=true;cerrarBusca();
+      G.challenge=null;G.provGame=null;G.liga=null;openHome();   // 22 dic 2026 (lo vio el dueño): al cancelar se quedaba en la mesa de práctica; ahora vuelve al inicio
       if(apuesta){try{const r=await api('POST','/api/apuesta/cancelar',{apuesta});APUESTA_ID=null;if(typeof r.monedas==='number'){STATS.monedas=r.monedas;if(CUENTA.yo)CUENTA.yo.monedas=r.monedas;guardarYo();saveStats();drawHome()}
           toast('Búsqueda cancelada. Te devolvimos las '+fmtM(monto)+' monedas de la apuesta')}
         catch(e){toast('Búsqueda cancelada. La apuesta queda guardada para tu próxima partida')}}   // si no se pudo devolver, APUESTA_ID sigue y se usa en la próxima búsqueda
