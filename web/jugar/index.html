@@ -4729,7 +4729,7 @@ function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan
     else{CLAN={id:'mio',n,tag:t,prov:MYPROV,m:1,copas:0,lema:'',col:[...col],aura,miembros:[],admins:[],sols:[]};SOLIC=null;saveSol();saveClan();toast('Creaste el clan '+n)}
     o.hidden=true;if(abrirCrearClan.listo)abrirCrearClan.listo()};
   o.hidden=false;if(!editar)setTimeout(()=>$('clnom').focus(),50)}
-function clanRow(c){const mio=CLAN&&CLAN.id===c.id,sol=SOLIC&&SOLIC.id===c.id;return `<button class="frow crow" data-cl="${c.id}">${clanEscHTML(c,'cesc-f')}<span class="fi"><b>${esc(c.n)}</b><small>${c.trofeos?'🏆 '+c.trofeos+' trofeos · ':''}${c.m} miembros · ${fmtM(c.copas)} copas · ${esc(c.prov)}</small></span><em class="${mio?'amigo':sol?'enviada':''}">${mio?'Tu clan':sol?'Enviada':'Ver'}</em></button>`}
+function clanRow(c){const mio=CLAN&&CLAN.id===c.id,sol=SOLIC&&SOLIC.id===c.id;return `<button class="frow crow" data-cl="${c.id}">${clanEscHTML(c,'cesc-f')}<span class="fi"><b>${esc(c.n)}</b><small>${c.trofeos?'🏆 '+c.trofeos+' trofeos · ':''}${c.m} miembros · ${esc(c.prov)}</small></span><em class="${mio?'amigo':sol?'enviada':''}">${mio?'Tu clan':sol?'Enviada':'Ver'}</em></button>`}
 /* ---------- Clanes por dentro (12 dic 2026) ----------
    En «Buscar clanes» cada clan dice «Ver»: se entra al clan (escudo, datos y sus jugadores con su rol) y ahí está
    «Solicitar unirse». Las solicitudes las aceptan el líder del clan y los que él ponga de administradores.
@@ -4867,7 +4867,7 @@ function abrirBuzon(){BUZ_VISTO_ANT=BUZON.visto?Date.parse(BUZON.visto):0;pintar
 setInterval(()=>{if(!document.hidden)refrescarBuzon()},180000);
 function vistaClan(c,mbs,acc){const L=$('clist'),fondo=fondoDe(c);
   const yoM=mbs.find(m=>m.id==='yo');
-  L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${yoM?`<span class="crolm"><small>Tu lugar</small><span class="crol ${yoM.rol}">${ROL_TXT[yoM.rol]}</span></span>`:''}${clanEscHTML(c,'cesc-m')}<h4>${esc(c.n)}</h4><p>${c.trofeos?'🏆 '+c.trofeos+' '+(c.trofeos===1?'trofeo':'trofeos')+' · ':''}${mbs.length} ${mbs.length===1?'miembro':'miembros'} · ${fmtM(c.copas||0)} copas${c.prov?' · '+esc(c.prov):''}${c.lema?' · «'+esc(c.lema)+'»':''}</p>${acc}</div>
+  L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${yoM?`<span class="crolm"><small>Tu lugar</small><span class="crol ${yoM.rol}">${ROL_TXT[yoM.rol]}</span></span>`:''}${clanEscHTML(c,'cesc-m')}<h4>${esc(c.n)}</h4><p>${c.trofeos?'🏆 '+c.trofeos+' '+(c.trofeos===1?'trofeo':'trofeos')+' · ':''}${mbs.length} ${mbs.length===1?'miembro':'miembros'}${c.prov?' · '+esc(c.prov):''}${c.lema?' · «'+esc(c.lema)+'»':''}</p>${acc}</div>
     <p class="fsub">JUGADORES DEL CLAN (${mbs.length})</p>${mbs.map(m=>filaClan(m)).join('')}`;L.scrollTop=0}
 function verClan(id){const L=$('clist');L.dataset.v='v';L.dataset.id=id;if($('cq'))$('cq').hidden=true;
   const volver=e=>{if(e.target.closest('#cvolver')){clanesView(CLAN_ULT.tab,CLAN_ULT.q);return true}const x=e.target.closest('[data-j]');if(x){const j=jugPorId(x.dataset.j);if(j)verPerfil(j,()=>verClan(id));return true}};
@@ -5286,7 +5286,7 @@ function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
 function clanDePerfil(j){
   const c=j.yo?CLAN:j.clanObj?j.clanObj:(j.clan?CLANES_PRUEBA.find(x=>x.tag===j.clan)||{tag:j.clan,n:'Clan '+j.clan}:null);
   if(!c)return `<div class="fclan vacio"><span class="ftag">—</span><div><small>CLAN</small><b>Sin clan</b><em>${j.yo?'Crea o únete a uno en Clanes':'Todavía no está en ningún clan'}</em></div></div>`;
-  return `<div class="fclan">${clanEscHTML(c,'cesc-p')}<div><small>CLAN</small><b>${esc(c.n||'')}</b>${c.lema?`<em>«${esc(c.lema)}»</em>`:''}<span class="fcd">${c.m?`<i>👥 ${c.m} ${c.m===1?'miembro':'miembros'}</i>`:''}${c.trofeos?`<i>🏆 ${c.trofeos} ${c.trofeos===1?'trofeo':'trofeos'}</i>`:''}${c.copas?`<i>🎱 ${fmtM(c.copas)} copas</i>`:''}${c.prov?`<i>📍 ${esc(c.prov)}</i>`:''}</span></div></div>`}
+  return `<div class="fclan">${clanEscHTML(c,'cesc-p')}<div><small>CLAN</small><b>${esc(c.n||'')}</b>${c.lema?`<em>«${esc(c.lema)}»</em>`:''}<span class="fcd">${c.m?`<i>👥 ${c.m} ${c.m===1?'miembro':'miembros'}</i>`:''}${c.trofeos?`<i>🏆 ${c.trofeos} ${c.trofeos===1?'trofeo':'trofeos'}</i>`:''}${c.prov?`<i>📍 ${esc(c.prov)}</i>`:''}</span></div></div>`}
 function rangoDePerfil(j){
   if(j.r)return{img:CROWN[FRAME_OF[tIdx(j.r)]],n:'Rey '+romano(j.r),s:j.prov?'Rey de '+j.prov:'Corona',c:'#ffd23f'};
   if(j.ret)return{img:ESCUDO_RET,n:'Retador',s:j.prov?'de '+j.prov:'',c:'#ff7a59'};

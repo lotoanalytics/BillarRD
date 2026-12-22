@@ -1073,6 +1073,9 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado:** captura del cofre antes y después en tamaño de celular: se ve igual. Sin errores.
   - CACHE `billar-rd-v329`.
 
+- **Clanes con copas sin haber jugado torneos (22 dic 2026, v330).** El dueño creó un clan con otra cuenta y salió con copas. Regla: ningún clan tiene copas hasta que las gane en los torneos. Causa: `clanPub` (servidor) manda `copas` = suma de las partidas ganadas de los miembros (`ganadas(progreso)`), y el juego lo mostraba como «N copas» en la lista de clanes, la vista del clan y la tarjeta del clan. Lo del torneo ya iba aparte en `trofeos` (🏆, se muestra solo si hay). Arreglo: el juego ya no muestra `copas` en ninguno de esos tres lugares; queda solo 🏆 trofeos. No hizo falta tocar el servidor. Probado en tamaño de celular, sin errores.
+  - CACHE `billar-rd-v330`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

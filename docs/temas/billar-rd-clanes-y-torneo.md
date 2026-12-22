@@ -6,6 +6,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cómo funciona ahora
 
+- **Copas/trofeos (regla del dueño):** un clan solo tiene lo que gana en el Torneo de Clanes (🏆 trofeos, 1 por cruce ganado). Ya no se muestran las «copas» que sumaban las partidas ganadas de los miembros (lista de clanes, vista del clan y tarjeta del clan). El servidor todavía manda `copas` pero el juego no lo usa.
 - Clanes de verdad en el servidor: escudo con efectos (llamas, relámpagos, alas), siglas de color, invitar amigos al clan (`clan_invitaciones`).
 - **Torneo de Clanes** los domingos: mínimo 15 miembros, grupos de 32, «CLAN VS CLAN» con reloj, espectador. Pantalla propia; tarjeta del inicio `img/modo_torneo2.webp`.
 - Trofeos del torneo en las alas del escudo.
@@ -19,6 +20,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v330 · 22 dic 2026 — Los clanes salían con copas sin jugar torneos (eran las partidas ganadas de los miembros) → solo se muestran los trofeos del torneo
 - v321 · 21 dic 2026 — Fondo del clan con bolas de billar del color que escojan (🎨 Color) y su nombre a los lados; imagen propia solo el clan del dueño hasta que haya revisión de imágenes
 - v313 · 21 dic 2026 — «Invitar al clan» desde el perfil de cualquier jugador (con confirmación), invitaciones en el Buzón y punto verde de en línea en los miembros del clan
 - v310 · 21 dic 2026 — En la app de Play el inicio daba brincos en calidad alta → las capas de los efectos del escudo ya no usan mezcla de brillo (`mix-blend-mode:screen`); se ven igual
