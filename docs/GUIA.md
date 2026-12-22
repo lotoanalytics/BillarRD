@@ -1067,6 +1067,12 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
 - **Botones «Volver» como rectangulito azul con flechita (22 dic 2026, v328).** Pedido del dueño con captura del Buzón: donde dice «‹ Volver», que sea un rectangulito azul con una flechita negra hacia atrás, en todas partes. Una sola regla de estilo al final del primer `<style>` para `#mback`, `#prev #pvback` (más fuerte porque `#prev .pvb button` le ponía letra de 14 px con `!important`), `.cvolver` y `#ptvol`: letra en 0 (el texto se queda para lectores de pantalla), 54×36 px, degradado azul, borde claro, y la flecha `img/flecha_volver.svg` en `::before` (con `flex:0 0 22px`, sin eso se encogía a 0 en la tienda). Probado en tamaño de celular: Buzón, Clanes, ver un clan, Torneo de Clanes y vista previa de la tienda. Sin errores.
   - CACHE `billar-rd-v328`.
 
+- **Pedazos de otra ventana en el Cofre Misterioso (22 dic 2026, v329).** Video del dueño en cámara lenta (app de Play): con el cofre abierto se veían por instantes pedazos de la ventana «Gemas · Taco Cupido» (arriba a la izquierda, cortada en rectángulos) y el cofre oscurecido detrás. Revisado cuadro por cuadro. `#pgema` está con `display:none`, así que no era la ventana de verdad: eran cuadritos viejos de la tarjeta gráfica (lo mismo que en v309 con las tiras de 15 960 px).
+  - **Causa:** `#pcofre .cfrayos` era un cuadro de 1400×1400 px con `repeating-conic-gradient` y `mask` girando sin parar. En un celular de alta densidad eso es una textura de unos 4000×4000; no cabe en la memoria de la tarjeta y salían cuadritos de lo que había antes. Además el inicio de atrás seguía animado.
+  - **Arreglo:** los rayos ahora son `<canvas id="cfrayos" width=512 height=512>` dibujado una sola vez (`rayosCofre()`, al abrir el cofre: mismas cuñas de 6° cada 20°, mismo color y el mismo desvanecido) y estirado a 900 px (antes solo se veía hasta 445 px del centro, el resto lo borraba la máscara). Sigue girando con `cfgira`. Y con `#pcofre` o `#pinv` abiertos, el inicio de atrás se pausa igual que con el menú (`body:has(...)`).
+  - **Probado:** captura del cofre antes y después en tamaño de celular: se ve igual. Sin errores.
+  - CACHE `billar-rd-v329`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

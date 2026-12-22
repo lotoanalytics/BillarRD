@@ -8,7 +8,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 - Tienda: Mesas, Tacos (con sección ÉPICOS) y Marcos. Precios en Google Play (37 productos) o en monedas; catálogo en `servidor/catalogo.js`.
 - Colección: tus mesas, tacos y marcos (el taco se escoge aparte de la mesa). Vista previa (`verMesa`, `#prev`).
-- **Cofre Misterioso** (US$4.99): el servidor escoge el premio; trae gemas.
+- **Cofre Misterioso** (US$4.99): el servidor escoge el premio; trae gemas. Los rayos que giran detrás son un `<canvas>` de 512×512 dibujado una vez (`rayosCofre`), no un degradado gigante: así no salen pedazos de otras ventanas en la app. Con el cofre abierto, el inicio de atrás queda quieto.
 - Pase Dorado, «Invita y gana» y regalos de temporada dan mesas/tacos especiales.
 - Fotos de la Tienda: `tienda_mesa_tK.webp` (excepciones en `TIENDA_IMG`), miniaturas `mini_mesa_tN.jpg`.
 - Detalle por mesa/taco: `billar-rd-tienda-mesas`; marcos: `billar-rd-marcos-perfil`; monedas: `billar-rd-monedas`.
@@ -18,6 +18,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 - v286 · 19 dic 2026 — La vista previa de mesas y tacos abre con el dibujo ya puesto
 - v280 · 16 dic 2026 — Botón «TACO» en la partida y la máquina con taco de la tienda
 - v279 · 16 dic 2026 — «Mi perfil» en Amigos y tocar el marco del jugador en la partida
+- v329 · 22 dic 2026 — Con el cofre abierto se asomaban pedazos de la ventana de Gemas → rayos más livianos e inicio quieto detrás
 - v275 · 16 dic 2026 — El Cofre Misterioso trae gemas
 - v249 · 15 dic 2026 — el Cofre Misterioso ya tiene botón para salir
 - v235 · 14 dic 2026 — Fuera el Pase Dorado; ahora es el «Cofre Misterioso»

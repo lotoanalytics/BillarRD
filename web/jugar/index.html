@@ -812,8 +812,13 @@ body.prevon #btaco{visibility:hidden}
 @keyframes cofsalta{0%,70%,100%{transform:translateY(0) rotate(0)}75%{transform:translateY(-3px) rotate(-6deg)}80%{transform:translateY(-3px) rotate(6deg)}85%{transform:translateY(-2px) rotate(-4deg)}90%{transform:translateY(0) rotate(0)}}
 #pcofre{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;overflow:hidden;
   background:radial-gradient(ellipse at 50% 45%,#4a1a78 0%,#1e0838 45%,#08020f 100%)}#pcofre[hidden]{display:none}
-#pcofre .cfrayos{position:absolute;left:50%;top:46%;width:1400px;height:1400px;margin:-700px 0 0 -700px;opacity:.35;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg,#ffd23f55 0deg 6deg,transparent 6deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 45%);mask:radial-gradient(circle,#000 0,transparent 45%);animation:cfgira 30s linear infinite}
+/* 22 dic 2026 (video del dueño en cámara lenta): con el cofre abierto se asomaban pedazos de otra ventana (la de Gemas).
+   Los rayos eran un cuadro de 1400 px con degradado cónico y máscara girando: en un celular de alta densidad eso es una
+   textura de ~4000×4000 que no cabe en la memoria de la tarjeta gráfica y salían cuadritos viejos. Ahora es un <canvas>
+   de 512×512 dibujado una sola vez (mismo dibujo) y estirado a 900 px (solo se veía hasta 445 px del centro). */
+#pcofre .cfrayos{position:absolute;left:50%;top:46%;width:900px;height:900px;margin:-450px 0 0 -450px;opacity:.35;pointer-events:none;animation:cfgira 30s linear infinite}
+/* con el cofre o el inventario abiertos, el inicio de atrás (que no se ve) queda quieto, igual que con el menú */
+body:has(#pcofre:not([hidden]),#pinv:not([hidden])) #home *:not(.hfmov),body:has(#pcofre:not([hidden]),#pinv:not([hidden])) #home *::before,body:has(#pcofre:not([hidden]),#pinv:not([hidden])) #home *::after{animation-play-state:paused!important}
 @keyframes cfgira{to{transform:rotate(360deg)}}
 #pcofre .cfchis{position:absolute;inset:0;pointer-events:none}
 #pcofre .cfchis i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff3b0;box-shadow:0 0 8px #ffd23f,0 0 14px #ff5ad8;animation:cfsube 4s linear infinite;opacity:0}
@@ -1528,7 +1533,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
     <button data-d="1" style="--c:#4aa3ff;--c2:#173e8c"><span class="pdn">Difícil</span><span class="pdv"><i class="on"></i><i class="on"></i><i></i></span><small>Mete casi todo</small><span class="pdp"><i class="coin"></i><b>200</b></span></button>
     <button data-d="2" style="--c:#ff4d5e;--c2:#7a0f1c"><span class="pdn">Élite</span><span class="pdv"><i class="on"></i><i class="on"></i><i class="on"></i></span><small>Juega como el Guardián</small><span class="pdp"><i class="coin"></i><b>1000</b></span></button>
   </div></div></div>
-<div id="pcofre" hidden><div class="cfrayos"></div><div class="cfchis" id="cfchis"></div><button class="cfcerrar" id="pcofrex" aria-label="Cerrar">✕ Cerrar</button>
+<div id="pcofre" hidden><canvas class="cfrayos" id="cfrayos" width="512" height="512"></canvas><div class="cfchis" id="cfchis"></div><button class="cfcerrar" id="pcofrex" aria-label="Cerrar">✕ Cerrar</button>
   <div class="cfin"><div class="cfizq"><div class="cfcofre" id="cfcofre"><img alt="" src="img/cofre_caja.svg"><img alt="" class="cftapa" src="img/cofre_tapa.svg"></div></div>
     <div class="cfder"><small>EVENTO</small><h2>COFRE MISTERIOSO</h2><p>Ábrelo y descubre qué te toca. Lo de adentro solo se consigue en este cofre.</p>
       <div class="cfprecio" id="cfprecio">Precio: muy pronto</div>
@@ -5711,7 +5716,10 @@ const bolsaGemas=()=>(CUENTA.yo&&CUENTA.yo.bolsa)||{};
 function cofreNombre(r){if(r.gema)return nombreGema(r.gema)+' (+'+r.gema[1]+')';if(r.mesa!=null)return 'Mesa '+THEMES[r.mesa].n;if(r.taco!=null)return nombreTaco(r.taco);const pm=PMARCOS.find(x=>x.id===r.marco);return 'Marco '+(pm?pm.n:r.marco)}
 function cofreImg(r,grande){if(r.gema)return `<img alt="" src="img/gema2_${r.gema}.webp" style="border-radius:6px;object-fit:contain;${r.gema[1]==='3'?(grande?'width:76px;height:140px':'width:26px;height:48px'):(grande?'width:128px;height:120px':'width:47px;height:44px')}">`;if(r.mesa!=null)return `<img alt="" src="${tiendaImg(r.mesa)}">`;if(r.taco!=null)return `<span class="cftaco" style="${tacoThumb(r.taco)}"></span>`;
   const pm=PMARCOS.find(x=>x.id===r.marco);return `<img alt="" src="${pm?pm.mini:'img/cofre_caja.svg'}"${grande?'':' style="border-radius:6px"'}>`}
-function abrirCofre(){const d=esDueno();$('cfprecio').textContent=COFRE.precio?'Precio: '+COFRE.precio:'Precio: muy pronto';
+function rayosCofre(){const c=$('cfrayos');if(!c||c.dataset.ok)return;c.dataset.ok=1;const x=c.getContext('2d'),R=256;
+  x.translate(R,R);x.fillStyle='#ffd23f55';for(let a=0;a<360;a+=20){const a0=(a-90)*Math.PI/180,a1=(a-84)*Math.PI/180;x.beginPath();x.moveTo(0,0);x.arc(0,0,R*1.5,a0,a1);x.closePath();x.fill()}
+  const g=x.createRadialGradient(0,0,0,0,0,R*.99);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.globalCompositeOperation='destination-in';x.fillStyle=g;x.fillRect(-R,-R,2*R,2*R)}
+function abrirCofre(){try{rayosCofre()}catch(_){}const d=esDueno();$('cfprecio').textContent=COFRE.precio?'Precio: '+COFRE.precio:'Precio: muy pronto';
   $('cfabrirs').textContent=d?'Modo prueba del dueño (gratis)':(!enAppNativa?'Se compra en la app de Google Play':COFRE.precio+' con Google Play');
   $('cflista').innerHTML=COFRE.dentro.map((r,i)=>`<button class="cfit${r.gema?' gema':''}" data-i="${i}">${cofreImg(r)}<em>${r.gema?esc(GEMA_TIPOS.find(x=>x[0]===r.gema[0])[1]+' +'+r.gema[1]):esc(r.mesa!=null?'Mesa':r.taco!=null?'Taco':'Marco')+' '+esc(r.mesa!=null?THEMES[r.mesa].n:r.taco!=null?THEMES[r.taco].n:(PMARCOS.find(x=>x.id===r.marco)||{}).n||'')}</em></button>`).join('');
   $('cfchis').innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${8+Math.random()*84}%;top:${45+Math.random()*50}%;animation-delay:${(i*.31).toFixed(2)}s;animation-duration:${(3+Math.random()*2.5).toFixed(1)}s"></i>`).join('');
