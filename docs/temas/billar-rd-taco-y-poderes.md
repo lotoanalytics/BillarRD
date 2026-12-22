@@ -16,6 +16,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v322 · 21 dic 2026 — Taco Cupido: gas rosado con corazones pegado a las dos orillas, todo el largo (antes una espiral, «la culebrilla»); sin restos de cintas y ramas en la barra y la vista previa (`herramientas/taco_gas_orilla.py`, cuadros `taco_t25_g0..15`)
 - v289 · 19 dic 2026 — Alas + relámpagos: el mismo relámpago de siempre
 - v277 · 16 dic 2026 — La gema Grande ya no se sale del borde del botón
 - v276 · 16 dic 2026 — Imágenes nuevas de las gemas

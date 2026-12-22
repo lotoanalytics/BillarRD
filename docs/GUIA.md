@@ -1033,6 +1033,12 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Necesita el servidor** (sección 9.0): hasta entonces el juego ya dibuja el fondo con bolas (azul) para los que no tienen imagen, pero el color no se guarda y las imágenes viejas de otros clanes todavía se ven.
   - CACHE `billar-rd-v321`.
 
+- **Taco Cupido: gas con corazones por las dos orillas (21 dic 2026, v322).** Captura marcada del dueño: quitar «la culebrilla que da vueltas» (el humo en espiral de `taco_gas.py`) y los restos de los efectos viejos; en su lugar el mismo gas rosado con corazones rodeando el taco por las dos orillas, cerca del palo, todo el largo.
+  - **Herramienta nueva `herramientas/taco_gas_orilla.py`:** saca las orillas de la silueta del taco (en el mango sigue la línea del palo para no abrirse en las alas), pone el gas DETRÁS del taco pegado a cada orilla (se ve solo por fuera), con resplandor, y corazones que corren hacia la punta por arriba y por abajo; 16 cuadros que empalman. Base: `herramientas/taco_t25_limpio.webp`.
+  - **Archivos nuevos (nombres nuevos, así los celulares los bajan):** cuadros `img/taco_t25_g0..g15.webp` (`TACO_ANIM[25].pre`), brillo de la vista previa `img/taco_t25_brillo2.webp` (`TACO_ANIM[25].brillo`; `pvAnimar` ahora usa `pre`/`brillo`), y la tira quieta `img/taco_t25_r2.webp` (la vieja `taco_t25_r` todavía traía las cintas y ramas: se veían en la barra de JALA y en la vista previa). `android/sinred.txt` apunta a la nueva. Los viejos se dejan.
+  - **Probado:** vista previa en 3D: el taco de arriba con el gas por las dos orillas y corazones, la barra sin cintas, el taco de la mesa igual. Sin errores ni archivos faltantes.
+  - CACHE `billar-rd-v322`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

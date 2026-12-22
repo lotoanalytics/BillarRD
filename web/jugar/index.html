@@ -1684,7 +1684,8 @@ CSRC[30]='img/taco_t30_r.webp';   // Taco de Diamante: regalo de la Temporada 1;
 CSRC[29]='img/taco_t29_r.webp';   // Taco de Platino: regalo de la Temporada 1; no se vende (11 dic 2026)
 CSRC[28]='img/taco_t28_r2.webp';  // _r2: sin el destello que quedaba en el escudo S1   // Taco de Oro: regalo de la Temporada 1 (Mapa de Reyes → Regalos de la temporada); no se vende (11 dic 2026)
 CSRC[26]='img/taco_t26_r.webp';   // Amistad: solo taco, premio 7 de «Invita y gana» (15 amigos); no se vende (11 dic 2026)
-CSRC[25]='img/taco_t25_r.webp';   // Cupido: solo taco, con brillos que titilan (cuadros taco_t25_f0..f9, herramientas/taco_brillo.py, 10 dic 2026)
+CSRC[25]='img/taco_t25_r2.webp';   // v322 (21 dic 2026): sin las cintas y ramas viejas (la barra y la vista previa las seguían mostrando)
+   // Cupido: solo taco, con brillos que titilan (cuadros taco_t25_f0..f9, herramientas/taco_brillo.py, 10 dic 2026)
 CSRC[24]='img/taco_t24_r.webp';   // Calavera de Fuego: solo taco, con llamas que se mueven (cuadros taco_t24_f0..f7, herramientas/taco_fuego.py, 10 dic 2026)
 CSRC[15]='img/taco_t15_r.webp'; // León: por ahora solo el taco (la mesa llega después y será el tema 15)
 TSRC[14]='img/mesa_t14_grok.jpg';CSRC[14]='img/taco_t14_r.webp';   // Hielo nueva, hecha sobre la base de la Clásica Pro (10 dic 2026)
@@ -3775,8 +3776,8 @@ function needImgs(k){if(TSRC[k]&&!TIMG[k].getAttribute('src'))TIMG[k].src=TSRC[k
 function needTaco(k){if(CSRC[k]&&!CIMG[k].getAttribute('src'))CIMG[k].src=CSRC[k];if(TACO_ANIM&&TACO_ANIM[k]&&!TACO_ANIM[k].tex)cargarAnim(k)}
 // 10 dic 2026: tacos con efecto (llamas que se mueven): varios cuadros que se van cambiando mientras se ve el taco.
 // Los cuadros solo se bajan cuando alguien usa ese taco (o le toca al rival que lo usa).
-var TACO_ANIM={40:{n:12,ms:85,tex:null,ok:0},39:{n:12,ms:85,tex:null,ok:0},37:{n:8,ms:100,tex:null,ok:0},36:{n:12,ms:80,tex:null,ok:0},35:{n:8,ms:100,tex:null,ok:0},34:{n:8,ms:100,tex:null,ok:0},33:{n:8,ms:100,tex:null,ok:0},32:{n:8,ms:100,tex:null,ok:0},31:{n:8,ms:85,tex:null,ok:0},24:{n:8,ms:85,tex:null,ok:0},25:{n:16,ms:90,tex:null,ok:0}};
-function cargarAnim(k){const A=TACO_ANIM[k];A.tex=[];for(let i=0;i<A.n;i++){const I=new Image();I.onload=()=>{A.tex[i]=texFrom(I,true);A.ok++};I.src='img/taco_t'+k+'_f'+i+'.webp'}}
+var TACO_ANIM={40:{n:12,ms:85,tex:null,ok:0},39:{n:12,ms:85,tex:null,ok:0},37:{n:8,ms:100,tex:null,ok:0},36:{n:12,ms:80,tex:null,ok:0},35:{n:8,ms:100,tex:null,ok:0},34:{n:8,ms:100,tex:null,ok:0},33:{n:8,ms:100,tex:null,ok:0},32:{n:8,ms:100,tex:null,ok:0},31:{n:8,ms:85,tex:null,ok:0},24:{n:8,ms:85,tex:null,ok:0},25:{n:16,ms:90,tex:null,ok:0,pre:'img/taco_t25_g',brillo:'img/taco_t25_brillo2.webp'}};
+function cargarAnim(k){const A=TACO_ANIM[k];A.tex=[];for(let i=0;i<A.n;i++){const I=new Image();I.onload=()=>{A.tex[i]=texFrom(I,true);A.ok++};I.src=(A.pre||'img/taco_t'+k+'_f')+i+'.webp'}}   // pre: cuadros con otro nombre (v322: Cupido con el gas en las orillas)
 function texTaco(k){const A=TACO_ANIM[k];if(A&&A.ok===A.n)return A.tex[liviano()?0:Math.floor(performance.now()/A.ms)%A.n];return cueTex[k]}   // liviano: el taco con efecto se queda quieto (su primer cuadro)
 for(const k of[0,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]){TIMG[k].onload=()=>{if(tableTheme===k)buildTable()};CIMG[k].onload=()=>{const I=CIMG[k],pot=v=>(v&(v-1))===0;cueTex[k]=texFrom(I,pot(I.width)&&pot(I.height));barCue()}}
 CIMG[24].onload=()=>{cueTex[24]=texFrom(CIMG[24],true);barCue()};
@@ -5377,7 +5378,7 @@ function verMesa0(k,volver){$('pvback').textContent=PV_BACK||'‹ Volver a la ti
 // 10 dic 2026: en la vista previa el taco con efecto se ve prendido: sus cuadros se van cambiando y el fuego brilla
 let PV_ANIM=null;
 function pvAnimar(k){const im=$('pvcue');if(PV_ANIM){clearInterval(PV_ANIM);PV_ANIM=null}im.classList.remove('efecto');const A=k!=null&&TACO_ANIM[k];if(!A)return;
-  im.classList.add('efecto');im.style.setProperty('--brillo',"url('img/taco_t"+k+"_brillo.webp')");const src=[];for(let i=0;i<A.n;i++){src.push('img/taco_t'+k+'_f'+i+'.webp');const I=new Image();I.src=src[i]}let i=0;PV_ANIM=setInterval(()=>{i=(i+1)%A.n;im.src=src[i]},A.ms)}
+  im.classList.add('efecto');im.style.setProperty('--brillo',"url('"+(A.brillo||'img/taco_t'+k+'_brillo.webp')+"')");const src=[];for(let i=0;i<A.n;i++){src.push((A.pre||'img/taco_t'+k+'_f')+i+'.webp');const I=new Image();I.src=src[i]}let i=0;PV_ANIM=setInterval(()=>{i=(i+1)%A.n;im.src=src[i]},A.ms)}
 function cerrarVista(){if(prevK===null)return;$('pgema').hidden=true;pvAnimar(null);$('pvcue').hidden=true;document.body.classList.remove('prevtaco');if(prevTipo==='t'){tacoSel=prevTaco;barCue()}$('prev').hidden=true;document.body.classList.remove('prevon');
   if(view3d!==prev3d)$('view').click();
   prevK=null;pvDevolver();if(!G.challenge){tableTheme=theme;buildTable()}

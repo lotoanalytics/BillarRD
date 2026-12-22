@@ -34,7 +34,7 @@ img/taco_t19_r.webp
 img/taco_t20_r.webp
 img/taco_t21_r.webp
 img/taco_t24_r.webp
-img/taco_t25_r.webp
+img/taco_t25_r2.webp
 img/taco_t26_r.webp
 img/taco_t28_r2.webp
 img/taco_t29_r.webp
