@@ -1064,6 +1064,9 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
 - **Pantalla negra antes del fondo del Guardián (22 dic 2026, v327).** El dueño: en la partida contra el Guardián primero salía negro y luego la foto del establecimiento. Causa: `fondoGuardian()` pone la imagen como fondo de `#wrap` al llamar `newGame()`, y ahí es cuando se empezaba a bajar; mientras tanto se veía el color `#120a06`. Arreglo: `precargaFondoG(prov)` baja y prepara (`decode`) la imagen cuando se abre la ventana del Guardián (`retarGuardian` y la del mapa) y la guarda en `FONDOG`; `#pgsi` («Confirmar») espera esa carga, máximo 4 s, con el texto «Preparando…», y después arma la mesa. Probado con la imagen bajando lento: el primer cuadro de la partida ya tiene el fondo. Sin errores.
   - CACHE `billar-rd-v327`.
 
+- **Botones «Volver» como rectangulito azul con flechita (22 dic 2026, v328).** Pedido del dueño con captura del Buzón: donde dice «‹ Volver», que sea un rectangulito azul con una flechita negra hacia atrás, en todas partes. Una sola regla de estilo al final del primer `<style>` para `#mback`, `#prev #pvback` (más fuerte porque `#prev .pvb button` le ponía letra de 14 px con `!important`), `.cvolver` y `#ptvol`: letra en 0 (el texto se queda para lectores de pantalla), 54×36 px, degradado azul, borde claro, y la flecha `img/flecha_volver.svg` en `::before` (con `flex:0 0 22px`, sin eso se encogía a 0 en la tienda). Probado en tamaño de celular: Buzón, Clanes, ver un clan, Torneo de Clanes y vista previa de la tienda. Sin errores.
+  - CACHE `billar-rd-v328`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

@@ -8,6 +8,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 - Pantallas por `id`: `#home` inicio · `#menu` · `#mapa` Mapa de Reyes · `#pperf` perfil · `#pdiv` divisiones · `#papu` apuesta · `#over` fin de partida · `#prev` vista previa · pantallas de Clanes, Amigos, Tienda, Colección, Torneo.
 - **Inicio:** tarjeta del perfil, carrusel de modos (Jugar con la máquina, Buscar partida, Mapa de Reyes, Torneo de Clanes), menú en la tuerquita ⚙️ al lado del logo.
+- **Botones «Volver»:** todos son un rectangulito azul con una flechita negra hacia atrás (`img/flecha_volver.svg`): `#mback` (secciones del menú), `#pvback` (vista previa de la tienda, cofre, evento, regalos), `.cvolver` (volver a los clanes) y `#ptvol` (Torneo de Clanes). El texto sigue en el botón, escondido. Si se agrega un «Volver» nuevo, usar uno de esos o agregarlo a la misma regla de estilo.
 - **Logo del juego:** imagen `img/logo_billar_rd2.webp` (BILLAR en azul, taco dorado completo detrás apuntando a la bola 8 con corona, pegada a la R, y «RD» azul en el centro). Sale en la pantalla de carga, arriba del inicio, en el Mapa de Reyes, en «Bienvenido a», en la página web (menú de arriba y portada) y en la política de privacidad (`web/privacidad.html`). Si se cambia: nombre de archivo nuevo.
 - **Buscando rival (Partida normal):** botón «Cancelar» mientras busca; vuelve al inicio, se sale de la cola, no arranca la partida contra la máquina y, si había apuesta, el servidor la devuelve (`POST /api/apuesta/cancelar`). Si el servidor no responde, la apuesta queda guardada para la próxima búsqueda.
 - Las ventanas se muestran solo cuando están listas (v233/v234) y sin desenfoque (v. 13 dic) para evitar parpadeos.
@@ -22,6 +23,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v328 · 22 dic 2026 — Todos los «Volver» ahora son un rectangulito azul con una flechita negra
 - 22 dic 2026 — Logo nuevo también en el menú de arriba de la página web y en la política de privacidad
 - v326 · 22 dic 2026 — Logo: taco completo (no cortado), bola más cerca de la R, «RD» un poco más grande y en azul (`logo_billar_rd2.webp`)
 - v325 · 22 dic 2026 — Logo nuevo (dibujo del dueño) en todas partes donde salía «BILLAR RD»
