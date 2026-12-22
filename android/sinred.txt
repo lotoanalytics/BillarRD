@@ -2,7 +2,7 @@
 # (los que usa el inicio y una partida contra la máquina). Los copia armar.sh a www/juego/. Una por línea.
 icono-192.png
 icono-512.png
-img/logo_billar_rd.webp
+img/logo_billar_rd2.webp
 img/cofre_caja.svg
 img/cofre_tapa.svg
 img/ev_cofre.svg

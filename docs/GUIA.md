@@ -1056,6 +1056,9 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Probado:** capturas en tamaño de celular de las 5 partes, sin errores.
   - CACHE `billar-rd-v325`.
 
+- **Ajustes del logo (22 dic 2026, v326).** El dueño: el taco se veía cortado, la bola más cerca de la R, el «RD» un poquito más grande y en azul. Ahora el taco entra completo (la culata se ve a la izquierda de «BILLAR»), la bola está a unos 45 px de la R (antes ~150), el círculo blanco es un poco mayor y «RD» va con degradado azul como «BILLAR». Archivo nuevo `img/logo_billar_rd2.webp` (se borró el anterior); cambiado en el juego, la página y `android/sinred.txt`. Probado en tamaño de celular, sin errores.
+  - CACHE `billar-rd-v326`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después
