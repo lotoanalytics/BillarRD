@@ -91,18 +91,40 @@ public class MainActivity extends BridgeActivity {
             final ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             if (cm == null) return;
             cm.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
-                private void avisar(boolean hay) {
-                    hilo.post(() -> { try { getBridge().getWebView().setNetworkAvailable(hay); } catch (Exception e) {} });
-                }
-                @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities nc) {
-                    avisar(nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED));
-                }
-                @Override public void onLost(Network n) { avisar(false); }
+                @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities nc) { hilo.post(() -> avisarRed()); }
+                @Override public void onLost(Network n) { hilo.post(() -> avisarRed()); }
             });
         } catch (Exception e) {
-            // si algo falla, la app sigue como siempre
+            // si algo falla, igual queda la revisión cada 2 s
         }
     }
+
+    // 23 dic 2026 (el dueño probó con modo avión: la primera vez salió el aviso y la segunda no). El aviso del visor no es seguro;
+    // por eso, mientras la app está en pantalla, cada 2 s se mira si hay internet de verdad y se le dice al juego (window.__red).
+    private boolean hayRed() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null || cm.getActiveNetwork() == null) return false;
+            NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (Exception e) { return true; }   // si no se puede saber, no se molesta al jugador
+    }
+    private void avisarRed() {
+        try {
+            boolean hay = hayRed();
+            WebView w = getBridge().getWebView();
+            w.setNetworkAvailable(hay);
+            w.evaluateJavascript("window.__red&&window.__red(" + hay + ")", null);
+        } catch (Exception e) {}
+    }
+    private boolean revisando = false;
+    private final Runnable revisarRed = new Runnable() {
+        @Override public void run() {
+            if (!revisando) return;
+            avisarRed();
+            hilo.postDelayed(this, 2000);
+        }
+    };
 
     // 19 dic 2026 (v298, «sin conexión la pantalla se queda negra»): si al abrir no hay internet, la app no intenta bajar el juego
     // (se quedaba negra esperando): abre la página de la app con «Jugar contra la máquina» (copia del juego dentro de la app).
@@ -212,6 +234,7 @@ public class MainActivity extends BridgeActivity {
         super.onResume();
         pantallaLista = false;
         if (estuvoParada) ponerCortina();   // volvió de otra app: se tapa un instante mientras se acomoda
+        revisando = true; hilo.removeCallbacks(revisarRed); hilo.postDelayed(revisarRed, 1000);
         estuvoParada = false;
     }
 
@@ -219,6 +242,7 @@ public class MainActivity extends BridgeActivity {
     public void onStop() {
         super.onStop();
         estuvoParada = true;   // solo cuando la app se fue de verdad (no con la ventana de compra o de Google encima)
+        revisando = false; hilo.removeCallbacks(revisarRed);
     }
 
     // 23 dic 2026 (videos del dueño comparando con 8 Ball Pool): al abrir, y al volver de otra app, el juego se veía un momento

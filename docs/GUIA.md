@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — v341: el aviso de sin internet, seguro
+El dueño probó la app de prueba 27 con modo avión: la primera vez salió la pantalla «Sin internet», la segunda no (solo al cerrar y abrir la app). Depender solo de `setNetworkAvailable` y de los eventos «offline» del visor no es seguro. Ahora `MainActivity` revisa cada 2 s mientras la app está en pantalla (`revisarRed`, se para en `onStop`) y también con cada aviso del celular, y llama `window.__red(hay)` en el juego. El juego usa `sinRed()` (lo de la app manda; en el navegador `navigator.onLine`). Texto del botón de la copia: «📶 Volvió el internet · Reconectar» (pedido del dueño).
+
 ### 23 dic 2026 — v340: pantalla «Sin internet» automática y Cancelar sin cuenta
 El dueño probó la app de prueba: sin internet seguía en el inicio y dejaba «Buscar partida»; y al buscar partida no salía «Cancelar». (1) El visor de Android no se entera solo de que se fue el internet → `vigilarRed()` en `MainActivity` (permiso `ACCESS_NETWORK_STATE`, `registerDefaultNetworkCallback`, `setNetworkAvailable`). En el juego, `vigilarSinRed()`/`mostrarSinRed()`: 3 s seguidos sin internet → pantalla «Sin internet» (app: la de la app; navegador: `#psinred`); en partida contra la máquina espera a `openHome()` (`SINRED_PEND`); «Jugar sin conexión» pone `SINRED_ELIGIO` (modo solo máquina); «Intentar de nuevo» prueba con un HEAD y recarga, o deja el aviso. La página de la app (`android/www/index.html`) tampoco intenta si el celular dice que no hay internet. (2) La app de prueba entra sin cuenta, y sin cuenta `buscarCasual` iba directo a la máquina sin «Cancelar» → `buscarCasualMaquina(true)` lo muestra. Es el mismo código en todas partes; la diferencia era tener cuenta o no.
 

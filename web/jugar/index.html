@@ -1473,7 +1473,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
   function mira(){var W=innerWidth,H=innerHeight;if(W===w&&H===h)igual++;else{igual=0;w=W;h=H}
     if((igual>=3&&W>=H)||Date.now()-t0>1500){ver();return}setTimeout(mira,60)}
   mira()})()</script>
-<button id="volvred" hidden>📶 Volvió el internet · Entrar al juego completo</button>
+<button id="volvred" hidden>📶 Volvió el internet · Reconectar</button>
 <div id="psinred" hidden><div><img src="icono-192.png" alt=""><b>Sin internet</b><p>Puedes jugar contra la máquina mientras tanto.</p><p>Las monedas, la tienda y las partidas en línea vuelven cuando haya internet.</p><button class="bt oro" id="sinjugar">🎱 Jugar sin conexión</button><button class="bt azul" id="sinotra">Intentar de nuevo con internet</button><i id="sinmsg"></i></div></div>
 <div id="app">
   <div id="top">
@@ -1648,7 +1648,10 @@ const $=id=>document.getElementById(id);
    internet (Buscar partida, Mapa de Reyes, Torneo, amigos, clan, Buzón, eventos, comprar, gemas, Logros) avisa «Sin conexión».
    Cuando vuelve el internet, todo se abre otra vez solo (en la COPIA sale un botón para entrar al juego completo). */
 const COPIA=location.protocol==='https:'&&location.hostname==='localhost'&&!location.port&&location.pathname.indexOf('/juego/')===0;
-let SINRED=COPIA||navigator.onLine===false;
+// 23 dic 2026 (el dueño probó con modo avión y a veces no se enteraba): en la app, la app misma le dice al juego cada 2 s si hay
+// internet de verdad (window.__red). Eso manda; el aviso del visor (navigator.onLine) queda solo para el navegador.
+let RED_APP=null;const sinRed=()=>RED_APP===null?navigator.onLine===false:!RED_APP;
+let SINRED=COPIA||sinRed();
 document.documentElement.classList.toggle('sinred',SINRED);
 const W=500,H=1000,M=55,R=15;   // 10 dic 2026: bolas de radio 15 (antes 13), la misma medida de 8 Ball Pool (6 % del ancho de la mesa)   // M: ancho de la madera (55 desde el 10 dic 2026, medido en 8 Ball Pool; antes 40)
 /* TRONERAS: una sola geometría para el dibujo y para la física (así la bola entra donde se ve el hueco).
@@ -4456,8 +4459,8 @@ function avisoSinRed(){$('soont').textContent='📡 Sin conexión';$('soonp').te
 document.addEventListener('click',e=>{if(!SINRED)return;const t=e.target;if(!t||!t.closest)return;
   const pv=t.closest('#pvuse');const bloq=t.closest('#hside,#evreg,#evcofre,#milogros,#pvgema,#mlist .mi[data-p="buzon"],#mlist .mi[data-p="amigos"],#mlist .mi[data-p="clanes"]')||(pv&&pv.dataset.accion!=='usar');
   if(bloq){e.preventDefault();e.stopImmediatePropagation();avisoSinRed()}},true);
-function ponerRed(){const antes=SINRED;SINRED=COPIA||navigator.onLine===false;document.documentElement.classList.toggle('sinred',SINRED);
-  const v=$('volvred');if(v&&COPIA)v.hidden=navigator.onLine===false;
+function ponerRed(){const antes=SINRED;SINRED=COPIA||sinRed();document.documentElement.classList.toggle('sinred',SINRED);
+  const v=$('volvred');if(v&&COPIA)v.hidden=sinRed();
   if(antes!==SINRED){try{drawHome()}catch(_){}if(SINRED)toast('📡 Sin internet: solo puedes jugar contra la máquina');else toast('📶 Volvió el internet')}}
 /* 23 dic 2026 (regla del dueño, probando la app de prueba): si se cae el internet con el juego abierto, sale sola la pantalla
    «Sin internet» (no antes). «Intentar de nuevo con internet»: si ya hay internet entra al juego normal; si no, se queda ahí.
@@ -4467,18 +4470,19 @@ function ponerRed(){const antes=SINRED;SINRED=COPIA||navigator.onLine===false;do
    - En la app: abre la pantalla «Sin internet» de la app (la misma de cuando se abre sin internet); en el navegador, esta. */
 let SINRED_ELIGIO=false,SINRED_PEND=false,SINRED_T=0;
 function enPartidaMaquina(){try{return $('home').hidden&&$('lbusca').hidden&&!G.online&&G.state!=='over'}catch(_){return false}}
-function mostrarSinRed(){if(COPIA||SINRED_ELIGIO||navigator.onLine!==false)return;
+function mostrarSinRed(){if(COPIA||SINRED_ELIGIO||!sinRed())return;
   if(enPartidaMaquina()){SINRED_PEND=true;return}SINRED_PEND=false;
   if(!$('lbusca').hidden){try{BUSCA.cancel=true;cerrarBusca()}catch(_){}}
   if(enAppNativa){location.href='https://localhost/index.html';return}
   $('sinmsg').textContent='';$('psinred').hidden=false}
-function vigilarSinRed(){clearTimeout(SINRED_T);if(navigator.onLine===false){if(!COPIA&&!SINRED_ELIGIO)SINRED_T=setTimeout(mostrarSinRed,3000)}else{SINRED_PEND=false;SINRED_ELIGIO=false}}
+function vigilarSinRed(){clearTimeout(SINRED_T);if(sinRed()){if(!COPIA&&!SINRED_ELIGIO)SINRED_T=setTimeout(mostrarSinRed,3000)}else{SINRED_PEND=false;SINRED_ELIGIO=false}}
 $('sinjugar').onclick=()=>{SINRED_ELIGIO=true;$('psinred').hidden=true;ponerRed();try{$('soon').hidden=true;openHome()}catch(_){}};
-$('sinotra').onclick=async()=>{const m=$('sinmsg');m.textContent='Probando…';let hay=navigator.onLine!==false;
+$('sinotra').onclick=async()=>{const m=$('sinmsg');m.textContent='Probando…';let hay=!sinRed();
   if(hay){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store',signal:c.signal});clearTimeout(t)}catch(_){hay=false}}
   if(hay){location.reload();return}m.textContent='Todavía no hay internet. Revisa el wifi o los datos y prueba otra vez.'};
+window.__red=h=>{h=!!h;if(RED_APP===h)return;RED_APP=h;ponerRed();vigilarSinRed()};
 addEventListener('offline',ponerRed);addEventListener('online',ponerRed);addEventListener('offline',vigilarSinRed);addEventListener('online',vigilarSinRed);
-if(!COPIA&&navigator.onLine===false)setTimeout(mostrarSinRed,1500);   // abrió el juego (guardado en el celular) ya sin internet
+if(!COPIA&&sinRed())setTimeout(mostrarSinRed,1500);   // abrió el juego (guardado en el celular) ya sin internet
 if($('volvred'))$('volvred').onclick=()=>{location.href='https://billar.guaninstudio.com/jugar/'};   // en la copia sale solo cuando el celular avisa que volvió el internet (no al abrir: con wifi sin internet engañaría)
 function homePlay(){audio();const m=hcards[homeMode].dataset.m;
   if(SINRED&&m!=='maquina'){avisoSinRed();return}
@@ -4538,7 +4542,7 @@ function updHA(){updRival();const av=document.querySelector('#p0 .av');if(!av)re
    if(nA){const k='mira|'+nA;if(av.dataset.k!==k){av.dataset.k=k;av.classList.add('pfon');av.innerHTML=pfHTML(0,'',52,null,{n:nA,foto:''})}return}}window.__name=NAME;const r=myRank(),key=r+'|'+(FOTO?FOTO.length:0)+'|'+NAME;
   if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.style.backgroundImage='';av.innerHTML=pfHTML(r,'',52)}
 window.updHA=updHA;
-function openHome(){if(SINRED_PEND&&navigator.onLine===false){SINRED_PEND=false;setTimeout(mostrarSinRed,0)}document.body.classList.remove('gfondo');$('mapa').hidden=true;$('over').hidden=true;$('home').hidden=false;drawHome();requestAnimationFrame(()=>goCard(homeMode,false))}
+function openHome(){if(SINRED_PEND&&sinRed()){SINRED_PEND=false;setTimeout(mostrarSinRed,0)}document.body.classList.remove('gfondo');$('mapa').hidden=true;$('over').hidden=true;$('home').hidden=false;drawHome();requestAnimationFrame(()=>goCard(homeMode,false))}
 /* ---------- menú ---------- */
 let MYPROV='';try{MYPROV=localStorage.getItem('billar_prov')||''}catch(_){}
 window.setMyProv=n=>{MYPROV=n;try{localStorage.setItem('billar_prov',n)}catch(_){}drawHome()};
