@@ -1090,6 +1090,9 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **La versión 16 no se sube:** la buena es la **17**.
   - CACHE `billar-rd-v332`.
 
+- **El logo de la carga entraba en una esquina (22 dic 2026, v333).** El dueño: solo en la app de Play, al abrir, el logo y «Cargando…» salían primero en una esquina y después se enderezaban en el centro. Causa: la app abre un instante con otro tamaño (antes de ponerse de lado y de esconder las barras del celular en `pantallaCompleta()`), el juego dibuja la carga centrada en ese tamaño y luego la pantalla cambia. Arreglo: el contenido va en `#cargain` con `opacity:0`; un script pequeño, justo después, mira el tamaño cada 60 ms y lo muestra (desvanecido de .25 s) cuando está de lado (`innerWidth >= innerHeight`) y el tamaño se repitió 3 veces, o a los 1.5 s. Probado: empezando de pie y girando, se queda invisible hasta girar; empezando de lado aparece enseguida. Sin errores. Es cambio de la página: la app lo agarra sola.
+  - CACHE `billar-rd-v333`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

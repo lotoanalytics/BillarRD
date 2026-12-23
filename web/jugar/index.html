@@ -1445,11 +1445,21 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
 <body class="cargando">
 <!-- 14 dic 2026: pantalla de carga. Tapa todo mientras el celular arma el juego (antes se veía un instante la mesa azul con «Máquina» y el inicio a medio cargar). -->
 <div id="carga" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 55%,#04070f 100%);transition:opacity .35s">
+  <!-- 22 dic 2026 (lo vio el dueño en la app de Play): el logo y la barrita entraban en una esquina y después se acomodaban en el centro.
+       La app abre un instante con otro tamaño (antes de ponerse de lado y esconder las barras del celular) y el juego lo dibujaba ahí.
+       Ahora todo arranca invisible y aparece cuando la pantalla ya está de lado y dejó de cambiar de tamaño (máximo 1.5 s). -->
+  <div id="cargain" style="display:flex;flex-direction:column;align-items:center;gap:18px;opacity:0;transition:opacity .25s">
   <!-- 22 dic 2026 (dibujo del dueño): logo nuevo, BILLAR en azul con el taco detrás apuntando a la bola 8 con corona y RD en el centro -->
   <img src="img/logo_billar_rd2.webp" alt="BILLAR RD" style="width:min(470px,62vw,90vh);height:auto;display:block">
   <div style="width:min(240px,50vw);height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden"><i id="cargabar" style="display:block;height:100%;width:8%;border-radius:6px;background:linear-gradient(90deg,#ffd84a,#ff9d2e);transition:width .3s"></i></div>
   <div style="font:600 14px system-ui,Roboto,sans-serif;color:#9fb2d6">Cargando…</div>
+  </div>
 </div>
+<script>(function(){var c=document.getElementById('cargain'),t0=Date.now(),w=0,h=0,igual=0;
+  function ver(){c.style.opacity='1'}
+  function mira(){var W=innerWidth,H=innerHeight;if(W===w&&H===h)igual++;else{igual=0;w=W;h=H}
+    if((igual>=3&&W>=H)||Date.now()-t0>1500){ver();return}setTimeout(mira,60)}
+  mira()})()</script>
 <div id="app">
   <div id="top">
     <button id="reyes"><span class="abic">🚪</span>Abandonar</button>
