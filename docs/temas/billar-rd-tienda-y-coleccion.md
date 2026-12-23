@@ -15,6 +15,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v342 · 23 dic 2026 — Sin internet, tocar la Tienda (arriba o en el menú) enseña el aviso «Sin conexión» y no abre
 - v329 · 22 dic 2026 — Con el cofre abierto se asomaban pedazos de la ventana de Gemas → rayos más livianos e inicio quieto detrás
 - v286 · 19 dic 2026 — La vista previa de mesas y tacos abre con el dibujo ya puesto
 - v280 · 16 dic 2026 — Botón «TACO» en la partida y la máquina con taco de la tienda

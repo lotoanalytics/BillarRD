@@ -20,6 +20,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v342 · 23 dic 2026 — Sin internet la Tienda tampoco abre: sale el aviso «Sin conexión» (Colección, Provincia y Ajustes sí abren)
 - App de prueba 29 · 23 dic 2026 — En la de prueba, «Reconectar» mandaba al juego de todos (/jugar/, versión vieja) y ya no avisaba el siguiente corte → la copia de prueba vuelve a /prueba/
 - v341 / app de prueba 28 · 23 dic 2026 — Modo avión con la app abierta: la segunda vez no salía el aviso → la app revisa cada 2 s y se lo dice al juego; botón «Volvió el internet · Reconectar»
 - v340 / app de prueba 27 · 23 dic 2026 — Sin internet: la pantalla «Sin internet» sale sola cuando se cae la conexión; Cancelar al buscar partida sin cuenta

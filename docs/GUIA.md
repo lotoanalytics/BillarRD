@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — v342: la Tienda sin internet
+Regla del dueño: sin internet solo se puede entrar a Colección, Provincia y Ajustes; la Tienda enseña el aviso «📡 Sin conexión». Se agregó `#htop [data-p="tienda"]` y `#mlist .mi[data-p="tienda"]` a la lista de toques que frena el modo sin internet.
+
 ### 23 dic 2026 — App de prueba 29: «Reconectar» volvía al juego viejo
 En la app de prueba, después de «Volvió el internet · Reconectar» el siguiente corte no avisaba hasta cerrar y abrir la app. El botón de la copia tiene escrito `https://billar.guaninstudio.com/jugar/` y en la de prueba llevaba al juego de todos (v338, sin el aviso nuevo). `armar.sh` con `PRUEBA=1` cambia en la copia `/jugar/` por `/prueba/`. En la app de Play no pasa: va a /jugar/, que tendrá el arreglo cuando se pase.
 
