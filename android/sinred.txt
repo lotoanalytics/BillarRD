@@ -3,6 +3,8 @@
 icono-192.png
 icono-512.png
 img/logo_billar_rd2.webp
+img/flecha_volver.svg
+img/ic_logros.svg
 img/cofre_caja.svg
 img/cofre_tapa.svg
 img/ev_cofre.svg
@@ -69,7 +71,7 @@ img/tienda_mesa_t16.webp
 img/tienda_mesa_t17.webp
 img/tienda_mesa_t18.webp
 img/tienda_mesa_t19.webp
-img/tienda_mesa_t2.webp
+img/tienda_mesa_t2b.webp
 img/tienda_mesa_t20.webp
 img/tienda_mesa_t21.webp
 img/tienda_mesa_t22.webp

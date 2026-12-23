@@ -1083,6 +1083,13 @@ El dueño mandó un diseño nuevo para la mesa **Trono Dorado** (2): paño verde
   - **Falta (dueño):** subir el .aab nuevo a Google Play y en Play Console → Servicios de juegos de Play → **Publicar** (credenciales y logros están en borrador). Mientras no se publique, solo los «testers» ven los logros.
   - CACHE `billar-rd-v331`.
 
+- **Revisión de la app antes de subirla a la prueba cerrada (22 dic 2026, v332, app versión 17).** El dueño pidió revisar bien la versión antes de subirla. Se encontró y arregló:
+  1. La copia sin internet no traía las imágenes nuevas `img/flecha_volver.svg` (botones «Volver») ni `img/ic_logros.svg`, y pedía `img/tienda_mesa_t2b.webp` (la lista tenía el nombre viejo `t2`). Agregadas a `android/sinred.txt`. Probado: la copia sin internet abre sin pedir ningún archivo que falte y sin errores.
+  2. `pjListo()`: al revisar los 13 logros juntos se le preguntaba a Play 13 veces; ahora una sola pregunta a la vez (probado: 1 pregunta, 5 logros desbloqueados).
+  3. Se quitó un `import` que no se usaba en `PlayJuegosPlugin.java`.
+  - **La versión 16 no se sube:** la buena es la **17**.
+  - CACHE `billar-rd-v332`.
+
 ## 9. Pendiente
 
 ### 9.00 Ideas que el dueño dejó para después

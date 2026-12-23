@@ -131,7 +131,6 @@ echo "--- MainActivity:"; cat "$MA"
 cat > "$(dirname "$MA")/PlayJuegosPlugin.java" <<JAVA
 $PAQ
 
-import android.content.Intent;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;

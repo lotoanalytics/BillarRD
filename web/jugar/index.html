@@ -5808,9 +5808,11 @@ const LOGROS={primera:'CgkIusm945gLEAIQAg',tiguere:'CgkIusm945gLEAIQAw',leyenda:
   nivel10:'CgkIusm945gLEAIQBg',nivel50:'CgkIusm945gLEAIQBw',oro:'CgkIusm945gLEAIQCA',diamante:'CgkIusm945gLEAIQCQ',guardian:'CgkIusm945gLEAIQCg',
   rey:'CgkIusm945gLEAIQCw',trono:'CgkIusm945gLEAIQDA',coro:'CgkIusm945gLEAIQDQ',cruce:'CgkIusm945gLEAIQDg'};
 const PJ=()=>enAppNativa&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PlayJuegos;
-const LOGRO_ENV=new Set();let PJ_OK=null,PJ_T=0;
-async function pjListo(){const P=PJ();if(!P)return false;if(PJ_OK||(PJ_OK===false&&Date.now()-PJ_T<60000))return PJ_OK;
-  try{const r=await P.estado();PJ_OK=!!(r&&r.entro)}catch(_){PJ_OK=false}PJ_T=Date.now();return PJ_OK}
+const LOGRO_ENV=new Set();let PJ_OK=null,PJ_T=0,PJ_PREG=null;
+// una sola pregunta a la vez (antes, al revisar los 13 logros juntos, se le preguntaba a Play 13 veces)
+function pjListo(){const P=PJ();if(!P)return Promise.resolve(false);if(PJ_OK||(PJ_OK===false&&Date.now()-PJ_T<60000))return Promise.resolve(PJ_OK);
+  if(!PJ_PREG)PJ_PREG=Promise.resolve().then(()=>P.estado()).then(r=>{PJ_OK=!!(r&&r.entro)},()=>{PJ_OK=false}).then(()=>{PJ_T=Date.now();PJ_PREG=null;return PJ_OK});
+  return PJ_PREG}
 async function logro(k){const id=LOGROS[k];if(!id||LOGRO_ENV.has(k))return;if(!await pjListo())return;if(LOGRO_ENV.has(k))return;LOGRO_ENV.add(k);
   try{await PJ().desbloquear({id})}catch(_){LOGRO_ENV.delete(k)}}
 function rachaLogro(){const w=STATS.w||0,l=STATS.l||0;let r={w,l,r:0};try{r=JSON.parse(localStorage.getItem('billar_logro_racha')||'null')||r}catch(_){}
