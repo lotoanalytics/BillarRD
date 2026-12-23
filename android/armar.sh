@@ -253,7 +253,6 @@ public class MainActivity extends BridgeActivity {
         tParada = System.currentTimeMillis();
         estuvoParada = true;   // solo cuando la app se fue de verdad (no con la ventana de compra o de Google encima)
         revisando = false; hilo.removeCallbacks(revisarRed);
-        try { getBridge().getWebView().evaluateJavascript("window.__sale&&window.__sale()", null); } catch (Exception e) {}
     }
 
     // 23 dic 2026 (videos del dueño comparando con 8 Ball Pool): al abrir, y al volver de otra app, el juego se veía un momento

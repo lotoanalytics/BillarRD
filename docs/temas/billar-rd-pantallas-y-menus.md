@@ -25,6 +25,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v345 · 23 dic 2026 — La pantalla de «Cargando…» dura como mínimo 3 s (al abrir y al volver de otra app), con la barrita llenándose pareja; ya no sale dos veces
 - v344 · 23 dic 2026 — Al volver de otra app (más de 0.4 s fuera) sale la pantalla de «Cargando…» hasta que todo está en su sitio; la partida sigue debajo
 - v340 · 23 dic 2026 — «Buscar partida» sin cuenta (va directo a la máquina) ahora también trae «Cancelar»
 - v336 · 23 dic 2026 — El nombre se cambia en Menú › Mi nombre; en el inicio solo se ve

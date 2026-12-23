@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — v345: «Cargando…» de 3 s y sin repetirse
+Videos del dueño (app de prueba 32): al volver, el «Cargando…» salía, se quitaba y volvía a salir unos segundos; otras veces no salía. Causa: llegaban dos avisos de «volvió» (el `visibilitychange` del visor y el `__vuelve` de la app, y el `__sale` de `onStop` corría tarde, al volver). Ahora una sola fuente: con `window.BillarApp` (la app) solo `__vuelve(ms)` desde `onResume` (se quitó `__sale`); sin la app, `visibilitychange`. La página sin internet de la app responde `__vuelve` quitando la tapa. Mínimo 3 s (pedido del dueño) con la barrita lineal; la carga del arranque también espera 3 s desde que se abre y la barrita avanza pareja.
+
 ### 23 dic 2026 — v344: «Cargando…» al volver de otra app
 Pedido del dueño: al salir a otra app y volver, todo se acomodaba de golpe delante del jugador. Ahora `#cargavuelta` (copia de la pantalla de carga: logo, barrita, «Cargando…») se pone al salir (`visibilitychange` o `window.__sale()` que llama la app en `onStop`) y al volver (`__vuelve(ms)` desde `onResume`, con el tiempo que estuvo fuera) se queda hasta que el tamaño de la pantalla no cambia en 4 revisiones seguidas y está de lado (máx. 2.5 s), mínimo 0.7 s; avisa `BillarApp.listo()` para que la tapa de la app se quite con el logo ya puesto (respaldo 3 s). Menos de 0.4 s fuera: no sale. El juego NO se recarga: la partida o lo que estuviera abierto sigue debajo.
 
