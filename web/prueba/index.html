@@ -5706,22 +5706,27 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)subirProgre
   // (window.__vuelve(ms) en onResume, con el tiempo que estuvo fuera; la tapa de la app tapa mientras tanto); en el navegador, el
   // aviso de «oculto/visible». Y dura como mínimo 3 s con la barrita llenándose pareja (pedido del dueño).
   const enApp=()=>!!window.BillarApp;
-  function poner(){vez++;bar.style.transition='none';bar.style.width='8%';cv.style.transition='none';cv.style.opacity='1';cv.hidden=false}
-  function correr(){const yo=vez,t0=Date.now();let w=0,h=0,igual=0;
+  let corriendo=false,yaListo=false;   // 23 dic 2026: true mientras dura el «Cargando…» de una vuelta (sus 3 s)
+  function poner(){corriendo=false;vez++;bar.style.transition='none';bar.style.width='8%';cv.style.transition='none';cv.style.opacity='1';cv.hidden=false}
+  function correr(){corriendo=true;yaListo=false;const yo=vez,t0=Date.now();let w=0,h=0,igual=0;
     requestAnimationFrame(()=>{if(yo!==vez)return;bar.style.transition='width '+(MIN/1000)+'s linear';bar.style.width='100%'});
     const mira=()=>{if(yo!==vez)return;const W=innerWidth,H=innerHeight;if(W===w&&H===h)igual++;else{igual=0;w=W;h=H}
       if(!((igual>=4&&W>=H)||Date.now()-t0>2500)){setTimeout(mira,60);return}
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{if(yo!==vez)return;try{window.BillarApp&&BillarApp.listo()}catch(_){}
-        setTimeout(()=>{if(yo!==vez)return;cv.style.transition='opacity .2s';cv.style.opacity='0';setTimeout(()=>{if(yo===vez)cv.hidden=true},220)},Math.max(0,MIN-(Date.now()-t0)))}))};
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{if(yo!==vez)return;yaListo=true;try{window.BillarApp&&BillarApp.listo()}catch(_){}
+        setTimeout(()=>{if(yo!==vez)return;corriendo=false;cv.style.transition='opacity .2s';cv.style.opacity='0';setTimeout(()=>{if(yo===vez)cv.hidden=true},220)},Math.max(0,MIN-(Date.now()-t0)))}))};
     mira()}
   // 23 dic 2026 (video del dueño, app de prueba 33): al volver se veía un instante el inicio partido con el «Cargando…» (la animación
   // del celular usa una foto del juego tomada al salir, y esa foto era el inicio). Ahora la app avisa al SALIR (onPause, __sale) y el
   // «Cargando…» se pone antes de que el celular tome la foto. Si el jugador acaba de tocar algo (compra, entrar con Google, compartir,
   // logros: ventanas de Google encima del juego), no se pone.
   let toque=0;addEventListener('pointerdown',()=>{toque=Date.now()},true);
-  window.__sale=()=>{if(document.getElementById('carga')||Date.now()-toque<2000||!cv.hidden)return;poner()};
+  // 23 dic 2026 (video del dueño, app de prueba 34): al volver, el celular a veces pausa y reanuda la app otra vez enseguida (la
+  // animación de la lista de apps). Esa segunda reanudación llegaba como «no se fue» (0) y quitaba el «Cargando…» de golpe a medio
+  // camino: se veía el inicio y a veces otra vez el «Cargando…». Ahora, mientras corren los 3 s, esos avisos no lo tocan.
+  window.__sale=()=>{if(corriendo||document.getElementById('carga')||Date.now()-toque<2000||!cv.hidden)return;poner()};
   // la app: volvió después de «ms» fuera (0 = solo hubo una ventana encima, no se fue del juego)
   window.__vuelve=ms=>{if(document.getElementById('carga'))return;
+    if(corriendo){if(yaListo)try{window.BillarApp&&BillarApp.listo()}catch(_){}return}   // ya corre su «Cargando…»: no se toca (si ya estaba puesto en su sitio, se destapa la app)
     if(!ms||ms<400){if(!cv.hidden){vez++;cv.hidden=true}try{window.BillarApp&&BillarApp.listo()}catch(_){}return}
     if(cv.hidden)poner();correr()};
   // el navegador (sin la app)
