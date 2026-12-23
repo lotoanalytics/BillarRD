@@ -8,6 +8,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 - Pantallas por `id`: `#home` inicio · `#menu` · `#mapa` Mapa de Reyes · `#pperf` perfil · `#pdiv` divisiones · `#papu` apuesta · `#over` fin de partida · `#prev` vista previa · pantallas de Clanes, Amigos, Tienda, Colección, Torneo.
 - **Inicio:** tarjeta del perfil, carrusel de modos (Jugar con la máquina, Buscar partida, Mapa de Reyes, Torneo de Clanes), menú en la tuerquita ⚙️ al lado del logo.
+- **Nombre del jugador:** en el inicio solo se ve (`#hname` con `readonly`, sin raya ni cursor). Se cambia en **Menú › Mi nombre** (`PANELS.nombre`, icono `img/ic_nombre.svg`): campo de 18 letras y «Guardar» (o Enter); `ponerNombre(v)` lo guarda en el celular y, con cuenta, en el servidor (`/api/nombre`).
 - **Botones «Volver»:** todos son un rectangulito azul con una flechita negra hacia atrás (`img/flecha_volver.svg`): `#mback` (secciones del menú), `#pvback` (vista previa de la tienda, cofre, evento, regalos), `.cvolver` (volver a los clanes) y `#ptvol` (Torneo de Clanes). El texto sigue en el botón, escondido. Si se agrega un «Volver» nuevo, usar uno de esos o agregarlo a la misma regla de estilo.
 - **Pantalla de carga (`#carga`):** el logo, la barrita y «Cargando…» van en `#cargain`, que arranca invisible y aparece cuando la pantalla ya está de lado y dejó de cambiar de tamaño (3 revisiones iguales cada 60 ms, máximo 1.5 s). Así en la app de Play no se ve el logo entrar en una esquina y acomodarse.
 - **Logo del juego:** imagen `img/logo_billar_rd2.webp` (BILLAR en azul, taco dorado completo detrás apuntando a la bola 8 con corona, pegada a la R, y «RD» azul en el centro). Sale en la pantalla de carga, arriba del inicio, en el Mapa de Reyes, en «Bienvenido a», en la página web (menú de arriba y portada) y en la política de privacidad (`web/privacidad.html`). Si se cambia: nombre de archivo nuevo.
@@ -24,6 +25,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v336 · 23 dic 2026 — El nombre se cambia en Menú › Mi nombre; en el inicio solo se ve
 - v333 · 22 dic 2026 — En la app de Play el logo de la carga entraba en una esquina y se movía al centro → aparece cuando la pantalla ya está de lado y quieta
 - v328 · 22 dic 2026 — Todos los «Volver» ahora son un rectangulito azul con una flechita negra
 - 22 dic 2026 — Logo nuevo también en el menú de arriba de la página web y en la política de privacidad
