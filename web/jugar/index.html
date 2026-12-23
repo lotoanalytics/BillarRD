@@ -1440,6 +1440,12 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
 #mback::before,#prev #pvback::before,.cvolver::before,#ptvol::before{content:'';width:22px;min-width:22px;flex:0 0 22px;height:22px;background:url(img/flecha_volver.svg) center/contain no-repeat}
 #mback[hidden],#prev #pvback[hidden]{display:none!important}
 #mback:active,#prev #pvback:active,.cvolver:active,#ptvol:active{transform:scale(.94)}
+
+/* 23 dic 2026: modo sin conexión (copia del juego dentro de la app): solo contra la máquina, sin monedas */
+html.sinred .hcoin,html.sinred #htop,html.sinred #hev,html.sinred #hside,html.sinred #milogros,
+html.sinred #mlist .mi[data-p="buzon"],html.sinred #mlist .mi[data-p="amigos"],html.sinred #mlist .mi[data-p="clanes"],html.sinred #mlist .mi[data-p="tienda"],html.sinred #mlist .mi[data-p="prov"]{display:none!important}
+html.sinred .hcard:not([data-m="maquina"]){filter:grayscale(1) brightness(.6)}
+html.sinred .hcard:not([data-m="maquina"])::after{content:'📡 Sin internet';position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;padding:4px 10px;border-radius:999px;background:#000c;color:#fff;font:800 12px system-ui;white-space:nowrap}
 </style>
 </head>
 <body class="cargando">
@@ -1626,6 +1632,11 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
 <script>
 {
 const $=id=>document.getElementById(id);
+/* 23 dic 2026 (pedido del dueño): MODO SIN CONEXIÓN. Es la copia del juego que va dentro de la app (https://localhost/juego/).
+   Ahí solo se juega contra la máquina y sin monedas: no se ven las monedas, Tienda, Colección, Provincia, eventos, amigos ni clan,
+   y Buscar partida, el Mapa de Reyes y el Torneo dicen que necesitan internet. */
+const SINRED=location.protocol==='https:'&&location.hostname==='localhost'&&!location.port&&location.pathname.indexOf('/juego/')===0;
+if(SINRED)document.documentElement.classList.add('sinred');
 const W=500,H=1000,M=55,R=15;   // 10 dic 2026: bolas de radio 15 (antes 13), la misma medida de 8 Ball Pool (6 % del ancho de la mesa)   // M: ancho de la madera (55 desde el 10 dic 2026, medido en 8 Ball Pool; antes 40)
 /* TRONERAS: una sola geometría para el dibujo y para la física (así la bola entra donde se ve el hueco).
    Esquinas: la goma termina a PC=36 de la esquina (boca de ~2 bolas) y la quijada baja a 45° hasta el hueco.
@@ -3040,7 +3051,7 @@ function over(w,why){
   if(G.challenge){const n=G.challenge.name,was=owned(G.challenge.rank);challengeOver(w);
     $('ot').textContent=w===0?(was?'¡Defendiste tu corona!':'¡Ganaste la '+n+'!'):'El Guardián ganó';
     $('op').textContent=why+' '+(w===0?(was?'':'Ahora eres Rey'+(getProv()?' de '+getProv():'')+' con la Corona '+romano(G.challenge.rank)+'. '+(getProv()?'':'Escoge tu provincia en el menú para salir en el mapa. ')+'Ya puedes desafiar la #'+Math.max(1,G.challenge.rank-1)+'.'):'El Guardián defendió la '+n+'. Inténtalo otra vez.')}
-  if(typeof STATS!=='undefined'){const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas),ap=G.liga&&G.liga.casual?G.liga.apuesta||0:0,pago=ap?(w===0?2*ap:0):pagoPartida(w===0);STATS.monedas+=pago;if(w===0&&isGuard()){if(!STATS.elite)setTimeout(()=>toast('🏅 ¡Ahora eres Élite! Le ganaste a un Guardián'),600);STATS.elite=true;STATS.guardW=(STATS.guardW||0)+1}saveStats();if(G.liga)G.liga.apuesta=0;
+  if(typeof STATS!=='undefined'){const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas),ap=G.liga&&G.liga.casual?G.liga.apuesta||0:0,pago=SINRED?0:(ap?(w===0?2*ap:0):pagoPartida(w===0));STATS.monedas+=pago;if(w===0&&isGuard()){if(!STATS.elite)setTimeout(()=>toast('🏅 ¡Ahora eres Élite! Le ganaste a un Guardián'),600);STATS.elite=true;STATS.guardW=(STATS.guardW||0)+1}saveStats();if(G.liga)G.liga.apuesta=0;
     let ox=$('oxp');if(!ox){ox=document.createElement('p');ox.id='oxp';$('op').after(ox)}
     const antes=STATS.monedas-pago,neto=ap?(w===0?ap:-ap):pago;
     $('ovpr').innerHTML=(neto>0?'<span class="m"><i class="coin"></i>+'+fmtM(neto)+(ap?' apuesta':'')+'</span>':neto<0?'<span class="n"><i class="coin"></i>−'+fmtM(-neto)+' apuesta</span>':'')+(r.x?'<span class="x">+'+r.x+' XP</span>':'')+(r.sube?'<span class="u">⬆ Nivel '+r.sube+'</span>':'');
@@ -4364,7 +4375,7 @@ function drawHome(){window.__name=NAME;try{revisarLogros()}catch(_){}try{drawRan
   $('hname').value=NAME;
 
   const nv=nivelDe(STATS.xp);$('hlvl').textContent='Nivel '+nv.n;$('hxp').style.width=(nv.resto/nv.falta*100)+'%';$('hxp').parentNode.title=nv.max?'Nivel máximo':nv.resto+' / '+nv.falta+' XP';$('hw').textContent=STATS.w;$('hcoin').textContent=fmtM(STATS.monedas);
-  hcards.forEach(c=>{const m=c.dataset.m,need=nivelNec(m),lk=c.querySelector('.hlock');c.classList.toggle('lock',bloqueado(m));
+  hcards.forEach(c=>{const m=c.dataset.m,need=nivelNec(m),lk=c.querySelector('.hlock');c.classList.toggle('lock',bloqueado(m)||(SINRED&&m!=='maquina'));
     if(lk)lk.textContent=need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
   const r=myRank();$('hking').hidden=!r&&!soyRetador();if(r)$('hking').textContent='Rey '+romano(r)+(r===1?' · Rey de Reyes':'');else if(soyRetador())$('hking').textContent='Retador · '+LIGA.rp+' pts';
   $('hpf').innerHTML=pfHTML(r,'',110);updHA();requestAnimationFrame(applyPMarco);
@@ -4419,6 +4430,7 @@ function elegirFoto(){let o=$('picon');if(!o){o=document.createElement('div');o.
 function fotoCambio(deServidor){try{drawMap()}catch(_){}const av=document.querySelector('#p0 .av');if(av)av.dataset.k='';window.updHA&&window.updHA();if(!$('home').hidden)drawHome()
   if(!deServidor)try{subirProgreso(true)}catch(_){}}   // v320: el ícono se guarda en la cuenta al momento (no al minuto)
 function homePlay(){audio();const m=hcards[homeMode].dataset.m;
+  if(SINRED&&m!=='maquina'){$('soont').textContent='📡 Sin conexión';$('soonp').textContent='Sin internet solo puedes jugar contra la máquina. Buscar partida, el Mapa de Reyes y el Torneo vuelven cuando haya internet.';$('soon').hidden=false;return}
   if(bloqueado(m)){$('soont').textContent='🔒 Nivel '+nivelNec(m);$('soonp').textContent=(m==='online'?'Buscar partida':'El Mapa de Reyes')+' se abre en el nivel '+nivelNec(m)+'. Juega con la máquina para ganar experiencia y subir de nivel.';$('soon').hidden=false;return}
   if(m==='torneo'){abrirTorneoPantalla();return}   // 19 dic 2026: la pantalla del Torneo de Clanes (Buscar torneo)
   if(m==='reyes'){$('home').hidden=true;openMap()}
