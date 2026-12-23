@@ -1,0 +1,38 @@
+<html><body style="margin:0;background:#222"><canvas id="c"></canvas>
+<script>
+const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+const DEF=[
+ ['01_primera_victoria','#1f4fd1','#0b1e5c',{e:'🏆'},'1'],
+ ['02_tiguere_de_la_mesa','#138a3e','#06391b',{e:'🎱'},'50'],
+ ['03_leyenda_del_billar','#7a2be2','#2a0a5c',{e:'🎱'},'500'],
+ ['04_racha_caliente','#e2551b','#5c1606',{e:'🔥'},'5'],
+ ['05_nivel_10','#0f8fa8','#063a48',{e:'⭐'},'10'],
+ ['06_nivel_50','#c8961e','#5a3d05',{e:'⭐'},'50'],
+ ['07_liga_oro','#d9a520','#4a3204',{i:'liga_oro.webp'},''],
+ ['08_liga_diamante','#3a8ff0','#0a2a5c',{i:'liga_diamante.webp'},''],
+ ['09_venciste_al_guardian','#8a1c1c','#2e0606',{i:'guardian_santo_domingo_cara.webp',r:1},''],
+ ['10_rey_de_tu_provincia','#1f4fd1','#0b1e5c',{i:'corona4.webp'},''],
+ ['11_trono_dorado','#e8b923','#5a3d05',{i:'corona0.webp'},'#1'],
+ ['12_del_coro','#2a6b8f','#0a2433',{i:'clan_escudo.webp'},''],
+ ['13_cruce_ganado','#b3261e','#3d0805',{e:'⚔️'},'']];
+window.hacer=async(k)=>{const d=DEF[k],c=document.getElementById('c');c.width=c.height=512;const x=c.getContext('2d');x.clearRect(0,0,512,512);
+ await document.fonts.load('900 100px Roboto');
+ const g=x.createRadialGradient(256,200,30,256,256,300);g.addColorStop(0,d[1]);g.addColorStop(1,d[2]);x.fillStyle=g;x.fillRect(0,0,512,512);
+ // rayos suaves
+ x.save();x.translate(256,256);x.globalAlpha=.10;x.fillStyle='#fff';for(let a=0;a<360;a+=24){x.rotate(24*Math.PI/180);x.beginPath();x.moveTo(0,0);x.arc(0,0,400,-.12,.12);x.fill()}x.restore();
+ // aro dorado
+ x.lineWidth=14;x.strokeStyle='#ffd84a';x.beginPath();x.arc(256,256,236,0,7);x.stroke();x.lineWidth=4;x.strokeStyle='#fff6';x.beginPath();x.arc(256,256,222,0,7);x.stroke();
+ const hayN=!!d[4];const cy=hayN?225:256;
+ if(d[3].e){x.font='230px "Noto Color Emoji"';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#0009';x.shadowBlur=20;x.fillText(d[3].e,256,cy+10);x.shadowColor='transparent'}
+ else{const im=await L(d[3].i);if(im){let s=Math.min(300/im.width,300/im.height);if(d[3].r){s=Math.max(280/im.width,280/im.height);x.save();x.beginPath();x.arc(256,cy,140,0,7);x.clip()}
+   x.shadowColor='#0009';x.shadowBlur=24;x.drawImage(im,256-im.width*s/2,cy-im.height*s/2,im.width*s,im.height*s);x.restore&&d[3].r&&x.restore();x.shadowColor='transparent'}}
+ if(hayN){x.font='900 '+(d[4].length>2?92:110)+'px Roboto';x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';x.lineWidth=16;x.strokeStyle='#0b1328';x.strokeText(d[4],256,440);
+   const gg=x.createLinearGradient(0,360,0,440);gg.addColorStop(0,'#fff6c2');gg.addColorStop(1,'#ffc21a');x.fillStyle=gg;x.fillText(d[4],256,440)}
+ return [d[0],c.toDataURL('image/png')]};
+window.grafico=async()=>{const c=document.getElementById('c');c.width=1024;c.height=500;const x=c.getContext('2d');
+ const f=await L('guardian_santiago_fondo.webp');if(f){const s=Math.max(1024/f.width,500/f.height);x.drawImage(f,512-f.width*s/2,250-f.height*s/2,f.width*s,f.height*s)}
+ const g=x.createRadialGradient(512,250,50,512,250,600);g.addColorStop(0,'#0b1328aa');g.addColorStop(1,'#04070fee');x.fillStyle=g;x.fillRect(0,0,1024,500);
+ const l=await L('logo_billar_rd2.webp');const w=680,h=l.height*w/l.width;x.shadowColor='#000';x.shadowBlur=30;x.drawImage(l,512-w/2,215-h/2,w,h);x.shadowColor='transparent';
+ await document.fonts.load('800 34px Roboto');x.font='800 36px Roboto';x.textAlign='center';x.fillStyle='#ffd84a';x.fillText('El billar dominicano · Pelea la corona de tu provincia',512,450);
+ return c.toDataURL('image/png')};
+</script></body></html>
