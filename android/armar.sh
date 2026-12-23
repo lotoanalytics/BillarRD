@@ -53,11 +53,8 @@ public class MainActivity extends BridgeActivity {
         // 22 dic 2026: Google Play Juegos (logros). Se prepara antes que todo y se registra el complemento PlayJuegos
         try { PlayGamesSdk.initialize(this); } catch (Exception e) {}
         registerPlugin(PlayJuegosPlugin.class);
-        // 22 dic 2026 (versión 20, lo vio el dueño): al abrir, el juego salía corrido con una franja negra a un lado y después se
-        // enderezaba: la app arrancaba con las barras del celular puestas y las escondía después, y el juego cambiaba de tamaño.
-        // Ahora la pantalla completa y el fondo oscuro se ponen ANTES de crear el visor: el juego nace con su tamaño final.
-        try { getWindow().getDecorView().setBackgroundColor(0xFF04070F); } catch (Exception e) {}
-        pantallaCompleta();
+        // 23 dic 2026 (versión 21): en la versión 20 se ponía la pantalla completa ANTES de super.onCreate, y eso armaba la ventana
+        // con el tema de arranque: salía una barra de título «Billar RD» con la corona arriba, fija. Nunca tocar la ventana antes de super.onCreate.
         super.onCreate(savedInstanceState);
         pantallaCompleta();
         afinarVisor();
@@ -149,6 +146,9 @@ public class MainActivity extends BridgeActivity {
         try {
             WebView w = getBridge().getWebView();
             w.setBackgroundColor(0xFF04070F);
+            // 23 dic 2026: el fondo de la ventana del mismo oscuro que el visor y que la orilla de la pantalla de carga: si al abrir
+            // queda una franja donde estaban las barras del celular (o el recorte de la cámara), no se ve negra ni gris
+            getWindow().getDecorView().setBackgroundColor(0xFF04070F);
             w.getSettings().setOffscreenPreRaster(true);
         } catch (Exception e) {
             // si algo falla, la app sigue normal
