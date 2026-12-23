@@ -53,6 +53,11 @@ public class MainActivity extends BridgeActivity {
         // 22 dic 2026: Google Play Juegos (logros). Se prepara antes que todo y se registra el complemento PlayJuegos
         try { PlayGamesSdk.initialize(this); } catch (Exception e) {}
         registerPlugin(PlayJuegosPlugin.class);
+        // 22 dic 2026 (versión 20, lo vio el dueño): al abrir, el juego salía corrido con una franja negra a un lado y después se
+        // enderezaba: la app arrancaba con las barras del celular puestas y las escondía después, y el juego cambiaba de tamaño.
+        // Ahora la pantalla completa y el fondo oscuro se ponen ANTES de crear el visor: el juego nace con su tamaño final.
+        try { getWindow().getDecorView().setBackgroundColor(0xFF04070F); } catch (Exception e) {}
+        pantallaCompleta();
         super.onCreate(savedInstanceState);
         pantallaCompleta();
         afinarVisor();
