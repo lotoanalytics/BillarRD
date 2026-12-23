@@ -720,6 +720,8 @@ body.prevon #btaco{visibility:hidden}
 .hinfo{flex:1;min-width:0}
 #hname{width:100%;background:transparent;border:0;color:#fff;font:900 18px system-ui,sans-serif;padding:2px 0;border-bottom:1px dashed #ffffff30;outline:none}
 #hname:focus{border-bottom-color:#ffd23f}
+/* 23 dic 2026 (pedido del dueño): en el inicio el nombre solo se ve; se cambia en Menú › Mi nombre */
+#hname{border-bottom:0!important;pointer-events:none;caret-color:transparent;text-overflow:ellipsis}
 .hlv{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:13px}
 .hlv b{color:#ffd23f;white-space:nowrap}
 .hxp{flex:1;height:8px;border-radius:5px;background:#0a1328;border:1px solid #2d4a7a;overflow:hidden}
@@ -1116,6 +1118,8 @@ body.liviano :is(#pcofre .cfrayos,#pcofre .cfchis i,#evcofre,#evcofre img,#evcof
 .fbtn.cinv{background:linear-gradient(180deg,#5aa9ff,#2f6fe0);color:#fff}.fbtn.cinv.cconf{background:linear-gradient(180deg,#ffd23f,#f0a800);color:#1a1200}
 .ic-book{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z'/%3E%3C/svg%3E")}
 .ic-logros{--m:url(img/ic_logros.svg)}
+.ic-nombre{--m:url(img/ic_nombre.svg)}
+.nmtxt{color:#b9c6e4;font-size:14px;margin:4px 0 10px}.nmfila{display:flex;gap:8px;align-items:center}.nmfila input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid #2d4a7a;background:#0b1730;color:#fff;font:800 18px system-ui;outline:none}.nmfila input:focus{border-color:#ffd23f}.nmfila button{width:auto;padding:0 22px;min-height:48px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 16px system-ui;cursor:pointer}
 .ic-gear{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.3.9-.6 1.5 1 2.2-2 2-2.2-1-1.5.6L12 21l-1.4-2.8-1.5-.6-2.2 1-2-2 1-2.2-.6-1.5L3 12l2.3-.9.6-1.5-1-2.2 2-2 2.2 1 1.5-.6L12 3l1.4 2.8 1.5.6 2.2-1 2 2-1 2.2.6 1.5z'/%3E%3C/svg%3E")}
 #mpanel{display:flex;flex-direction:column;min-height:0;flex:1}
 #mpanel[hidden]{display:none}
@@ -1492,7 +1496,7 @@ html.sinred .hcard:not([data-m="maquina"])::after{content:'📡 Sin internet';po
   <div class="hp">
     <button id="hpf" aria-label="Cambiar tu foto" style="background:none;border:0;padding:0"></button>
     <div class="hinfo">
-      <input id="hname" maxlength="18" aria-label="Tu nombre" autocomplete="off" spellcheck="false">
+      <input id="hname" maxlength="18" aria-label="Tu nombre" autocomplete="off" spellcheck="false" readonly tabindex="-1">
       <div class="hlv"><b id="hlvl">Nivel 1</b><span class="hxp"><i id="hxp"></i></span></div>
       <div class="hking" id="hking" hidden></div>
       <div class="hfrom" id="hfrom" hidden></div>
@@ -1536,6 +1540,7 @@ html.sinred .hcard:not([data-m="maquina"])::after{content:'📡 Sin internet';po
       <button class="mi" data-p="reglas"><i class="ic ic-book"></i><span><b>Cómo se juega</b><small>Reglas y controles</small></span></button>
       <button class="mi" data-p="clanes" hidden><i class="ic ic-friends"></i><span><b>Clanes</b><small>Tu clan</small></span></button>
       <button class="mi" id="milogros" hidden><i class="ic ic-logros"></i><span><b>Logros</b><small>Tus logros de Google Play Juegos</small></span></button>
+      <button class="mi" data-p="nombre"><i class="ic ic-nombre"></i><span><b>Mi nombre</b><small>Cambia el nombre que ven los demás</small></span></button>
       <button class="mi" data-p="ajustes"><i class="ic ic-gear"></i><span><b>Ajustes</b><small>Calidad, volumen, música y vibración</small></span></button>
     </div>
     <div id="mpanel" hidden><button class="mback" id="mback">‹ Volver</button><h3 id="mptitle"></h3><div id="mpbody"></div></div>
@@ -4414,8 +4419,8 @@ document.querySelectorAll('#hcdots i').forEach(d=>d.addEventListener('click',e=>
 addEventListener('resize',()=>pintarCarrusel());requestAnimationFrame(()=>pintarCarrusel());
 document.addEventListener('keydown',e=>{if($('home').hidden)return;if(e.key==='ArrowRight')goCard(homeMode+1,true);if(e.key==='ArrowLeft')goCard(homeMode-1,true)});
 document.querySelectorAll('#hdiff button').forEach(b=>b.onclick=()=>{$('diff').value=b.dataset.d;drawHome()});
-$('hname').addEventListener('change',()=>{NAME=$('hname').value.trim().slice(0,18)||'Jugador';try{localStorage.setItem('billar_nombre',NAME)}catch(_){}drawHome();hud();
-  if(typeof CUENTA!=='undefined'&&CUENTA.yo)api('POST','/api/nombre',{nombre:NAME}).then(r=>{CUENTA.yo.nombre=r.nombre;guardarYo()}).catch(e=>toast(e.message))});
+function ponerNombre(v){NAME=String(v||'').trim().slice(0,18)||'Jugador';try{localStorage.setItem('billar_nombre',NAME)}catch(_){}drawHome();hud();
+  if(typeof CUENTA!=='undefined'&&CUENTA.yo)api('POST','/api/nombre',{nombre:NAME}).then(r=>{CUENTA.yo.nombre=r.nombre;guardarYo();if(r.nombre&&r.nombre!==NAME){NAME=r.nombre;try{localStorage.setItem('billar_nombre',NAME)}catch(_){}drawHome();hud()}}).catch(e=>toast(e.message))}
 $('hpf').onclick=()=>elegirFoto();
 // tocar tu foto: poner una foto del celular o escoger un ícono de provincia
 function elegirFoto(){let o=$('picon');if(!o){o=document.createElement('div');o.id='picon';document.body.appendChild(o)}
@@ -4520,6 +4525,9 @@ const PANELS={
     <input id="cq" class="fq" placeholder="Busca por nombre, siglas o provincia" autocomplete="off">
     <div id="clist"></div><p style="margin-top:8px;color:#9fb4d6;font-size:12px">${conCuentaClan()?'Los clanes de verdad los ve todo el mundo. Los «de prueba» son solo de muestra.':'Sin cuenta los clanes son de prueba y se guardan en este celular. Entra con Google para crear o entrar a un clan de verdad.'}</p>`],
   cosas:['Colección',()=>`<div class="mtabs" id="ctabs"><button class="on" data-c="m">Mesas</button><button data-c="t">Tacos</button><button data-c="f">Marcos</button></div><div class="mgrid" id="cgrid"></div>`],
+  nombre:['Mi nombre',()=>`<p class="nmtxt">Este es el nombre que ven los demás jugadores en las partidas, los amigos, el clan y la Clasificación.</p>
+    <div class="nmfila"><input id="nmin" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Tu nombre" value="${esc(NAME)}"><button class="apgo" id="nmok">Guardar</button></div>
+    <p class="nmtxt" id="nmmsg">Hasta 18 letras.</p>`],
   reglas:['Cómo se juega',()=>`<h4>Objetivo</h4><p>Es billar bola 8. Uno va con las lisas (1 al 7) y el otro con las rayadas (9 al 15). Gana quien meta todas las suyas y después la 8.</p>
     <h4>Turnos</h4><p>Sigues tirando mientras metas bolas tuyas sin hacer falta. La primera bola que metas decide si eres lisas o rayadas.</p>
     <h4>Faltas</h4><p>Es falta meter la blanca, no tocar ninguna bola o tocar primero una bola que no es tuya. El otro jugador recibe bola en mano: pone la blanca donde quiera.</p>
@@ -5495,6 +5503,10 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
   else{$('mlist').hidden=true;$('mpanel').hidden=false;$('mdraw').classList.add('enp')}
   $('mptitle').textContent=t;$('mpbody').innerHTML=f();
   if(b.dataset.p==='buzon')abrirBuzon();
+  if(b.dataset.p==='nombre'){const i=$('nmin'),ok=$('nmok');i.oninput=()=>{$('nmmsg').textContent=(i.value.trim().length||0)+' de 18 letras'};
+    const guardar=()=>{const v=i.value.trim().slice(0,18);if(!v){$('nmmsg').textContent='Escribe un nombre';return}if(v===NAME){toast('Ese ya es tu nombre');return}
+      ponerNombre(v);toast('Listo, ahora te llamas '+v)};
+    ok.onclick=guardar;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();guardar();i.blur()}}}
   if(b.dataset.p==='amigos'){let tab=SOLS.length?'m':'b';   // 21 dic 2026: con solicitudes pendientes abre en «Mis amigos»
 amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
     $('ftabs').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;tab=x.dataset.f;$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));amigosList(tab,$('fq').value)};
