@@ -7,6 +7,17 @@ cd "$(dirname "$0")"
 SITIO=$(tr -d ' \n\r' < sitio.txt)
 if [ "$SITIO" = "PENDIENTE" ] || [ -z "$SITIO" ]; then echo "Falta la dirección del juego en android/sitio.txt"; exit 1; fi
 node -e "const f='capacitor.config.json',c=require('./'+f);c.server.url='$SITIO'.replace(/\/$/,'')+'/jugar/';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+# 23 dic 2026 (regla del dueño: lo que necesita app nueva se prueba primero): con PRUEBA=1 se arma la APP DE PRUEBA, aparte de la de Play:
+# otro paquete (com.billarrd.prueba, se instala al lado de la de Play), nombre «Billar RD Prueba», abre /prueba/ y se firma con una
+# llave fija de depuración (android/prueba-depuracion.keystore, no es secreta) para poder instalar una encima de otra.
+# No sale paquete para Play. En la de prueba NO funcionan: entrar con Google, Play Juegos ni compras (son del paquete de Play).
+if [ "$PRUEBA" = "1" ]; then
+  node -e "const f='capacitor.config.json',c=require('./'+f);c.appId='com.billarrd.prueba';c.appName='Billar RD Prueba';c.server.url='$SITIO'.replace(/\/$/,'')+'/prueba/';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+  sed -i 's#/jugar/#/prueba/#g' www/index.html
+  mkdir -p ~/.android && cp prueba-depuracion.keystore ~/.android/debug.keystore
+  LLAVE_APP=""; CLAVE_LLAVE=""
+  echo "APP DE PRUEBA: $(node -p "require('./capacitor.config.json').appId") abre $(node -p "require('./capacitor.config.json').server.url")"
+fi
 echo "La app abrirá: $(node -p "require('./capacitor.config.json').server.url")"
 # 19 dic 2026 (v298): copia del juego DENTRO de la app para jugar contra la máquina sin internet (www/juego/, lista en sinred.txt)
 rm -rf www/juego && mkdir -p www/juego
@@ -317,6 +328,7 @@ V=${VERSION:-1}
 sed -i "s/versionCode [0-9]*/versionCode $V/; s/versionName \"[^\"]*\"/versionName \"1.$V\"/" android/app/build.gradle
 grep -n "versionCode\|versionName" android/app/build.gradle
 cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+if [ "$PRUEBA" = "1" ]; then cp app/build/outputs/apk/debug/app-debug.apk /tmp/BillarRD-Prueba.apk && echo "App de prueba lista (versión $V)"; fi
 # 13 dic 2026: paquete para Google Play (.aab), firmado con la llave de subida. La llave NO está en GitHub:
 # llega por los secretos del repositorio (LLAVE_APP en base64 y CLAVE_LLAVE). Sin ellos, solo se arma el APK de prueba.
 if [ -n "$LLAVE_APP" ] && [ -n "$CLAVE_LLAVE" ]; then
