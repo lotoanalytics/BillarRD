@@ -20,6 +20,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v344 / app de prueba 32 · 23 dic 2026 — Al volver de otra app sale «Cargando…» (#cargavuelta) hasta que la pantalla está acomodada; el juego no se reinicia
 - v343 / app de prueba 31 · 23 dic 2026 — Arranque: la tapa de la app (color de la pantalla de entrada, sobre toda la ventana) espera a que el juego avise que el logo de «Cargando…» está puesto (BillarApp.listo); ya no queda el fondo azul vacío entre la entrada y el logo
 - v342 · 23 dic 2026 — Sin internet la Tienda tampoco abre: sale el aviso «Sin conexión» (Colección, Provincia y Ajustes sí abren)
 - App de prueba 29 · 23 dic 2026 — En la de prueba, «Reconectar» mandaba al juego de todos (/jugar/, versión vieja) y ya no avisaba el siguiente corte → la copia de prueba vuelve a /prueba/

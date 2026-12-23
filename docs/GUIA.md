@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — v344: «Cargando…» al volver de otra app
+Pedido del dueño: al salir a otra app y volver, todo se acomodaba de golpe delante del jugador. Ahora `#cargavuelta` (copia de la pantalla de carga: logo, barrita, «Cargando…») se pone al salir (`visibilitychange` o `window.__sale()` que llama la app en `onStop`) y al volver (`__vuelve(ms)` desde `onResume`, con el tiempo que estuvo fuera) se queda hasta que el tamaño de la pantalla no cambia en 4 revisiones seguidas y está de lado (máx. 2.5 s), mínimo 0.7 s; avisa `BillarApp.listo()` para que la tapa de la app se quite con el logo ya puesto (respaldo 3 s). Menos de 0.4 s fuera: no sale. El juego NO se recarga: la partida o lo que estuviera abierto sigue debajo.
+
 ### 23 dic 2026 — v343: arranque sin el fondo vacío
 Videos del dueño (app de prueba 30): pantalla de entrada del celular (ícono con corona) → se iba → casi 1 s de fondo azul vacío (a veces con una franja en la orilla) → aparecía el logo «BILLAR RD / Cargando…». La tapa se quitaba cuando la pantalla dejaba de cambiar de tamaño, sin esperar al logo. Ahora: la tapa va en la ventana entera (`getDecorView`, tapa también la orilla de la cámara), del color de la entrada (#050913), y al abrir espera `BillarApp.listo()` (interfaz `AvisoListo`), que el juego llama cuando el logo está cargado (`decode`), puesto y pintado (2 cuadros); máximo 5 s. La página sin internet de la app también avisa. Al volver de otra app sigue la regla vieja (tamaño estable). En el navegador nada cambia.
 

@@ -239,7 +239,10 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         pantallaLista = false;
-        if (estuvoParada && !esperarPagina) ponerCortina();   // volvió de otra app: se tapa un instante mientras se acomoda
+        if (estuvoParada && !esperarPagina) { esperarPagina = true; volviendo = true; ponerCortina(); }
+        // 23 dic 2026 (pedido del dueño): al volver de otra app, la tapa espera a que el juego enseñe «Cargando…» en su sitio, y el juego
+        // lo quita cuando todo está acomodado. Se le dice al juego cuánto tiempo estuvo fuera.
+        if (estuvoParada) { final long fuera = System.currentTimeMillis() - tParada; try { getBridge().getWebView().evaluateJavascript("window.__vuelve&&window.__vuelve(" + fuera + ")", null); } catch (Exception e) {} }
         revisando = true; hilo.removeCallbacks(revisarRed); hilo.postDelayed(revisarRed, 1000);
         estuvoParada = false;
     }
@@ -247,8 +250,10 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStop() {
         super.onStop();
+        tParada = System.currentTimeMillis();
         estuvoParada = true;   // solo cuando la app se fue de verdad (no con la ventana de compra o de Google encima)
         revisando = false; hilo.removeCallbacks(revisarRed);
+        try { getBridge().getWebView().evaluateJavascript("window.__sale&&window.__sale()", null); } catch (Exception e) {}
     }
 
     // 23 dic 2026 (videos del dueño comparando con 8 Ball Pool): al abrir, y al volver de otra app, el juego se veía un momento
@@ -272,6 +277,8 @@ public class MainActivity extends BridgeActivity {
     // Al VOLVER de otra app (el juego no se recarga) sigue como antes: se quita cuando la pantalla deja de cambiar de tamaño.
     // La tapa va sobre TODA la ventana (no solo el contenido), para que tape también la orilla de la cámara y las barras.
     private boolean esperarPagina = false;
+    private boolean volviendo = false;
+    private long tParada = 0;
     public class AvisoListo {
         @JavascriptInterface public void listo() { hilo.post(() -> { if (esperarPagina) { esperarPagina = false; quitarCortina.run(); } }); }
     }
@@ -297,7 +304,8 @@ public class MainActivity extends BridgeActivity {
             hilo.removeCallbacks(quitarCortina);
             hilo.removeCallbacks(quitarSiempre);
             if (esperarPagina) {
-                hilo.postDelayed(quitarSiempre, 5000);
+                hilo.postDelayed(quitarSiempre, volviendo ? 3000 : 5000);
+                volviendo = false;
             } else {
                 hilo.postDelayed(quitarCortina, 350);
                 hilo.postDelayed(quitarSiempre, 1500);

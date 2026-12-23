@@ -1479,6 +1479,9 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
   function mira(){var W=innerWidth,H=innerHeight;if(W===w&&H===h)igual++;else{igual=0;w=W;h=H}
     if((igual>=3&&W>=H)||Date.now()-t0>1500){ver();return}setTimeout(mira,60)}
   mira()})()</script>
+<!-- 23 dic 2026 (pedido del dueño): al volver de otra app sale la pantalla de «Cargando…» hasta que todo está otra vez en su sitio -->
+<div id="cargavuelta" hidden style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 55%,#04070f 100%)"><img src="img/logo_billar_rd2.webp" alt="BILLAR RD" style="width:min(470px,62vw,90vh);height:auto;display:block"><div style="width:min(240px,50vw);height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden"><i id="cvbar" style="display:block;height:100%;width:8%;border-radius:6px;background:linear-gradient(90deg,#ffd84a,#ff9d2e);transition:width .45s"></i></div><div style="font:600 14px system-ui,Roboto,sans-serif;color:#9fb2d6">Cargando…</div></div>
+<style>#cargavuelta[hidden]{display:none!important}</style>
 <button id="volvred" hidden>📶 Volvió el internet · Reconectar</button>
 <div id="psinred" hidden><div><img src="icono-192.png" alt=""><b>Sin internet</b><p>Puedes jugar contra la máquina mientras tanto.</p><p>Las monedas, la tienda y las partidas en línea vuelven cuando haya internet.</p><button class="bt oro" id="sinjugar">🎱 Jugar sin conexión</button><button class="bt azul" id="sinotra">Intentar de nuevo con internet</button><i id="sinmsg"></i></div></div>
 <div id="app">
@@ -5691,6 +5694,25 @@ function aplicarCorregido(c){try{for(const k in c)if(typeof c[k]==='string')loca
   console.warn('El servidor corrigió el progreso:',Object.keys(c).join(', '))}catch(e){console.error(e)}}
 setInterval(()=>subirProgreso(),60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)subirProgreso(true)});
+/* 23 dic 2026 (pedido del dueño): al salir a otra app y volver, el juego se acomodaba de golpe delante del jugador. Ahora, al volver,
+   sale la pantalla de «Cargando…» (la misma de la entrada) y se quita cuando la pantalla dejó de cambiar de tamaño y está de lado.
+   El juego NO se reinicia: la partida, la búsqueda o lo que estuviera abierto sigue igual debajo. En la app, la tapa de la app
+   espera el aviso BillarApp.listo() para destaparse con el logo ya en su sitio. */
+(function(){let tFuera=0,vez=0;const cv=$('cargavuelta'),bar=$('cvbar');
+  // la app también avisa al salir y al volver (__sale/__vuelve), por si el visor no da el aviso de «oculto/visible»
+  const sale=()=>{if(tFuera||document.getElementById('carga'))return;tFuera=Date.now();vez++;bar.style.transition='none';bar.style.width='8%';cv.style.transition='none';cv.style.opacity='1';cv.hidden=false};
+  window.__sale=sale;window.__vuelve=ms=>vuelve(ms);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)sale();else vuelve()});
+  function vuelve(msApp){   // msApp: cuánto tiempo estuvo fuera, según la app (el aviso del visor puede llegar tarde o junto)
+    if(!tFuera){if(!msApp||msApp<400)return;sale()}const yo=++vez,fuera=Math.max(msApp||0,Date.now()-tFuera);tFuera=0;
+    if(fuera<400){cv.hidden=true;try{window.BillarApp&&BillarApp.listo()}catch(_){}return}
+    const t0=Date.now();let w=0,h=0,igual=0;
+    const mira=()=>{if(yo!==vez)return;const W=innerWidth,H=innerHeight;if(W===w&&H===h)igual++;else{igual=0;w=W;h=H}
+      if(!((igual>=4&&W>=H)||Date.now()-t0>2500)){setTimeout(mira,60);return}
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{if(yo!==vez)return;try{window.BillarApp&&BillarApp.listo()}catch(_){}
+        bar.style.transition='width .45s';bar.style.width='100%';
+        setTimeout(()=>{if(yo!==vez)return;cv.style.transition='opacity .2s';cv.style.opacity='0';setTimeout(()=>{if(yo===vez)cv.hidden=true},220)},Math.max(500,700-(Date.now()-t0)))}))};
+    mira()}})();
 // entrar con Google
 async function entrarConGoogle(cred){$('pentmsg').textContent='Entrando…';
   try{const r=await api('POST','/api/entrar',{credencial:cred});CUENTA.pase=r.pase;try{localStorage.setItem('billar_pase',r.pase)}catch(_){}
