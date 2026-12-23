@@ -31,6 +31,9 @@ npx cap sync android
 M=android/app/src/main/AndroidManifest.xml
 sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' $M
 grep -n "screenOrientation" $M || true
+# 23 dic 2026: permiso para saber si hay internet (vigilarRed); es normal, no le sale ningún aviso al jugador
+grep -q ACCESS_NETWORK_STATE $M || sed -i '0,/<uses-permission/s##<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    &#' $M
+grep -c ACCESS_NETWORK_STATE $M || true
 mkdir -p android/app/src/main/res/values && printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="splash_fondo">#050913</color>\n</resources>\n' > android/app/src/main/res/values/splash_fondo.xml
 sed -i 's#<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">#&\n        <item name="windowSplashScreenBackground">@color/splash_fondo</item>#' android/app/src/main/res/values/styles.xml || true
 # Pantalla completa: se esconden la barra de arriba (hora, batería) y la de abajo (flechita, botones).
@@ -42,6 +45,7 @@ $PAQ
 
 import android.content.Context;
 import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.os.Bundle;
@@ -76,6 +80,28 @@ public class MainActivity extends BridgeActivity {
         ponerCortina();
         copiaLocal();
         sinInternet();
+        vigilarRed();
+    }
+
+    // 23 dic 2026 (el dueño probó la app de prueba: se le fue el internet y el juego seguía dejando «Buscar partida»).
+    // El visor de Android no se entera solo de que se fue el internet: aquí la app vigila la conexión (que de verdad
+    // llegue a internet, no solo el wifi encendido) y se lo avisa al visor; el juego recibe «offline»/«online» y decide.
+    private void vigilarRed() {
+        try {
+            final ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            cm.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
+                private void avisar(boolean hay) {
+                    hilo.post(() -> { try { getBridge().getWebView().setNetworkAvailable(hay); } catch (Exception e) {} });
+                }
+                @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities nc) {
+                    avisar(nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED));
+                }
+                @Override public void onLost(Network n) { avisar(false); }
+            });
+        } catch (Exception e) {
+            // si algo falla, la app sigue como siempre
+        }
     }
 
     // 19 dic 2026 (v298, «sin conexión la pantalla se queda negra»): si al abrir no hay internet, la app no intenta bajar el juego

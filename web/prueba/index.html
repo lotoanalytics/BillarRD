@@ -1449,6 +1449,11 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
 /* 23 dic 2026: modo sin conexión: todo se queda donde va; solo el botón para volver con internet (en la copia de la app) */
 #volvred{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;padding:9px 16px;border-radius:999px;border:1px solid #7fc0ff;background:linear-gradient(#4aa3ff,#1f6fe0);color:#fff;font:800 14px system-ui;box-shadow:0 4px 14px #000a}
 #volvred[hidden]{display:none}
+/* 23 dic 2026 (regla del dueño): cuando se cae el internet sale sola esta pantalla, igual a la de la app («Sin internet») */
+#psinred{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 60%,#050913 100%);color:#e8eefc;font:16px system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}
+#psinred[hidden]{display:none}#psinred img{width:84px;height:84px;border-radius:20px;margin-bottom:10px}#psinred b{display:block;font-size:26px;color:#ffd23f;margin-bottom:6px}#psinred p{margin:0 0 6px;color:#b9c6e4}
+#psinred .bt{display:block;width:min(340px,86vw);margin:14px auto 0;padding:15px 20px;border:0;border-radius:14px;font:900 17px system-ui,sans-serif;cursor:pointer}
+#psinred .oro{background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;box-shadow:0 6px 18px #ffc21a44}#psinred .azul{background:#14264a;color:#fff;border:1px solid #2d4a7a}#psinred i{display:block;min-height:22px;margin-top:10px;color:#ffb3b3;font-style:normal}
 </style>
 </head>
 <body class="cargando">
@@ -1470,6 +1475,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
     if((igual>=3&&W>=H)||Date.now()-t0>1500){ver();return}setTimeout(mira,60)}
   mira()})()</script>
 <button id="volvred" hidden>📶 Volvió el internet · Entrar al juego completo</button>
+<div id="psinred" hidden><div><img src="icono-192.png" alt=""><b>Sin internet</b><p>Puedes jugar contra la máquina mientras tanto.</p><p>Las monedas, la tienda y las partidas en línea vuelven cuando haya internet.</p><button class="bt oro" id="sinjugar">🎱 Jugar sin conexión</button><button class="bt azul" id="sinotra">Intentar de nuevo con internet</button><i id="sinmsg"></i></div></div>
 <div id="app">
   <div id="top">
     <button id="reyes"><span class="abic">🚪</span>Abandonar</button>
@@ -4232,14 +4238,16 @@ function mostrarVS(b,info,ms){const a=yoVS();a.yo=1;VSJ={b};$('vsk').textContent
     o.classList.add('sale');setTimeout(()=>{o.hidden=true;o.classList.remove('sale');VSJ=null},340)};
   mostrarVS.t=setTimeout(cerrar,ms||2900)}
 function actualizarVS(b){if(!VSJ||$('pvs').hidden)return;Object.assign(VSJ.b,b);$('vsb').innerHTML=jugVS(VSJ.b,1);$('vsb').style.animation='none'}
-function buscarCasual(){if(CUENTA.yo&&enLinea.vivo)return enLinea.buscar(APUESTA_ID?APUESTA:0,APUESTA_ID,buscarCasualMaquina);buscarCasualMaquina()}
+function buscarCasual(){if(CUENTA.yo&&enLinea.vivo)return enLinea.buscar(APUESTA_ID?APUESTA:0,APUESTA_ID,buscarCasualMaquina);BUSCA.cancel=false;buscarCasualMaquina(true)}
 /* 14 dic 2026 (regla del dueño): la máquina de «Buscar partida» (cuando no aparece una persona):
    - De Platino para arriba (Platino, Diamante, Retador y Reyes): la DIFÍCIL, la misma de «Jugar con la máquina → Difícil».
    - De Oro para abajo o sin división todavía: una fácil más fuerte que la de práctica (ver BUSCA_RUIDO): no falla a propósito los tiros que se ven fáciles. */
 const maquinaDificil=()=>{try{return soyRey()||soyRetador()||LIGA.l>=3}catch(_){return false}};
-function buscarCasualMaquina(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
+function buscarCasualMaquina(directo){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
   jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,foto:jc.foto,nv:nvr,tit:'Nivel '+nvr,casual:true};
-  abrirBusca('PARTIDA NORMAL');$('lbx').hidden=true;const ya=(Date.now()-BUSCA.t0)/1000,espera=ya>=6?500:1800+Math.random()*2400;   // si ya buscó personas, enseguida; si no, unos segundos como una búsqueda
+  abrirBusca('PARTIDA NORMAL');$('lbx').hidden=true;const ya=(Date.now()-BUSCA.t0)/1000,espera=ya>=6?500:1800+Math.random()*2400;
+  // 23 dic 2026 (lo vio el dueño en la app de prueba, que entra sin cuenta): sin cuenta se va directo a la máquina y no salía «Cancelar»
+  if(directo){$('lbx').textContent='Cancelar';$('lbx').hidden=false;$('lbx').onclick=()=>{BUSCA.cancel=true;cerrarBusca();G.challenge=null;G.provGame=null;G.liga=null;openHome();toast('Búsqueda cancelada')}}   // si ya buscó personas, enseguida; si no, unos segundos como una búsqueda
   const ei=typeof jc.esc==='number'?Math.floor(jc.esc/3):-1,ap=APUESTA;
   // 14 dic 2026 (lo vio el dueño): primero sale la pantalla VS tapando todo y DESPUÉS, detrás, se arma la mesa. Antes se veía un instante la mesa y un brinco feo antes del VS.
   setTimeout(()=>{if(BUSCA.cancel)return;mostrarVS({n:rival.n,foto:rival.foto,col:rival.col,nv:nvr,rango:ei>=0?{img:ESCUDO[ei]||'',n:escalonTxt(jc.esc)}:null},{monto:ap});
@@ -4452,7 +4460,26 @@ document.addEventListener('click',e=>{if(!SINRED)return;const t=e.target;if(!t||
 function ponerRed(){const antes=SINRED;SINRED=COPIA||navigator.onLine===false;document.documentElement.classList.toggle('sinred',SINRED);
   const v=$('volvred');if(v&&COPIA)v.hidden=navigator.onLine===false;
   if(antes!==SINRED){try{drawHome()}catch(_){}if(SINRED)toast('📡 Sin internet: solo puedes jugar contra la máquina');else toast('📶 Volvió el internet')}}
-addEventListener('offline',ponerRed);addEventListener('online',ponerRed);
+/* 23 dic 2026 (regla del dueño, probando la app de prueba): si se cae el internet con el juego abierto, sale sola la pantalla
+   «Sin internet» (no antes). «Intentar de nuevo con internet»: si ya hay internet entra al juego normal; si no, se queda ahí.
+   «Jugar sin conexión»: solo contra la máquina, sin monedas. Ya no se puede quedar en el inicio y entrar a «Buscar partida».
+   - Se espera 3 s seguidos sin internet (un corte de un segundo no saca a nadie).
+   - Si está jugando contra la máquina, no se le corta la partida: la pantalla sale al terminar (al volver al inicio).
+   - En la app: abre la pantalla «Sin internet» de la app (la misma de cuando se abre sin internet); en el navegador, esta. */
+let SINRED_ELIGIO=false,SINRED_PEND=false,SINRED_T=0;
+function enPartidaMaquina(){try{return $('home').hidden&&$('lbusca').hidden&&!G.online&&G.state!=='over'}catch(_){return false}}
+function mostrarSinRed(){if(COPIA||SINRED_ELIGIO||navigator.onLine!==false)return;
+  if(enPartidaMaquina()){SINRED_PEND=true;return}SINRED_PEND=false;
+  if(!$('lbusca').hidden){try{BUSCA.cancel=true;cerrarBusca()}catch(_){}}
+  if(enAppNativa){location.href='https://localhost/index.html';return}
+  $('sinmsg').textContent='';$('psinred').hidden=false}
+function vigilarSinRed(){clearTimeout(SINRED_T);if(navigator.onLine===false){if(!COPIA&&!SINRED_ELIGIO)SINRED_T=setTimeout(mostrarSinRed,3000)}else{SINRED_PEND=false;SINRED_ELIGIO=false}}
+$('sinjugar').onclick=()=>{SINRED_ELIGIO=true;$('psinred').hidden=true;ponerRed();try{$('soon').hidden=true;openHome()}catch(_){}};
+$('sinotra').onclick=async()=>{const m=$('sinmsg');m.textContent='Probando…';let hay=navigator.onLine!==false;
+  if(hay){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store',signal:c.signal});clearTimeout(t)}catch(_){hay=false}}
+  if(hay){location.reload();return}m.textContent='Todavía no hay internet. Revisa el wifi o los datos y prueba otra vez.'};
+addEventListener('offline',ponerRed);addEventListener('online',ponerRed);addEventListener('offline',vigilarSinRed);addEventListener('online',vigilarSinRed);
+if(!COPIA&&navigator.onLine===false)setTimeout(mostrarSinRed,1500);   // abrió el juego (guardado en el celular) ya sin internet
 if($('volvred'))$('volvred').onclick=()=>{location.href='https://billar.guaninstudio.com/jugar/'};   // en la copia sale solo cuando el celular avisa que volvió el internet (no al abrir: con wifi sin internet engañaría)
 function homePlay(){audio();const m=hcards[homeMode].dataset.m;
   if(SINRED&&m!=='maquina'){avisoSinRed();return}
@@ -4512,7 +4539,7 @@ function updHA(){updRival();const av=document.querySelector('#p0 .av');if(!av)re
    if(nA){const k='mira|'+nA;if(av.dataset.k!==k){av.dataset.k=k;av.classList.add('pfon');av.innerHTML=pfHTML(0,'',52,null,{n:nA,foto:''})}return}}window.__name=NAME;const r=myRank(),key=r+'|'+(FOTO?FOTO.length:0)+'|'+NAME;
   if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.style.backgroundImage='';av.innerHTML=pfHTML(r,'',52)}
 window.updHA=updHA;
-function openHome(){document.body.classList.remove('gfondo');$('mapa').hidden=true;$('over').hidden=true;$('home').hidden=false;drawHome();requestAnimationFrame(()=>goCard(homeMode,false))}
+function openHome(){if(SINRED_PEND&&navigator.onLine===false){SINRED_PEND=false;setTimeout(mostrarSinRed,0)}document.body.classList.remove('gfondo');$('mapa').hidden=true;$('over').hidden=true;$('home').hidden=false;drawHome();requestAnimationFrame(()=>goCard(homeMode,false))}
 /* ---------- menú ---------- */
 let MYPROV='';try{MYPROV=localStorage.getItem('billar_prov')||''}catch(_){}
 window.setMyProv=n=>{MYPROV=n;try{localStorage.setItem('billar_prov',n)}catch(_){}drawHome()};

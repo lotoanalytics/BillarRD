@@ -25,6 +25,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v340 · 23 dic 2026 — «Buscar partida» sin cuenta (va directo a la máquina) ahora también trae «Cancelar»
 - v336 · 23 dic 2026 — El nombre se cambia en Menú › Mi nombre; en el inicio solo se ve
 - v333 · 22 dic 2026 — En la app de Play el logo de la carga entraba en una esquina y se movía al centro → aparece cuando la pantalla ya está de lado y quieta
 - v328 · 22 dic 2026 — Todos los «Volver» ahora son un rectangulito azul con una flechita negra
