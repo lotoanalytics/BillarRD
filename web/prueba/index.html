@@ -4457,8 +4457,9 @@ function fotoCambio(deServidor){try{drawMap()}catch(_){}const av=document.queryS
   if(!deServidor)try{subirProgreso(true)}catch(_){}}   // v320: el ícono se guarda en la cuenta al momento (no al minuto)
 function avisoSinRed(){$('soont').textContent='📡 Sin conexión';$('soonp').textContent='Sin internet solo puedes jugar contra la máquina. Lo demás vuelve solo cuando regrese el internet.';$('soon').hidden=false}
 // lo que necesita internet: con SINRED se frena el toque antes que nadie y sale el aviso
+// 23 dic 2026 (regla del dueño): sin internet la Tienda tampoco abre (sale el aviso); Colección, Provincia y Ajustes sí
 document.addEventListener('click',e=>{if(!SINRED)return;const t=e.target;if(!t||!t.closest)return;
-  const pv=t.closest('#pvuse');const bloq=t.closest('#hside,#evreg,#evcofre,#milogros,#pvgema,#mlist .mi[data-p="buzon"],#mlist .mi[data-p="amigos"],#mlist .mi[data-p="clanes"]')||(pv&&pv.dataset.accion!=='usar');
+  const pv=t.closest('#pvuse');const bloq=t.closest('#hside,#evreg,#evcofre,#milogros,#pvgema,#mlist .mi[data-p="buzon"],#mlist .mi[data-p="amigos"],#mlist .mi[data-p="clanes"],#htop [data-p="tienda"],#mlist .mi[data-p="tienda"]')||(pv&&pv.dataset.accion!=='usar');
   if(bloq){e.preventDefault();e.stopImmediatePropagation();avisoSinRed()}},true);
 function ponerRed(){const antes=SINRED;SINRED=COPIA||sinRed();document.documentElement.classList.toggle('sinred',SINRED);
   const v=$('volvred');if(v&&COPIA)v.hidden=sinRed();
