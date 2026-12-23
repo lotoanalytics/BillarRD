@@ -412,24 +412,33 @@ body.liviano :is(#evreg,#evcofre,.htop button,.mb2 button.tem,.tmreg,.ivc .cj,.f
 .cfx,.cbr{position:absolute;inset:-32.864% -13.889% -10.563%;pointer-events:none}
 .cfx{z-index:-1;overflow:hidden}.cfx>i{position:absolute;top:0;left:0;width:2400%;height:100%;background:0 0/100% 100% no-repeat;animation:cfxa 2.4s steps(24) infinite}
 @keyframes cfxa{to{transform:translateX(-100%)}}
-.cbr{background:center/100% 100% no-repeat;mix-blend-mode:screen;animation:cbrl 1.5s ease-in-out infinite}
+/* 21 dic 2026 (v309): los efectos de 40 cuadros (relámpagos y alas) ya no son una tira de 16,000 px que se corre: son una cuadrícula de
+   8 × 5 (archivos *_g.webp, ~3,200 px) y se cambia de cuadro moviendo el fondo (fila a fila, mismo orden y misma velocidad).
+   La tira gigante ahogaba a la app de Play (su visor dibuja por adelantado también lo escondido): escudo a saltos y el inicio
+   parpadeaba al volver de una sección. cfxx recorre las 8 columnas en 1/5 del tiempo; cfxy baja las 5 filas en el tiempo completo. */
+/* 21 dic 2026 (v310): las capas de los efectos del escudo ya no usan mezcla de brillo (mix-blend-mode:screen). Los dibujos ya traen
+   su transparencia y se ven igual (comparado: diferencia media menor de 0.5 de 255). Con la mezcla, cada cuadro de los relámpagos
+   (sobre todo los de delante, puestos el 19 dic) obligaba a la app de Play a volver a mezclar todo lo de debajo: brincos en el inicio. */
+@keyframes cfxx{from{background-position-x:0%}to{background-position-x:114.2857%}}
+@keyframes cfxy{from{background-position-y:0%}to{background-position-y:125%}}
+.cbr{background:center/100% 100% no-repeat;animation:cbrl 1.5s ease-in-out infinite}
 @keyframes cbrl{0%,100%{opacity:.7}50%{opacity:1}}
-.au-rayo .cfx>i{background-image:url(img/clan_fx_rayo.webp)}.au-rayo .cbr{background-image:url(img/clan_fx_rayo_borde.webp)}
-.au-rayo .cfx>i{width:4000%;animation:cfxa 4.8s steps(40) infinite}
-.cescw .cfx.cfxr{z-index:3;mix-blend-mode:screen}.cescw .cfx.cfxr>i{background-image:url(img/clan_fx_rayo_frente.webp);width:4000%;animation:cfxa 4.8s steps(40) infinite}   /* 19 dic 2026: relámpagos encima de las alas */
+.au-rayo .cfx>i{background-image:url(img/clan_fx_rayo_g.webp)}.au-rayo .cbr{background-image:url(img/clan_fx_rayo_borde.webp)}
+.au-rayo .cfx>i{width:100%;background-size:800% 500%;animation:cfxx .96s steps(8) infinite,cfxy 4.8s steps(5) infinite}
+.cescw .cfx.cfxr{z-index:3}.cescw .cfx.cfxr>i{background-image:url(img/clan_fx_rayo_frente_g.webp);width:100%;background-size:800% 500%;animation:cfxx .96s steps(8) infinite,cfxy 4.8s steps(5) infinite}   /* 19 dic 2026: relámpagos encima de las alas */
 /* 19 dic 2026 (v289): alas + relámpagos = el MISMO efecto de relámpagos de antes (detrás, borde y delante), del tamaño del escudo del medio
    (el escudo de 504 en el lienzo de 680 de las alas: 88 px a cada lado), no estirado a lo ancho de las alas */
-.cescw .cfx.cfxrb>i{background-image:url(img/clan_fx_rayo.webp);width:4000%;animation:cfxa 4.8s steps(40) infinite}
+.cescw .cfx.cfxrb>i{background-image:url(img/clan_fx_rayo_g.webp);width:100%;background-size:800% 500%;animation:cfxx .96s steps(8) infinite,cfxy 4.8s steps(5) infinite}
 .cescw .cbr.cbrr{background-image:url(img/clan_fx_rayo_borde.webp);animation:cbrl 1.5s ease-in-out infinite;opacity:1}
 .cescw.cal>.cfx.cfxr,.cescw.cal>.cfx.cfxrb,.cescw.cal>.cbr.cbrr{inset:-32.864% 2.647% -10.563%}   /* relámpagos: 40 cuadros de 120 ms, uno cada segundo más o menos */
-.cfx.cfx2{z-index:2;mix-blend-mode:screen}.au-rayo .cfx2>i{background-image:url(img/clan_fx_rayo_frente.webp)}
+.cfx.cfx2{z-index:2}.au-rayo .cfx2>i{background-image:url(img/clan_fx_rayo_frente_g.webp)}
 /* alas encendidas: fuego fijo (sin golpes); el cuadro es el de las alas (680 × 426) con 40 px a los lados, 70 arriba y 30 abajo; 40 cuadros de 75 ms */
 .cescw.cal>.cfx,.cescw.cal>.cbr{inset:-16.432% -5.882% -7.042%}
-.cescw.cal .cfx>i{width:4000%;animation:cfxa 3s steps(40) infinite}.cescw.cal>.cbr{animation:none;opacity:.85}.cescw.cal .cfx2{mix-blend-mode:normal}
-.au-plata .cfx>i{background-image:url(img/clan_fx_plata_alas.webp)}.au-plata .cfx2>i{background-image:url(img/clan_fx_plata_alas_frente.webp)}.au-plata .cbr{background-image:url(img/clan_fx_plata_alas_borde.webp)}
-.au-diamante .cfx>i{background-image:url(img/clan_fx_diamante_alas.webp)}.au-diamante .cfx2>i{background-image:url(img/clan_fx_diamante_alas_frente.webp)}.au-diamante .cbr{background-image:url(img/clan_fx_diamante_alas_borde.webp)}
-.au-platino .cfx>i{background-image:url(img/clan_fx_platino_alas.webp)}.au-platino .cfx2>i{background-image:url(img/clan_fx_platino_alas_frente.webp)}.au-platino .cbr{background-image:url(img/clan_fx_platino_alas_borde.webp)}
-.au-fuego .cfx>i{background-image:url(img/clan_fx_fuego_alas.webp)}.au-fuego .cfx2>i{background-image:url(img/clan_fx_fuego_alas_frente.webp)}.au-fuego .cbr{background-image:url(img/clan_fx_fuego_alas_borde.webp)}
+.cescw.cal .cfx>i{width:100%;background-size:800% 500%;animation:cfxx .6s steps(8) infinite,cfxy 3s steps(5) infinite}.cescw.cal>.cbr{animation:none;opacity:.85}.cescw.cal .cfx2{mix-blend-mode:normal}
+.au-plata .cfx>i{background-image:url(img/clan_fx_plata_alas_g.webp)}.au-plata .cfx2>i{background-image:url(img/clan_fx_plata_alas_frente_g.webp)}.au-plata .cbr{background-image:url(img/clan_fx_plata_alas_borde.webp)}
+.au-diamante .cfx>i{background-image:url(img/clan_fx_diamante_alas_g.webp)}.au-diamante .cfx2>i{background-image:url(img/clan_fx_diamante_alas_frente_g.webp)}.au-diamante .cbr{background-image:url(img/clan_fx_diamante_alas_borde.webp)}
+.au-platino .cfx>i{background-image:url(img/clan_fx_platino_alas_g.webp)}.au-platino .cfx2>i{background-image:url(img/clan_fx_platino_alas_frente_g.webp)}.au-platino .cbr{background-image:url(img/clan_fx_platino_alas_borde.webp)}
+.au-fuego .cfx>i{background-image:url(img/clan_fx_fuego_alas_g.webp)}.au-fuego .cfx2>i{background-image:url(img/clan_fx_fuego_alas_frente_g.webp)}.au-fuego .cbr{background-image:url(img/clan_fx_fuego_alas_borde.webp)}
 @media (prefers-reduced-motion:reduce){.cfx>i,.cbr{animation:none}}
 .cescw.quieto>.cbr{animation:none;opacity:.9}
 /* 14 dic 2026: mientras deslizas una lista, las llamas se detienen un momento (así el dedo va suave) y siguen al soltar */
@@ -466,6 +475,12 @@ body.rodando .cfx>i,body.rodando .cbr{animation-play-state:paused!important}
 .crolm{position:absolute;left:10px;bottom:9px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:4px 8px 5px;border-radius:10px;background:#000a}
 .crolm small{color:#b9c8e2;font:800 9px system-ui;letter-spacing:.08em;text-transform:uppercase}
 .crolm .crol{margin:0}
+.pcolf{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#000a}.pcolf[hidden]{display:none}
+.pcolbox{width:min(560px,92vw);padding:16px;border-radius:18px;border:1px solid #2d4a7a;background:#0f1d38;text-align:center}.pcolbox>b{font-size:18px}
+.pcolgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.pcolgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:12px;border:2px solid transparent;background:#0b1630;color:#dfe8f7;font:700 13px system-ui;cursor:pointer}
+.pcolgrid button i{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 40%),var(--c);box-shadow:0 0 0 2px #0006}
+.pcolgrid button.on{border-color:#ffd23f}.pcolx{padding:10px 22px;border-radius:12px;border:1px solid #ffffff33;background:#0b1630;color:#fff;font:700 15px system-ui}
 .cmed{position:absolute;top:8px;right:8px;z-index:3;margin:0;width:auto;min-height:0;padding:3px 9px;border-radius:999px;border:1px solid #ffffff33;background:#000a;color:#ffe9a8;font:800 11px system-ui;cursor:pointer}
 .crol{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font:900 10px system-ui;vertical-align:middle;background:#ffffff1a;color:#cfe0ff}
 .crol.lider{background:linear-gradient(90deg,#ffd23f,#e09a00);color:#2a1800}.crol.admin{background:#7c4dff55;color:#e9dcff;border:1px solid #a98bff88}
@@ -706,6 +721,8 @@ body.prevon #btaco{visibility:hidden}
 .hinfo{flex:1;min-width:0}
 #hname{width:100%;background:transparent;border:0;color:#fff;font:900 18px system-ui,sans-serif;padding:2px 0;border-bottom:1px dashed #ffffff30;outline:none}
 #hname:focus{border-bottom-color:#ffd23f}
+/* 23 dic 2026 (pedido del dueño): en el inicio el nombre solo se ve; se cambia en Menú › Mi nombre */
+#hname{border-bottom:0!important;pointer-events:none;caret-color:transparent;text-overflow:ellipsis}
 .hlv{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:13px}
 .hlv b{color:#ffd23f;white-space:nowrap}
 .hxp{flex:1;height:8px;border-radius:5px;background:#0a1328;border:1px solid #2d4a7a;overflow:hidden}
@@ -798,8 +815,13 @@ body.prevon #btaco{visibility:hidden}
 @keyframes cofsalta{0%,70%,100%{transform:translateY(0) rotate(0)}75%{transform:translateY(-3px) rotate(-6deg)}80%{transform:translateY(-3px) rotate(6deg)}85%{transform:translateY(-2px) rotate(-4deg)}90%{transform:translateY(0) rotate(0)}}
 #pcofre{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;overflow:hidden;
   background:radial-gradient(ellipse at 50% 45%,#4a1a78 0%,#1e0838 45%,#08020f 100%)}#pcofre[hidden]{display:none}
-#pcofre .cfrayos{position:absolute;left:50%;top:46%;width:1400px;height:1400px;margin:-700px 0 0 -700px;opacity:.35;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg,#ffd23f55 0deg 6deg,transparent 6deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 45%);mask:radial-gradient(circle,#000 0,transparent 45%);animation:cfgira 30s linear infinite}
+/* 22 dic 2026 (video del dueño en cámara lenta): con el cofre abierto se asomaban pedazos de otra ventana (la de Gemas).
+   Los rayos eran un cuadro de 1400 px con degradado cónico y máscara girando: en un celular de alta densidad eso es una
+   textura de ~4000×4000 que no cabe en la memoria de la tarjeta gráfica y salían cuadritos viejos. Ahora es un <canvas>
+   de 512×512 dibujado una sola vez (mismo dibujo) y estirado a 900 px (solo se veía hasta 445 px del centro). */
+#pcofre .cfrayos{position:absolute;left:50%;top:46%;width:900px;height:900px;margin:-450px 0 0 -450px;opacity:.35;pointer-events:none;animation:cfgira 30s linear infinite}
+/* con el cofre o el inventario abiertos, el inicio de atrás (que no se ve) queda quieto, igual que con el menú */
+body:has(#pcofre:not([hidden]),#pinv:not([hidden])) #home *:not(.hfmov),body:has(#pcofre:not([hidden]),#pinv:not([hidden])) #home *::before,body:has(#pcofre:not([hidden]),#pinv:not([hidden])) #home *::after{animation-play-state:paused!important}
 @keyframes cfgira{to{transform:rotate(360deg)}}
 #pcofre .cfchis{position:absolute;inset:0;pointer-events:none}
 #pcofre .cfchis i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff3b0;box-shadow:0 0 8px #ffd23f,0 0 14px #ff5ad8;animation:cfsube 4s linear infinite;opacity:0}
@@ -1040,6 +1062,9 @@ body.liviano :is(#pcofre .cfrayos,#pcofre .cfchis i,#evcofre,#evcofre img,#evcof
 .pin.me.hasf .rk{display:none}
 .hlogobar{display:flex;align-items:center;justify-content:center;gap:6px}
 .hlogobar .hlogo{margin:0}
+/* 22 dic 2026: el nombre del juego ahora es una imagen (img/logo_billar_rd2.webp) en todas partes */
+.logoimg{display:block;height:2.3em;width:auto}
+.logo.logo-img{border:0;padding:0}.logo-img .logoimg{height:38px}
 /* 13 dic 2026: el menú es una tuerquita al lado del logo (antes eran 3 rayitas encima del cuadro del perfil) */
 .hmenu.hgear{--g:#ffd23f;--cut:8px;align-self:center;width:clamp(30px,4vw,38px);height:clamp(30px,4vw,38px);border:0;border-radius:0;padding:0;display:grid;place-items:center;
   clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
@@ -1074,7 +1099,28 @@ body.liviano :is(#pcofre .cfrayos,#pcofre .cfchis i,#evcofre,#evcofre img,#evcof
 .ic-pin{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z'/%3E%3Ccircle cx='12' cy='10' r='2.6' fill='white'/%3E%3C/svg%3E")}
 .ic-friends{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='3.5' fill='black'/%3E%3Cpath d='M2 20c0-4 3.5-6 7-6s7 2 7 6z' fill='black'/%3E%3Ccircle cx='17' cy='9' r='2.8' fill='black'/%3E%3Cpath d='M15.5 14.2c3.5-.6 6.5 1.3 6.5 5.8h-4.5c0-2.5-.8-4.4-2-5.8z' fill='black'/%3E%3C/svg%3E")}
 .ic-bag{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='8' height='8' rx='2'/%3E%3Crect x='13' y='3' width='8' height='8' rx='2'/%3E%3Crect x='3' y='13' width='8' height='8' rx='2'/%3E%3Crect x='13' y='13' width='8' height='8' rx='2'/%3E%3C/svg%3E")}
+/* 21 dic 2026: Buzón (sobre), punto rojo en la tuerquita y en la tarjeta, y la lista del buzón */
+.ic-buzon{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm.5 2.3V17.5h17V7.3L12 13z'/%3E%3C/svg%3E")}
+.hmenu.hgear{position:relative}
+/* v319: «.hmenu i» (las rayitas del menú viejo) lo volvía una barrita amarilla: por eso va con «.hmenu .gaviso» */
+.hmenu .gaviso,.gaviso,.miaviso{position:absolute;top:3px;right:3px;width:12px;height:12px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 2px #0b1630,0 0 8px #ff3b3b;pointer-events:none;z-index:2}
+.miaviso{top:10px;right:10px;width:12px;height:12px}
+.hmenu .gaviso[hidden],.gaviso[hidden],.miaviso[hidden]{display:none}
+.buzlist{display:flex;flex-direction:column;gap:10px}
+.bzit{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid #2d4a7a;background:#10203f}
+.bzit.nuevo{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f55}
+.bzit .bzi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#0b1630}
+.bzit .bzt{flex:1;min-width:0}.bzit .bzt b{display:block;font-size:15px}.bzit .bzt p{margin:4px 0 0;color:#cfdaf0;font-size:14px;white-space:pre-wrap;word-wrap:break-word}
+.bzit .bzt small{display:block;margin-top:4px;color:#7f93b8;font-size:12px}
+.bzit .bzb{display:flex;gap:8px;flex:none;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.bzit .bzesc{flex:none;width:56px}
+.bznuevo{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:#ff3b3b;color:#fff;font-size:11px;font-weight:800;vertical-align:2px}
+.fbrow{display:flex;gap:8px;margin-top:8px}.fbrow .fbtn{flex:1;margin:0;font-size:15px;padding:12px 8px}
+.fbtn.cinv{background:linear-gradient(180deg,#5aa9ff,#2f6fe0);color:#fff}.fbtn.cinv.cconf{background:linear-gradient(180deg,#ffd23f,#f0a800);color:#1a1200}
 .ic-book{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z'/%3E%3C/svg%3E")}
+.ic-logros{--m:url(img/ic_logros.svg)}
+.ic-nombre{--m:url(img/ic_nombre.svg)}
+.nmtxt{color:#b9c6e4;font-size:14px;margin:4px 0 10px}.nmfila{display:flex;gap:8px;align-items:center}.nmfila input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid #2d4a7a;background:#0b1730;color:#fff;font:800 18px system-ui;outline:none}.nmfila input:focus{border-color:#ffd23f}.nmfila button{width:auto;padding:0 22px;min-height:48px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 16px system-ui;cursor:pointer}
 .ic-gear{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.3.9-.6 1.5 1 2.2-2 2-2.2-1-1.5.6L12 21l-1.4-2.8-1.5-.6-2.2 1-2-2 1-2.2-.6-1.5L3 12l2.3-.9.6-1.5-1-2.2 2-2 2.2 1 1.5-.6L12 3l1.4 2.8 1.5.6 2.2-1 2 2-1 2.2.6 1.5z'/%3E%3C/svg%3E")}
 #mpanel{display:flex;flex-direction:column;min-height:0;flex:1}
 #mpanel[hidden]{display:none}
@@ -1114,15 +1160,24 @@ body.liviano :is(#pcofre .cfrayos,#pcofre .cfchis i,#evcofre,#evcofre img,#evcof
    moviéndose detrás: un parpadeo feo); solo su contenido hace la entrada */
 /* 13 dic 2026: tampoco el contenido entra transparente: al cambiar de sección la pantalla nueva sale firme, en su sitio (se veía un parpadeo) */
 .mdraw>*{animation:none}
-body.menuab #hfondo,body.menuab #hfondo *{animation-play-state:paused!important}
+/* 21 dic 2026 (v312): la cámara lenta del fondo (.hfmov) ya NO se pausa al abrir una sección. En la app de Play, al volver a arrancarla,
+   el visor la mostraba unos cuadros en otro punto del recorrido (el fondo «brincaba»: más cerca y corrido) y después volvía.
+   Es solo un movimiento lento de la foto (pesa casi nada), así que sigue siempre; las lucecitas y lo demás sí se pausan.
+   En liviana sigue quieta siempre (no se pausa y arranca: no brinca). */
+body.menuab #hfondo *:not(.hfmov){animation-play-state:paused!important}
+/* 21 dic 2026 (v311): con una sección abierta, TODO el inicio queda quieto (no solo el fondo). El dueño grabó cuadro por cuadro la app de
+   Play en calidad alta: al volver al inicio salían primero el fondo y el carrusel, y la barra de arriba, Eventos y el cuadro Amigos/Clan
+   llegaban un instante después («la sección cambia por pedacitos»). Justo lo que faltaba era lo que seguía animado debajo del menú
+   (brillos de los botones, marco del perfil, escudo del clan, eventos); el fondo, que ya se pausaba, salía bien. En liviana todo
+   está quieto y por eso ahí no pasaba. */
+body.menuab #home *:not(.hfmov),body.menuab #home *::before,body.menuab #home *::after{animation-play-state:paused!important}
 /* 13 dic 2026: sin desenfoque (backdrop-filter) en ninguna ventana: en muchos Android el primer cuadro salía mal y se veía un parpadeo
    al abrir «Jugar con la máquina», «Buscar partida» y las demás ventanas (al grabar la pantalla no pasa porque Android dibuja distinto).
    Ahora el fondo es oscuro sólido, y mientras hay una ventana encima del inicio, el fondo del inicio se queda quieto. */
-body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([hidden]),#pinv:not([hidden]),#ptemp:not([hidden])) #hfondo,
-body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([hidden]),#pinv:not([hidden]),#ptemp:not([hidden])) #hfondo *{animation-play-state:paused!important}   /* con una sección abierta, el fondo del inicio (que queda tapado) no se mueve */
+body:has(.pcta:not([hidden]),#pdif:not([hidden]),#papu:not([hidden]),#soon:not([hidden]),#pinv:not([hidden]),#ptemp:not([hidden])) #hfondo *:not(.hfmov){animation-play-state:paused!important}   /* con una sección abierta, el fondo del inicio (que queda tapado) no se mueve */
 .mdraw>*{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
 #mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-content:start}
-#mlist .mi{min-height:88px}
+#mlist .mi{position:relative;min-height:88px}
 #mpanel{width:100%}
 #tgrid,#cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:10px!important}
 #tgrid .slot,#cgrid .slot{font-size:13px}#tgrid .slot em,#cgrid .slot em{font-size:12px}
@@ -1381,15 +1436,40 @@ body.gfondo::before{opacity:0!important}
 body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-repeat,#120a06!important}   /* el establecimiento del Guardián detrás de la mesa */
 #prueba-letrero{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;padding:2px 10px;border-radius:999px;background:#e0253a;color:#fff;font:900 11px system-ui;letter-spacing:.12em;box-shadow:0 2px 8px #0008}
 #prueba-instalar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:99999;width:auto;margin:0;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;font:900 14px system-ui;box-shadow:0 6px 18px #0009;cursor:pointer}#prueba-instalar[hidden]{display:none}
+
+/* 22 dic 2026 (pedido del dueño): todos los «Volver» son un rectangulito azul con una flechita negra hacia atrás.
+   El texto se queda escondido (sirve para lectores de pantalla); la flecha es img/flecha_volver.svg */
+#mback,#prev #pvback,.cvolver,#ptvol{font-size:0!important;color:transparent!important;width:54px!important;min-width:54px;height:36px!important;min-height:36px!important;
+  padding:0!important;border-radius:10px!important;border:1px solid #7fc0ff!important;background:linear-gradient(#4aa3ff,#1f6fe0)!important;
+  box-shadow:0 2px 8px #0008,inset 0 1px 0 #ffffff60;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}
+#mback::before,#prev #pvback::before,.cvolver::before,#ptvol::before{content:'';width:22px;min-width:22px;flex:0 0 22px;height:22px;background:url(img/flecha_volver.svg) center/contain no-repeat}
+#mback[hidden],#prev #pvback[hidden]{display:none!important}
+#mback:active,#prev #pvback:active,.cvolver:active,#ptvol:active{transform:scale(.94)}
+
+/* 23 dic 2026: modo sin conexión: todo se queda donde va; solo el botón para volver con internet (en la copia de la app) */
+#volvred{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;padding:9px 16px;border-radius:999px;border:1px solid #7fc0ff;background:linear-gradient(#4aa3ff,#1f6fe0);color:#fff;font:800 14px system-ui;box-shadow:0 4px 14px #000a}
+#volvred[hidden]{display:none}
 </style>
 </head>
 <body class="cargando">
 <!-- 14 dic 2026: pantalla de carga. Tapa todo mientras el celular arma el juego (antes se veía un instante la mesa azul con «Máquina» y el inicio a medio cargar). -->
 <div id="carga" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 55%,#04070f 100%);transition:opacity .35s">
-  <div style="font:italic 900 clamp(34px,9vw,56px)/1 system-ui,Roboto,sans-serif;letter-spacing:1px;color:#ffd84a;text-shadow:0 3px 14px #000a">BILLAR <span style="color:#ff4d5e">RD</span></div>
+  <!-- 22 dic 2026 (lo vio el dueño en la app de Play): el logo y la barrita entraban en una esquina y después se acomodaban en el centro.
+       La app abre un instante con otro tamaño (antes de ponerse de lado y esconder las barras del celular) y el juego lo dibujaba ahí.
+       Ahora todo arranca invisible y aparece cuando la pantalla ya está de lado y dejó de cambiar de tamaño (máximo 1.5 s). -->
+  <div id="cargain" style="display:flex;flex-direction:column;align-items:center;gap:18px;opacity:0;transition:opacity .25s">
+  <!-- 22 dic 2026 (dibujo del dueño): logo nuevo, BILLAR en azul con el taco detrás apuntando a la bola 8 con corona y RD en el centro -->
+  <img src="img/logo_billar_rd2.webp" alt="BILLAR RD" style="width:min(470px,62vw,90vh);height:auto;display:block">
   <div style="width:min(240px,50vw);height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden"><i id="cargabar" style="display:block;height:100%;width:8%;border-radius:6px;background:linear-gradient(90deg,#ffd84a,#ff9d2e);transition:width .3s"></i></div>
   <div style="font:600 14px system-ui,Roboto,sans-serif;color:#9fb2d6">Cargando…</div>
+  </div>
 </div>
+<script>(function(){var c=document.getElementById('cargain'),t0=Date.now(),w=0,h=0,igual=0;
+  function ver(){c.style.opacity='1'}
+  function mira(){var W=innerWidth,H=innerHeight;if(W===w&&H===h)igual++;else{igual=0;w=W;h=H}
+    if((igual>=3&&W>=H)||Date.now()-t0>1500){ver();return}setTimeout(mira,60)}
+  mira()})()</script>
+<button id="volvred" hidden>📶 Volvió el internet · Entrar al juego completo</button>
 <div id="app">
   <div id="top">
     <button id="reyes"><span class="abic">🚪</span>Abandonar</button>
@@ -1416,7 +1496,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
   <div class="hp">
     <button id="hpf" aria-label="Cambiar tu foto" style="background:none;border:0;padding:0"></button>
     <div class="hinfo">
-      <input id="hname" maxlength="18" aria-label="Tu nombre" autocomplete="off" spellcheck="false">
+      <input id="hname" maxlength="18" aria-label="Tu nombre" autocomplete="off" spellcheck="false" readonly tabindex="-1">
       <div class="hlv"><b id="hlvl">Nivel 1</b><span class="hxp"><i id="hxp"></i></span></div>
       <div class="hking" id="hking" hidden></div>
       <div class="hfrom" id="hfrom" hidden></div>
@@ -1428,12 +1508,12 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
     <button data-p="cosas" style="--g:#3fd0ff"><i class="ic ic-bag"></i><span><b>COLECCIÓN</b><small>Lo que tienes</small></span></button>
     <button data-p="prov" style="--g:#3ddc84"><i class="ic ic-pin"></i><span><b>PROVINCIA</b><small id="htprov">Escoge la tuya</small></span></button>
   </nav>
-  <div class="hlogobar"><div class="hlogo">BILLAR <span>RD</span></div><button class="hmenu hgear" id="hmenu" aria-label="Abrir menú" title="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
+  <div class="hlogobar"><div class="hlogo"><img class="logoimg" src="img/logo_billar_rd2.webp" alt="BILLAR RD"></div><button class="hmenu hgear" id="hmenu" aria-label="Abrir menú" title="Menú"><i class="gaviso" id="gaviso" hidden></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
   <div class="hcar" id="hcar">
     <button class="hcard" data-m="maquina" style="--g:#cfd8e6"><img alt="" src="img/modo_maquina.webp"><span class="ht"><b>JUGAR CON LA MÁQUINA</b><small>Práctica libre, escoge la dificultad</small></span></button>
     <button class="hcard" data-m="online" style="--g:#3fa8ff"><span class="hlock" data-need="online"></span><img alt="" src="img/modo_online.webp"><span class="ht"><b>BUSCAR PARTIDA</b><small>Juega en línea contra gente de tu nivel</small></span></button>
     <button class="hcard" data-m="reyes" style="--g:#ffcf4a"><span class="hlock" data-need="reyes"></span><img alt="" src="img/modo_reyes.webp"><span class="ht"><b>MAPA DE REYES</b><small>Reta a los Guardianes de las 32 provincias</small></span></button>
-    <button class="hcard" data-m="torneo" style="--g:#ffc83d"><img alt="" src="img/modo_torneo2.webp"><span class="ht"><b>TORNEO DE CLANES</b><small>Los domingos de 7:00 a. m. a 12:00 de la noche</small></span></button>
+    <button class="hcard" data-m="torneo" style="--g:#ffc83d"><span class="hlock" data-need="torneo"></span><img alt="" src="img/modo_torneo2.webp"><span class="ht"><b>TORNEO DE CLANES</b><small>Los domingos de 7:00 a. m. a 12:00 de la noche</small></span></button>
     <div class="hcdots" id="hcdots"><i data-i="0"></i><i data-i="1"></i><i data-i="2"></i><i data-i="3"></i></div>
   </div>
   <div class="hside" id="hside">
@@ -1454,10 +1534,13 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
     <div id="mlist">
       <button class="mi" data-p="tienda" hidden><i class="ic ic-shop"></i><span><b>Tienda</b><small>Tacos, mesas y marcos</small></span></button>
       <button class="mi" data-p="prov" hidden><i class="ic ic-pin"></i><span><b>Mi provincia</b><small id="miprov">Escoge de dónde eres</small></span></button>
+      <button class="mi" data-p="buzon"><i class="ic ic-buzon"></i><span><b>Buzón</b><small>Mensajes, amigos e invitaciones a clanes</small></span><i class="miaviso" id="miaviso" hidden></i></button>
       <button class="mi" data-p="amigos"><i class="ic ic-friends"></i><span><b>Amigos</b><small>Busca jugadores y mira sus perfiles</small></span></button>
       <button class="mi" data-p="cosas" hidden><i class="ic ic-bag"></i><span><b>Colección</b><small>Tus mesas, tus tacos y tus marcos</small></span></button>
       <button class="mi" data-p="reglas"><i class="ic ic-book"></i><span><b>Cómo se juega</b><small>Reglas y controles</small></span></button>
       <button class="mi" data-p="clanes" hidden><i class="ic ic-friends"></i><span><b>Clanes</b><small>Tu clan</small></span></button>
+      <button class="mi" id="milogros" hidden><i class="ic ic-logros"></i><span><b>Logros</b><small>Tus logros de Google Play Juegos</small></span></button>
+      <button class="mi" data-p="nombre"><i class="ic ic-nombre"></i><span><b>Mi nombre</b><small>Cambia el nombre que ven los demás</small></span></button>
       <button class="mi" data-p="ajustes"><i class="ic ic-gear"></i><span><b>Ajustes</b><small>Calidad, volumen, música y vibración</small></span></button>
     </div>
     <div id="mpanel" hidden><button class="mback" id="mback">‹ Volver</button><h3 id="mptitle"></h3><div id="mpbody"></div></div>
@@ -1473,7 +1556,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
     <button data-d="1" style="--c:#4aa3ff;--c2:#173e8c"><span class="pdn">Difícil</span><span class="pdv"><i class="on"></i><i class="on"></i><i></i></span><small>Mete casi todo</small><span class="pdp"><i class="coin"></i><b>200</b></span></button>
     <button data-d="2" style="--c:#ff4d5e;--c2:#7a0f1c"><span class="pdn">Élite</span><span class="pdv"><i class="on"></i><i class="on"></i><i class="on"></i></span><small>Juega como el Guardián</small><span class="pdp"><i class="coin"></i><b>1000</b></span></button>
   </div></div></div>
-<div id="pcofre" hidden><div class="cfrayos"></div><div class="cfchis" id="cfchis"></div><button class="cfcerrar" id="pcofrex" aria-label="Cerrar">✕ Cerrar</button>
+<div id="pcofre" hidden><canvas class="cfrayos" id="cfrayos" width="512" height="512"></canvas><div class="cfchis" id="cfchis"></div><button class="cfcerrar" id="pcofrex" aria-label="Cerrar">✕ Cerrar</button>
   <div class="cfin"><div class="cfizq"><div class="cfcofre" id="cfcofre"><img alt="" src="img/cofre_caja.svg"><img alt="" class="cftapa" src="img/cofre_tapa.svg"></div></div>
     <div class="cfder"><small>EVENTO</small><h2>COFRE MISTERIOSO</h2><p>Ábrelo y descubre qué te toca. Lo de adentro solo se consigue en este cofre.</p>
       <div class="cfprecio" id="cfprecio">Precio: muy pronto</div>
@@ -1538,7 +1621,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
   <p>Regalos que no se venden en la Tienda: solo se ganan en la temporada.</p>
   <div id="tmlista"></div><div class="tmpron">Pronto: más regalos y cómo ganarlos.</div></div></div>
 <div id="mapa">
-  <div class="mh"><div class="logo">BILLAR <b>RD</b></div><div class="mt"><svg viewBox="-22 -16 44 32"><use href="#crown" fill="#ffd23f"/></svg>MAPA DE REYES</div><div class="mhr"><button class="tem" id="mtemp"><span>🎁</span> Regalos<i class="tecola"> de la temporada</i></button><button id="mclose">Inicio</button></div></div>
+  <div class="mh"><div class="logo logo-img"><img class="logoimg" src="img/logo_billar_rd2.webp" alt="BILLAR RD"></div><div class="mt"><svg viewBox="-22 -16 44 32"><use href="#crown" fill="#ffd23f"/></svg>MAPA DE REYES</div><div class="mhr"><button class="tem" id="mtemp"><span>🎁</span> Regalos<i class="tecola"> de la temporada</i></button><button id="mclose">Inicio</button></div></div>
   <div class="tabs"><button data-t="map" class="on">Ver reyes</button><button data-t="tab">Ver tabla</button></div>
   <div id="mview"><div id="mscroll"><div id="mimg"><img class="bg" alt="Mapa de las provincias" src="img/mapa_h.jpg"><div id="callout"></div><div id="ocoa">SAN JOSÉ<br>DE OCOA</div></div></div><div id="mcard" hidden></div></div>
   <div id="tview" hidden></div>
@@ -1554,6 +1637,14 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
 <script>
 {
 const $=id=>document.getElementById(id);
+/* 23 dic 2026 (reglas del dueño): MODO SIN CONEXIÓN. Pasa en la copia del juego que va dentro de la app (https://localhost/juego/,
+   COPIA) y también cuando el celular se queda sin internet con el juego abierto (navigator.onLine), sin cerrar el juego.
+   Todo se queda donde va (como sin cuenta de Google), pero solo se juega contra la máquina y sin monedas: lo que necesita
+   internet (Buscar partida, Mapa de Reyes, Torneo, amigos, clan, Buzón, eventos, comprar, gemas, Logros) avisa «Sin conexión».
+   Cuando vuelve el internet, todo se abre otra vez solo (en la COPIA sale un botón para entrar al juego completo). */
+const COPIA=location.protocol==='https:'&&location.hostname==='localhost'&&!location.port&&location.pathname.indexOf('/juego/')===0;
+let SINRED=COPIA||navigator.onLine===false;
+document.documentElement.classList.toggle('sinred',SINRED);
 const W=500,H=1000,M=55,R=15;   // 10 dic 2026: bolas de radio 15 (antes 13), la misma medida de 8 Ball Pool (6 % del ancho de la mesa)   // M: ancho de la madera (55 desde el 10 dic 2026, medido en 8 Ball Pool; antes 40)
 /* TRONERAS: una sola geometría para el dibujo y para la física (así la bola entra donde se ve el hueco).
    Esquinas: la goma termina a PC=36 de la esquina (boca de ~2 bolas) y la quijada baja a 45° hasta el hueco.
@@ -1642,7 +1733,8 @@ CSRC[30]='img/taco_t30_r.webp';   // Taco de Diamante: regalo de la Temporada 1;
 CSRC[29]='img/taco_t29_r.webp';   // Taco de Platino: regalo de la Temporada 1; no se vende (11 dic 2026)
 CSRC[28]='img/taco_t28_r2.webp';  // _r2: sin el destello que quedaba en el escudo S1   // Taco de Oro: regalo de la Temporada 1 (Mapa de Reyes → Regalos de la temporada); no se vende (11 dic 2026)
 CSRC[26]='img/taco_t26_r.webp';   // Amistad: solo taco, premio 7 de «Invita y gana» (15 amigos); no se vende (11 dic 2026)
-CSRC[25]='img/taco_t25_r.webp';   // Cupido: solo taco, con brillos que titilan (cuadros taco_t25_f0..f9, herramientas/taco_brillo.py, 10 dic 2026)
+CSRC[25]='img/taco_t25_r2.webp';   // v322 (21 dic 2026): sin las cintas y ramas viejas (la barra y la vista previa las seguían mostrando)
+   // Cupido: solo taco, con brillos que titilan (cuadros taco_t25_f0..f9, herramientas/taco_brillo.py, 10 dic 2026)
 CSRC[24]='img/taco_t24_r.webp';   // Calavera de Fuego: solo taco, con llamas que se mueven (cuadros taco_t24_f0..f7, herramientas/taco_fuego.py, 10 dic 2026)
 CSRC[15]='img/taco_t15_r.webp'; // León: por ahora solo el taco (la mesa llega después y será el tema 15)
 TSRC[14]='img/mesa_t14_grok.jpg';CSRC[14]='img/taco_t14_r.webp';   // Hielo nueva, hecha sobre la base de la Clásica Pro (10 dic 2026)
@@ -1797,17 +1889,21 @@ function shader(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SH
   return{p,u,vs,fs}}
 const VS='attribute vec3 aP;attribute vec2 aT;uniform mat4 uM;varying vec2 vT;void main(){vT=aT;gl_Position=uM*vec4(aP,1.);}';
 const PB=shader(VS,'precision mediump float;varying vec2 vT;uniform sampler2D uS;uniform vec4 uC;uniform float uU,uCut;void main(){vec4 c=uU>.5?texture2D(uS,vT)*uC:uC;if(c.a<uCut)discard;if(uCut>0.)c.a=1.;c.rgb=min(c.rgb*1.3,1.);gl_FragColor=c;}');
+// 21 dic 2026 (v314, «el círculo del número se ve como un serrucho y el brillo tapa el número»): la orilla del círculo se suaviza
+// según lo grande que se ve la bola en pantalla (kq, unos 2 píxeles; antes era tan fina que salía escalonada) y sobre el círculo
+// del número el brillo de la luz casi no se pinta (nm) y no se pasa de blanco: el número siempre se lee.
 // 20 dic 2026 (v306): el círculo del número un poco más grande (.56, antes .5), su orilla más definida y el número más nítido
 // (texture2D con -.6: usa una versión más fina de la imagen). OJO: nada de comentarios con // dentro del texto del sombreado.
 const PBall=shader(VS,`precision highp float;varying vec2 vT;uniform sampler2D uS;uniform vec3 uB,uR,uUp,uF;uniform float uK,uE;uniform mat3 uRot;
 void main(){float d2=dot(vT,vT);if(d2>1.)discard;float nz=sqrt(1.-d2);vec3 nv=vec3(vT,nz);
-vec3 w=uR*vT.x+uUp*vT.y-uF*nz;vec3 l=uRot*vec3(w.x,w.z,-w.y);vec3 col=uB;
+vec3 w=uR*vT.x+uUp*vT.y-uF*nz;vec3 l=uRot*vec3(w.x,w.z,-w.y);vec3 col=uB;float nm=0.;
 float e=1.4/max(uE,1.);   // 16 dic 2026: orillas suaves (antes un corte seco que se veía serruchado en la franja de las rayadas)
 if(uK<.5){col=mix(col,vec3(.82,.16,.16),smoothstep(.975-e*.4,.975+e*.4,abs(l.z)));}
 else{if(uK>1.5)col=mix(col,vec3(.957,.945,.91),smoothstep(.56-e,.56+e,abs(l.z)));
- if(abs(l.x)>.72){vec2 q=vec2(l.x>0.?l.y:-l.y,-l.z)/.56;float r2=dot(q,q);if(r2<1.)col=mix(texture2D(uS,q*.5+.5,-.6).rgb,col,smoothstep(.9,1.,r2));}}
+ if(abs(l.x)>.72){vec2 q=vec2(l.x>0.?l.y:-l.y,-l.z)/.56;float rq=length(q),kq=clamp(1.8/(max(uE,1.)*.56),.05,.4);if(rq<1.){nm=1.-smoothstep(1.-kq,1.,rq);col=mix(col,texture2D(uS,q*.5+.5,-.6).rgb,nm);}}}
 vec3 L=normalize(vec3(-.36,.52,.78)),Hh=normalize(L+vec3(0.,0.,1.));
 float df=max(0.,dot(nv,L)),sp=pow(max(0.,dot(nv,Hh)),60.),sh=.5+.72*df-.18*d2*d2*d2;
+sp*=1.-.85*nm;sh=mix(sh,min(sh,1.),nm);
 gl_FragColor=vec4(col*sh+vec3(sp*.95),clamp((1.-sqrt(d2))*uE,0.,1.));}`);
 let vbuf=gl.createBuffer();
 function texCrear(c,mip){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
@@ -1849,7 +1945,8 @@ const bolsaTex=texFrom(cvs(64,128,(c)=>{const g=c.createLinearGradient(0,0,0,128
   c.fillStyle=g;c.fillRect(0,0,64,128);c.globalAlpha=.06;for(let i=0;i<64;i+=4){c.fillStyle=i%8?'#000':'#3a3028';c.fillRect(i,0,2,48)}}),false);   // cuero de la bolsa (casi negro: desde arriba se ve un solo hueco)
 // hueco de la Clásica Pro (como en 8 Ball Pool): orilla café oscuro con luz arriba a la izquierda, centro negro
 const huecoTex=texFrom(cvs(128,128,(c)=>{c.fillStyle='#000';c.fillRect(0,0,128,128);const g=c.createRadialGradient(76,76,6,64,64,64);g.addColorStop(0,'#000');g.addColorStop(.55,'#050302');g.addColorStop(.85,'#1c0f08');g.addColorStop(.97,'#2e1a0e');g.addColorStop(1,'#000');c.fillStyle=g;c.beginPath();c.arc(64,64,64,0,7);c.fill()}),false);
-const ringTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.arc(64,64,58,0,7);c.stroke()}),false);
+// 21 dic 2026 (v314, como 8 Ball Pool): el círculo del choque blanco con borde negro, igual que la raya
+const ringTex=texFrom(cvs(128,128,(c)=>{c.strokeStyle='rgba(0,0,0,.9)';c.lineWidth=13;c.beginPath();c.arc(64,64,56,0,7);c.stroke();c.strokeStyle='#fff';c.lineWidth=6;c.beginPath();c.arc(64,64,56,0,7);c.stroke()}),true);
 const digTex={};for(let n=1;n<16;n++)digTex[n]=texFrom(DIGC[n],true);   // con mipmaps: se ve limpio aunque la bola sea chiquita
 
 // geometría fija de la mesa
@@ -2949,7 +3046,8 @@ function next(){RELOJ.n++;
 function over(w,why){
   if(G.online)return enLinea.over(w,why);
   if(G.mirarIA)return mirarIAOver(w,why);
-  G.state='over';G.score[w]++;if(typeof STATS!=='undefined'){if(w===0)STATS.w++;else STATS.l++;saveStats()}hud();
+  G.state='over';G.score[w]++;if(typeof STATS!=='undefined'){if(w===0)STATS.w++;else STATS.l++;saveStats()}
+  if(w===0&&isGuard()){try{localStorage.setItem('billar_logro_guard','1')}catch(_){}}try{revisarLogros()}catch(_){}hud();
   $('ot').textContent=w===0?'¡Ganaste!':(isGuard()?'Ganó el Guardián':G.liga?'Ganó '+G.liga.rival.n:'Ganó la máquina');$('op').textContent=why;
   $('tomap').hidden=!G.challenge&&!G.provGame&&(!G.liga||G.liga.casual);
   if(G.liga&&G.liga.rival&&G.liga.rival.id)anotarJugador(G.liga.rival.id,w!==0);
@@ -2961,7 +3059,7 @@ function over(w,why){
   if(G.challenge){const n=G.challenge.name,was=owned(G.challenge.rank);challengeOver(w);
     $('ot').textContent=w===0?(was?'¡Defendiste tu corona!':'¡Ganaste la '+n+'!'):'El Guardián ganó';
     $('op').textContent=why+' '+(w===0?(was?'':'Ahora eres Rey'+(getProv()?' de '+getProv():'')+' con la Corona '+romano(G.challenge.rank)+'. '+(getProv()?'':'Escoge tu provincia en el menú para salir en el mapa. ')+'Ya puedes desafiar la #'+Math.max(1,G.challenge.rank-1)+'.'):'El Guardián defendió la '+n+'. Inténtalo otra vez.')}
-  if(typeof STATS!=='undefined'){const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas),ap=G.liga&&G.liga.casual?G.liga.apuesta||0:0,pago=ap?(w===0?2*ap:0):pagoPartida(w===0);STATS.monedas+=pago;if(w===0&&isGuard()){if(!STATS.elite)setTimeout(()=>toast('🏅 ¡Ahora eres Élite! Le ganaste a un Guardián'),600);STATS.elite=true;STATS.guardW=(STATS.guardW||0)+1}saveStats();if(G.liga)G.liga.apuesta=0;
+  if(typeof STATS!=='undefined'){const g=G.groups[0],bolas=g?7-remaining(g).length+(w===0?1:0):0,r=ganarXP(w===0,bolas),ap=G.liga&&G.liga.casual?G.liga.apuesta||0:0,pago=SINRED?0:(ap?(w===0?2*ap:0):pagoPartida(w===0));STATS.monedas+=pago;if(w===0&&isGuard()){if(!STATS.elite)setTimeout(()=>toast('🏅 ¡Ahora eres Élite! Le ganaste a un Guardián'),600);STATS.elite=true;STATS.guardW=(STATS.guardW||0)+1}saveStats();if(G.liga)G.liga.apuesta=0;
     let ox=$('oxp');if(!ox){ox=document.createElement('p');ox.id='oxp';$('op').after(ox)}
     const antes=STATS.monedas-pago,neto=ap?(w===0?ap:-ap):pago;
     $('ovpr').innerHTML=(neto>0?'<span class="m"><i class="coin"></i>+'+fmtM(neto)+(ap?' apuesta':'')+'</span>':neto<0?'<span class="n"><i class="coin"></i>−'+fmtM(-neto)+' apuesta</span>':'')+(r.x?'<span class="x">+'+r.x+' XP</span>':'')+(r.sube?'<span class="u">⬆ Nivel '+r.sube+'</span>':'');
@@ -3356,14 +3454,14 @@ function aimAndShoot(angle,speed,spin){
 // Antes, con la blanca pegada a la banda y apuntando casi paralelo, el rectángulo daba distancia 0 y se borraba todo.
 // Ahora, si la bola ya está tocando una goma, esa goma solo cuenta cuando se apunta claramente hacia ella.
 const MIRA_TOQUE=.5,MIRA_ENTRA=.06;   // tocando = a menos de medio punto; «hacia ella» = más de ~3,5 grados
-function rayoParedes(x,y,dx,dy,max){let bt=max,res={t:max,nx:0,ny:0,hoyo:null,banda:false};
+function rayoParedes(x,y,dx,dy,max,sinToque){let bt=max,res={t:max,nx:0,ny:0,hoyo:null,banda:false};
   const tome=(t,nx,ny,hoyo)=>{if(t<bt){bt=t;res={t,nx,ny,hoyo,banda:hoyo==null}}};
   for(const g of SEG){const gl=Math.sqrt(g.l2);let nx=-g.dy/gl,ny=g.dx/gl,s0=(x-g.ax)*nx+(y-g.ay)*ny;
     if(s0<0){nx=-nx;ny=-ny;s0=-s0}const sd=dx*nx+dy*ny;
-    if(sd<0){const toca=s0<R+MIRA_TOQUE;if(!toca||sd<-MIRA_ENTRA){const t=Math.max(0,(s0-R)/-sd),u=((x+dx*t-g.ax)*g.dx+(y+dy*t-g.ay)*g.dy)/g.l2;
+    if(sd<0){const toca=!sinToque&&s0<R+MIRA_TOQUE;if(!toca||sd<-MIRA_ENTRA){const t=Math.max(0,(s0-R)/-sd),u=((x+dx*t-g.ax)*g.dx+(y+dy*t-g.ay)*g.dy)/g.l2;
       if(u>=0&&u<=1)tome(t,nx,ny,null)}}
     for(const[cx,cy]of[[g.ax,g.ay],[g.ax+g.dx,g.ay+g.dy]]){const fx=x-cx,fy=y-cy,f2=fx*fx+fy*fy,b=fx*dx+fy*dy;if(b>=0)continue;
-      const fl=Math.sqrt(f2),toca=fl<R+MIRA_TOQUE;if(toca&&b/fl>-MIRA_ENTRA)continue;
+      const fl=Math.sqrt(f2),toca=!sinToque&&fl<R+MIRA_TOQUE;if(toca&&b/fl>-MIRA_ENTRA)continue;
       const di=b*b-(f2-R*R);if(di<0)continue;const t=Math.max(0,-b-Math.sqrt(di)),px=x+dx*t-cx,py=y+dy*t-cy,pl=Math.hypot(px,py)||1;tome(t,px/pl,py/pl,null)}}
   HOYO.forEach((h,i)=>{const fx=x-h.x,fy=y-h.y,b=fx*dx+fy*dy,di=b*b-(fx*fx+fy*fy-h.k2);if(b<0&&di>=0){const t=-b-Math.sqrt(di);if(t>0)tome(t,0,0,i)}});
   // por si acaso (no debería pasar): no salir de la mesa
@@ -3445,26 +3543,43 @@ function drawPocketBlink(now){if(G.state==='over')return;const resp=.82+.18*Math
       flatLine(o,px+Math.cos(a1)*rr,py+Math.sin(a1)*rr,px+Math.cos(a2)*rr,py+Math.sin(a2)*rr,w,h)}tris(o,col,null)}}}
 // 15 dic 2026 (pedido del dueño): la línea de apuntar más gruesa y con textura: orilla oscura fina, centro claro con brillo
 // y unas flechitas suaves que corren hacia donde va la blanca. La textura es blanca para que tome el color de cada mesa.
-let GUIA_TEX=null,GUIA_FLECHA=null;
+let GUIA_TEX=null,GUIA_FLECHA=null,GUIA_PUNTA=null;
+// perfil de la raya a lo ancho (0 a 1): [posición, opacidad del negro] o -1 = blanco. Lo usan la raya y su punta redonda.
+const PERFIL_GUIA=[[0,0],[.1,.55],[.2,.92],[.3,.92],[.34,-1],[.66,-1],[.7,.92],[.8,.92],[.9,.55],[1,0]];
+function perfilGuia(u){u=Math.abs(u-.5)+.5;if(u<=PERFIL_GUIA[5][0])return [255,1];let a=PERFIL_GUIA[5],b=PERFIL_GUIA[9];for(let i=5;i<9;i++)if(u>=PERFIL_GUIA[i][0]&&u<=PERFIL_GUIA[i+1][0]){a=PERFIL_GUIA[i];b=PERFIL_GUIA[i+1];break}
+  const f=(u-a[0])/((b[0]-a[0])||1),blanco=x=>x[1]<0,ca=blanco(a)?255:0,cb=blanco(b)?255:0,aa=blanco(a)?1:a[1],ab=blanco(b)?1:b[1];
+  return [Math.round(ca+(cb-ca)*f),aa+(ab-aa)*f]}
 function guiaTexturas(){if(GUIA_TEX)return;
   GUIA_TEX=texFrom(cvs(64,8,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);
     // 16 dic 2026 (el dueño, viendo 8 Ball Pool): blanca lisa y limpia con una orilla oscura fina
     // 19 dic 2026 (v290, «se ve como un serrucho»): orillas suaves (sin saltos de color de un píxel) y la textura con mipmaps,
     // así la línea fina no sale escalonada en el celular. Antes: blanco duro pegado a la orilla negra y sin mipmaps.
-    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.14,'rgba(0,0,0,.28)');g.addColorStop(.26,'rgba(0,0,0,.42)');
-    g.addColorStop(.36,'rgba(255,255,255,.97)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(.64,'rgba(255,255,255,.97)');
-    g.addColorStop(.74,'rgba(0,0,0,.42)');g.addColorStop(.86,'rgba(0,0,0,.28)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}),true);
+    // 21 dic 2026 (v314, como 8 Ball Pool): centro blanco liso con un BORDE NEGRO de verdad a cada lado (antes una sombra suave casi invisible)
+    for(const[u,a]of PERFIL_GUIA)g.addColorStop(u,a<0?'rgba(255,255,255,1)':'rgba(0,0,0,'+a+')');c.fillStyle=g;c.fillRect(0,0,w,h)}),true);
+  // la punta redonda: media luna con el mismo perfil (u = distancia al centro)
+  GUIA_PUNTA=texFrom(cvs(64,32,(c,w,h)=>{const im=c.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const r=Math.hypot((x+.5-w/2)/(w/2),(y+.5)/(w/2)),
+      k=(y*w+x)*4;if(r>=1)continue;const [cc,a]=perfilGuia(.5+r/2);im.data[k]=im.data[k+1]=im.data[k+2]=cc;im.data[k+3]=Math.round(a*255)}c.putImageData(im,0,0)}),true);
   GUIA_FLECHA=texFrom(cvs(64,64,(c,w,h)=>{c.lineCap='round';c.lineJoin='round';
     c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=13;c.beginPath();c.moveTo(18,12);c.lineTo(44,32);c.lineTo(18,52);c.stroke();
     c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.moveTo(18,12);c.lineTo(44,32);c.lineTo(18,52);c.stroke()}),false)}
 function lineaTex(out,x1,y1,x2,y2,w,h){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l*w/2,ny=dx/l*w/2;
   addQuad(out,[...wp(x1+nx,y1+ny,h),0,.5],[...wp(x2+nx,y2+ny,h),0,.5],[...wp(x2-nx,y2-ny,h),1,.5],[...wp(x1-nx,y1-ny,h),1,.5])}
+// 21 dic 2026 (v314): punta redonda al final de una raya (media luna que sale del extremo x2,y2, del mismo ancho)
+function puntaTex(out,x1,y1,x2,y2,w,h){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,nx=-uy*w/2,ny=ux*w/2,fx=ux*w/2,fy=uy*w/2;
+  addQuad(out,[...wp(x2+nx,y2+ny,h),0,0],[...wp(x2+nx+fx,y2+ny+fy,h),0,1],[...wp(x2-nx+fx,y2-ny+fy,h),1,1],[...wp(x2-nx,y2-ny,h),1,0])}
 // 19 dic 2026 (v293, «la raya traspasa la mesa»): las líneas de después del choque llegan como mucho a la banda (o a la boca de la tronera).
 // 20 dic 2026 (v305): con las gomas y huecos de verdad (rayoParedes): por la boca de una tronera la línea entra hasta el hueco
 // (antes se cortaba antes de la boca y parecía que la bola no iba a entrar).
-function hastaBanda(x,y,dx,dy,L){return rayoParedes(x,y,dx,dy,L).t}
+// 21 dic 2026 (v314, «la raya se corta mucho antes de llegar al borde de la banda»): rayoParedes da dónde para el CENTRO de la bola
+// (a un radio de la goma). La raya ahora sigue hasta la goma misma (lo que se ve), sin salirse de la mesa. Si la frena el largo
+// (la puntería) o la boca de una tronera, queda igual que antes.
+// 21 dic 2026 (v316, «la raya desaparece de golpe»): con la bola tocada pegada a una banda, la regla de «la banda solo cuenta si se
+// apunta claramente hacia ella» (pensada para la BLANCA pegada) hacía que la raya saltara de larga a corta al pasar los ~3,5°.
+// Las rayas de después del choque ya no usan esa regla (sinToque): cambian de largo poco a poco, como se movería la bola.
+function hastaBanda(x,y,dx,dy,L){const r=rayoParedes(x,y,dx,dy,L,true);if(!r.banda||r.t>=L)return r.t;
+  const c=-(dx*r.nx+dy*r.ny);return r.t+Math.min(2.5*R,R/Math.max(.35,c))}
 function drawGuide(){guiaTexturas();
-  const a=G.aim,ca=Math.cos(a),sa=Math.sin(a),r=castRay(cue.x,cue.y,a),ex=cue.x+ca*r.t,ey=cue.y+sa*r.t,v=[],v2=[],fl=[];
+  const a=G.aim,ca=Math.cos(a),sa=Math.sin(a),r=castRay(cue.x,cue.y,a),ex=cue.x+ca*r.t,ey=cue.y+sa*r.t,v=[],v2=[],fl=[],pv=[],pv2=[];
   lineaTex(v,cue.x+ca*R,cue.y+sa*R,ex-ca*R,ey-sa*R,9,.9);   // 19 dic 2026: 7.5 → 9 (con las orillas suaves se veía más fina)
   {const L=r.t-2*R,paso=42,des=(performance.now()/24)%paso;   // flechitas que corren por la línea
     for(let d=des;d<L-6;d+=paso){const px=cue.x+ca*(R+d),py=cue.y+sa*(R+d),s2=8;
@@ -3472,13 +3587,13 @@ function drawGuide(){guiaTexturas();
               [...wp(px-ca*s2+sa*s2,py-sa*s2-ca*s2,1),0,0],[...wp(px+ca*s2-sa*s2,py+sa*s2+ca*s2,1),1,1],[...wp(px-ca*s2-sa*s2,py-sa*s2+ca*s2,1),0,1])}}
   const pun=G.turn===0&&!(G.online&&G.online.espectador)?poderes(tacoSel).p:0,L1=80+12*pun,L2=40+6*pun;   // 16 dic 2026: la puntería alarga las dos líneas
   if(r.hit){let nx=r.hit.x-ex,ny=r.hit.y-ey;const d=Math.hypot(nx,ny);nx/=d;ny/=d;
-    {const Lb=hastaBanda(r.hit.x,r.hit.y,nx,ny,R+L1);if(Lb>R+2)lineaTex(v,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*Lb,r.hit.y+ny*Lb,9.5,.9)}
+    {const Lb=hastaBanda(r.hit.x,r.hit.y,nx,ny,R+L1);if(Lb>R+2){lineaTex(v,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*Lb,r.hit.y+ny*Lb,9.5,.9);puntaTex(pv,r.hit.x+nx*R,r.hit.y+ny*R,r.hit.x+nx*Lb,r.hit.y+ny*Lb,9.5,.9)}}
     const dt=ca*nx+sa*ny,tx=ca-dt*nx,ty=sa-dt*ny,tl=Math.hypot(tx,ty);
-    if(tl>.05){const ux=tx/tl,uy=ty/tl,Lb=hastaBanda(ex,ey,ux,uy,R+L2);if(Lb>R+2)lineaTex(v2,ex+ux*R,ey+uy*R,ex+ux*Lb,ey+uy*Lb,6.6,.9)}}
+    if(tl>.05){const ux=tx/tl,uy=ty/tl,Lb=hastaBanda(ex,ey,ux,uy,R+L2);if(Lb>R+2){lineaTex(v2,ex+ux*R,ey+uy*R,ex+ux*Lb,ey+uy*Lb,6.6,.9);puntaTex(pv2,ex+ux*R,ey+uy*R,ex+ux*Lb,ey+uy*Lb,6.6,.9)}}}
   // color de la línea: blanca, salvo en mesas de paño claro (Hielo), donde va oscura para que se vea
   const gc=THEMES[tableTheme].guia||[1,1,1];
   const bad=G.turn===0&&r.hit&&!legalFirst(r.hit.n),lc=bad?[1,.25,.25,.95]:[...gc,.9];
-  tris(v,lc,GUIA_TEX);if(!bad)tris(v2,[...gc,.85],GUIA_TEX);const FLECHAS=false;if(FLECHAS&&fl.length)tris(fl,bad?[1,.6,.6,.8]:[...gc,.75],GUIA_FLECHA);   // 16 dic 2026: sin flechitas, como 8 Ball Pool (para volver: FLECHAS=true)
+  tris(v,lc,GUIA_TEX);if(pv.length)tris(pv,lc,GUIA_PUNTA);if(!bad){tris(v2,[...gc,.85],GUIA_TEX);if(pv2.length)tris(pv2,[...gc,.85],GUIA_PUNTA)}const FLECHAS=false;if(FLECHAS&&fl.length)tris(fl,bad?[1,.6,.6,.8]:[...gc,.75],GUIA_FLECHA);   // 16 dic 2026: sin flechitas, como 8 Ball Pool (para volver: FLECHAS=true)
   // el círculo del choque, del mismo tamaño que se ven las bolas (16 dic 2026: un comentario mal puesto lo había tapado y no salía)
   const g=[];billboard(g,wp(ex,ey,R*BOLA_VISTA),(bad?R*1.25:R)*BOLA_VISTA);tris(g,bad?[1,1,1,1]:[...gc,.95],bad?forbidTex:ringTex);
 }
@@ -3711,8 +3826,8 @@ function needImgs(k){if(TSRC[k]&&!TIMG[k].getAttribute('src'))TIMG[k].src=TSRC[k
 function needTaco(k){if(CSRC[k]&&!CIMG[k].getAttribute('src'))CIMG[k].src=CSRC[k];if(TACO_ANIM&&TACO_ANIM[k]&&!TACO_ANIM[k].tex)cargarAnim(k)}
 // 10 dic 2026: tacos con efecto (llamas que se mueven): varios cuadros que se van cambiando mientras se ve el taco.
 // Los cuadros solo se bajan cuando alguien usa ese taco (o le toca al rival que lo usa).
-var TACO_ANIM={40:{n:12,ms:85,tex:null,ok:0},39:{n:12,ms:85,tex:null,ok:0},37:{n:8,ms:100,tex:null,ok:0},36:{n:12,ms:80,tex:null,ok:0},35:{n:8,ms:100,tex:null,ok:0},34:{n:8,ms:100,tex:null,ok:0},33:{n:8,ms:100,tex:null,ok:0},32:{n:8,ms:100,tex:null,ok:0},31:{n:8,ms:85,tex:null,ok:0},24:{n:8,ms:85,tex:null,ok:0},25:{n:16,ms:90,tex:null,ok:0}};
-function cargarAnim(k){const A=TACO_ANIM[k];A.tex=[];for(let i=0;i<A.n;i++){const I=new Image();I.onload=()=>{A.tex[i]=texFrom(I,true);A.ok++};I.src='img/taco_t'+k+'_f'+i+'.webp'}}
+var TACO_ANIM={40:{n:12,ms:85,tex:null,ok:0},39:{n:12,ms:85,tex:null,ok:0},37:{n:8,ms:100,tex:null,ok:0},36:{n:12,ms:80,tex:null,ok:0},35:{n:8,ms:100,tex:null,ok:0},34:{n:8,ms:100,tex:null,ok:0},33:{n:8,ms:100,tex:null,ok:0},32:{n:8,ms:100,tex:null,ok:0},31:{n:8,ms:85,tex:null,ok:0},24:{n:8,ms:85,tex:null,ok:0},25:{n:16,ms:90,tex:null,ok:0,pre:'img/taco_t25_g',brillo:'img/taco_t25_brillo2.webp'}};
+function cargarAnim(k){const A=TACO_ANIM[k];A.tex=[];for(let i=0;i<A.n;i++){const I=new Image();I.onload=()=>{A.tex[i]=texFrom(I,true);A.ok++};I.src=(A.pre||'img/taco_t'+k+'_f')+i+'.webp'}}   // pre: cuadros con otro nombre (v322: Cupido con el gas en las orillas)
 function texTaco(k){const A=TACO_ANIM[k];if(A&&A.ok===A.n)return A.tex[liviano()?0:Math.floor(performance.now()/A.ms)%A.n];return cueTex[k]}   // liviano: el taco con efecto se queda quieto (su primer cuadro)
 for(const k of[0,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]){TIMG[k].onload=()=>{if(tableTheme===k)buildTable()};CIMG[k].onload=()=>{const I=CIMG[k],pot=v=>(v&(v-1))===0;cueTex[k]=texFrom(I,pot(I.width)&&pot(I.height));barCue()}}
 CIMG[24].onload=()=>{cueTex[24]=texFrom(CIMG[24],true);barCue()};
@@ -3852,7 +3967,7 @@ function cargarReales(){if(typeof SERVIDOR==='undefined')return;realesT=Date.now
     const mio=CUENTA.yo?Number(CUENTA.yo.id):-1;REALES=d.lista.filter(x=>x&&x.id!==mio);
     if(!$('mapa').hidden){try{drawTabla();ligaCard()}catch(_){}}}).catch(()=>{})}
 setInterval(()=>{if(!$('mapa').hidden&&Date.now()-realesT>30000)cargarReales()},5000);
-const realJ=x=>({id:'real:'+x.id,n:x.n,foto:x.foto||'',pm:x.pm||'',prov:x.prov||'',xp:x.xp||0,w:x.w||0,l:x.l2||0,esc:x.fase==='liga'?x.l*3+(x.e-1):undefined,real:true,clanObj:x.clan?normClanLite(x.clan):undefined});
+const realJ=x=>({id:'real:'+x.id,n:x.n,foto:x.foto||'',pm:x.pm||'',prov:x.prov||'',xp:x.xp||0,w:x.w||0,l:x.l2||0,esc:x.fase==='liga'?x.l*3+(x.e-1):undefined,real:true,codigo:x.codigo,clanObj:x.clan?normClanLite(x.clan):undefined});
 // 19 dic 2026 (regla del dueño): los jugadores de prueba (robots) solo se ven en Amigos › Buscar. En el Mapa de Reyes, la Clasificación
 // y las Divisiones solo salen personas reales (y tú); si no hay nadie, se ve vacío.
 function topLiga(l){const L=[];
@@ -3923,7 +4038,7 @@ function retarGuardian(){if(!MYPROV){toast('Primero escoge tu provincia en el me
   $('pgav').innerHTML=GUARDIAN_FOTO&&gd?`<div class="pgfig"><img class="pgfoto" src="${gd.img}" alt="Guardián ${esc(deProv(MYPROV))}"></div>`:`<div class="pgsil">${ic?`<img src="${ic}" alt="">`:'<b>🛡️</b>'}<i>GUARDIÁN</i></div>`;
   $('pgn').textContent=('GUARDIÁN '+deProv(MYPROV)).toUpperCase();
   $('pgdesc').textContent='El Guardián defiende '+elProv(MYPROV)+'. Para tomar una corona tienes que ganarle una partida.';
-  PG_PROV=MYPROV;$('pgk').textContent='MAPA DE REYES · DIAMANTE ★★★';$('pgchs').innerHTML=PG_CHS;$('pgno').textContent='Ahora no';$('pgsi').textContent='⚔️ Confirmar';$('pgsi').hidden=false;
+  PG_PROV=MYPROV;precargaFondoG(MYPROV);$('pgk').textContent='MAPA DE REYES · DIAMANTE ★★★';$('pgchs').innerHTML=PG_CHS;$('pgno').textContent='Ahora no';$('pgsi').textContent='⚔️ Confirmar';$('pgsi').hidden=false;
   $('pguard').hidden=false;vozGuardian(MYPROV)}
 const PG_CHS=$('pgchs').innerHTML;
 // 14 dic 2026 (pedido del dueño): en el Mapa de Reyes, tocar una provincia SIN Rey abre el perfil de su Guardián (la misma ventana
@@ -3934,10 +4049,18 @@ function verGuardian(prov){const propio=!!GUARDIANES[prov],gd=guardianDe(prov);
   $('pgn').textContent=('GUARDIÁN '+deProv(prov)).toUpperCase();
   $('pgdesc').textContent=propio?'Defiende '+elProv(prov)+' mientras no tenga Rey.':'Todavía no tiene Guardián propio: por ahora la defiende el Guardián de Santo Domingo.';
   $('pgchs').innerHTML='<span>🛡️ Sin Rey todavía: la defiende el Guardián</span><span>💎 Se gana llegando a Diamante ★★★</span><span>👑 El que le gane se queda con la corona</span>';
-  PG_PROV=prov;$('pgno').textContent='Cerrar';$('pgsi').textContent='⚔️ Retar (prueba del dueño)';$('pgsi').hidden=!esDueno();$('pguard').hidden=false}   // 14 dic 2026: el dueño puede retar a cualquier Guardián desde el mapa para probar (partida de prueba: no cambia puntos ni coronas)
+  PG_PROV=prov;precargaFondoG(prov);$('pgno').textContent='Cerrar';$('pgsi').textContent='⚔️ Retar (prueba del dueño)';$('pgsi').hidden=!esDueno();$('pguard').hidden=false}   // 14 dic 2026: el dueño puede retar a cualquier Guardián desde el mapa para probar (partida de prueba: no cambia puntos ni coronas)
 $('pgno').onclick=()=>{$('pguard').hidden=true};
 let PG_PROV='';   // provincia del Guardián que está en la ventana (la tuya al retarlo; la del mapa si el dueño lo prueba desde ahí)
-$('pgsi').onclick=()=>{$('pguard').hidden=true;const PP=PG_PROV||MYPROV,rival={n:'Guardián '+deProv(PP),prov:PP,guard:true};
+/* 22 dic 2026 (lo vio el dueño): contra el Guardián salía primero la pantalla negra y después el fondo del establecimiento,
+   porque la imagen se empezaba a bajar al empezar la partida. Ahora se baja (y se prepara) al abrir la ventana del Guardián
+   y «Confirmar» espera a que esté lista (máximo 4 s) antes de armar la mesa. */
+const FONDOG={};
+function precargaFondoG(prov){const f=prov&&guardianDe(prov).fondo;if(!f)return Promise.resolve();if(FONDOG[f])return FONDOG[f].p;
+  const im=new Image();const p=new Promise(r=>{im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(r)};im.onerror=()=>r()});im.src=f;FONDOG[f]={im,p};return p}
+$('pgsi').onclick=async()=>{const PP0=PG_PROV||MYPROV;if($('pgsi').disabled)return;$('pgsi').disabled=true;const t0=$('pgsi').textContent;$('pgsi').textContent='Preparando…';
+  await Promise.race([precargaFondoG(PP0),new Promise(r=>setTimeout(r,4000))]);$('pgsi').disabled=false;$('pgsi').textContent=t0;
+  $('pguard').hidden=true;const PP=PG_PROV||MYPROV,rival={n:'Guardián '+deProv(PP),prov:PP,guard:true};
   $('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:2,exp:true,rival,guard:true};breaker=0;G.score=[0,0];newGame();
   setMsg('Partida contra el Guardián '+deProv(PP)+'. Gánale y tomas una corona. ¡Tú rompes!')};
 function startGuardian(name){$('mapa').hidden=true;G.liga=null;G.challenge=null;G.provGame={name};breaker=0;G.score=[0,0];newGame();
@@ -3967,8 +4090,15 @@ $('mfoto').onclick=()=>$('fin').click();
 $('fin').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{
   const c=document.createElement('canvas');c.width=c.height=160;const s=Math.min(img.width,img.height),x=c.getContext('2d');
   x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);FOTO=c.toDataURL('image/jpeg',.85);
-  try{localStorage.setItem('billar_foto',FOTO)}catch(_){}URL.revokeObjectURL(img.src);drawMap();avatar();if(window.updHA){window.updHA();if(!$('home').hidden)drawHome()}};img.src=URL.createObjectURL(f);e.target.value=''};
+  try{localStorage.setItem('billar_foto',FOTO)}catch(_){}URL.revokeObjectURL(img.src);drawMap();avatar();if(window.updHA){window.updHA();if(!$('home').hidden)drawHome()}subirFoto({img:FOTO})};img.src=URL.createObjectURL(f);e.target.value=''};
 function avatar(){window.updHA&&window.updHA()}
+/* 23 dic 2026 (lo vio el dueño: en la app cambió su foto por una de la galería y en la web seguía la de Google): la foto vive en la
+   cuenta (servidor, POST /api/foto) y la ven igual tus aparatos y los demás jugadores. Sin cuenta, se queda en el celular como antes. */
+let FOTO_SIN_RUTA=false;   // si el servidor todavía no tiene la ruta (no se ha actualizado), no se insiste
+function subirFoto(b,callado){if(FOTO_SIN_RUTA||!(typeof CUENTA!=='undefined'&&CUENTA.yo))return;
+  api('POST','/api/foto',b).then(r=>{CUENTA.yo.foto=r.foto||'';guardarYo();
+    if(r.foto&&(b.img||b.quitar)&&FOTO!==r.foto){FOTO=r.foto;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}try{fotoCambio(true)}catch(_){}}})
+  .catch(e=>{const m=String(e&&e.message||e);if(/no existe/i.test(m)){FOTO_SIN_RUTA=true;return}if(!callado)toast('Tu foto se puso en este celular, pero no se pudo guardar en tu cuenta: '+m)})}
 avatar();
 
 function startChallenge(r){
@@ -4109,10 +4239,10 @@ function buscarCasual(){if(CUENTA.yo&&enLinea.vivo)return enLinea.buscar(APUESTA
 const maquinaDificil=()=>{try{return soyRey()||soyRetador()||LIGA.l>=3}catch(_){return false}};
 function buscarCasualMaquina(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
   jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,foto:jc.foto,nv:nvr,tit:'Nivel '+nvr,casual:true};
-  abrirBusca('PARTIDA NORMAL');const ya=(Date.now()-BUSCA.t0)/1000,espera=ya>=6?500:1800+Math.random()*2400;   // si ya buscó personas, enseguida; si no, unos segundos como una búsqueda
+  abrirBusca('PARTIDA NORMAL');$('lbx').hidden=true;const ya=(Date.now()-BUSCA.t0)/1000,espera=ya>=6?500:1800+Math.random()*2400;   // si ya buscó personas, enseguida; si no, unos segundos como una búsqueda
   const ei=typeof jc.esc==='number'?Math.floor(jc.esc/3):-1,ap=APUESTA;
   // 14 dic 2026 (lo vio el dueño): primero sale la pantalla VS tapando todo y DESPUÉS, detrás, se arma la mesa. Antes se veía un instante la mesa y un brinco feo antes del VS.
-  setTimeout(()=>{mostrarVS({n:rival.n,foto:rival.foto,col:rival.col,nv:nvr,rango:ei>=0?{img:ESCUDO[ei]||'',n:escalonTxt(jc.esc)}:null},{monto:ap});
+  setTimeout(()=>{if(BUSCA.cancel)return;mostrarVS({n:rival.n,foto:rival.foto,col:rival.col,nv:nvr,rango:ei>=0?{img:ESCUDO[ei]||'',n:escalonTxt(jc.esc)}:null},{monto:ap});
     requestAnimationFrame(()=>setTimeout(()=>{cerrarBusca();$('mapa').hidden=true;$('home').hidden=true;G.challenge=null;G.provGame=null;G.liga={lvl:lvlDeNivel(MED.nivel),med:MED.nivel,exp:maquinaDificil(),rival,casual:true,apuesta:ap,apuestaId:APUESTA_ID};APUESTA_ID=null;breaker=0;G.score=[0,0];newGame();
       setMsg('Partida normal contra '+rival.n+' (nivel '+nvr+'). ¡Tú rompes!')},30))},espera)}
 function casualOver(w){const gano=w===0;CAS.racha=gano?Math.max(0,CAS.racha)+1:Math.min(0,CAS.racha)-1;CAS[gano?'w':'l']++;saveCas();
@@ -4256,12 +4386,12 @@ const hcards=[...document.querySelectorAll('.hcard')],hcar=$('hcar');
 function drawRango(){const I=$('hrimg');if(!I)return;let v;try{v=rangoVis()}catch(_){return}
   I.innerHTML=v.img?`<img alt="" src="${v.img}">`:'<i>?</i>';I.style.setProperty('--rc',v.c);
   $('hrtxt').textContent=LIGA.fase==='liga'&&LIGA.l>=0?v.n+' '+estrellas(LIGA.e):LIGA.fase==='liga'?'Sin liga':v.n;$('hrtxt').style.color=v.c}
-function drawHome(){window.__name=NAME;try{drawRango()}catch(_){}
+function drawHome(){window.__name=NAME;try{revisarLogros()}catch(_){}try{drawRango()}catch(_){}
   $('hname').value=NAME;
 
   const nv=nivelDe(STATS.xp);$('hlvl').textContent='Nivel '+nv.n;$('hxp').style.width=(nv.resto/nv.falta*100)+'%';$('hxp').parentNode.title=nv.max?'Nivel máximo':nv.resto+' / '+nv.falta+' XP';$('hw').textContent=STATS.w;$('hcoin').textContent=fmtM(STATS.monedas);
   hcards.forEach(c=>{const m=c.dataset.m,need=nivelNec(m),lk=c.querySelector('.hlock');c.classList.toggle('lock',bloqueado(m));
-    if(lk)lk.textContent=need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
+    if(lk)lk.textContent=SINRED&&m!=='maquina'?'📡 Sin internet':need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
   const r=myRank();$('hking').hidden=!r&&!soyRetador();if(r)$('hking').textContent='Rey '+romano(r)+(r===1?' · Rey de Reyes':'');else if(soyRetador())$('hking').textContent='Retador · '+LIGA.rp+' pts';
   $('hpf').innerHTML=pfHTML(r,'',110);updHA();requestAnimationFrame(applyPMarco);
   {const hf=$('hfrom'),mp=typeof MYPROV==='string'?MYPROV:'';hf.hidden=!mp;if(mp)hf.textContent='De '+mp;const tp=$('htprov');if(tp)tp.textContent=mp||'Escoge la tuya'}
@@ -4299,8 +4429,8 @@ document.querySelectorAll('#hcdots i').forEach(d=>d.addEventListener('click',e=>
 addEventListener('resize',()=>pintarCarrusel());requestAnimationFrame(()=>pintarCarrusel());
 document.addEventListener('keydown',e=>{if($('home').hidden)return;if(e.key==='ArrowRight')goCard(homeMode+1,true);if(e.key==='ArrowLeft')goCard(homeMode-1,true)});
 document.querySelectorAll('#hdiff button').forEach(b=>b.onclick=()=>{$('diff').value=b.dataset.d;drawHome()});
-$('hname').addEventListener('change',()=>{NAME=$('hname').value.trim().slice(0,18)||'Jugador';try{localStorage.setItem('billar_nombre',NAME)}catch(_){}drawHome();hud();
-  if(typeof CUENTA!=='undefined'&&CUENTA.yo)api('POST','/api/nombre',{nombre:NAME}).then(r=>{CUENTA.yo.nombre=r.nombre;guardarYo()}).catch(e=>toast(e.message))});
+function ponerNombre(v){NAME=String(v||'').trim().slice(0,18)||'Jugador';try{localStorage.setItem('billar_nombre',NAME)}catch(_){}drawHome();hud();
+  if(typeof CUENTA!=='undefined'&&CUENTA.yo)api('POST','/api/nombre',{nombre:NAME}).then(r=>{CUENTA.yo.nombre=r.nombre;guardarYo();if(r.nombre&&r.nombre!==NAME){NAME=r.nombre;try{localStorage.setItem('billar_nombre',NAME)}catch(_){}drawHome();hud()}}).catch(e=>toast(e.message))}
 $('hpf').onclick=()=>elegirFoto();
 // tocar tu foto: poner una foto del celular o escoger un ícono de provincia
 function elegirFoto(){let o=$('picon');if(!o){o=document.createElement('div');o.id='picon';document.body.appendChild(o)}
@@ -4310,10 +4440,22 @@ function elegirFoto(){let o=$('picon');if(!o){o=document.createElement('div');o.
     <div class="pirow">${FOTO?'<button id="pfdel">Quitar foto</button>':''}<button id="pfx">Cerrar</button></div></div>`;
   o.hidden=false;
   $('pfsub').onclick=()=>{o.hidden=true;$('fin').click()};$('pfx').onclick=()=>{o.hidden=true};o.onclick=e=>{if(e.target===o)o.hidden=true};
-  if($('pfdel'))$('pfdel').onclick=()=>{FOTO=null;try{localStorage.removeItem('billar_foto')}catch(_){}o.hidden=true;fotoCambio()};
-  o.querySelector('.pigrid').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;FOTO=b.dataset.ic;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}o.hidden=true;fotoCambio()}}
-function fotoCambio(){try{drawMap()}catch(_){}const av=document.querySelector('#p0 .av');if(av)av.dataset.k='';window.updHA&&window.updHA();if(!$('home').hidden)drawHome()}
+  if($('pfdel'))$('pfdel').onclick=()=>{FOTO=null;try{localStorage.removeItem('billar_foto')}catch(_){}o.hidden=true;fotoCambio();subirFoto({quitar:true})};
+  o.querySelector('.pigrid').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;FOTO=b.dataset.ic;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}o.hidden=true;fotoCambio();subirFoto({icono:FOTO})}}
+function fotoCambio(deServidor){try{drawMap()}catch(_){}const av=document.querySelector('#p0 .av');if(av)av.dataset.k='';window.updHA&&window.updHA();if(!$('home').hidden)drawHome()
+  if(!deServidor)try{subirProgreso(true)}catch(_){}}   // v320: el ícono se guarda en la cuenta al momento (no al minuto)
+function avisoSinRed(){$('soont').textContent='📡 Sin conexión';$('soonp').textContent='Sin internet solo puedes jugar contra la máquina. Lo demás vuelve solo cuando regrese el internet.';$('soon').hidden=false}
+// lo que necesita internet: con SINRED se frena el toque antes que nadie y sale el aviso
+document.addEventListener('click',e=>{if(!SINRED)return;const t=e.target;if(!t||!t.closest)return;
+  const pv=t.closest('#pvuse');const bloq=t.closest('#hside,#evreg,#evcofre,#milogros,#pvgema,#mlist .mi[data-p="buzon"],#mlist .mi[data-p="amigos"],#mlist .mi[data-p="clanes"]')||(pv&&pv.dataset.accion!=='usar');
+  if(bloq){e.preventDefault();e.stopImmediatePropagation();avisoSinRed()}},true);
+function ponerRed(){const antes=SINRED;SINRED=COPIA||navigator.onLine===false;document.documentElement.classList.toggle('sinred',SINRED);
+  const v=$('volvred');if(v&&COPIA)v.hidden=navigator.onLine===false;
+  if(antes!==SINRED){try{drawHome()}catch(_){}if(SINRED)toast('📡 Sin internet: solo puedes jugar contra la máquina');else toast('📶 Volvió el internet')}}
+addEventListener('offline',ponerRed);addEventListener('online',ponerRed);
+if($('volvred'))$('volvred').onclick=()=>{location.href='https://billar.guaninstudio.com/jugar/'};   // en la copia sale solo cuando el celular avisa que volvió el internet (no al abrir: con wifi sin internet engañaría)
 function homePlay(){audio();const m=hcards[homeMode].dataset.m;
+  if(SINRED&&m!=='maquina'){avisoSinRed();return}
   if(bloqueado(m)){$('soont').textContent='🔒 Nivel '+nivelNec(m);$('soonp').textContent=(m==='online'?'Buscar partida':'El Mapa de Reyes')+' se abre en el nivel '+nivelNec(m)+'. Juega con la máquina para ganar experiencia y subir de nivel.';$('soon').hidden=false;return}
   if(m==='torneo'){abrirTorneoPantalla();return}   // 19 dic 2026: la pantalla del Torneo de Clanes (Buscar torneo)
   if(m==='reyes'){$('home').hidden=true;openMap()}
@@ -4395,13 +4537,17 @@ const PANELS={
     <div class="mgrid" id="tgrid"></div>
     <p style="margin-top:12px;color:#9fb4d6" id="tnote"></p>`],
   prov:['Mi provincia',()=>`<p>Escoge la provincia que vas a representar en el Mapa de Reyes.</p><div class="pgrid">${PROV.map(p=>p[0]).sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<button data-n="${esc(n)}" class="${n===MYPROV?'on':''}">${esc(n)}</button>`).join('')}</div>`],
+  buzon:['Buzón',()=>'<div id="buzlist" class="buzlist"><p class="fnone">Buscando tus mensajes…</p></div>'],
   amigos:['Amigos',()=>`${codigoHTML()}<input id="fq" class="fq" placeholder="Busca por nombre o provincia" autocomplete="off">
-    <div class="mtabs" id="ftabs"><button class="on" data-f="b">Buscar</button><button data-f="m">Mis amigos</button></div>
+    <div class="mtabs" id="ftabs"><button class="${SOLS.length?'':'on'}" data-f="b">Buscar</button><button class="${SOLS.length?'on':''}" data-f="m">Mis amigos${SOLS.length?' <span class="bznuevo">'+SOLS.length+'</span>':''}</button></div>
     <div id="flist"></div>`],
   clanes:['Clanes',()=>`<div class="mtabs" id="cltabs"><button class="on" data-f="b">Buscar clanes</button><button data-f="m">Mi clan</button><button data-f="t">🏆 Torneo</button></div>
     <input id="cq" class="fq" placeholder="Busca por nombre, siglas o provincia" autocomplete="off">
     <div id="clist"></div><p style="margin-top:8px;color:#9fb4d6;font-size:12px">${conCuentaClan()?'Los clanes de verdad los ve todo el mundo. Los «de prueba» son solo de muestra.':'Sin cuenta los clanes son de prueba y se guardan en este celular. Entra con Google para crear o entrar a un clan de verdad.'}</p>`],
   cosas:['Colección',()=>`<div class="mtabs" id="ctabs"><button class="on" data-c="m">Mesas</button><button data-c="t">Tacos</button><button data-c="f">Marcos</button></div><div class="mgrid" id="cgrid"></div>`],
+  nombre:['Mi nombre',()=>`<p class="nmtxt">Este es el nombre que ven los demás jugadores en las partidas, los amigos, el clan y la Clasificación.</p>
+    <div class="nmfila"><input id="nmin" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Tu nombre" value="${esc(NAME)}"><button class="apgo" id="nmok">Guardar</button></div>
+    <p class="nmtxt" id="nmmsg">Hasta 18 letras.</p>`],
   reglas:['Cómo se juega',()=>`<h4>Objetivo</h4><p>Es billar bola 8. Uno va con las lisas (1 al 7) y el otro con las rayadas (9 al 15). Gana quien meta todas las suyas y después la 8.</p>
     <h4>Turnos</h4><p>Sigues tirando mientras metas bolas tuyas sin hacer falta. La primera bola que metas decide si eres lisas o rayadas.</p>
     <h4>Faltas</h4><p>Es falta meter la blanca, no tocar ninguna bola o tocar primero una bola que no es tuya. El otro jugador recibe bola en mano: pone la blanca donde quiera.</p>
@@ -4636,7 +4782,7 @@ function abrirCrearClan(editar){const o=$('pclanv');let col=editar&&CLAN?colClan
     else{CLAN={id:'mio',n,tag:t,prov:MYPROV,m:1,copas:0,lema:'',col:[...col],aura,miembros:[],admins:[],sols:[]};SOLIC=null;saveSol();saveClan();toast('Creaste el clan '+n)}
     o.hidden=true;if(abrirCrearClan.listo)abrirCrearClan.listo()};
   o.hidden=false;if(!editar)setTimeout(()=>$('clnom').focus(),50)}
-function clanRow(c){const mio=CLAN&&CLAN.id===c.id,sol=SOLIC&&SOLIC.id===c.id;return `<button class="frow crow" data-cl="${c.id}">${clanEscHTML(c,'cesc-f')}<span class="fi"><b>${esc(c.n)}</b><small>${c.trofeos?'🏆 '+c.trofeos+' trofeos · ':''}${c.m} miembros · ${fmtM(c.copas)} copas · ${esc(c.prov)}</small></span><em class="${mio?'amigo':sol?'enviada':''}">${mio?'Tu clan':sol?'Enviada':'Ver'}</em></button>`}
+function clanRow(c){const mio=CLAN&&CLAN.id===c.id,sol=SOLIC&&SOLIC.id===c.id;return `<button class="frow crow" data-cl="${c.id}">${clanEscHTML(c,'cesc-f')}<span class="fi"><b>${esc(c.n)}</b><small>${c.trofeos?'🏆 '+c.trofeos+' trofeos · ':''}${c.m} miembros · ${esc(c.prov)}</small></span><em class="${mio?'amigo':sol?'enviada':''}">${mio?'Tu clan':sol?'Enviada':'Ver'}</em></button>`}
 /* ---------- Clanes por dentro (12 dic 2026) ----------
    En «Buscar clanes» cada clan dice «Ver»: se entra al clan (escudo, datos y sus jugadores con su rol) y ahí está
    «Solicitar unirse». Las solicitudes las aceptan el líder del clan y los que él ponga de administradores.
@@ -4658,7 +4804,7 @@ function miembrosDe(c){if(!c)return[];if(c.srv)return c.mb||[];
   const b=CLANES_PRUEBA.find(x=>x.id===c.id)||c,ids=miembrosPrueba(b).slice(0,CLAN&&CLAN.id===c.id?b.m:b.m);
   const L=ids.map((id,i)=>({id,rol:i===0?'lider':i<3?'admin':'miembro'}));if(CLAN&&CLAN.id===c.id)L.push({id:'yo',rol:'miembro'});return L}
 function filaClan(m,bots){const j=jugPorId(m.id);if(!j)return'';const nv=nivelDe(j.xp||0).n,pf=pmFila(j.pm);
-  return `<div class="frow cfila${pf.c}" data-j="${m.id}"${pf.st}>${pfHTML(j.r,'',44,null,m.id==='yo'?null:j)}<span class="fi"><b>${esc(j.n)}${m.id==='yo'?' (tú)':''}${rangoChico(j)}${m.rol?`<span class="crol ${m.rol}">${ROL_TXT[m.rol]}</span>`:''}</b><small>Nivel ${nv}${j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):''}${j.prov?' · '+esc(j.prov):''}</small></span><span class="cbtns">${bots||''}</span></div>`}
+  return `<div class="frow cfila${pf.c}" data-j="${m.id}"${pf.st}>${pfHTML(j.r,'',44,null,m.id==='yo'?null:j)}<span class="fi"><b>${esc(j.n)}${m.id==='yo'?' (tú)':''}${rangoChico(j)}${m.rol?`<span class="crol ${m.rol}">${ROL_TXT[m.rol]}</span>`:''}</b><small>${m.id!=='yo'&&j.enLinea?'<i class="fdot on"></i>En línea · ':''}Nivel ${nv}${j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):''}${j.prov?' · '+esc(j.prov):''}</small></span><span class="cbtns">${bots||''}</span></div>`}
 // solicitud a un clan de prueba: el líder te acepta solo a los pocos segundos
 function revisarSolicitud(){if(!SOLIC||CLAN||!SOLIC.acepta||conCuentaClan()||Date.now()<SOLIC.acepta)return;const c=CLANES_PRUEBA.find(x=>x.id===SOLIC.id);SOLIC=null;saveSol();if(!c)return;
   CLAN={...c,m:c.m+1};saveClan();sUI('usar');toast('🎉 ¡Te aceptaron en '+c.n+'!');const L=$('clist');if(L&&!$('menu').hidden&&L.dataset.v)clanesView(L.dataset.v==='m'?'m':'v',L.dataset.v==='m'?'':L.dataset.id)}
@@ -4681,7 +4827,39 @@ function normClan(c){if(!c)return null;const n=normClanLite(c),lite={...n};delet
   const pj=p=>{const k=p.yo?'yo':'r'+p.id;if(!p.yo){const j=personaJ(p);j.clanObj=lite;j.enLinea=p.enLinea;PERS[k]=j}return k};
   n.mb=(c.miembros||[]).map(p=>({id:pj(p),rol:p.rol}));n.rol=c.miRol||'';n.solsP=(c.sols||[]).map(p=>{const k='r'+p.id,j=personaJ(p);j.enLinea=p.enLinea;PERS[k]=j;return k});
   delete n.miembros;delete n.sols;n._raw=c;return n}
-const fondoDe=c=>c&&c.srv?(c.fondo?SERVIDOR+'/api/clan/fondo?id='+c.sid+'&v='+c.fondo:''):(c&&c.id==='mio'?fondoClan():'');
+// 21 dic 2026 (regla del dueño): hasta que haya revisión de imágenes, solo el clan del dueño lleva imagen (el servidor manda
+// «fondo» solo para ese). Los demás: fondo con bolas de billar del color que escojan (fcol) y su nombre grande a los lados.
+const fondoDe=c=>c&&c.srv?(c.fondo?SERVIDOR+'/api/clan/fondo?id='+c.sid+'&v='+c.fondo:fondoBolas(c.n,c.fcol)):(c&&c.id==='mio'?fondoBolas(c.n,c.fcol):'');
+const FONDO_COLORES=[['Azul','#1f4fd1'],['Rojo','#c81e2c'],['Verde','#138a3e'],['Morado','#6b2fc4'],['Dorado','#c99a1a'],['Naranja','#e0661a'],['Rosado','#d6337f'],['Turquesa','#0fa3a3'],['Plateado','#8c97a8'],['Negro','#2a2f3a']];
+const FONDO_CACHE={},BOLA_COL=['#f2c200','#1d4fd8','#d42020','#6a2bbf','#f07010','#128a3a','#8a1c1c','#151515'];
+function mezclaHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function dibBolaFondo(x,bx,by,r,n){const col=BOLA_COL[(n-1)%8],raya=n>8;
+  x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.ellipse(bx+r*.18,by+r*.92,r*.95,r*.28,0,0,7);x.fill();
+  x.save();x.beginPath();x.arc(bx,by,r,0,7);x.clip();
+  x.fillStyle=raya?'#f4f1e8':col;x.fillRect(bx-r,by-r,2*r,2*r);if(raya){x.fillStyle=col;x.fillRect(bx-r,by-r*.56,2*r,r*1.12)}
+  x.fillStyle='#f8f6ee';x.beginPath();x.arc(bx,by,r*.42,0,7);x.fill();
+  x.fillStyle='#111';x.font=`800 ${Math.round(r*.46)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),bx,by+r*.03);
+  const sg=x.createRadialGradient(bx-r*.38,by-r*.42,r*.04,bx,by,r*1.04);sg.addColorStop(0,'rgba(255,255,255,.8)');sg.addColorStop(.22,'rgba(255,255,255,.1)');sg.addColorStop(.65,'rgba(0,0,0,0)');sg.addColorStop(1,'rgba(0,0,0,.6)');
+  x.fillStyle=sg;x.fillRect(bx-r,by-r,2*r,2*r);x.restore()}
+function fondoBolas(nombre,ci){ci=Math.max(0,Math.min(9,Math.round(+ci||0)));const k=ci+'|'+nombre;if(FONDO_CACHE[k])return FONDO_CACHE[k];
+  try{const W=1600,H=480,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),c=FONDO_COLORES[ci][1];
+    const g=x.createRadialGradient(W/2,H*.5,30,W/2,H*.5,W*.6);g.addColorStop(0,mezclaHex(c,'#ffffff',.12));g.addColorStop(.4,mezclaHex(c,'#000000',.38));g.addColorStop(1,mezclaHex(c,'#000000',.85));x.fillStyle=g;x.fillRect(0,0,W,H);
+    let sd=7;for(const ch of String(nombre))sd=(sd*31+ch.charCodeAt(0))>>>0;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+    const nums=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].sort(()=>rnd()-.5);   // sin números repetidos
+    const bolas=[];for(let i=0;i<80&&bolas.length<15;i++){const lado=i%2?1:-1,r=24+rnd()*30,bx=W/2+lado*(250+rnd()*500),by=190+rnd()*(H-225);
+      if(bolas.some(b=>Math.hypot(b.x-bx,b.y-by)<b.r+r+8))continue;bolas.push({x:bx,y:by,r,n:nums[bolas.length]})}
+    bolas.sort((a,b)=>a.y-b.y).forEach(b=>dibBolaFondo(x,b.x,b.y,b.r,b.n));
+    const t=String(nombre||'').toUpperCase().slice(0,16);let fs=80;const fu=()=>{x.font=`italic 900 ${fs}px system-ui,-apple-system,Roboto,sans-serif`};fu();while(x.measureText(t).width>470&&fs>30){fs-=4;fu()}
+    x.textBaseline='middle';x.textAlign='center';x.lineJoin='round';
+    for(const cx of [W*.21,W*.79]){x.lineWidth=fs*.17;x.strokeStyle='rgba(4,6,12,.85)';x.strokeText(t,cx,112);
+      const tg=x.createLinearGradient(0,112-fs/2,0,112+fs/2);tg.addColorStop(0,'#ffffff');tg.addColorStop(.47,'#cfd8e6');tg.addColorStop(.53,'#7c89a2');tg.addColorStop(1,'#eef2f8');x.fillStyle=tg;x.fillText(t,cx,112);
+      x.lineWidth=2.5;x.strokeStyle=mezclaHex(c,'#ffffff',.45);x.strokeText(t,cx,112)}
+    return FONDO_CACHE[k]=cv.toDataURL('image/jpeg',.86)}catch(_){return ''}}
+function elegirColorFondo(listo){let o=$('pcolf');if(!o){o=document.createElement('div');o.id='pcolf';o.className='pcolf';document.body.appendChild(o)}
+  const ya=CLAN&&+CLAN.fcol||0;
+  o.innerHTML=`<div class="pcolbox"><b>🎨 Color del fondo</b><div class="pcolgrid">${FONDO_COLORES.map(([n,c],i)=>`<button data-fc="${i}" class="${i===ya?'on':''}" style="--c:${c}"><i></i>${n}</button>`).join('')}</div><button class="pcolx" id="pcolx">Cerrar</button></div>`;
+  o.hidden=false;o.onclick=async e=>{if(e.target===o||e.target.id==='pcolx'){o.hidden=true;return}const b=e.target.closest('[data-fc]');if(!b)return;
+    o.querySelectorAll('[data-fc]').forEach(x=>x.disabled=true);const r=await clanApi('/api/clan/fondo',{color:+b.dataset.fc});o.hidden=true;if(r){sUI('usar');toast('🎨 Color del fondo: '+FONDO_COLORES[+b.dataset.fc][0])}listo&&listo()}}
 let CLANES_SRV=null,tmClanQ=0,clanMigrando=false,CINV_ABIERTO=false;var INV_CLAN=[],CINV_YA=new Set();   // 19 dic 2026: invitaciones a clanes
 // tu clan del servidor (al abrir el juego, al abrir Clanes y cuando llega un aviso)
 async function refrescarMiClan(){if(!conCuentaClan())return;
@@ -4704,11 +4882,45 @@ function avisoClan(d){
   else if(d.t==='clan-aceptado'){sUI('usar');toast('🎉 ¡Te aceptaron en '+d.clan+'!')}
   else if(d.t==='clan-rechazado'){toast(d.clan+' no aceptó tu solicitud')}
   else if(d.t==='clan-sacado'){toast('Te sacaron de '+d.clan)}
-  else if(d.t==='clan-invita'){sUI('abrir');toast('🛡️ '+d.por+' te invitó a su clan '+(d.clan&&d.clan.n||'')+'. Míralo en Clanes › Mi clan')}
+  else if(d.t==='clan-invita'){sUI('abrir');toast('🛡️ '+d.por+' te invitó a su clan '+(d.clan&&d.clan.n||'')+'. Míralo en el Buzón');refrescarBuzon()}
   refrescarMiClan()}
+// ===== 21 dic 2026: Buzón (pedido del dueño) =====
+// Mensajes del sistema (los manda el dueño desde su panel, para todos), «Fulano te agregó de amigo» y las invitaciones a clanes
+// (antes había que entrar a Clanes › Mi clan para verlas). Lo no visto pone un punto rojo en la tuerquita y en la tarjeta Buzón.
+let BUZON={items:[],inv:[],sols:[],visto:null,ok:false},BUZ_VISTO_ANT=0;
+const bzT=x=>Date.parse(x&&x.creado)||0;
+function buzonNuevos(){if(!BUZON.ok)return 0;const v=BUZON.visto?Date.parse(BUZON.visto):0;return BUZON.items.filter(x=>bzT(x)>v).length+BUZON.inv.filter(x=>bzT(x)>v).length+(BUZON.sols||[]).filter(x=>bzT(x)>v).length}
+function buzonPunto(){const n=CUENTA.pase?buzonNuevos():0;if($('gaviso'))$('gaviso').hidden=!n;if($('miaviso'))$('miaviso').hidden=!n}
+function buzonAbierto(){return !!($('buzlist')&&!$('menu').hidden&&!$('mpanel').hidden)}
+async function refrescarBuzon(){if(!CUENTA.pase)return;
+  try{const r=await api('GET','/api/buzon');BUZON={items:r.items||[],inv:r.inv||[],sols:r.sols||[],visto:r.visto,ok:true};if(r.sols)SOLS=r.sols;buzonPunto();if(buzonAbierto()){pintarBuzon();marcarVisto()}}
+  catch(_){const L=$('buzlist');if(L&&!BUZON.ok)L.innerHTML='<p class="fnone">No se pudo abrir el buzón ahora. Prueba otra vez en un rato.</p>'}}
+async function marcarVisto(){if(!buzonNuevos())return;BUZON.visto=new Date().toISOString();buzonPunto();try{await api('POST','/api/buzon/visto',{})}catch(_){}}
+function bzFecha(t){const d=new Date(t);if(isNaN(d))return '';const hora=d.toLocaleTimeString('es-DO',{hour:'numeric',minute:'2-digit'});
+  return d.toDateString()===new Date().toDateString()?'Hoy, '+hora:d.toLocaleDateString('es-DO',{day:'numeric',month:'short'})+', '+hora}
+function pintarBuzon(){const L=$('buzlist');if(!L)return;
+  if(!CUENTA.pase){L.innerHTML='<p class="fnone">Entra con tu cuenta de Google para recibir mensajes, amigos nuevos e invitaciones a clanes.</p>';return}
+  if(!BUZON.ok){L.innerHTML='<p class="fnone">Buscando tus mensajes…</p>';return}
+  const v=BUZ_VISTO_ANT,nv=x=>bzT(x)>v?' nuevo':'',tag=x=>bzT(x)>v?'<span class="bznuevo">Nuevo</span>':'';
+  let h=(BUZON.sols||[]).map(a=>`<div class="bzit${nv(a)}"><div class="bzi">👥</div><div class="bzt"><b>Solicitud de amistad${tag(a)}</b><p>${esc(a.nombre)} quiere ser tu amigo</p><small>${bzFecha(a.creado)} · se borra sola a los 30 días</small></div><div class="bzb cbtns"><button class="cacc" data-sa="${a.id}">✓ Aceptar</button><button class="crech" data-sr="${a.id}" aria-label="Rechazar">✕</button></div></div>`).join('');
+  h+=BUZON.inv.map(c=>`<div class="bzit${nv(c)}"><div class="bzesc">${clanEscHTML(c,'cesc-f')}</div><div class="bzt"><b>Invitación a un clan${tag(c)}</b><p>${esc(c.por||'Alguien')} te invitó a ${esc(c.n)} · ${c.m} ${c.m===1?'miembro':'miembros'}</p><small>${bzFecha(c.creado)} · se borra sola a los 30 días</small></div><div class="bzb cbtns"><button class="cacc" data-bzent="${c.id}">✓ Entrar</button><button class="crech" data-bzno="${c.id}" aria-label="Rechazar">✕</button></div></div>`).join('');
+  h+=BUZON.items.map(x=>x.tipo==='sistema'||x.tipo==='bienvenida'
+    ?`<div class="bzit${nv(x)}"><div class="bzi">${x.tipo==='bienvenida'?'🎱':'📢'}</div><div class="bzt"><b>${esc(x.titulo)}${tag(x)}</b><p>${esc(x.texto)}</p><small>Billar RD · ${bzFecha(x.creado)}</small></div></div>`
+    :x.tipo==='amigo'||x.tipo==='amigo-ok'?`<div class="bzit${nv(x)}"><div class="bzi">👥</div><div class="bzt"><b>${esc(x.datos.nombre||'Alguien')} ${x.tipo==='amigo-ok'?'aceptó tu solicitud de amistad':'te agregó de amigo'}${tag(x)}</b><small>${bzFecha(x.creado)}</small></div><div class="bzb cbtns">${(AMR||[]).some(a=>+a.id===+x.datos.id)?`<button class="cacc" data-bzver="${x.datos.id}">Ver perfil</button>`:''}<button class="crech" data-bzdel="${x.id}" aria-label="Borrar">✕</button></div></div>`:'').join('');
+  L.innerHTML=h||'<p class="fnone">No tienes mensajes todavía. Aquí te llegan las novedades del juego, los amigos nuevos y las invitaciones a clanes.</p>';
+  L.onclick=async e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.bzent||t.dataset.bzno){const id=+(t.dataset.bzent||t.dataset.bzno),si=!!t.dataset.bzent;t.disabled=true;
+      const r=await clanApi('/api/clan/invitacion',{clan:id,acepta:si});if(!r){t.disabled=false;return}
+      BUZON.inv=si?[]:BUZON.inv.filter(c=>c.id!==id);INV_CLAN=si?[]:(INV_CLAN||[]).filter(c=>+c.id!==id);
+      if(si){sUI('usar');toast('🎉 ¡Entraste a '+(CLAN&&CLAN.n||'el clan')+'!')}
+      pintarBuzon();try{drawSide()}catch(_){}refrescarMiClan();return}
+    if(t.dataset.bzdel){const id=+t.dataset.bzdel;BUZON.items=BUZON.items.filter(x=>x.id!==id);pintarBuzon();try{await api('POST','/api/buzon/borrar',{id})}catch(_){}return}
+    if(t.dataset.bzver){const a=(AMR||[]).find(x=>+x.id===+t.dataset.bzver);if(a)verPerfil(personaJ(a))}}}
+function abrirBuzon(){BUZ_VISTO_ANT=BUZON.visto?Date.parse(BUZON.visto):0;pintarBuzon();marcarVisto();refrescarBuzon()}
+setInterval(()=>{if(!document.hidden)refrescarBuzon()},180000);
 function vistaClan(c,mbs,acc){const L=$('clist'),fondo=fondoDe(c);
   const yoM=mbs.find(m=>m.id==='yo');
-  L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${yoM?`<span class="crolm"><small>Tu lugar</small><span class="crol ${yoM.rol}">${ROL_TXT[yoM.rol]}</span></span>`:''}${clanEscHTML(c,'cesc-m')}<h4>${esc(c.n)}</h4><p>${c.trofeos?'🏆 '+c.trofeos+' '+(c.trofeos===1?'trofeo':'trofeos')+' · ':''}${mbs.length} ${mbs.length===1?'miembro':'miembros'} · ${fmtM(c.copas||0)} copas${c.prov?' · '+esc(c.prov):''}${c.lema?' · «'+esc(c.lema)+'»':''}</p>${acc}</div>
+  L.innerHTML=`<button class="cvolver" id="cvolver">‹ Volver a los clanes</button><div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>${yoM?`<span class="crolm"><small>Tu lugar</small><span class="crol ${yoM.rol}">${ROL_TXT[yoM.rol]}</span></span>`:''}${clanEscHTML(c,'cesc-m')}<h4>${esc(c.n)}</h4><p>${c.trofeos?'🏆 '+c.trofeos+' '+(c.trofeos===1?'trofeo':'trofeos')+' · ':''}${mbs.length} ${mbs.length===1?'miembro':'miembros'}${c.prov?' · '+esc(c.prov):''}${c.lema?' · «'+esc(c.lema)+'»':''}</p>${acc}</div>
     <p class="fsub">JUGADORES DEL CLAN (${mbs.length})</p>${mbs.map(m=>filaClan(m)).join('')}`;L.scrollTop=0}
 function verClan(id){const L=$('clist');L.dataset.v='v';L.dataset.id=id;if($('cq'))$('cq').hidden=true;
   const volver=e=>{if(e.target.closest('#cvolver')){clanesView(CLAN_ULT.tab,CLAN_ULT.q);return true}const x=e.target.closest('[data-j]');if(x){const j=jugPorId(x.dataset.j);if(j)verPerfil(j,()=>verClan(id));return true}};
@@ -4767,8 +4979,8 @@ function miClanView(){const L=$('clist');
     if(lider||(srv&&rol==='admin'&&m.rol==='miembro'))h+=`<button class="crech" data-sacar="${m.id}" title="Expulsar del clan">Expulsar</button>`;return h};
   ponerHTML(L,`<div class="cmine${fondo?' confondo':''}"${fondo?` style="--fondo:url('${fondo}')"`:''}>
       <button class="cmenub" id="cmenub">⚙️ Opciones</button>
-      <div class="cmenu" id="cmenu" hidden>${lider?`<button id="cedit">✏️ Cambiar escudo</button><button id="cfondo">🖼️ ${fondo?'Cambiar fondo':'Poner fondo'}</button>${fondo?'<button id="cfquita">✕ Quitar fondo</button>':''}<hr>`:''}<button id="cleave" class="cmsalir">🚪 Abandonar el clan</button></div>
-      ${lider?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':''}${clanEscHTML(CLAN,'cesc-m')}<h4>${esc(CLAN.n)}</h4><p>${mbs.length} ${mbs.length===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p>
+      <div class="cmenu" id="cmenu" hidden>${lider?`<button id="cedit">✏️ Cambiar escudo</button>${CLAN.todo?`<button id="cfondo">🖼️ ${CLAN.fondo?'Cambiar fondo':'Poner fondo'}</button>${CLAN.fondo?'<button id="cfquita">✕ Quitar fondo</button>':''}`:''}<hr>`:''}<button id="cleave" class="cmsalir">🚪 Abandonar el clan</button></div>
+      ${lider&&CLAN.todo?'<button class="cmed" id="cmed" title="Copiar las medidas">📐 2400 × 720</button>':jefe&&srv?'<button class="cmed" id="ccolor" title="Color del fondo">🎨 Color</button>':''}${clanEscHTML(CLAN,'cesc-m')}<h4>${esc(CLAN.n)}</h4><p>${mbs.length} ${mbs.length===1?"miembro":"miembros"}${CLAN.prov?' · '+esc(CLAN.prov):''}${CLAN.lema?' · «'+esc(CLAN.lema)+'»':''}</p>
       <span class="crolm"><small>Tu lugar</small><span class="crol ${rol}">${ROL_TXT[rol]}</span></span></div>
     ${sols.length?`<p class="fsub csolt">📩 SOLICITUDES PARA ENTRAR (${sols.length})</p>`+sols.map(id=>filaClan({id},`<button class="cacc" data-acc="${id}">✓ Aceptar</button><button class="crech" data-rech="${id}">✕</button>`)).join(''):''}
     ${srv?`<button class="cnuevo cinvb" id="cinvb">${CINV_ABIERTO?'✕ Cerrar':'➕ Invitar amigos'}</button><div id="cinvbox">${CINV_ABIERTO?invitarHTML():''}</div>`:''}
@@ -4789,6 +5001,7 @@ function miClanView(){const L=$('clist');
     if(e.target.closest('#cfondo')){elegirFondoClan(()=>clanesView('m'));return}
     if(e.target.closest('#cfquita')){if(srv){if(await clanApi('/api/clan/fondo',{img:''}))toast('Quitaste el fondo')}else{try{localStorage.removeItem('billar_clan_fondo')}catch(_){}toast('Quitaste el fondo')}clanesView('m');return}
     if(e.target.closest('#cmed')){copiarTexto(MEDIDAS_FONDO_CLAN);toast('Medidas copiadas: 2400 × 720');return}
+    if(e.target.closest('#ccolor')){sUI('abrir');elegirColorFondo(()=>clanesView('m'));return}
     if(e.target.closest('#cleave')){if(!confirmar(B,'¿Seguro? Toca otra vez'))return;const n=CLAN.n;if(srv){B.disabled=true;const r=await clanApi('/api/clan/salir',{});if(!r)return;toast('Saliste de '+n+(r.nuevoLider?' · ahora el líder es '+r.nuevoLider:''))}else toast('Saliste de '+n);CLAN=null;saveClan();clanesView('m');return}
     const ac=e.target.closest('[data-acc]');if(ac){const id=ac.dataset.acc,n=nom(id);
       if(srv){B.disabled=true;if(await clanApi('/api/clan/responder',{jugador:num(id),acepta:true})){sUI('usar');toast('Aceptaste a '+n+' en tu clan')}clanesView('m');return}
@@ -5093,7 +5306,7 @@ function drawSide(){const L=$('hslist');if(!L)return;let conCuenta=false;try{con
   else{
     if(!CLAN){L.innerHTML='<p class="hsvac">Todavía no tienes clan.'+(INV_CLAN&&INV_CLAN.length?'<br>📩 Te invitaron a '+(INV_CLAN.length===1?esc(INV_CLAN[0].n):INV_CLAN.length+' clanes'):'')+'</p>';$('hsmas').textContent='🛡️ Crear o buscar clan';return}
     const mi=yo();L.innerHTML=`<div class="hscl">${clanEscHTML(CLAN,'cesc-h')}<b>${esc(CLAN.n)}</b><small>${CLAN.m} ${CLAN.m===1?'miembro':'miembros'}</small></div>`+
-      (()=>{const ms=miembrosDe(CLAN);const yoM=ms.find(m=>m.id==='yo');return[yoM,...ms.filter(m=>m.id!=='yo')].filter(Boolean).slice(0,6)})().map(m=>{const j=jugPorId(m.id)||{n:''},y=m.id==='yo';return `<div class="hsf${y?' hsyo':''}" data-j="${m.id}"><i class="fdot ${y?'on':''}"></i><span class="hsn">${esc(y?mi.n:j.n)}${y?' (tú)':''}<small>${ROL_TXT[m.rol]}</small></span></div>`}).join('');
+      (()=>{const ms=miembrosDe(CLAN);const yoM=ms.find(m=>m.id==='yo');return[yoM,...ms.filter(m=>m.id!=='yo')].filter(Boolean).slice(0,6)})().map(m=>{const j=jugPorId(m.id)||{n:''},y=m.id==='yo';return `<div class="hsf${y?' hsyo':''}" data-j="${m.id}"><i class="fdot ${y||j.enLinea?'on':''}"></i><span class="hsn">${esc(y?mi.n:j.n)}${y?' (tú)':''}<small>${ROL_TXT[m.rol]}</small></span></div>`}).join('');
     $('hsmas').textContent='🛡️ Ver mi clan'}}
 function abrirSeccion(p){openMenu();document.querySelector('#mlist [data-p="'+p+'"]').click()}
 // botones de arriba: abren la sección directo; «Volver» cierra y regresa al inicio
@@ -5126,7 +5339,7 @@ function amigosList(tab,q){const L=$('flist');q=(q||'').trim().toLowerCase();
 function clanDePerfil(j){
   const c=j.yo?CLAN:j.clanObj?j.clanObj:(j.clan?CLANES_PRUEBA.find(x=>x.tag===j.clan)||{tag:j.clan,n:'Clan '+j.clan}:null);
   if(!c)return `<div class="fclan vacio"><span class="ftag">—</span><div><small>CLAN</small><b>Sin clan</b><em>${j.yo?'Crea o únete a uno en Clanes':'Todavía no está en ningún clan'}</em></div></div>`;
-  return `<div class="fclan">${clanEscHTML(c,'cesc-p')}<div><small>CLAN</small><b>${esc(c.n||'')}</b>${c.lema?`<em>«${esc(c.lema)}»</em>`:''}<span class="fcd">${c.m?`<i>👥 ${c.m} ${c.m===1?'miembro':'miembros'}</i>`:''}${c.trofeos?`<i>🏆 ${c.trofeos} ${c.trofeos===1?'trofeo':'trofeos'}</i>`:''}${c.copas?`<i>🎱 ${fmtM(c.copas)} copas</i>`:''}${c.prov?`<i>📍 ${esc(c.prov)}</i>`:''}</span></div></div>`}
+  return `<div class="fclan">${clanEscHTML(c,'cesc-p')}<div><small>CLAN</small><b>${esc(c.n||'')}</b>${c.lema?`<em>«${esc(c.lema)}»</em>`:''}<span class="fcd">${c.m?`<i>👥 ${c.m} ${c.m===1?'miembro':'miembros'}</i>`:''}${c.trofeos?`<i>🏆 ${c.trofeos} ${c.trofeos===1?'trofeo':'trofeos'}</i>`:''}${c.prov?`<i>📍 ${esc(c.prov)}</i>`:''}</span></div></div>`}
 function rangoDePerfil(j){
   if(j.r)return{img:CROWN[FRAME_OF[tIdx(j.r)]],n:'Rey '+romano(j.r),s:j.prov?'Rey de '+j.prov:'Corona',c:'#ffd23f'};
   if(j.ret)return{img:ESCUDO_RET,n:'Retador',s:j.prov?'de '+j.prov:'',c:'#ff7a59'};
@@ -5147,13 +5360,34 @@ function verPerfil(j,alCerrar){const nv=nivelDe(j.xp),pct=j.w+j.l?Math.round(j.w
     ${clanDePerfil(j)}
     <div class="ftit">${titulos(j).map(([i,n,c])=>`<span class="${c||''}"><i>${i}</i>${esc(n)}</span>`).join('')}</div>
     <div class="fstats"><div class="g"><b>${j.w}</b><small>Ganadas</small></div><div class="p"><b>${j.l}</b><small>Perdidas</small></div><div class="e"><b>${pct}%</b><small>Efectividad</small><span class="fbar"><i style="width:${pct}%"></i></span></div></div>
-    ${j.yo?'<p class="fnote">Así te ven los demás jugadores cuando te buscan.</p>':`<button class="fbtn" id="fsend" ${st?'disabled':''}>${st==='amigo'?'✓ Ya son amigos':st==='enviada'?'Solicitud enviada…':'Enviar solicitud de amistad'}</button>${st==='amigo'?'<button class="fbtn alt" id="fdel">Quitar de amigos</button>':''}`}
+    ${j.yo?'<p class="fnote">Así te ven los demás jugadores cuando te buscan.</p>':j.real?perfilRealBotones(j):`<button class="fbtn" id="fsend" ${st?'disabled':''}>${st==='amigo'?'✓ Ya son amigos':st==='enviada'?'Solicitud enviada…':'Enviar solicitud de amistad'}</button>${st==='amigo'?'<button class="fbtn alt" id="fdel">Quitar de amigos</button>':''}`}
     <button class="fbtn alt" id="fclose">Cerrar</button></div>`;
   if(o.hidden){o.classList.add('prep');listoParaVer(o,()=>o.classList.remove('prep'))}o.hidden=false;paintPM(o.querySelector('.fcard'),j.pm);requestAnimationFrame(()=>paintPM(o.querySelector('.fcard'),j.pm));
   const cerrar=()=>{o.hidden=true;const ti=$('tacoinfo');if(ti)ti.hidden=true;alCerrar&&alCerrar()};$('fclose').onclick=cerrar;$('fx').onclick=cerrar;o.onclick=e=>{if(e.target===o)cerrar()};
   if($('fsend'))$('fsend').onclick=()=>{AMIGOS[j.id]='enviada';saveAmigos();verPerfil(j,alCerrar);
     setTimeout(()=>{if(AMIGOS[j.id]==='enviada'){AMIGOS[j.id]='amigo';saveAmigos();if(!o.hidden)verPerfil(j,alCerrar);toast(j.n+' aceptó tu solicitud')}},2200)};
-  if($('fdel'))$('fdel').onclick=()=>{delete AMIGOS[j.id];saveAmigos();verPerfil(j,alCerrar)}}
+  if($('fdel'))$('fdel').onclick=()=>{delete AMIGOS[j.id];saveAmigos();verPerfil(j,alCerrar)}
+  if(j.real)perfilRealAcciones(j)}
+// 21 dic 2026 (pedido del dueño): en el perfil de una persona real, «Agregar amigo» de verdad (antes salía la solicitud de prueba)
+// y al lado «Invitar al clan» (con confirmación: el primer toque pregunta, el segundo invita). Sirve en todas partes donde se
+// toca a un jugador para ver su perfil: Amigos, Buscar, Clasificación, el clan, el rival en la partida…
+const idReal=j=>+String(j.id).replace('real:','');
+function perfilRealBotones(j){const id=idReal(j),am=(AMR||[]).some(a=>+a.id===id);
+  let h=am?'<button class="fbtn" disabled>✓ Ya son amigos</button>':SOLS.some(x=>+x.id===id)?`<button class="fbtn" data-sa="${id}">✓ Aceptar solicitud</button>`
+    :SOLS_ENV.has(id)?'<button class="fbtn" disabled>📨 Solicitud enviada</button>':j.codigo?'<button class="fbtn" id="fradd">＋ Agregar amigo</button>':'';
+  if(conCuentaClan()&&CLAN&&CLAN.srv)h+=j.clanObj?`<button class="fbtn alt" disabled>🛡️ ${j.clanObj.sid&&j.clanObj.sid===CLAN.sid?'Está en tu clan':'Ya tiene clan'}</button>`
+    :CINV_YA.has(id)?'<button class="fbtn alt" disabled>🛡️ Invitado al clan ✓</button>':'<button class="fbtn cinv" id="frinv">🛡️ Invitar al clan</button>';
+  return '<div class="fbrow">'+h+'</div>'}
+function perfilRealAcciones(j){const id=idReal(j);
+  if($('fradd'))$('fradd').onclick=async()=>{const b=$('fradd');b.disabled=true;
+    try{const r=await agregarAmigo(j.codigo);if(r.enviada){SOLS_ENV.add(id);b.textContent='📨 Solicitud enviada'}else b.textContent='✓ Ya son amigos'}
+    catch(e){b.disabled=false;toast(e.message)}};
+  if($('frinv'))$('frinv').onclick=async()=>{const b=$('frinv');
+    if(!b.classList.contains('cconf')){b.classList.add('cconf');b.textContent='¿Invitar a '+String(j.n).split(' ')[0]+'? Toca otra vez';sUI('abrir');
+      setTimeout(()=>{if(b.isConnected&&!b.disabled&&b.classList.contains('cconf')){b.classList.remove('cconf');b.textContent='🛡️ Invitar al clan'}},4000);return}
+    b.disabled=true;
+    try{await api('POST','/api/clan/invitar',{jugador:id});CINV_YA.add(id);sUI('usar');b.classList.remove('cconf');b.textContent='🛡️ Invitado al clan ✓';toast('🛡️ Le llegó tu invitación a '+j.n)}
+    catch(e){b.disabled=false;b.classList.remove('cconf');b.textContent='🛡️ Invitar al clan';sUI('error');toast(e.message)}}}
 function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),2600)}
 // Tienda: mesas de diseño (cada una trae su taco). Por ahora gratis y abiertas.
 // 14 dic 2026: lo que SOLO sale en el Cofre Misterioso (no va en la Tienda; sale en la Colección solo si es tuyo)
@@ -5223,7 +5457,7 @@ function verMesa0(k,volver){$('pvback').textContent=PV_BACK||'‹ Volver a la ti
 // 10 dic 2026: en la vista previa el taco con efecto se ve prendido: sus cuadros se van cambiando y el fuego brilla
 let PV_ANIM=null;
 function pvAnimar(k){const im=$('pvcue');if(PV_ANIM){clearInterval(PV_ANIM);PV_ANIM=null}im.classList.remove('efecto');const A=k!=null&&TACO_ANIM[k];if(!A)return;
-  im.classList.add('efecto');im.style.setProperty('--brillo',"url('img/taco_t"+k+"_brillo.webp')");const src=[];for(let i=0;i<A.n;i++){src.push('img/taco_t'+k+'_f'+i+'.webp');const I=new Image();I.src=src[i]}let i=0;PV_ANIM=setInterval(()=>{i=(i+1)%A.n;im.src=src[i]},A.ms)}
+  im.classList.add('efecto');im.style.setProperty('--brillo',"url('"+(A.brillo||'img/taco_t'+k+'_brillo.webp')+"')");const src=[];for(let i=0;i<A.n;i++){src.push((A.pre||'img/taco_t'+k+'_f')+i+'.webp');const I=new Image();I.src=src[i]}let i=0;PV_ANIM=setInterval(()=>{i=(i+1)%A.n;im.src=src[i]},A.ms)}
 function cerrarVista(){if(prevK===null)return;$('pgema').hidden=true;pvAnimar(null);$('pvcue').hidden=true;document.body.classList.remove('prevtaco');if(prevTipo==='t'){tacoSel=prevTaco;barCue()}$('prev').hidden=true;document.body.classList.remove('prevon');
   if(view3d!==prev3d)$('view').click();
   prevK=null;pvDevolver();if(!G.challenge){tableTheme=theme;buildTable()}
@@ -5288,7 +5522,13 @@ document.querySelectorAll('#mlist .mi').forEach(b=>b.onclick=()=>{const[t,f]=PAN
   if(dentro){$('mpanel').classList.add('prep');$('mpanel').hidden=false;setTimeout(()=>listoParaVer($('mpanel'),()=>{$('mlist').hidden=true;$('mdraw').classList.add('enp');$('mpanel').classList.remove('prep')}),0)}
   else{$('mlist').hidden=true;$('mpanel').hidden=false;$('mdraw').classList.add('enp')}
   $('mptitle').textContent=t;$('mpbody').innerHTML=f();
-  if(b.dataset.p==='amigos'){let tab='b';amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
+  if(b.dataset.p==='buzon')abrirBuzon();
+  if(b.dataset.p==='nombre'){const i=$('nmin'),ok=$('nmok');i.oninput=()=>{$('nmmsg').textContent=(i.value.trim().length||0)+' de 18 letras'};
+    const guardar=()=>{const v=i.value.trim().slice(0,18);if(!v){$('nmmsg').textContent='Escribe un nombre';return}if(v===NAME){toast('Ese ya es tu nombre');return}
+      ponerNombre(v);toast('Listo, ahora te llamas '+v)};
+    ok.onclick=guardar;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();guardar();i.blur()}}}
+  if(b.dataset.p==='amigos'){let tab=SOLS.length?'m':'b';   // 21 dic 2026: con solicitudes pendientes abre en «Mis amigos»
+amigosList(tab,'');$('fq').oninput=()=>{if(tab!=='b'){tab='b';$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f==='b'))}amigosList(tab,$('fq').value)};
     $('ftabs').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;tab=x.dataset.f;$('ftabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));amigosList(tab,$('fq').value)};
     montarCodigo()}
   if(b.dataset.p==='clanes'){refrescarMiClan();let tab=CLAN?'m':'b';const setT=t=>{tab=t;$('cltabs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.f===t));$('cq').hidden=t!=='b';clanesView(t,$('cq').value)};setT(tab);
@@ -5373,9 +5613,21 @@ function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'|
 function quedan(obj){if(esDueno())return '';const vz=CUENTA.yo&&CUENTA.yo.vence&&CUENTA.yo.vence[obj];if(!vz)return '';const d=Math.ceil((vz-Date.now())/864e5);return d<=0?'':d===1?'Premio · te queda 1 día':'Premio · te quedan '+d+' días'}
 const etiTienda=obj=>quedan(obj)||(esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:usdDe(obj)?`<b class="usd">${precioDinero(obj)}</b>`:'Precio cargando…');
 // lo que te toca: pasa los datos del servidor al juego
-function aplicarCuenta(yo){CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;saveStats();
+function aplicarCuenta(yo,guardado){   // guardado = la copia que estaba en el celular (antes de que conteste el servidor)
+CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;saveStats();
   NAME=yo.nombre||NAME;try{localStorage.setItem('billar_nombre',NAME)}catch(_){}
-  if(yo.foto&&!localStorage.getItem('billar_foto'))FOTO=yo.foto;
+  // 21 dic 2026 (v320, «cambié mi foto por un ícono del juego y cada vez que entro sale mi foto otra vez»): el ícono escogido se
+  // guarda en la cuenta (progreso.billar_foto) y se trae de ahí al entrar, igual que la mesa, el taco y el marco. Una foto subida
+  // del celular (data:) se respeta. Si no hay ícono guardado, sigue la foto de Google como antes.
+  const pfS=yo.progreso&&typeof yo.progreso.billar_foto==='string'?yo.progreso.billar_foto:'';
+  // 23 dic 2026: la foto de la cuenta manda (galería subida o ícono). Lo que solo estaba en este celular de antes se sube a la cuenta.
+  const fS=typeof yo.foto==='string'?yo.foto:'',fL=FOTO||'',ponF=v=>{if(FOTO!==v){FOTO=v;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}try{fotoCambio(true)}catch(_){}}};
+  if(guardado){if(fS.includes('/api/foto?')||fS.startsWith('img/'))ponF(fS)}   // con la copia vieja no se sube nada (podría pisar lo de otro aparato)
+  else if(fL.startsWith('data:'))subirFoto({img:fL},true);                       // foto de galería que nunca se subió
+  else if(fS.includes('/api/foto?')||fS.startsWith('img/'))ponF(fS);    // la que escogió en otro aparato
+  else if(pfS.startsWith('img/')){ponF(pfS);subirFoto({icono:pfS},true)}     // ícono guardado de antes: ahora también para los demás
+  else if(fL.startsWith('img/'))subirFoto({icono:fL},true);
+  else if(fS)FOTO=fS;                                                   // la de Google
   if(yo.mesa===0||yo.mesa==='0')yo.mesa=22;   // la Clásica vieja ya no existe: la del servidor pasa a la Clásica (22)
   if(+yo.mesa!==38&&esMio('mesa:'+yo.mesa)){theme=+yo.mesa;try{localStorage.setItem('billar_mesa',theme)}catch(_){}if(!G.challenge&&$('prev').hidden){tableTheme=theme;buildTable()}}
   else if(!esMio('mesa:'+theme)){theme=22;tableTheme=22;buildTable()}
@@ -5388,7 +5640,7 @@ function servidorUsar(obj){if(CUENTA.yo)api('POST','/api/usar',{objeto:obj}).the
 // subir el progreso (cuando cambia), y al cerrar el juego
 let progUlt='';
 function datosProgreso(){const d={};for(const k of SYNC){const v=localStorage.getItem(k);if(v!==null)d[k]=v}
-  if(FOTO&&FOTO.startsWith('img/'))d.billar_foto=FOTO;   // el ícono del juego que escogiste (para que los demás lo vean en la Clasificación)
+  d.billar_foto=FOTO&&FOTO.startsWith('img/')?FOTO:'';   // v320: '' = sin ícono (así, si lo quitas, no vuelve al entrar)   // el ícono del juego que escogiste (para que los demás lo vean en la Clasificación)
   return d}
 function subirProgreso(ahora){if(!CUENTA.yo)return;const d=datosProgreso(),s=JSON.stringify(d);if(s===progUlt)return;progUlt=s;
   if(ahora){try{fetch(SERVIDOR+'/api/progreso',{method:'POST',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+CUENTA.pase},body:JSON.stringify({datos:d})})}catch(_){}return}
@@ -5410,6 +5662,7 @@ async function entrarConGoogle(cred){$('pentmsg').textContent='Entrando…';
       if(!antes&&!localStorage.getItem('billar_respaldo_local')){const b={};for(const k of SYNC.concat(['billar_mesa','billar_taco','billar_pmarco','billar_nombre']))if(localStorage.getItem(k)!==null)b[k]=localStorage.getItem(k);localStorage.setItem('billar_respaldo_local',JSON.stringify(b))}
       for(const k of SYNC.concat(['billar_mesa','billar_taco','billar_pmarco','billar_foto']))localStorage.removeItem(k);
       const p=r.yo.progreso||{};for(const k of SYNC)if(typeof p[k]==='string')localStorage.setItem(k,p[k]);
+      if(typeof p.billar_foto==='string'&&p.billar_foto.startsWith('img/'))localStorage.setItem('billar_foto',p.billar_foto);   // v320: el ícono de la cuenta
       localStorage.setItem('billar_cuenta_id',String(r.yo.id));localStorage.setItem('billar_nombre',r.yo.nombre);
       CUENTA.yo=r.yo;guardarYo();sessionStorage.setItem('billar_bienvenida',r.nuevo?'nuevo':'otra');location.reload();return}
     aplicarCuenta(r.yo);$('pentrar').hidden=true;toast('¡Hola, '+r.yo.nombre+'!')}
@@ -5527,7 +5780,10 @@ const bolsaGemas=()=>(CUENTA.yo&&CUENTA.yo.bolsa)||{};
 function cofreNombre(r){if(r.gema)return nombreGema(r.gema)+' (+'+r.gema[1]+')';if(r.mesa!=null)return 'Mesa '+THEMES[r.mesa].n;if(r.taco!=null)return nombreTaco(r.taco);const pm=PMARCOS.find(x=>x.id===r.marco);return 'Marco '+(pm?pm.n:r.marco)}
 function cofreImg(r,grande){if(r.gema)return `<img alt="" src="img/gema2_${r.gema}.webp" style="border-radius:6px;object-fit:contain;${r.gema[1]==='3'?(grande?'width:76px;height:140px':'width:26px;height:48px'):(grande?'width:128px;height:120px':'width:47px;height:44px')}">`;if(r.mesa!=null)return `<img alt="" src="${tiendaImg(r.mesa)}">`;if(r.taco!=null)return `<span class="cftaco" style="${tacoThumb(r.taco)}"></span>`;
   const pm=PMARCOS.find(x=>x.id===r.marco);return `<img alt="" src="${pm?pm.mini:'img/cofre_caja.svg'}"${grande?'':' style="border-radius:6px"'}>`}
-function abrirCofre(){const d=esDueno();$('cfprecio').textContent=COFRE.precio?'Precio: '+COFRE.precio:'Precio: muy pronto';
+function rayosCofre(){const c=$('cfrayos');if(!c||c.dataset.ok)return;c.dataset.ok=1;const x=c.getContext('2d'),R=256;
+  x.translate(R,R);x.fillStyle='#ffd23f55';for(let a=0;a<360;a+=20){const a0=(a-90)*Math.PI/180,a1=(a-84)*Math.PI/180;x.beginPath();x.moveTo(0,0);x.arc(0,0,R*1.5,a0,a1);x.closePath();x.fill()}
+  const g=x.createRadialGradient(0,0,0,0,0,R*.99);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.globalCompositeOperation='destination-in';x.fillStyle=g;x.fillRect(-R,-R,2*R,2*R)}
+function abrirCofre(){try{rayosCofre()}catch(_){}const d=esDueno();$('cfprecio').textContent=COFRE.precio?'Precio: '+COFRE.precio:'Precio: muy pronto';
   $('cfabrirs').textContent=d?'Modo prueba del dueño (gratis)':(!enAppNativa?'Se compra en la app de Google Play':COFRE.precio+' con Google Play');
   $('cflista').innerHTML=COFRE.dentro.map((r,i)=>`<button class="cfit${r.gema?' gema':''}" data-i="${i}">${cofreImg(r)}<em>${r.gema?esc(GEMA_TIPOS.find(x=>x[0]===r.gema[0])[1]+' +'+r.gema[1]):esc(r.mesa!=null?'Mesa':r.taco!=null?'Taco':'Marco')+' '+esc(r.mesa!=null?THEMES[r.mesa].n:r.taco!=null?THEMES[r.taco].n:(PMARCOS.find(x=>x.id===r.marco)||{}).n||'')}</em></button>`).join('');
   $('cfchis').innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${8+Math.random()*84}%;top:${45+Math.random()*50}%;animation-delay:${(i*.31).toFixed(2)}s;animation-duration:${(3+Math.random()*2.5).toFixed(1)}s"></i>`).join('');
@@ -5606,6 +5862,35 @@ function comprar(obj,despues){if(!CUENTA.yo){abrirEntrar();return}if(!enAppNativ
     catch(e){$('pcfalta').textContent=e.message}finally{$('pcok').textContent='Comprar';$('pcok').disabled=!(STATS.monedas>=p)}}}
 // 13 dic 2026: compra con dinero (Google Play). Solo en la app de Android; el servidor revisa el pago con Google y entrega.
 const PLAY=()=>enAppNativa&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativePurchases;
+/* 22 dic 2026: Google Play Juegos (logros). Solo en la app de Play (complemento PlayJuegos de android/armar.sh); en el navegador no hace nada.
+   El dueño creó los 13 logros en Play Console (proyecto de juegos 384608199866). Cada vez que se vuelve al inicio o termina una partida
+   se revisa qué cumple el jugador y se desbloquea lo que falte (Google ignora los que ya tiene). Una vez por logro en cada sesión. */
+const LOGROS={primera:'CgkIusm945gLEAIQAg',tiguere:'CgkIusm945gLEAIQAw',leyenda:'CgkIusm945gLEAIQBA',racha:'CgkIusm945gLEAIQBQ',
+  nivel10:'CgkIusm945gLEAIQBg',nivel50:'CgkIusm945gLEAIQBw',oro:'CgkIusm945gLEAIQCA',diamante:'CgkIusm945gLEAIQCQ',guardian:'CgkIusm945gLEAIQCg',
+  rey:'CgkIusm945gLEAIQCw',trono:'CgkIusm945gLEAIQDA',coro:'CgkIusm945gLEAIQDQ',cruce:'CgkIusm945gLEAIQDg'};
+const PJ=()=>enAppNativa&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PlayJuegos;
+const LOGRO_ENV=new Set();let PJ_OK=null,PJ_T=0,PJ_PREG=null;
+// una sola pregunta a la vez (antes, al revisar los 13 logros juntos, se le preguntaba a Play 13 veces)
+function pjListo(){const P=PJ();if(!P)return Promise.resolve(false);if(PJ_OK||(PJ_OK===false&&Date.now()-PJ_T<60000))return Promise.resolve(PJ_OK);
+  if(!PJ_PREG)PJ_PREG=Promise.resolve().then(()=>P.estado()).then(r=>{PJ_OK=!!(r&&r.entro)},()=>{PJ_OK=false}).then(()=>{PJ_T=Date.now();PJ_PREG=null;return PJ_OK});
+  return PJ_PREG}
+async function logro(k){const id=LOGROS[k];if(!id||LOGRO_ENV.has(k))return;if(!await pjListo())return;if(LOGRO_ENV.has(k))return;LOGRO_ENV.add(k);
+  try{await PJ().desbloquear({id})}catch(_){LOGRO_ENV.delete(k)}}
+function rachaLogro(){const w=STATS.w||0,l=STATS.l||0;let r={w,l,r:0};try{r=JSON.parse(localStorage.getItem('billar_logro_racha')||'null')||r}catch(_){}
+  if(l>r.l)r.r=0;else if(w>r.w)r.r+=w-r.w;r.w=w;r.l=l;try{localStorage.setItem('billar_logro_racha',JSON.stringify(r))}catch(_){}return r.r}
+function revisarLogros(){if(!PJ())return;try{
+  const w=STATS.w||0;if(w>=1)logro('primera');if(w>=50)logro('tiguere');if(w>=500)logro('leyenda');
+  if(rachaLogro()>=5)logro('racha');
+  const n=nivelDe(STATS.xp||0).n;if(n>=10)logro('nivel10');if(n>=50)logro('nivel50');
+  const paso=LIGA.fase==='retador'||LIGA.fase==='rey';if(paso||LIGA.l>=2)logro('oro');if(paso||LIGA.l>=4)logro('diamante');
+  if(localStorage.getItem('billar_logro_guard'))logro('guardian');
+  if(typeof soyRey==='function'&&soyRey())logro('rey');if(typeof myRank==='function'&&myRank()===1)logro('trono');
+  if(typeof CLAN!=='undefined'&&CLAN){logro('coro');if((CLAN.trofeos||0)>0)logro('cruce')}
+}catch(_){}}
+// «Logros» en el menú (solo en la app): si no ha entrado a Play Juegos, se le pide entrar y después se abre la lista de Google
+if(PJ()){const b=$('milogros');if(b){b.hidden=false;b.onclick=async()=>{const P=PJ();try{if(!await pjListo()){const r=await P.entrar();PJ_OK=!!(r&&r.entro);PJ_T=Date.now()}
+  if(!PJ_OK){toast('No se pudo entrar a Google Play Juegos');return}revisarLogros();await P.verLogros()}catch(e){toast('Google Play Juegos: '+(e&&e.message||e))}}}}
+if(PJ())setTimeout(()=>{try{revisarLogros()}catch(_){}},4000);   // al abrir la app (Play Juegos entra solo en esos segundos)
 function comprarPlay(obj,despues){const it=PRECIOS[obj],o=$('pcompra');
   $('pcnom').textContent=(it.tipo==='mesa'?'Mesa ':it.tipo==='taco'?'Taco ':'Marco ')+it.n;$('pcpre').textContent=precioDinero(obj);o.classList.add('dinero');
   $('pctiene').parentNode.hidden=true;$('pcok').disabled=false;$('pcok').textContent='Comprar';
@@ -5636,7 +5921,7 @@ function pvBoton(tipo,k,enUso){const obj=tipo+':'+k,b=$('pvuse');b.disabled=fals
     const p=precioDe(obj),u=usdDe(obj);b.textContent=!enAppNativa&&(p||u)?'Se compra en la app de Google Play':p?'Comprar por '+fmtM(p)+' monedas':u?'Comprar por '+precioDinero(obj):'No está a la venta';b.dataset.accion=p||u?'comprar':'';b.disabled=!p&&!u;return}
   b.textContent=tipo==='mesa'?'Usar esta mesa':'Usar este taco'}
 // ventanas: entrar y comprar
-document.body.insertAdjacentHTML('beforeend',`<div id="pentrar" class="pcta" hidden><div class="card"><span class="pdk">BIENVENIDO A</span><h2>BILLAR <span style="color:#ff5a5a">RD</span></h2>
+document.body.insertAdjacentHTML('beforeend',`<div id="pentrar" class="pcta" hidden><div class="card"><span class="pdk">BIENVENIDO A</span><h2><img src="img/logo_billar_rd2.webp" alt="BILLAR RD" style="height:clamp(56px,16vh,84px);display:block;margin:4px auto 0"></h2>
   <p>Entra con tu cuenta para guardar tus monedas, tus mesas, tus tacos y tu progreso. Si cambias de celular, entras y lo tienes todo.</p>
   <div id="gbtn" class="gbtn"></div><p id="pentmsg" class="pentmsg"></p>
   <button id="pentsin" class="pentsin">Jugar sin cuenta (modo prueba: no se compra nada)</button></div></div>
@@ -5654,7 +5939,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#btnCuenta'))return;
   else{closeMenu();abrirEntrar()}});$('pcompra').addEventListener('click',e=>{if(e.target.id==='pcompra')$('pcompra').hidden=true});
 // al abrir: precios, tu cuenta y, si no has entrado, la pantalla de entrar
 api('GET','/api/tienda').then(r=>{PRECIOS=r.catalogo||{};cargarPreciosPlay()}).catch(()=>{});
-if(CUENTA.pase){if(CUENTA.yo)aplicarCuenta(CUENTA.yo);window.CARGA_CUENTA=1;api('GET','/api/yo').finally(()=>{window.CARGA_CUENTA=0}).then(r=>{aplicarCuenta(r.yo);const b=sessionStorage.getItem('billar_bienvenida');sessionStorage.removeItem('billar_bienvenida');
+if(CUENTA.pase){if(CUENTA.yo)aplicarCuenta(CUENTA.yo,true);window.CARGA_CUENTA=1;api('GET','/api/yo').finally(()=>{window.CARGA_CUENTA=0}).then(r=>{aplicarCuenta(r.yo);setTimeout(refrescarBuzon,1500);const b=sessionStorage.getItem('billar_bienvenida');sessionStorage.removeItem('billar_bienvenida');
     if(b)toast(b==='nuevo'?'¡Bienvenido, '+r.yo.nombre+'! Empiezas con '+fmtM(r.yo.monedas)+' monedas':'¡Hola otra vez, '+r.yo.nombre+'!');progUlt=JSON.stringify(datosProgreso())}).catch(()=>{})}
 else if(!sessionStorage.getItem('billar_sincuenta'))setTimeout(abrirEntrar,300);
 /* ---------- AMIGOS DE VERDAD Y PARTIDAS EN LÍNEA ----------
@@ -5687,9 +5972,15 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
     if(d.t==='rival-volvio'){if(G.online&&!G.online.terminada){setMsg(G.online.rival.nombre+' volvió. Sigue la partida.');resincronizar(0)}return}
     if(d.t==='auth-mal')return;
     if(d.t==='amigo-linea'){   // 19 dic 2026: un amigo se conectó o se fue: se ve al momento
-      const a=(AMR||[]).find(x=>Number(x.id)===Number(d.id));if(a){a.enLinea=!!d.en;if(!d.en)a.jugando=false;try{drawSide()}catch(_){}}
+      const a=(AMR||[]).find(x=>Number(x.id)===Number(d.id));if(a){a.enLinea=!!d.en;if(!d.en)a.jugando=false}
+      const pc=PERS['r'+d.id];if(pc)pc.enLinea=!!d.en;   // 21 dic 2026: los del clan también (punto verde en el cuadro del clan)
+      try{drawSide()}catch(_){}
       const L=$('freales');if(L&&L.offsetParent)refrescarAmigos();return}
-    if(d.t==='amigo-nuevo'){toast('👥 '+d.de.nombre+' te agregó de amigo');refrescarAmigos();amigosHome();return}
+    if(d.t==='amigo-nuevo'){toast('👥 '+d.de.nombre+' te agregó de amigo');refrescarAmigos();amigosHome();refrescarBuzon();return}
+    if(d.t==='buzon'){refrescarBuzon();return}   // 21 dic 2026: mensaje nuevo del sistema
+    if(d.t==='amigo-sol'){sUI('abrir');toast('📨 '+d.de.nombre+' te mandó una solicitud de amistad');refrescarBuzon();refrescarAmigos();amigosHome();return}
+    if(d.t==='amigo-acepto'){sUI('usar');toast('👥 '+d.de.nombre+' aceptó tu solicitud. ¡Ya son amigos!');SOLS_ENV.delete(+d.de.id);refrescarBuzon();refrescarAmigos();amigosHome();return}
+    if(d.t==='amigo-nuevo-ok'){amigosHome();return}
     if(d.t==='reto')return retoRecibido(d);
     if(d.t==='reto-cancelado'){if(retoIn&&retoIn.reto===d.reto)cerrarRetoIn();return}
     if(d.t==='reto-enviado'){if(retoOut)retoOut.reto=d.reto;return}
@@ -5727,9 +6018,17 @@ const enLinea=(()=>{let ws=null,espera=1000,vivo=false,miraUlt=0,miraK='',retoIn
   function responder(acepta){if(!retoIn)return;mandar({t:'responder',reto:retoIn.reto,acepta});cerrarRetoIn()}
   // ---- Buscar partida contra personas ----
   let busq=null;const ESPERA=10;   // 12 dic 2026: 10 s buscando una persona; si no aparece, la máquina (sin avisar)
-  function buscar(monto,apuesta,siNo){conteoBusca(false);abrirBusca('PARTIDA NORMAL');$('lbx').hidden=true;
+  function buscar(monto,apuesta,siNo){conteoBusca(false);abrirBusca('PARTIDA NORMAL');BUSCA.cancel=false;
     if(busq){clearInterval(busq.tm);clearTimeout(busq.tf)}
     const b={siNo};busq=b;b.tf=setTimeout(()=>{if(busq!==b)return;mandar({t:'dejar-buscar'});aMaquina()},ESPERA*1000);
+    // 22 dic 2026 (pedido del dueño): «Cancelar» mientras se busca; si había apuesta, el servidor la devuelve
+    $('lbx').textContent='Cancelar';$('lbx').hidden=false;
+    $('lbx').onclick=async()=>{if(busq!==b)return;mandar({t:'dejar-buscar'});clearTimeout(b.tf);busq=null;BUSCA.cancel=true;cerrarBusca();
+      G.challenge=null;G.provGame=null;G.liga=null;openHome();   // 22 dic 2026 (lo vio el dueño): al cancelar se quedaba en la mesa de práctica; ahora vuelve al inicio
+      if(apuesta){try{const r=await api('POST','/api/apuesta/cancelar',{apuesta});APUESTA_ID=null;if(typeof r.monedas==='number'){STATS.monedas=r.monedas;if(CUENTA.yo)CUENTA.yo.monedas=r.monedas;guardarYo();saveStats();drawHome()}
+          toast('Búsqueda cancelada. Te devolvimos las '+fmtM(monto)+' monedas de la apuesta')}
+        catch(e){toast('Búsqueda cancelada. La apuesta queda guardada para tu próxima partida')}}   // si no se pudo devolver, APUESTA_ID sigue y se usa en la próxima búsqueda
+      else toast('Búsqueda cancelada')};
     if(!mandar({t:'buscar',monto,apuesta}))aMaquina()}
   function buscarLigaRed(k){if(busq){clearInterval(busq.tm);clearTimeout(busq.tf)}conteoBusca(false);abrirBusca(k);$('lbt').textContent='Buscando jugadores…';
     const b={liga:true};busq=b;$('lbx').hidden=false;
@@ -5884,41 +6183,59 @@ function codigoHTML(){if(!CUENTA.yo)return `<div class="fcod sin"><p>Entra con G
     <div class="fcbus"><input id="fcq" inputmode="numeric" maxlength="4" placeholder="Código de tu amigo" autocomplete="off"><button id="fcgo">Buscar</button></div><div id="fcres"></div></div>`}
 // persona real (amigo o búsqueda por código) como un jugador más: su ícono, su marco, su escudo o corona y su nivel (10 dic 2026)
 function personaJ(a){const j=realJ({...a,n:a.nombre||a.n});if(a.fase==='rey'||a.fase==='retador'){const r=rangoId('real:'+a.id);if(r)j.r=r;else j.ret=true;j.esc=undefined}return j}
-function personaSub(j){const nv=nivelDe(j.xp).n;return 'Nivel '+nv+(j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):'')}
+// 21 dic 2026 (v317): como los jugadores de prueba: nivel · división (o «Sin liga» si todavía no entra al Mapa de Reyes) · provincia
+function personaSub(j){const nv=nivelDe(j.xp).n;return 'Nivel '+nv+(j.r?' · Rey '+romano(j.r):j.ret?' · Retador':typeof j.esc==='number'?' · '+escalonTxt(j.esc):j.real?' · Sin liga':'')+(j.prov?' · '+esc(j.prov):'')}
 function amigoRealRow(a){const j=personaJ(a),pf=pmFila(j.pm);return `<div class="frow freal${pf.c}" data-a="${a.id}"${pf.st}>${pfHTML(j.r||0,'',44,null,j)}<span class="fi"><b>${esc(a.nombre)}${rangoChico(j)}</b><small><i class="fdot ${a.jugando?'jg':a.enLinea?'on':''}"></i>${a.jugando?'Jugando':a.enLinea?'En línea':'Fuera de línea'} · ${personaSub(j)} · #${a.codigo}</small></span>
   <button class="fret" data-r="${a.id}" data-n="${esc(a.nombre)}" ${a.enLinea&&!a.jugando?'':'disabled'}>⚔ Retar</button></div>`}
 let tmAmigos=0;
 async function refrescarAmigos(){const L=$('freales');clearTimeout(tmAmigos);if(!L||!CUENTA.yo)return;
   tmAmigos=setTimeout(()=>{if($('freales')&&!$('mpanel').hidden)refrescarAmigos()},10000);   // el punto de «en línea» se pone al día solo
-  try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];L.innerHTML=r.amigos.length?'<p class="fsub">TUS AMIGOS</p>'+r.amigos.map(amigoRealRow).join(''):'<p class="fnone">Todavía no tienes amigos con cuenta. Pídeles su código y búscalos arriba.</p>'}
+  try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];guardarSols(r);
+    L.innerHTML=(SOLS.length?`<p class="fsub">SOLICITUDES DE AMISTAD (${SOLS.length})</p>`+SOLS.map(solRow).join(''):'')+
+      (r.amigos.length?'<p class="fsub">TUS AMIGOS</p>'+r.amigos.map(amigoRealRow).join(''):'<p class="fnone">Todavía no tienes amigos con cuenta. Pídeles su código y búscalos arriba.</p>')}
   catch(_){L.innerHTML='<p class="fnone">No se pudo cargar tu lista ahora.</p>'}}
 function montarCodigo(){const q=$('fcq');if(!q)return;
   const buscar=async()=>{const c=q.value.replace(/\D/g,'');const R=$('fcres');if(c.length!==4){sUI('error');R.innerHTML='<p class="pentmsg">El código tiene 4 números</p>';return}
     R.innerHTML='<p class="fnone">Buscando…</p>';
     try{const{jugador:j}=await api('POST','/api/buscar-codigo',{codigo:c});BUSCADO=j;
       const pj=personaJ(j),pf=pmFila(pj.pm);R.innerHTML=`<div class="frow freal${pf.c}" data-a="${j.id}"${pf.st}>${pfHTML(pj.r||0,'',44,null,pj)}<span class="fi"><b>${esc(j.nombre)}${rangoChico(pj)}</b><small>${personaSub(pj)} · #${j.codigo}${j.enLinea?' · En línea':''}</small></span>
-        ${j.soyYo?'<em>Eres tú</em>':j.yaEsAmigo?'<em class="amigo">Amigo</em>':`<button class="fadd" data-c="${j.codigo}">＋ Agregar</button>`}</div>`}
+        ${j.soyYo?'<em>Eres tú</em>':j.yaEsAmigo?'<em class="amigo">Amigo</em>':j.enviada||SOLS_ENV.has(+j.id)?'<em class="amigo">Solicitud enviada</em>':`<button class="fadd" data-c="${j.codigo}">＋ Agregar</button>`}</div>`}
     catch(e){sUI('error');R.innerHTML='<p class="pentmsg">'+esc(e.message)+'</p>'}};
   $('fcgo').onclick=buscar;q.oninput=()=>{q.value=q.value.replace(/\D/g,'').slice(0,4);if(q.value.length===4)buscar()};
   $('fcres').onclick=async e=>{const b=e.target.closest('.fadd');if(!b)return;b.disabled=true;
-    try{const r=await api('POST','/api/amigos/agregar',{codigo:b.dataset.c});sUI('usar');toast('👥 '+r.nombre+' ya es tu amigo');b.outerHTML='<em class="amigo">Amigo</em>';refrescarAmigos()}
+    try{const r=await agregarAmigo(b.dataset.c);b.outerHTML=r.html}
     catch(err){b.disabled=false;toast(err.message)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('.fret');if(!b||b.disabled)return;enLinea.retar({id:+b.dataset.r,nombre:b.dataset.n})});
 // tocar a un amigo de verdad (o al que encontraste por código) abre su perfil, como con los demás
-document.addEventListener('click',e=>{if(e.target.closest('.fret,.fadd'))return;const f=e.target.closest('.frow.freal[data-a]');if(!f)return;const id=+f.dataset.a;
-  const a=AMR.find(x=>+x.id===id)||BREALES.find(x=>+x.id===id)||(BUSCADO&&+BUSCADO.id===id?BUSCADO:null);if(a)verPerfil(personaJ(a))});
+document.addEventListener('click',e=>{if(e.target.closest('.fret,.fadd,.cbtns'))return;const f=e.target.closest('.frow.freal[data-a]');if(!f)return;const id=+f.dataset.a;
+  const a=AMR.find(x=>+x.id===id)||BREALES.find(x=>+x.id===id)||SOLS.find(x=>+x.id===id)||(BUSCADO&&+BUSCADO.id===id?BUSCADO:null);if(a)verPerfil(personaJ(a))});
 let BUSCADO=null,BREALES=[],BREALES_Q=null,tmBReal=0;
 // 19 dic 2026: personas reales para Amigos › Buscar (las pide al servidor; primero en línea, después las más activas y de más nivel)
 function buscarReales(q){clearTimeout(tmBReal);tmBReal=setTimeout(async()=>{try{const r=await api('GET','/api/jugadores?q='+encodeURIComponent(q));
   BREALES=r.jugadores||[];BREALES_Q=q;const L=$('fbreal');if(L&&($('fq')?$('fq').value.trim().toLowerCase():'')===q)L.innerHTML=BREALES.map(amigoBuscaRow).join('')}catch(_){}},q?300:0)}
 function amigoBuscaRow(a){const j=personaJ(a),pf=pmFila(j.pm);return `<div class="frow freal${pf.c}" data-a="${a.id}"${pf.st}>${pfHTML(j.r||0,'',44,null,j)}<span class="fi"><b>${esc(a.nombre)}${rangoChico(j)}</b><small>${a.enLinea||a.jugando?`<i class="fdot ${a.jugando?'jg':'on'}"></i>${a.jugando?'Jugando':'En línea'} · `:''}${personaSub(j)}</small></span>
-  ${a.yaEsAmigo?'<em class="amigo">Amigo</em>':`<button class="fadd" data-c="${a.codigo}">＋ Agregar</button>`}</div>`}
+  ${a.yaEsAmigo?'<em class="amigo">Amigo</em>':a.enviada||SOLS_ENV.has(+a.id)?'<em class="amigo">Solicitud enviada</em>':`<button class="fadd" data-c="${a.codigo}">＋ Agregar</button>`}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('#fbreal .fadd');if(!b)return;b.disabled=true;
-  try{const r=await api('POST','/api/amigos/agregar',{codigo:b.dataset.c});sUI('usar');toast('👥 '+r.nombre+' ya es tu amigo');const x=BREALES.find(y=>String(y.codigo)===b.dataset.c);if(x)x.yaEsAmigo=true;b.outerHTML='<em class="amigo">Amigo</em>'}
+  try{const r=await agregarAmigo(b.dataset.c);const x=BREALES.find(y=>String(y.codigo)===b.dataset.c);if(x){if(r.enviada)x.enviada=true;else x.yaEsAmigo=true}b.outerHTML=r.html}
   catch(err){b.disabled=false;toast(err.message)}});
 if(CUENTA.pase)enLinea.conectar();
 // amigos de verdad para el cuadro del inicio (se ponen al día cada 20 s mientras se ve el inicio)
-async function amigosHome(){if(!CUENTA.yo)return;try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];drawSide()}catch(_){}}
+async function amigosHome(){if(!CUENTA.yo)return;try{const r=await api('GET','/api/amigos');AMR=r.amigos||[];guardarSols(r);drawSide()}catch(_){}}
+// ===== 21 dic 2026: la amistad es una SOLICITUD que el otro acepta (pedido del dueño) =====
+// Llega al momento (aviso), sale arriba en Amigos y se queda en el Buzón 30 días. Si los dos se mandan, quedan amigos de una vez.
+var SOLS=[],SOLS_ENV=new Set();
+function guardarSols(r){if(r&&r.sols)SOLS=r.sols;if(r&&r.enviadas)SOLS_ENV=new Set(r.enviadas.map(Number))}
+function solRow(a){const j=personaJ(a),pf=pmFila(j.pm);return `<div class="frow freal${pf.c}" data-a="${a.id}"${pf.st}>${pfHTML(j.r||0,'',44,null,j)}<span class="fi"><b>${esc(a.nombre)}${rangoChico(j)}</b><small>Quiere ser tu amigo · ${personaSub(j)}</small></span>
+  <span class="cbtns"><button class="cacc" data-sa="${a.id}">✓ Aceptar</button><button class="crech" data-sr="${a.id}" aria-label="Rechazar">✕</button></span></div>`}
+async function agregarAmigo(codigo){const r=await api('POST','/api/amigos/agregar',{codigo});sUI('usar');
+  if(r.enviada){toast('📨 Le mandaste una solicitud de amistad a '+r.nombre);return{...r,html:'<em class="amigo">Solicitud enviada</em>'}}
+  toast('👥 '+r.nombre+' ya es tu amigo');try{refrescarAmigos();amigosHome()}catch(_){}return{...r,html:'<em class="amigo">Amigo</em>'}}
+async function responderAmistad(id,si,b){if(b)b.disabled=true;
+  try{await api('POST','/api/amigos/responder',{de:id,acepta:si});SOLS=SOLS.filter(x=>+x.id!==+id);BUZON.sols=(BUZON.sols||[]).filter(x=>+x.id!==+id);
+    if(si){sUI('usar');toast('👥 ¡Ya son amigos!')}buzonPunto();if(buzonAbierto())pintarBuzon();refrescarAmigos();amigosHome();
+    const o=$('fprof');if(o&&!o.hidden&&b&&o.contains(b))b.outerHTML=si?'<button class="fbtn" disabled>✓ Ya son amigos</button>':''}
+  catch(e){if(b)b.disabled=false;sUI('error');toast(e.message)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sa],[data-sr]');if(!b)return;e.stopPropagation();responderAmistad(+(b.dataset.sa||b.dataset.sr),!!b.dataset.sa,b)},true);
 amigosHome();setInterval(()=>{if(!$('home').hidden&&!document.hidden)amigosHome()},20000);drawSide();
 if(CUENTA.yo)setTimeout(()=>cargarTorneo().then(ptorTarjeta),1500);   // 19 dic 2026: la tarjeta del torneo dice si tu clan está buscando
 /* ---------- SUBIDA DE DIVISIÓN (pedido del dueño) ----------
