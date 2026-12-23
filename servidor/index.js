@@ -38,9 +38,14 @@ async function prepararDB() {
         add column if not exists mesa int not null default 0,
         add column if not exists taco int not null default 0,
         add column if not exists marco text not null default '',
+        add column if not exists foto_propia bytea,
+        add column if not exists foto_google text,
+        add column if not exists foto_v int not null default 0,
         add column if not exists progreso jsonb not null default '{}'::jsonb,
         add column if not exists ultima_vez timestamptz not null default now(),
         add column if not exists ultimo_pago timestamptz`);
+      // 23 dic 2026: la foto de Google se guarda aparte (para volver a ella si el jugador quita la suya)
+      await db.query(`update jugadores set foto_google=foto where foto_google is null and foto like 'http%' and foto not like '%/api/foto%'`);
       await db.query(`create table if not exists sesiones(
         llave text primary key,           -- huella (sha256) del pase; el pase completo solo lo tiene el celular
         jugador bigint not null references jugadores(id) on delete cascade,
@@ -582,6 +587,8 @@ const RUTAS_CLAN = {
 };
 
 /* ---------- cada pedido ---------- */
+const URL_PUBLICA = process.env.URL_PUBLICA || 'https://billarapi.guaninstudio.com';   // 23 dic 2026: para la dirección de las fotos de galería
+const FOTO_CAMBIOS = new Map();
 const RUTAS = {
   'GET /salud': async () => {
     let registrados = null;
@@ -665,11 +672,14 @@ const RUTAS = {
         nuevo = true;
         j = (await cx.query(`insert into jugadores(nombre,proveedor,proveedor_id,foto,correo,monedas)
           values($1,'google',$2,$3,$4,0) returning *`, [limpioNombre(g.name) || 'Jugador', g.sub, g.picture || null, g.email || null])).rows[0];
+        await cx.query('update jugadores set foto_google=$2 where id=$1', [j.id, g.picture || null]);
         await mover(cx, j.id, MONEDAS_INICIO, 'regalo de bienvenida');
         await darCodigo(cx, j.id);
         j = (await cx.query('select * from jugadores where id=$1', [j.id])).rows[0];
       } else {
-        await cx.query('update jugadores set ultima_vez=now(), foto=coalesce($2,foto) where id=$1', [j.id, g.picture || null]);
+        // 23 dic 2026: la foto de Google se guarda aparte; solo se pone como foto si el jugador no escogió una suya (galería o ícono)
+        await cx.query(`update jugadores set ultima_vez=now(), foto_google=coalesce($2,foto_google),
+          foto=case when foto_propia is null and coalesce(foto,'') not like 'img/%' then coalesce($2,foto) else foto end where id=$1`, [j.id, g.picture || null]);
       }
       const pase = crypto.randomBytes(32).toString('hex');
       await cx.query('insert into sesiones(llave,jugador) values($1,$2)', [huella(pase), j.id]);
@@ -687,6 +697,32 @@ const RUTAS = {
   },
 
   // cambiar el nombre (de 2 a 18 letras)
+  // 23 dic 2026 (regla del dueño: la cuenta es la misma en la web y en la app): la foto del jugador vive en la cuenta.
+  // {img:'data:image/jpeg;base64,...'} foto de la galería (la ven todos) · {icono:'img/prov_x.webp'} ícono del juego · {quitar:true} vuelve la de Google.
+  // jugadores.foto queda con lo que se debe ver (dirección de la foto, el ícono o la de Google) y así sale igual en todas partes.
+  'POST /api/foto': async (req, c, j) => {
+    const hoy = new Date().toISOString().slice(0, 10), k = j.id + '|' + hoy;
+    FOTO_CAMBIOS.set(k, (FOTO_CAMBIOS.get(k) || 0) + 1);
+    if (FOTO_CAMBIOS.get(k) > 30) throw Object.assign(new Error('Cambiaste la foto muchas veces hoy. Prueba mañana.'), { codigo: 429 });
+    if (FOTO_CAMBIOS.size > 20000) FOTO_CAMBIOS.clear();
+    if (c.quitar) {
+      const r = (await db.query('update jugadores set foto_propia=null, foto=foto_google where id=$1 returning foto', [j.id])).rows[0];
+      return { foto: (r && r.foto) || '' };
+    }
+    if (typeof c.icono === 'string') {
+      if (!/^img\/[a-z0-9_]+\.webp$/.test(c.icono)) throw Object.assign(new Error('Ese ícono no existe'), { codigo: 400 });
+      await db.query('update jugadores set foto_propia=null, foto=$2 where id=$1', [j.id, c.icono]);
+      return { foto: c.icono };
+    }
+    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(c.img || ''));
+    if (!m) throw Object.assign(new Error('La foto no se pudo leer'), { codigo: 400 });
+    const bytes = Buffer.from(m[1], 'base64');
+    if (bytes.length < 200 || bytes.length > 120 * 1024 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) throw Object.assign(new Error('La foto no es válida'), { codigo: 400 });
+    const r = (await db.query('update jugadores set foto_propia=$2, foto_v=foto_v+1 where id=$1 returning foto_v', [j.id, bytes])).rows[0];
+    const url = URL_PUBLICA + '/api/foto?id=' + j.id + '&v=' + r.foto_v;
+    await db.query('update jugadores set foto=$2 where id=$1', [j.id, url]);
+    return { foto: url };
+  },
   'POST /api/nombre': async (req, c, j) => {
     const n = limpioNombre(c.nombre);
     if (n.length < 2) throw Object.assign(new Error('El nombre debe tener al menos 2 letras'), { codigo: 400 });
@@ -1017,6 +1053,15 @@ const LIBRES = new Set(['POST /api/visita', 'POST /api/admin', 'GET /api/clanes'
 
 const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return enviar(res, 200, {});
+  if (req.method === 'GET' && req.url.startsWith('/api/foto?')) {   // 23 dic 2026: la foto de galería de un jugador (la ven todos)
+    try {
+      const id = Number(new URL(req.url, 'http://x').searchParams.get('id'));
+      const f = id > 0 ? (await db.query('select foto_propia from jugadores where id=$1', [id])).rows[0] : null;
+      if (!f || !f.foto_propia) { res.writeHead(404, { 'access-control-allow-origin': '*' }); return res.end(); }
+      res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', 'access-control-allow-origin': '*' });
+      return res.end(f.foto_propia);
+    } catch (e) { res.writeHead(500); return res.end(); }
+  }
   if (req.method === 'GET' && req.url.startsWith('/api/clan/fondo?')) {   // la imagen de fondo de un clan (la ven todos)
     try {
       const id = Number(new URL(req.url, 'http://x').searchParams.get('id'));
@@ -1032,7 +1077,7 @@ const server = http.createServer(async (req, res) => {
     return enviar(res, 404, { error: 'No existe' });
   }
   try {
-    const cuerpo = req.method === 'POST' ? await leerCuerpo(req, ruta === 'POST /api/clan/fondo' ? 1200 * 1024 : ruta === 'POST /api/progreso' ? 260 * 1024 : 64 * 1024) : {};
+    const cuerpo = req.method === 'POST' ? await leerCuerpo(req, ruta === 'POST /api/clan/fondo' ? 1200 * 1024 : ruta === 'POST /api/foto' ? 200 * 1024 : ruta === 'POST /api/progreso' ? 260 * 1024 : 64 * 1024) : {};
     let j = null;
     if (!LIBRES.has(ruta)) { j = await quienEs(req); if (!j) return enviar(res, 401, { error: 'Tienes que entrar con tu cuenta' }); }
     enviar(res, 200, await fn(req, cuerpo, j));
