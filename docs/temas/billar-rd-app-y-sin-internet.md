@@ -15,9 +15,11 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 - **Caché (`web/jugar/sw.js`):** `CACHE` (sube con cada cambio; el número actual está en `sw.js`) + caché fija de imágenes `IMG`. Imagen cambiada → **nombre de archivo nuevo** (mejor) o subir `CACHE`.
 - **App de Android** (Capacitor, `com.billarrd.app`): abre el juego publicado. Al cambiar algo en `android/`, GitHub arma APK y `.aab` (versión = número de corrida). Trae una copia del juego para jugar contra la máquina **sin internet** (`android/sinred.txt`: si una imagen de esa lista cambia de nombre, se cambia ahí también).
 - El dueño sube el `.aab` a Play Console él mismo.
+- **App de prueba aparte (APK, `com.billarrd.prueba`, «Billar RD Prueba»):** se arma a mano (Actions → «Armar app de Android» → Run workflow con «Armar la APP DE PRUEBA» marcado, rama donde estén los arreglos). Abre `/prueba/`, trae la misma copia sin internet y la cortina que la de Play, se instala al lado sin tocarla y las nuevas van encima (llave fija `android/prueba-depuracion.keystore`, clave `android`, no es secreta). El armado la deja en Releases «prueba» con enlace fijo `https://github.com/lotoanalytics/BillarRD/releases/download/prueba/BillarRD-Prueba.apk`; el botón **«📲 Instalar APK»** del panel del dueño la baja. No funcionan entrar con Google, Play Juegos ni compras. Regla: los arreglos que necesitan versión nueva en Play se prueban primero aquí.
 
 ## Cambios (los más nuevos arriba)
 
+- App de prueba 25–26 · 23 dic 2026 — APK de prueba aparte que se instala directo; botón «Instalar APK» en el panel del dueño
 - v334 / app 22 · 23 dic 2026 — Sin conexión: solo contra la máquina y sin monedas
 - App 21 · 23 dic 2026 — Quitada la barra de título de la app 20; fondo de la ventana oscuro
 - App 19 · 22 dic 2026 — «Jugar sin conexión» se abre dentro de la app

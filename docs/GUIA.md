@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — App de prueba (APK) y botón «Instalar APK» en el panel
+El dueño pidió una app de prueba que se instale como la de Play (la página /prueba/ instalada desde el navegador no se comporta igual). `armar.sh` con `PRUEBA=1` arma `com.billarrd.prueba` («Billar RD Prueba»), abre `/prueba/` y firma con la llave fija `android/prueba-depuracion.keystore` (se sube a la fuerza aunque `.gitignore` tape `*.keystore`; la primera corrida falló por eso y salió en verde porque `tee` tapaba el error → ahora `set -o pipefail`). El flujo deja el APK en Releases «prueba» (enlace fijo) y el panel del dueño tiene «📲 Instalar APK» en vez de «Abrir e instalar la app de prueba». Excepción a la regla del 13 dic (sin APK en la página): solo es para el dueño y es la app de prueba, no la de Play.
+
 ### 8 de diciembre de 2026
 - **Menú a pantalla completa.** Antes se abría como una franja estrecha a la derecha y con el celular de lado se veía pequeño. Ahora ocupa toda la pantalla: las opciones salen en cuadrícula (3 por fila de lado) y la Tienda y Mis cosas muestran 5 mesas por fila, más grandes. *Por qué:* el dueño quiere ver todas las opciones de una vez y las mesas grandes.
 - **Vista previa de las mesas.** En la Tienda (y en Mis cosas → Mesas) tocar una mesa ya no la pone de una vez: abre la mesa de verdad en el juego (`verMesa(k)`), con las bolas, el taco y su tema, sin el marcador ni la barra. Botones: «Volver a la tienda», «Ver desde arriba / Ver en 3D» y «Usar esta mesa». Al volver se restaura la mesa que usabas y la vista que tenías. *Por qué:* el dueño quiere ver cómo se ve la mesa en el juego antes de escogerla; cuando haya precios, esto será «probar antes de comprar».
