@@ -40,10 +40,14 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.google.android.gms.games.PlayGamesSdk;
 
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // 22 dic 2026: Google Play Juegos (logros). Se prepara antes que todo y se registra el complemento PlayJuegos
+        try { PlayGamesSdk.initialize(this); } catch (Exception e) {}
+        registerPlugin(PlayJuegosPlugin.class);
         super.onCreate(savedInstanceState);
         pantallaCompleta();
         afinarVisor();
@@ -122,6 +126,73 @@ public class MainActivity extends BridgeActivity {
 }
 JAVA
 echo "--- MainActivity:"; cat "$MA"
+# 22 dic 2026: Google Play Juegos (logros). Proyecto de juegos 384608199866 (Play Console → Servicios de juegos de Play).
+# El juego (web/jugar/index.html, LOGROS) llama a Capacitor.Plugins.PlayJuegos: estado, entrar, desbloquear({id}), verLogros.
+cat > "$(dirname "$MA")/PlayJuegosPlugin.java" <<JAVA
+$PAQ
+
+import android.content.Intent;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.android.gms.games.PlayGames;
+
+@CapacitorPlugin(name = "PlayJuegos")
+public class PlayJuegosPlugin extends Plugin {
+    private void responder(PluginCall call, boolean entro) {
+        JSObject r = new JSObject();
+        r.put("entro", entro);
+        call.resolve(r);
+    }
+
+    // ¿el jugador ya entró a Play Juegos? (la app intenta entrar sola al abrir)
+    @PluginMethod
+    public void estado(PluginCall call) {
+        try {
+            PlayGames.getGamesSignInClient(getActivity()).isAuthenticated().addOnCompleteListener(t ->
+                responder(call, t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated()));
+        } catch (Exception e) { responder(call, false); }
+    }
+
+    // entrar a mano (cuando toca «Logros» en el menú y no había entrado)
+    @PluginMethod
+    public void entrar(PluginCall call) {
+        try {
+            PlayGames.getGamesSignInClient(getActivity()).signIn().addOnCompleteListener(t ->
+                responder(call, t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated()));
+        } catch (Exception e) { responder(call, false); }
+    }
+
+    @PluginMethod
+    public void desbloquear(PluginCall call) {
+        String id = call.getString("id");
+        if (id == null || id.isEmpty()) { call.reject("Falta el código del logro"); return; }
+        try {
+            PlayGames.getAchievementsClient(getActivity()).unlock(id);
+            call.resolve();
+        } catch (Exception e) { call.reject("No se pudo desbloquear: " + e.getMessage()); }
+    }
+
+    // la lista de logros de Google
+    @PluginMethod
+    public void verLogros(PluginCall call) {
+        try {
+            PlayGames.getAchievementsClient(getActivity()).getAchievementsIntent()
+                .addOnSuccessListener(i -> { getActivity().startActivityForResult(i, 9001); call.resolve(); })
+                .addOnFailureListener(e -> call.reject("No se pudo abrir la lista de logros: " + e.getMessage()));
+        } catch (Exception e) { call.reject(e.getMessage()); }
+    }
+}
+JAVA
+echo "--- PlayJuegosPlugin:"; head -3 "$(dirname "$MA")/PlayJuegosPlugin.java"
+# la librería de Play Juegos, el número del proyecto y el aviso en el manifiesto
+sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.android.gms:play-services-games-v2:22.1.0"/' android/app/build.gradle
+grep -n "play-services-games-v2" android/app/build.gradle
+printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="game_services_project_id" translatable="false">384608199866</string>\n</resources>\n' > android/app/src/main/res/values/juegos.xml
+sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id" />\n    </application>#' $M
+grep -n "games.APP_ID" $M
 # Número de versión: cada armada sube uno (Google Play no acepta dos veces el mismo número)
 V=${VERSION:-1}
 sed -i "s/versionCode [0-9]*/versionCode $V/; s/versionName \"[^\"]*\"/versionName \"1.$V\"/" android/app/build.gradle
