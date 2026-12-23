@@ -19,6 +19,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v338 · 23 dic 2026 — Fotos en la cuenta: columnas `foto_propia` (bytea), `foto_google`, `foto_v`; `POST /api/foto` ({img}|{icono}|{quitar}, máx. 30 al día) y `GET /api/foto?id=`; al entrar con Google solo se cambia `foto` si el jugador no tiene una suya. `URL_PUBLICA` (por defecto https://billarapi.guaninstudio.com)
 - v323 · 22 dic 2026 — `POST /api/apuesta/cancelar {apuesta}`: saca de la cola y devuelve la apuesta abierta (estado `devuelta`); si ya está en partida responde 409
 - v321 · 21 dic 2026 — `clanes.fondo_color`; `POST /api/clan/fondo {color}` (líder o admin); imagen de fondo solo para el clan del dueño (`clanDelDueno`)
 - v318 · 21 dic 2026 — Bienvenida automática: `GET /api/buzon` mete una vez el mensaje (`tipo='bienvenida'`, índice único por jugador)

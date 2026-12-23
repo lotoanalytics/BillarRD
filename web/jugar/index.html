@@ -4089,8 +4089,15 @@ $('mfoto').onclick=()=>$('fin').click();
 $('fin').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{
   const c=document.createElement('canvas');c.width=c.height=160;const s=Math.min(img.width,img.height),x=c.getContext('2d');
   x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);FOTO=c.toDataURL('image/jpeg',.85);
-  try{localStorage.setItem('billar_foto',FOTO)}catch(_){}URL.revokeObjectURL(img.src);drawMap();avatar();if(window.updHA){window.updHA();if(!$('home').hidden)drawHome()}};img.src=URL.createObjectURL(f);e.target.value=''};
+  try{localStorage.setItem('billar_foto',FOTO)}catch(_){}URL.revokeObjectURL(img.src);drawMap();avatar();if(window.updHA){window.updHA();if(!$('home').hidden)drawHome()}subirFoto({img:FOTO})};img.src=URL.createObjectURL(f);e.target.value=''};
 function avatar(){window.updHA&&window.updHA()}
+/* 23 dic 2026 (lo vio el dueño: en la app cambió su foto por una de la galería y en la web seguía la de Google): la foto vive en la
+   cuenta (servidor, POST /api/foto) y la ven igual tus aparatos y los demás jugadores. Sin cuenta, se queda en el celular como antes. */
+let FOTO_SIN_RUTA=false;   // si el servidor todavía no tiene la ruta (no se ha actualizado), no se insiste
+function subirFoto(b,callado){if(FOTO_SIN_RUTA||!(typeof CUENTA!=='undefined'&&CUENTA.yo))return;
+  api('POST','/api/foto',b).then(r=>{CUENTA.yo.foto=r.foto||'';guardarYo();
+    if(r.foto&&(b.img||b.quitar)&&FOTO!==r.foto){FOTO=r.foto;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}try{fotoCambio(true)}catch(_){}}})
+  .catch(e=>{const m=String(e&&e.message||e);if(/no existe/i.test(m)){FOTO_SIN_RUTA=true;return}if(!callado)toast('Tu foto se puso en este celular, pero no se pudo guardar en tu cuenta: '+m)})}
 avatar();
 
 function startChallenge(r){
@@ -4432,8 +4439,8 @@ function elegirFoto(){let o=$('picon');if(!o){o=document.createElement('div');o.
     <div class="pirow">${FOTO?'<button id="pfdel">Quitar foto</button>':''}<button id="pfx">Cerrar</button></div></div>`;
   o.hidden=false;
   $('pfsub').onclick=()=>{o.hidden=true;$('fin').click()};$('pfx').onclick=()=>{o.hidden=true};o.onclick=e=>{if(e.target===o)o.hidden=true};
-  if($('pfdel'))$('pfdel').onclick=()=>{FOTO=null;try{localStorage.removeItem('billar_foto')}catch(_){}o.hidden=true;fotoCambio()};
-  o.querySelector('.pigrid').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;FOTO=b.dataset.ic;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}o.hidden=true;fotoCambio()}}
+  if($('pfdel'))$('pfdel').onclick=()=>{FOTO=null;try{localStorage.removeItem('billar_foto')}catch(_){}o.hidden=true;fotoCambio();subirFoto({quitar:true})};
+  o.querySelector('.pigrid').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;FOTO=b.dataset.ic;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}o.hidden=true;fotoCambio();subirFoto({icono:FOTO})}}
 function fotoCambio(deServidor){try{drawMap()}catch(_){}const av=document.querySelector('#p0 .av');if(av)av.dataset.k='';window.updHA&&window.updHA();if(!$('home').hidden)drawHome()
   if(!deServidor)try{subirProgreso(true)}catch(_){}}   // v320: el ícono se guarda en la cuenta al momento (no al minuto)
 function avisoSinRed(){$('soont').textContent='📡 Sin conexión';$('soonp').textContent='Sin internet solo puedes jugar contra la máquina. Lo demás vuelve solo cuando regrese el internet.';$('soon').hidden=false}
@@ -5605,14 +5612,21 @@ function esMio(obj){if(esDueno())return true;if(obj==='mesa:0'||obj==='mesa:22'|
 function quedan(obj){if(esDueno())return '';const vz=CUENTA.yo&&CUENTA.yo.vence&&CUENTA.yo.vence[obj];if(!vz)return '';const d=Math.ceil((vz-Date.now())/864e5);return d<=0?'':d===1?'Premio · te queda 1 día':'Premio · te quedan '+d+' días'}
 const etiTienda=obj=>quedan(obj)||(esMio(obj)?'Ya es tuya · toca para usar':precioDe(obj)?`<i class="coin"></i> ${fmtM(precioDe(obj))}`:usdDe(obj)?`<b class="usd">${precioDinero(obj)}</b>`:'Precio cargando…');
 // lo que te toca: pasa los datos del servidor al juego
-function aplicarCuenta(yo){CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;saveStats();
+function aplicarCuenta(yo,guardado){   // guardado = la copia que estaba en el celular (antes de que conteste el servidor)
+CUENTA.yo=yo;guardarYo();STATS.monedas=yo.monedas;saveStats();
   NAME=yo.nombre||NAME;try{localStorage.setItem('billar_nombre',NAME)}catch(_){}
   // 21 dic 2026 (v320, «cambié mi foto por un ícono del juego y cada vez que entro sale mi foto otra vez»): el ícono escogido se
   // guarda en la cuenta (progreso.billar_foto) y se trae de ahí al entrar, igual que la mesa, el taco y el marco. Una foto subida
   // del celular (data:) se respeta. Si no hay ícono guardado, sigue la foto de Google como antes.
   const pfS=yo.progreso&&typeof yo.progreso.billar_foto==='string'?yo.progreso.billar_foto:'';
-  if(pfS.startsWith('img/')&&!(FOTO&&FOTO.startsWith('data:'))){if(FOTO!==pfS){FOTO=pfS;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}try{fotoCambio(true)}catch(_){}}}
-  else if(yo.foto&&!localStorage.getItem('billar_foto'))FOTO=yo.foto;
+  // 23 dic 2026: la foto de la cuenta manda (galería subida o ícono). Lo que solo estaba en este celular de antes se sube a la cuenta.
+  const fS=typeof yo.foto==='string'?yo.foto:'',fL=FOTO||'',ponF=v=>{if(FOTO!==v){FOTO=v;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}try{fotoCambio(true)}catch(_){}}};
+  if(guardado){if(fS.includes('/api/foto?')||fS.startsWith('img/'))ponF(fS)}   // con la copia vieja no se sube nada (podría pisar lo de otro aparato)
+  else if(fL.startsWith('data:'))subirFoto({img:fL},true);                       // foto de galería que nunca se subió
+  else if(fS.includes('/api/foto?')||fS.startsWith('img/'))ponF(fS);    // la que escogió en otro aparato
+  else if(pfS.startsWith('img/')){ponF(pfS);subirFoto({icono:pfS},true)}     // ícono guardado de antes: ahora también para los demás
+  else if(fL.startsWith('img/'))subirFoto({icono:fL},true);
+  else if(fS)FOTO=fS;                                                   // la de Google
   if(yo.mesa===0||yo.mesa==='0')yo.mesa=22;   // la Clásica vieja ya no existe: la del servidor pasa a la Clásica (22)
   if(+yo.mesa!==38&&esMio('mesa:'+yo.mesa)){theme=+yo.mesa;try{localStorage.setItem('billar_mesa',theme)}catch(_){}if(!G.challenge&&$('prev').hidden){tableTheme=theme;buildTable()}}
   else if(!esMio('mesa:'+theme)){theme=22;tableTheme=22;buildTable()}
@@ -5924,7 +5938,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#btnCuenta'))return;
   else{closeMenu();abrirEntrar()}});$('pcompra').addEventListener('click',e=>{if(e.target.id==='pcompra')$('pcompra').hidden=true});
 // al abrir: precios, tu cuenta y, si no has entrado, la pantalla de entrar
 api('GET','/api/tienda').then(r=>{PRECIOS=r.catalogo||{};cargarPreciosPlay()}).catch(()=>{});
-if(CUENTA.pase){if(CUENTA.yo)aplicarCuenta(CUENTA.yo);window.CARGA_CUENTA=1;api('GET','/api/yo').finally(()=>{window.CARGA_CUENTA=0}).then(r=>{aplicarCuenta(r.yo);setTimeout(refrescarBuzon,1500);const b=sessionStorage.getItem('billar_bienvenida');sessionStorage.removeItem('billar_bienvenida');
+if(CUENTA.pase){if(CUENTA.yo)aplicarCuenta(CUENTA.yo,true);window.CARGA_CUENTA=1;api('GET','/api/yo').finally(()=>{window.CARGA_CUENTA=0}).then(r=>{aplicarCuenta(r.yo);setTimeout(refrescarBuzon,1500);const b=sessionStorage.getItem('billar_bienvenida');sessionStorage.removeItem('billar_bienvenida');
     if(b)toast(b==='nuevo'?'¡Bienvenido, '+r.yo.nombre+'! Empiezas con '+fmtM(r.yo.monedas)+' monedas':'¡Hola otra vez, '+r.yo.nombre+'!');progUlt=JSON.stringify(datosProgreso())}).catch(()=>{})}
 else if(!sessionStorage.getItem('billar_sincuenta'))setTimeout(abrirEntrar,300);
 /* ---------- AMIGOS DE VERDAD Y PARTIDAS EN LÍNEA ----------
