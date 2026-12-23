@@ -54,7 +54,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.webkit.WebView;
-import android.webkit.JavascriptInterface;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -83,7 +82,6 @@ public class MainActivity extends BridgeActivity {
         afinarVisor();
         esperarPagina = true;
         ponerCortina();
-        try { getBridge().getWebView().addJavascriptInterface(new AvisoListo(), "BillarApp"); } catch (Exception e) {}
         copiaLocal();
         sinInternet();
         vigilarRed();
@@ -146,11 +144,23 @@ public class MainActivity extends BridgeActivity {
                     try {
                         Uri u = req.getUrl();
                         if ("localhost".equalsIgnoreCase(u.getHost())) {
+                            // 23 dic 2026: el juego avisa «ya está el Cargando… en su sitio» pidiendo https://localhost/__listo
+                            // (funciona desde la primera carga; el aviso de antes, addJavascriptInterface, no llegaba a la página ya abierta)
+                            if ("/__listo".equals(u.getPath())) {
+                                hilo.post(() -> listoJuego());
+                                return new WebResourceResponse("image/gif", null, 204, "No Content", new java.util.HashMap<String, String>(), new java.io.ByteArrayInputStream(new byte[0]));
+                            }
                             WebResourceResponse r = archivoLocal(u.getPath());
                             if (r != null) return r;
                         }
                     } catch (Exception e) {}
                     return super.shouldInterceptRequest(view, req);
+                }
+
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    super.onPageFinished(view, url);
+                    try { if (url != null && url.startsWith("https://localhost/") && !url.contains("/juego/")) hilo.postDelayed(() -> listoJuego(), 200); } catch (Exception e) {}
                 }
 
                 // 22 dic 2026 (versión 19): al tocar «Jugar sin conexión» Capacitor abría https://localhost/juego/ en Chrome
@@ -267,50 +277,44 @@ public class MainActivity extends BridgeActivity {
     // CORTINA: una tapa del mismo oscuro que el juego encima de todo. Se quita (desvanecido corto) cuando el visor dejó de cambiar
     // de tamaño: 250 ms después del último cambio, 350 ms si no cambia nada, y como máximo 1.5 s.
     private boolean estuvoParada = false;
-    private View cortina;
     private final Handler hilo = new Handler(Looper.getMainLooper());
+    // 23 dic 2026 (video del dueño, app de prueba 35: una franja azul en la orilla al abrir y el «Cargando…» que no salía al abrir).
+    // LA TAPA: en vez de una vista encima (que a veces dejaba una franja sin tapar mientras el celular giraba la pantalla), ahora se
+    // hace TRANSPARENTE el visor del juego y se ve el fondo de la ventana, del mismo color que la pantalla de entrada. El juego sigue
+    // dibujando debajo. Se destapa cuando el juego avisa que el «Cargando…» está en su sitio (listoJuego).
     private final Runnable quitarCortina = () -> {
         try {
-            if (cortina != null && cortina.getVisibility() == View.VISIBLE)
-                cortina.animate().alpha(0f).setDuration(180).withEndAction(() -> cortina.setVisibility(View.GONE)).start();
+            WebView w = getBridge().getWebView();
+            w.animate().cancel();
+            if (w.getAlpha() < 1f) w.animate().alpha(1f).setDuration(180).start();
         } catch (Exception e) {}
     };
     private final Runnable quitarSiempre = () -> { esperarPagina = false; quitarCortina.run(); };
-
-    // 23 dic 2026 (videos del dueño, app de prueba 30): al abrir salía la pantalla de entrada (ícono con la corona), se iba, quedaba
-    // un segundo el fondo azul vacío y después aparecía el logo. Ahora, al ABRIR, la tapa espera a que el juego avise que el logo de
-    // «Cargando…» ya está puesto en su sitio (BillarApp.listo()); entonces se desvanece y el logo ya está ahí. Máximo 5 s.
-    // Al VOLVER de otra app (el juego no se recarga) sigue como antes: se quita cuando la pantalla deja de cambiar de tamaño.
-    // La tapa va sobre TODA la ventana (no solo el contenido), para que tape también la orilla de la cámara y las barras.
     private boolean esperarPagina = false;
     private boolean volviendo = false;
     private long tParada = 0;
-    public class AvisoListo {
-        @JavascriptInterface public void listo() { hilo.post(() -> { if (esperarPagina) { esperarPagina = false; quitarCortina.run(); } }); }
-    }
+    private boolean oyendoTamano = false;
+    void listoJuego() { if (esperarPagina) { esperarPagina = false; hilo.removeCallbacks(quitarSiempre); quitarCortina.run(); } }
     private void ponerCortina() {
         try {
-            if (cortina == null) {
-                cortina = new View(this);
-                cortina.setBackgroundColor(0xFF050913);   // el mismo color de la pantalla de entrada del celular
-                cortina.setClickable(true);
-                ((ViewGroup) getWindow().getDecorView()).addView(cortina,
-                    new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-                getBridge().getWebView().addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> {
-                    if (!esperarPagina && cortina != null && cortina.getVisibility() == View.VISIBLE && (r - l != orr - ol || b - t != ob - ot)) {
+            WebView w = getBridge().getWebView();
+            getWindow().getDecorView().setBackgroundColor(0xFF050913);
+            try { findViewById(android.R.id.content).setBackgroundColor(0xFF050913); } catch (Exception e) {}
+            if (!oyendoTamano) {
+                oyendoTamano = true;
+                w.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> {
+                    if (!esperarPagina && v.getAlpha() < 1f && (r - l != orr - ol || b - t != ob - ot)) {
                         hilo.removeCallbacks(quitarCortina);
                         hilo.postDelayed(quitarCortina, 250);
                     }
                 });
             }
-            cortina.animate().cancel();
-            cortina.setAlpha(1f);
-            cortina.setVisibility(View.VISIBLE);
-            cortina.bringToFront();
+            w.animate().cancel();
+            w.setAlpha(0f);
             hilo.removeCallbacks(quitarCortina);
             hilo.removeCallbacks(quitarSiempre);
             if (esperarPagina) {
-                hilo.postDelayed(quitarSiempre, volviendo ? 3000 : 5000);
+                hilo.postDelayed(quitarSiempre, volviendo ? 4000 : 6000);
                 volviendo = false;
             } else {
                 hilo.postDelayed(quitarCortina, 350);

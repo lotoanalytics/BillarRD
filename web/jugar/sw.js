@@ -5,7 +5,7 @@
 // también las imágenes, y sin internet el juego abría sin nada. Ahora las imágenes, sonidos y letras van en su propia caja que no
 // se borra con las actualizaciones (IMG); se sirven del celular al momento y, si hay internet, se revisan por detrás para tener
 // siempre la última (así una imagen cambiada llega sola a la siguiente vez, aunque no se cambie CACHE).
-const CACHE='billar-rd-v347';
+const CACHE='billar-rd-v348';
 const IMG='billar-rd-img-1',VISTO=new Set();   // VISTO: lo ya revisado en esta abierta (cada cosa se revisa una vez, no en cada uso)
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icono-192.png','./icono-512.png'])));self.skipWaiting()});
 // al actualizar: lo que ya estaba guardado en las cajas viejas (imágenes) se pasa a la caja que no se borra, y después se borran las viejas
