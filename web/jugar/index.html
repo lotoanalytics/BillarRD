@@ -1441,11 +1441,9 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
 #mback[hidden],#prev #pvback[hidden]{display:none!important}
 #mback:active,#prev #pvback:active,.cvolver:active,#ptvol:active{transform:scale(.94)}
 
-/* 23 dic 2026: modo sin conexión (copia del juego dentro de la app): solo contra la máquina, sin monedas */
-html.sinred .hcoin,html.sinred #htop,html.sinred #hev,html.sinred #hside,html.sinred #milogros,
-html.sinred #mlist .mi[data-p="buzon"],html.sinred #mlist .mi[data-p="amigos"],html.sinred #mlist .mi[data-p="clanes"],html.sinred #mlist .mi[data-p="tienda"],html.sinred #mlist .mi[data-p="prov"]{display:none!important}
-html.sinred .hcard:not([data-m="maquina"]){filter:grayscale(1) brightness(.6)}
-html.sinred .hcard:not([data-m="maquina"])::after{content:'📡 Sin internet';position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;padding:4px 10px;border-radius:999px;background:#000c;color:#fff;font:800 12px system-ui;white-space:nowrap}
+/* 23 dic 2026: modo sin conexión: todo se queda donde va; solo el botón para volver con internet (en la copia de la app) */
+#volvred{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;padding:9px 16px;border-radius:999px;border:1px solid #7fc0ff;background:linear-gradient(#4aa3ff,#1f6fe0);color:#fff;font:800 14px system-ui;box-shadow:0 4px 14px #000a}
+#volvred[hidden]{display:none}
 </style>
 </head>
 <body class="cargando">
@@ -1466,6 +1464,7 @@ html.sinred .hcard:not([data-m="maquina"])::after{content:'📡 Sin internet';po
   function mira(){var W=innerWidth,H=innerHeight;if(W===w&&H===h)igual++;else{igual=0;w=W;h=H}
     if((igual>=3&&W>=H)||Date.now()-t0>1500){ver();return}setTimeout(mira,60)}
   mira()})()</script>
+<button id="volvred" hidden>📶 Volvió el internet · Entrar al juego completo</button>
 <div id="app">
   <div id="top">
     <button id="reyes"><span class="abic">🚪</span>Abandonar</button>
@@ -1509,7 +1508,7 @@ html.sinred .hcard:not([data-m="maquina"])::after{content:'📡 Sin internet';po
     <button class="hcard" data-m="maquina" style="--g:#cfd8e6"><img alt="" src="img/modo_maquina.webp"><span class="ht"><b>JUGAR CON LA MÁQUINA</b><small>Práctica libre, escoge la dificultad</small></span></button>
     <button class="hcard" data-m="online" style="--g:#3fa8ff"><span class="hlock" data-need="online"></span><img alt="" src="img/modo_online.webp"><span class="ht"><b>BUSCAR PARTIDA</b><small>Juega en línea contra gente de tu nivel</small></span></button>
     <button class="hcard" data-m="reyes" style="--g:#ffcf4a"><span class="hlock" data-need="reyes"></span><img alt="" src="img/modo_reyes.webp"><span class="ht"><b>MAPA DE REYES</b><small>Reta a los Guardianes de las 32 provincias</small></span></button>
-    <button class="hcard" data-m="torneo" style="--g:#ffc83d"><img alt="" src="img/modo_torneo2.webp"><span class="ht"><b>TORNEO DE CLANES</b><small>Los domingos de 7:00 a. m. a 12:00 de la noche</small></span></button>
+    <button class="hcard" data-m="torneo" style="--g:#ffc83d"><span class="hlock" data-need="torneo"></span><img alt="" src="img/modo_torneo2.webp"><span class="ht"><b>TORNEO DE CLANES</b><small>Los domingos de 7:00 a. m. a 12:00 de la noche</small></span></button>
     <div class="hcdots" id="hcdots"><i data-i="0"></i><i data-i="1"></i><i data-i="2"></i><i data-i="3"></i></div>
   </div>
   <div class="hside" id="hside">
@@ -1632,11 +1631,14 @@ html.sinred .hcard:not([data-m="maquina"])::after{content:'📡 Sin internet';po
 <script>
 {
 const $=id=>document.getElementById(id);
-/* 23 dic 2026 (pedido del dueño): MODO SIN CONEXIÓN. Es la copia del juego que va dentro de la app (https://localhost/juego/).
-   Ahí solo se juega contra la máquina y sin monedas: no se ven las monedas, Tienda, Colección, Provincia, eventos, amigos ni clan,
-   y Buscar partida, el Mapa de Reyes y el Torneo dicen que necesitan internet. */
-const SINRED=location.protocol==='https:'&&location.hostname==='localhost'&&!location.port&&location.pathname.indexOf('/juego/')===0;
-if(SINRED)document.documentElement.classList.add('sinred');
+/* 23 dic 2026 (reglas del dueño): MODO SIN CONEXIÓN. Pasa en la copia del juego que va dentro de la app (https://localhost/juego/,
+   COPIA) y también cuando el celular se queda sin internet con el juego abierto (navigator.onLine), sin cerrar el juego.
+   Todo se queda donde va (como sin cuenta de Google), pero solo se juega contra la máquina y sin monedas: lo que necesita
+   internet (Buscar partida, Mapa de Reyes, Torneo, amigos, clan, Buzón, eventos, comprar, gemas, Logros) avisa «Sin conexión».
+   Cuando vuelve el internet, todo se abre otra vez solo (en la COPIA sale un botón para entrar al juego completo). */
+const COPIA=location.protocol==='https:'&&location.hostname==='localhost'&&!location.port&&location.pathname.indexOf('/juego/')===0;
+let SINRED=COPIA||navigator.onLine===false;
+document.documentElement.classList.toggle('sinred',SINRED);
 const W=500,H=1000,M=55,R=15;   // 10 dic 2026: bolas de radio 15 (antes 13), la misma medida de 8 Ball Pool (6 % del ancho de la mesa)   // M: ancho de la madera (55 desde el 10 dic 2026, medido en 8 Ball Pool; antes 40)
 /* TRONERAS: una sola geometría para el dibujo y para la física (así la bola entra donde se ve el hueco).
    Esquinas: la goma termina a PC=36 de la esquina (boca de ~2 bolas) y la quijada baja a 45° hasta el hueco.
@@ -4375,8 +4377,8 @@ function drawHome(){window.__name=NAME;try{revisarLogros()}catch(_){}try{drawRan
   $('hname').value=NAME;
 
   const nv=nivelDe(STATS.xp);$('hlvl').textContent='Nivel '+nv.n;$('hxp').style.width=(nv.resto/nv.falta*100)+'%';$('hxp').parentNode.title=nv.max?'Nivel máximo':nv.resto+' / '+nv.falta+' XP';$('hw').textContent=STATS.w;$('hcoin').textContent=fmtM(STATS.monedas);
-  hcards.forEach(c=>{const m=c.dataset.m,need=nivelNec(m),lk=c.querySelector('.hlock');c.classList.toggle('lock',bloqueado(m)||(SINRED&&m!=='maquina'));
-    if(lk)lk.textContent=need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
+  hcards.forEach(c=>{const m=c.dataset.m,need=nivelNec(m),lk=c.querySelector('.hlock');c.classList.toggle('lock',bloqueado(m));
+    if(lk)lk.textContent=SINRED&&m!=='maquina'?'📡 Sin internet':need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
   const r=myRank();$('hking').hidden=!r&&!soyRetador();if(r)$('hking').textContent='Rey '+romano(r)+(r===1?' · Rey de Reyes':'');else if(soyRetador())$('hking').textContent='Retador · '+LIGA.rp+' pts';
   $('hpf').innerHTML=pfHTML(r,'',110);updHA();requestAnimationFrame(applyPMarco);
   {const hf=$('hfrom'),mp=typeof MYPROV==='string'?MYPROV:'';hf.hidden=!mp;if(mp)hf.textContent='De '+mp;const tp=$('htprov');if(tp)tp.textContent=mp||'Escoge la tuya'}
@@ -4429,8 +4431,18 @@ function elegirFoto(){let o=$('picon');if(!o){o=document.createElement('div');o.
   o.querySelector('.pigrid').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;FOTO=b.dataset.ic;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}o.hidden=true;fotoCambio()}}
 function fotoCambio(deServidor){try{drawMap()}catch(_){}const av=document.querySelector('#p0 .av');if(av)av.dataset.k='';window.updHA&&window.updHA();if(!$('home').hidden)drawHome()
   if(!deServidor)try{subirProgreso(true)}catch(_){}}   // v320: el ícono se guarda en la cuenta al momento (no al minuto)
+function avisoSinRed(){$('soont').textContent='📡 Sin conexión';$('soonp').textContent='Sin internet solo puedes jugar contra la máquina. Lo demás vuelve solo cuando regrese el internet.';$('soon').hidden=false}
+// lo que necesita internet: con SINRED se frena el toque antes que nadie y sale el aviso
+document.addEventListener('click',e=>{if(!SINRED)return;const t=e.target;if(!t||!t.closest)return;
+  const pv=t.closest('#pvuse');const bloq=t.closest('#hside,#evreg,#evcofre,#milogros,#pvgema,#mlist .mi[data-p="buzon"],#mlist .mi[data-p="amigos"],#mlist .mi[data-p="clanes"]')||(pv&&pv.dataset.accion!=='usar');
+  if(bloq){e.preventDefault();e.stopImmediatePropagation();avisoSinRed()}},true);
+function ponerRed(){const antes=SINRED;SINRED=COPIA||navigator.onLine===false;document.documentElement.classList.toggle('sinred',SINRED);
+  const v=$('volvred');if(v&&COPIA)v.hidden=navigator.onLine===false;
+  if(antes!==SINRED){try{drawHome()}catch(_){}if(SINRED)toast('📡 Sin internet: solo puedes jugar contra la máquina');else toast('📶 Volvió el internet')}}
+addEventListener('offline',ponerRed);addEventListener('online',ponerRed);
+if($('volvred'))$('volvred').onclick=()=>{location.href='https://billar.guaninstudio.com/jugar/'};   // en la copia sale solo cuando el celular avisa que volvió el internet (no al abrir: con wifi sin internet engañaría)
 function homePlay(){audio();const m=hcards[homeMode].dataset.m;
-  if(SINRED&&m!=='maquina'){$('soont').textContent='📡 Sin conexión';$('soonp').textContent='Sin internet solo puedes jugar contra la máquina. Buscar partida, el Mapa de Reyes y el Torneo vuelven cuando haya internet.';$('soon').hidden=false;return}
+  if(SINRED&&m!=='maquina'){avisoSinRed();return}
   if(bloqueado(m)){$('soont').textContent='🔒 Nivel '+nivelNec(m);$('soonp').textContent=(m==='online'?'Buscar partida':'El Mapa de Reyes')+' se abre en el nivel '+nivelNec(m)+'. Juega con la máquina para ganar experiencia y subir de nivel.';$('soon').hidden=false;return}
   if(m==='torneo'){abrirTorneoPantalla();return}   // 19 dic 2026: la pantalla del Torneo de Clanes (Buscar torneo)
   if(m==='reyes'){$('home').hidden=true;openMap()}
