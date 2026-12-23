@@ -42,6 +42,10 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import android.net.Uri;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import java.io.InputStream;
@@ -58,6 +62,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         pantallaCompleta();
         afinarVisor();
+        ponerCortina();
         copiaLocal();
         sinInternet();
     }
@@ -169,6 +174,57 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         pantallaLista = false;
+        if (estuvoParada) ponerCortina();   // volvió de otra app: se tapa un instante mientras se acomoda
+        estuvoParada = false;
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        estuvoParada = true;   // solo cuando la app se fue de verdad (no con la ventana de compra o de Google encima)
+    }
+
+    // 23 dic 2026 (videos del dueño comparando con 8 Ball Pool): al abrir, y al volver de otra app, el juego se veía un momento
+    // desacomodado (franja, logo corrido) y se acomodaba de golpe; 8 Ball Pool enseña una pantalla negra limpia y entra ya en su sitio.
+    // CORTINA: una tapa del mismo oscuro que el juego encima de todo. Se quita (desvanecido corto) cuando el visor dejó de cambiar
+    // de tamaño: 250 ms después del último cambio, 350 ms si no cambia nada, y como máximo 1.5 s.
+    private boolean estuvoParada = false;
+    private View cortina;
+    private final Handler hilo = new Handler(Looper.getMainLooper());
+    private final Runnable quitarCortina = () -> {
+        try {
+            if (cortina != null && cortina.getVisibility() == View.VISIBLE)
+                cortina.animate().alpha(0f).setDuration(180).withEndAction(() -> cortina.setVisibility(View.GONE)).start();
+        } catch (Exception e) {}
+    };
+    private final Runnable quitarSiempre = () -> quitarCortina.run();
+
+    private void ponerCortina() {
+        try {
+            if (cortina == null) {
+                cortina = new View(this);
+                cortina.setBackgroundColor(0xFF04070F);
+                cortina.setClickable(true);
+                ((ViewGroup) findViewById(android.R.id.content)).addView(cortina,
+                    new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                getBridge().getWebView().addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> {
+                    if (cortina != null && cortina.getVisibility() == View.VISIBLE && (r - l != orr - ol || b - t != ob - ot)) {
+                        hilo.removeCallbacks(quitarCortina);
+                        hilo.postDelayed(quitarCortina, 250);
+                    }
+                });
+            }
+            cortina.animate().cancel();
+            cortina.setAlpha(1f);
+            cortina.setVisibility(View.VISIBLE);
+            cortina.bringToFront();
+            hilo.removeCallbacks(quitarCortina);
+            hilo.removeCallbacks(quitarSiempre);
+            hilo.postDelayed(quitarCortina, 350);
+            hilo.postDelayed(quitarSiempre, 1500);
+        } catch (Exception e) {
+            // si algo falla, la app sigue normal sin la tapa
+        }
     }
 
     private void pantallaCompleta() {
