@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — v346: el «Cargando…» se pone al salir
+Video del dueño (app de prueba 33): al volver se veía un instante el inicio partido con el «Cargando…» y el «Cargando…» medio transparente encima del inicio. El celular anima la vuelta con una foto del juego tomada al salir, y en esa foto estaba el inicio. Ahora `onPause` llama `__sale()` antes de pausar el visor, y el «Cargando…» ya está puesto cuando se toma la foto. `onResume` llama siempre `__vuelve(ms)`, con 0 si la app no llegó a irse (solo hubo una ventana encima): entonces se quita enseguida. Si hubo un toque en el juego en los últimos 2 s (compra, entrar con Google, compartir, logros), `__sale` no lo pone, para que no se vea detrás de la ventana de Google.
+
 ### 23 dic 2026 — v345: «Cargando…» de 3 s y sin repetirse
 Videos del dueño (app de prueba 32): al volver, el «Cargando…» salía, se quitaba y volvía a salir unos segundos; otras veces no salía. Causa: llegaban dos avisos de «volvió» (el `visibilitychange` del visor y el `__vuelve` de la app, y el `__sale` de `onStop` corría tarde, al volver). Ahora una sola fuente: con `window.BillarApp` (la app) solo `__vuelve(ms)` desde `onResume` (se quitó `__sale`); sin la app, `visibilitychange`. La página sin internet de la app responde `__vuelve` quitando la tapa. Mínimo 3 s (pedido del dueño) con la barrita lineal; la carga del arranque también espera 3 s desde que se abre y la barrita avanza pareja.
 

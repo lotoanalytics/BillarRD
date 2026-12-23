@@ -242,15 +242,22 @@ public class MainActivity extends BridgeActivity {
         if (estuvoParada && !esperarPagina) { esperarPagina = true; volviendo = true; ponerCortina(); }
         // 23 dic 2026 (pedido del dueño): al volver de otra app, la tapa espera a que el juego enseñe «Cargando…» en su sitio, y el juego
         // lo quita cuando todo está acomodado. Se le dice al juego cuánto tiempo estuvo fuera.
-        if (estuvoParada) { final long fuera = System.currentTimeMillis() - tParada; try { getBridge().getWebView().evaluateJavascript("window.__vuelve&&window.__vuelve(" + fuera + ")", null); } catch (Exception e) {} }
+        { final long fuera = estuvoParada ? System.currentTimeMillis() - tParada : 0; try { getBridge().getWebView().evaluateJavascript("window.__vuelve&&window.__vuelve(" + fuera + ")", null); } catch (Exception e) {} }
         revisando = true; hilo.removeCallbacks(revisarRed); hilo.postDelayed(revisarRed, 1000);
         estuvoParada = false;
+    }
+
+    // 23 dic 2026: al salir (antes de que el celular tome la foto del juego para la lista de apps) se pone el «Cargando…»
+    @Override
+    public void onPause() {
+        tParada = System.currentTimeMillis();
+        try { getBridge().getWebView().evaluateJavascript("window.__sale&&window.__sale()", null); } catch (Exception e) {}   // antes de pausar el visor
+        super.onPause();
     }
 
     @Override
     public void onStop() {
         super.onStop();
-        tParada = System.currentTimeMillis();
         estuvoParada = true;   // solo cuando la app se fue de verdad (no con la ventana de compra o de Google encima)
         revisando = false; hilo.removeCallbacks(revisarRed);
     }
