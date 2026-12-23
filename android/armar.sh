@@ -54,6 +54,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.webkit.WebView;
+import android.webkit.JavascriptInterface;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -80,7 +81,9 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         pantallaCompleta();
         afinarVisor();
+        esperarPagina = true;
         ponerCortina();
+        try { getBridge().getWebView().addJavascriptInterface(new AvisoListo(), "BillarApp"); } catch (Exception e) {}
         copiaLocal();
         sinInternet();
         vigilarRed();
@@ -236,7 +239,7 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         pantallaLista = false;
-        if (estuvoParada) ponerCortina();   // volvió de otra app: se tapa un instante mientras se acomoda
+        if (estuvoParada && !esperarPagina) ponerCortina();   // volvió de otra app: se tapa un instante mientras se acomoda
         revisando = true; hilo.removeCallbacks(revisarRed); hilo.postDelayed(revisarRed, 1000);
         estuvoParada = false;
     }
@@ -261,18 +264,27 @@ public class MainActivity extends BridgeActivity {
                 cortina.animate().alpha(0f).setDuration(180).withEndAction(() -> cortina.setVisibility(View.GONE)).start();
         } catch (Exception e) {}
     };
-    private final Runnable quitarSiempre = () -> quitarCortina.run();
+    private final Runnable quitarSiempre = () -> { esperarPagina = false; quitarCortina.run(); };
 
+    // 23 dic 2026 (videos del dueño, app de prueba 30): al abrir salía la pantalla de entrada (ícono con la corona), se iba, quedaba
+    // un segundo el fondo azul vacío y después aparecía el logo. Ahora, al ABRIR, la tapa espera a que el juego avise que el logo de
+    // «Cargando…» ya está puesto en su sitio (BillarApp.listo()); entonces se desvanece y el logo ya está ahí. Máximo 5 s.
+    // Al VOLVER de otra app (el juego no se recarga) sigue como antes: se quita cuando la pantalla deja de cambiar de tamaño.
+    // La tapa va sobre TODA la ventana (no solo el contenido), para que tape también la orilla de la cámara y las barras.
+    private boolean esperarPagina = false;
+    public class AvisoListo {
+        @JavascriptInterface public void listo() { hilo.post(() -> { if (esperarPagina) { esperarPagina = false; quitarCortina.run(); } }); }
+    }
     private void ponerCortina() {
         try {
             if (cortina == null) {
                 cortina = new View(this);
-                cortina.setBackgroundColor(0xFF04070F);
+                cortina.setBackgroundColor(0xFF050913);   // el mismo color de la pantalla de entrada del celular
                 cortina.setClickable(true);
-                ((ViewGroup) findViewById(android.R.id.content)).addView(cortina,
+                ((ViewGroup) getWindow().getDecorView()).addView(cortina,
                     new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 getBridge().getWebView().addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> {
-                    if (cortina != null && cortina.getVisibility() == View.VISIBLE && (r - l != orr - ol || b - t != ob - ot)) {
+                    if (!esperarPagina && cortina != null && cortina.getVisibility() == View.VISIBLE && (r - l != orr - ol || b - t != ob - ot)) {
                         hilo.removeCallbacks(quitarCortina);
                         hilo.postDelayed(quitarCortina, 250);
                     }
@@ -284,8 +296,12 @@ public class MainActivity extends BridgeActivity {
             cortina.bringToFront();
             hilo.removeCallbacks(quitarCortina);
             hilo.removeCallbacks(quitarSiempre);
-            hilo.postDelayed(quitarCortina, 350);
-            hilo.postDelayed(quitarSiempre, 1500);
+            if (esperarPagina) {
+                hilo.postDelayed(quitarSiempre, 5000);
+            } else {
+                hilo.postDelayed(quitarCortina, 350);
+                hilo.postDelayed(quitarSiempre, 1500);
+            }
         } catch (Exception e) {
             // si algo falla, la app sigue normal sin la tapa
         }

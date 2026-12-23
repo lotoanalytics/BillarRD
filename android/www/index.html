@@ -9,6 +9,8 @@ img{width:84px;height:84px;border-radius:20px;margin-bottom:10px}b{display:block
 <body><div><img src="juego/icono-192.png" alt="" onerror="this.remove()"><b>Sin internet</b><p>Puedes jugar contra la máquina mientras tanto.</p><p>Las monedas, la tienda y las partidas en línea vuelven cuando haya internet.</p>
 <button class="bt oro" id="jugar">🎱 Jugar sin conexión</button><button class="bt azul" id="otra">Intentar de nuevo con internet</button><p id="msg" style="min-height:22px;margin-top:10px;color:#ffb3b3"></p></div>
 <script>
+// 23 dic 2026: avisa a la app que la pantalla ya está lista (quita la tapa del arranque)
+addEventListener('load',()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{try{window.BillarApp&&BillarApp.listo()}catch(e){}}))});
 document.getElementById('jugar').onclick=()=>{try{sessionStorage.setItem('billar_sincuenta','1')}catch(e){}location.href='juego/index.html'};
 // 23 dic 2026 (regla del dueño): si todavía no hay internet, se queda en esta pantalla con un aviso (no intenta y vuelve en negro)
 document.getElementById('otra').onclick=()=>{const m=document.getElementById('msg');

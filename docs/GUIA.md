@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — v343: arranque sin el fondo vacío
+Videos del dueño (app de prueba 30): pantalla de entrada del celular (ícono con corona) → se iba → casi 1 s de fondo azul vacío (a veces con una franja en la orilla) → aparecía el logo «BILLAR RD / Cargando…». La tapa se quitaba cuando la pantalla dejaba de cambiar de tamaño, sin esperar al logo. Ahora: la tapa va en la ventana entera (`getDecorView`, tapa también la orilla de la cámara), del color de la entrada (#050913), y al abrir espera `BillarApp.listo()` (interfaz `AvisoListo`), que el juego llama cuando el logo está cargado (`decode`), puesto y pintado (2 cuadros); máximo 5 s. La página sin internet de la app también avisa. Al volver de otra app sigue la regla vieja (tamaño estable). En el navegador nada cambia.
+
 ### 23 dic 2026 — v342: la Tienda sin internet
 Regla del dueño: sin internet solo se puede entrar a Colección, Provincia y Ajustes; la Tienda enseña el aviso «📡 Sin conexión». Se agregó `#htop [data-p="tienda"]` y `#mlist .mi[data-p="tienda"]` a la lista de toques que frena el modo sin internet.
 

@@ -1470,7 +1470,13 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
   </div>
 </div>
 <script>(function(){var c=document.getElementById('cargain'),t0=Date.now(),w=0,h=0,igual=0;
-  function ver(){c.style.opacity='1'}
+  // 23 dic 2026 (videos del dueño): en la app, la tapa de la app espera a que el logo esté cargado y puesto en su sitio; recién
+  // entonces se le avisa (BillarApp.listo) y la tapa se desvanece con el logo ya ahí (sin el fondo vacío de antes).
+  function ver(){var A=window.BillarApp;if(!A){c.style.opacity='1';return}
+    var im=c.querySelector('img'),hecho=0;function listo(){if(hecho)return;hecho=1;c.style.transition='none';c.style.opacity='1';
+      requestAnimationFrame(function(){requestAnimationFrame(function(){try{A.listo()}catch(e){}})})}
+    if(im&&!(im.complete&&im.naturalWidth)){im.addEventListener('load',listo);im.addEventListener('error',listo);setTimeout(listo,2500)}
+    else if(im&&im.decode)im.decode().then(listo,listo);else listo()}
   function mira(){var W=innerWidth,H=innerHeight;if(W===w&&H===h)igual++;else{igual=0;w=W;h=H}
     if((igual>=3&&W>=H)||Date.now()-t0>1500){ver();return}setTimeout(mira,60)}
   mira()})()</script>
