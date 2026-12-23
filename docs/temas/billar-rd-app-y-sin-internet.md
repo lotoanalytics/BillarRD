@@ -6,6 +6,9 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cómo funciona ahora
 
+- **Sin internet (app 18–19):** con `server.url` puesto, Capacitor solo sirve de la app la página de error exacta; por eso `MainActivity.copiaLocal()` pone un `BridgeWebViewClient` que sirve todo `https://localhost/<ruta>` desde `assets/public` (carpeta `www`) y lo abre dentro de la app (no en Chrome). `sinInternet()` pide red validada. El botón dice «🎱 Jugar sin conexión».
+- **Modo sin conexión (v334, app 22):** en la copia de la app (`https://localhost/juego/`, `SINRED`) solo se juega contra la máquina y sin monedas: no se ven monedas, Tienda/Colección/Provincia, eventos, amigos/clan ni esas opciones del menú; Buscar partida, Mapa de Reyes y Torneo salen en gris con «📡 Sin internet» y al tocarlos avisan «Sin conexión». Ganar no da monedas.
+- **Regla:** nunca tocar la ventana (`getWindow()`, pantalla completa) antes de `super.onCreate` en `MainActivity` (la app 20 salió con una barra de título fija).
 - **Google Play Juegos (logros, v331):** solo en la app. Proyecto de juegos **384608199866** (Play Console → Servicios de juegos de Play; credenciales Android «billarRD» = cliente «Play actual» y «billarRD 2» = cliente «Play»). `android/armar.sh` agrega la librería `play-services-games-v2:22.1.0`, el número del proyecto en el manifiesto y el complemento `PlayJuegosPlugin` (`estado`, `entrar`, `desbloquear({id})`, `verLogros`). El juego (`LOGROS` en `web/jugar/index.html`) revisa al abrir, al volver al inicio y al terminar cada partida y desbloquea: Primera victoria, Tiguere de la mesa (50), Leyenda del billar (500), Racha caliente (5 seguidas), Nivel 10, Nivel 50, Liga Oro, Liga Diamante, Venciste al Guardián, Rey de tu provincia, Trono Dorado (#1), Del coro (entrar a un clan), Cruce ganado (trofeo del torneo). En el menú sale «Logros» (abre la lista de Google). Los códigos de los logros son `CgkIusm945gLEAIQ` + letras (en el orden de la lista de Play Console).
 - **Página:** `web/index.html` (`billar.guaninstudio.com`), botón de Google Play, panel del dueño. **Juego:** `/jugar/`. **Versión de prueba:** `/prueba/` (`python3 herramientas/prueba.py copiar|pasar`).
 - Cloudflare publica solo al subir a `main` (proyecto `billarrd`, carpeta `web/`).
@@ -15,6 +18,10 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v334 / app 22 · 23 dic 2026 — Sin conexión: solo contra la máquina y sin monedas
+- App 21 · 23 dic 2026 — Quitada la barra de título de la app 20; fondo de la ventana oscuro
+- App 19 · 22 dic 2026 — «Jugar sin conexión» se abre dentro de la app
+- App 18 · 22 dic 2026 — Sin internet salía pantalla negra → la copia se sirve desde la app
 - v331 · 22 dic 2026 — Google Play Juegos con 13 logros y «Logros» en el menú (necesita la app nueva)
 - v214 · 14 dic 2026 — La pantalla de carga espera todo
 - v212 · 13 dic 2026 — Entrar con Google en la app: segundo intento con la ventana de abajo
