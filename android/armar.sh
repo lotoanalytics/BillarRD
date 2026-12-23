@@ -80,6 +80,16 @@ public class MainActivity extends BridgeActivity {
                     } catch (Exception e) {}
                     return super.shouldInterceptRequest(view, req);
                 }
+
+                // 22 dic 2026 (versión 19): al tocar «Jugar sin conexión» Capacitor abría https://localhost/juego/ en Chrome
+                // (lo trata como un sitio de afuera). Las páginas de la copia se abren dentro de la app.
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                    try {
+                        if ("localhost".equalsIgnoreCase(req.getUrl().getHost())) return false;
+                    } catch (Exception e) {}
+                    return super.shouldOverrideUrlLoading(view, req);
+                }
             });
         } catch (Exception e) {
             // si algo falla, la app sigue como siempre

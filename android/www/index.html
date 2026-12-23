@@ -7,7 +7,7 @@ img{width:84px;height:84px;border-radius:20px;margin-bottom:10px}b{display:block
 .bt{display:block;width:min(340px,86vw);margin:14px auto 0;padding:15px 20px;border:0;border-radius:14px;font-weight:900;font-size:17px;cursor:pointer}
 .oro{background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;box-shadow:0 6px 18px #ffc21a44}.azul{background:#14264a;color:#fff;border:1px solid #2d4a7a}</style></head>
 <body><div><img src="juego/icono-192.png" alt="" onerror="this.remove()"><b>Sin internet</b><p>Puedes jugar contra la máquina mientras tanto.</p><p>Las monedas, la tienda y las partidas en línea vuelven cuando haya internet.</p>
-<button class="bt oro" id="jugar">🎱 Jugar contra la máquina</button><button class="bt azul" id="otra">Intentar de nuevo con internet</button></div>
+<button class="bt oro" id="jugar">🎱 Jugar sin conexión</button><button class="bt azul" id="otra">Intentar de nuevo con internet</button></div>
 <script>
 document.getElementById('jugar').onclick=()=>{try{sessionStorage.setItem('billar_sincuenta','1')}catch(e){}location.href='juego/index.html'};
 document.getElementById('otra').onclick=()=>{location.href='https://billar.guaninstudio.com/jugar/'};
