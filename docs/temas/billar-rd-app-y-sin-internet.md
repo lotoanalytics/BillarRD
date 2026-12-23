@@ -20,6 +20,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v347 / app de prueba 35 · 23 dic 2026 — Al volver desde la lista de apps el celular pausa y reanuda otra vez; esa segunda vuelta («0») quitaba el «Cargando…» a medio camino → mientras corren sus 3 s no lo toca nada
 - v346 / app de prueba 34 · 23 dic 2026 — Al volver se veía el inicio partido con el «Cargando…» (la foto que el celular toma al salir era el inicio) → la app avisa al salir (onPause, `__sale`) y el «Cargando…» se pone antes; no se pone si el jugador acaba de tocar algo (compra, Google, compartir)
 - v345 / app de prueba 33 · 23 dic 2026 — «Cargando…» al volver: salía dos veces o no salía (dos avisos) → una sola fuente (en la app, `__vuelve(ms)` de onResume; en el navegador, oculto/visible); mínimo 3 s, también la carga del arranque
 - v344 / app de prueba 32 · 23 dic 2026 — Al volver de otra app sale «Cargando…» (#cargavuelta) hasta que la pantalla está acomodada; el juego no se reinicia

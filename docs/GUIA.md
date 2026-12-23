@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — v347: el «Cargando…» ya no se corta a medio camino
+Video del dueño (app de prueba 34): seguía igual, el «Cargando…» salía, se iba de golpe al inicio y a veces volvía. Causa (no se veía en la computadora): al volver desde la lista de apps, Android reanuda la app, la pausa y la reanuda otra vez enseguida. La segunda vuelta llegaba como `__vuelve(0)` («no se fue») y quitaba el «Cargando…» a medio camino; la pausa del medio podía volver a ponerlo. Ahora `corriendo` (mientras duran los 3 s) hace que `__sale` y `__vuelve` no lo toquen; si la app vuelve a tapar, se destapa cuando ya estaba en su sitio (`yaListo`). Prueba: sale → vuelve(4000) → sale+vuelve(0) → sale+vuelve(120): el «Cargando…» queda fijo unos 3 s y se quita una sola vez. Lo de la foto girada de lado en la lista de apps es la animación del celular (el inicio del celular está parado y el juego de lado), no del juego.
+
 ### 23 dic 2026 — v346: el «Cargando…» se pone al salir
 Video del dueño (app de prueba 33): al volver se veía un instante el inicio partido con el «Cargando…» y el «Cargando…» medio transparente encima del inicio. El celular anima la vuelta con una foto del juego tomada al salir, y en esa foto estaba el inicio. Ahora `onPause` llama `__sale()` antes de pausar el visor, y el «Cargando…» ya está puesto cuando se toma la foto. `onResume` llama siempre `__vuelve(ms)`, con 0 si la app no llegó a irse (solo hubo una ventana encima): entonces se quita enseguida. Si hubo un toque en el juego en los últimos 2 s (compra, entrar con Google, compartir, logros), `__sale` no lo pone, para que no se vea detrás de la ventana de Google.
 
