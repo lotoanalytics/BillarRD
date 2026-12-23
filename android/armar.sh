@@ -39,7 +39,12 @@ import android.webkit.WebView;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import android.net.Uri;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebViewClient;
+import java.io.InputStream;
 import com.google.android.gms.games.PlayGamesSdk;
 
 public class MainActivity extends BridgeActivity {
@@ -51,18 +56,62 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         pantallaCompleta();
         afinarVisor();
+        copiaLocal();
         sinInternet();
     }
 
     // 19 dic 2026 (v298, «sin conexión la pantalla se queda negra»): si al abrir no hay internet, la app no intenta bajar el juego
     // (se quedaba negra esperando): abre la página de la app con «Jugar contra la máquina» (copia del juego dentro de la app).
+    // 22 dic 2026 (el dueño probó la versión 17 sin internet: pantalla negra). Con server.url puesto, Capacitor solo sirve desde la app
+    // la página de error exacta (https://localhost/index.html); todo lo demás de https://localhost/... (la copia del juego en juego/,
+    // sus imágenes) lo trata de bajar de internet y falla. Aquí todo lo que pida https://localhost/ se sirve de la copia que va
+    // dentro de la app (assets/public = carpeta www). Lo del sitio de internet sigue igual que siempre.
+    private void copiaLocal() {
+        try {
+            getBridge().setWebViewClient(new BridgeWebViewClient(getBridge()) {
+                @Override
+                public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                    try {
+                        Uri u = req.getUrl();
+                        if ("localhost".equalsIgnoreCase(u.getHost())) {
+                            WebResourceResponse r = archivoLocal(u.getPath());
+                            if (r != null) return r;
+                        }
+                    } catch (Exception e) {}
+                    return super.shouldInterceptRequest(view, req);
+                }
+            });
+        } catch (Exception e) {
+            // si algo falla, la app sigue como siempre
+        }
+    }
+
+    private WebResourceResponse archivoLocal(String ruta) {
+        if (ruta == null || ruta.isEmpty() || ruta.equals("/")) ruta = "/index.html";
+        if (ruta.endsWith("/")) ruta = ruta + "index.html";
+        if (ruta.contains("..")) return null;
+        try {
+            InputStream in = getAssets().open("public" + ruta);
+            String r = ruta.toLowerCase();
+            String tipo = r.endsWith(".html") ? "text/html" : r.endsWith(".js") ? "application/javascript" : r.endsWith(".css") ? "text/css"
+                : r.endsWith(".json") ? "application/json" : r.endsWith(".webp") ? "image/webp" : r.endsWith(".png") ? "image/png"
+                : (r.endsWith(".jpg") || r.endsWith(".jpeg")) ? "image/jpeg" : r.endsWith(".svg") ? "image/svg+xml"
+                : r.endsWith(".mp3") ? "audio/mpeg" : r.endsWith(".ogg") ? "audio/ogg" : r.endsWith(".wav") ? "audio/wav"
+                : r.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
+            boolean texto = tipo.startsWith("text/") || tipo.contains("javascript") || tipo.contains("json") || tipo.contains("svg");
+            return new WebResourceResponse(tipo, texto ? "utf-8" : null, in);
+        } catch (Exception e) {
+            return null;   // no está en la copia: que siga como siempre
+        }
+    }
+
     private void sinInternet() {
         try {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             boolean hay = false;
             if (cm != null && cm.getActiveNetwork() != null) {
                 NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
-                hay = nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+                hay = nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
             }
             if (hay) return;
             String url = null;
