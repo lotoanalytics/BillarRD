@@ -30,7 +30,7 @@ jobs:
           LLAVE_APP: ${{ secrets.LLAVE_APP }}
           CLAVE_LLAVE: ${{ secrets.CLAVE_LLAVE }}
           PRUEBA: ${{ inputs.prueba && '1' || '' }}
-        run: bash android/armar.sh 2>&1 | tee registro.txt
+        run: set -o pipefail; bash android/armar.sh 2>&1 | tee registro.txt   # 23 dic 2026: si el armado falla, que la corrida salga en rojo (antes el «tee» lo tapaba)
       - name: Subir la app de prueba para instalar
         uses: actions/upload-artifact@v4
         if: ${{ inputs.prueba }}
