@@ -23,6 +23,9 @@ echo "La app abrirá: $(node -p "require('./capacitor.config.json').server.url")
 rm -rf www/juego && mkdir -p www/juego
 grep -v '^#' sinred.txt | while read -r f; do [ -n "$f" ] && [ -f "../web/jugar/$f" ] && mkdir -p "www/juego/$(dirname "$f")" && cp "../web/jugar/$f" "www/juego/$f"; done
 echo "Copia sin internet: $(find www/juego -type f | wc -l) archivos, $(du -sh www/juego | cut -f1)"
+# 23 dic 2026 (lo vio el dueño): en la app de prueba, «Volvió el internet · Reconectar» de la copia mandaba al juego de todos (/jugar/,
+# la versión vieja) y ahí ya no se enteraba si se iba el internet otra vez. En la de prueba, la copia vuelve a /prueba/.
+if [ "$PRUEBA" = "1" ]; then sed -i 's#guaninstudio.com/jugar/#guaninstudio.com/prueba/#g' www/juego/index.html; echo "Copia de prueba vuelve a: $(grep -o 'guaninstudio.com/prueba/' www/juego/index.html | head -1)"; fi
 npm install --no-audit --no-fund
 npx cap add android
 npx @capacitor/assets generate --android --iconBackgroundColor '#050913' --splashBackgroundColor '#050913' || echo "AVISO: no se pudo generar el ícono"

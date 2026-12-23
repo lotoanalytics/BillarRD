@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — App de prueba 29: «Reconectar» volvía al juego viejo
+En la app de prueba, después de «Volvió el internet · Reconectar» el siguiente corte no avisaba hasta cerrar y abrir la app. El botón de la copia tiene escrito `https://billar.guaninstudio.com/jugar/` y en la de prueba llevaba al juego de todos (v338, sin el aviso nuevo). `armar.sh` con `PRUEBA=1` cambia en la copia `/jugar/` por `/prueba/`. En la app de Play no pasa: va a /jugar/, que tendrá el arreglo cuando se pase.
+
 ### 23 dic 2026 — v341: el aviso de sin internet, seguro
 El dueño probó la app de prueba 27 con modo avión: la primera vez salió la pantalla «Sin internet», la segunda no (solo al cerrar y abrir la app). Depender solo de `setNetworkAvailable` y de los eventos «offline» del visor no es seguro. Ahora `MainActivity` revisa cada 2 s mientras la app está en pantalla (`revisarRed`, se para en `onStop`) y también con cada aviso del celular, y llama `window.__red(hay)` en el juego. El juego usa `sinRed()` (lo de la app manda; en el navegador `navigator.onLine`). Texto del botón de la copia: «📶 Volvió el internet · Reconectar» (pedido del dueño).
 
