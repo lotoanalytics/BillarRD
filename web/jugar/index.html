@@ -1425,7 +1425,11 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
    la animación no hay que repintar nada. Escondidas (display:none) no gastan nada. */
 .card,.fbox,.dbox,.cmenu,#pvs>:not(.vsrayos),#subida,.mdraw{will-change:transform,opacity;backface-visibility:hidden}
 .mdim{animation:none}   /* el menú es a pantalla completa: esta sombra no se ve, y su animación hacía lo mismo al terminar */
-#carga{will-change:opacity;transform:translateZ(0);contain:strict}   /* la pantalla de carga encima de todo, en su capa: no deja asomar el inicio */
+#carga{will-change:opacity;transform:translate(-50%,-50%) translateZ(0);contain:strict}   /* la pantalla de carga encima de todo, en su capa: no deja asomar el inicio */
+/* 24 dic 2026 (video y pista del dueño, app de Play): al volver con el celular parado, mientras la pantalla gira de parada a acostada
+   el «Cargando…» tapaba solo el tamaño de antes y por un instante se veía una franja del inicio. Ahora el «Cargando…» es un cuadrado
+   del lado más largo de la pantalla (110vmax), centrado: tapa la pantalla entera parada o acostada, aunque el giro vaya a medias.
+   El logo y la barrita siguen en el centro. */
 #menu.prep,#fprof.prep{opacity:.011!important;pointer-events:none!important}
 #menu.prep .card,#fprof.prep .fbox{animation:none}
 #mpanel.prep{position:absolute;inset:0;z-index:3;opacity:.011;pointer-events:none}
@@ -1457,7 +1461,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
 </head>
 <body class="cargando">
 <!-- 14 dic 2026: pantalla de carga. Tapa todo mientras el celular arma el juego (antes se veía un instante la mesa azul con «Máquina» y el inicio a medio cargar). -->
-<div id="carga" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 55%,#04070f 100%);transition:opacity .35s">
+<div id="carga" style="position:fixed;left:50%;top:50%;width:110vmax;height:110vmax;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#04070f radial-gradient(ellipse 72vw 75vh at 50% calc(50% - 20vh),#1d2f57 0%,#0b1328 55%,#04070f 100%) no-repeat;transition:opacity .35s">
   <!-- 22 dic 2026 (lo vio el dueño en la app de Play): el logo y la barrita entraban en una esquina y después se acomodaban en el centro.
        La app abre un instante con otro tamaño (antes de ponerse de lado y esconder las barras del celular) y el juego lo dibujaba ahí.
        Ahora todo arranca invisible y aparece cuando la pantalla ya está de lado y dejó de cambiar de tamaño (máximo 1.5 s). -->
@@ -1484,8 +1488,8 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
     if((igual>=3&&W>=H)||Date.now()-t0>1500){ver();return}setTimeout(mira,60)}
   mira()})()</script>
 <!-- 23 dic 2026 (pedido del dueño): al volver de otra app sale la pantalla de «Cargando…» hasta que todo está otra vez en su sitio -->
-<div id="cargavuelta" hidden style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 55%,#04070f 100%)"><img src="img/logo_billar_rd2.webp" alt="BILLAR RD" style="width:min(470px,62vw,90vh);height:auto;display:block"><div style="width:min(240px,50vw);height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden"><i id="cvbar" style="display:block;height:100%;width:8%;border-radius:6px;background:linear-gradient(90deg,#ffd84a,#ff9d2e);transition:width .45s"></i></div><div style="font:600 14px system-ui,Roboto,sans-serif;color:#9fb2d6">Cargando…</div></div>
-<style>#cargavuelta[hidden]{display:none!important}</style>
+<div id="cargavuelta" hidden style="position:fixed;left:50%;top:50%;width:110vmax;height:110vmax;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#04070f radial-gradient(ellipse 72vw 75vh at 50% calc(50% - 20vh),#1d2f57 0%,#0b1328 55%,#04070f 100%) no-repeat"><img src="img/logo_billar_rd2.webp" alt="BILLAR RD" style="width:min(470px,62vw,90vh);height:auto;display:block"><div style="width:min(240px,50vw);height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden"><i id="cvbar" style="display:block;height:100%;width:8%;border-radius:6px;background:linear-gradient(90deg,#ffd84a,#ff9d2e);transition:width .45s"></i></div><div style="font:600 14px system-ui,Roboto,sans-serif;color:#9fb2d6">Cargando…</div></div>
+<style>#cargavuelta[hidden]{display:none!important}#cargavuelta{will-change:opacity;transform:translate(-50%,-50%) translateZ(0);contain:strict}   /* 24 dic 2026: en su propia capa, como #carga (regla del 14 dic: lo que se desvanece va en su capa; si no, Android la quita al terminar y repinta a la vista) */</style>
 <button id="volvred" hidden>📶 Volvió el internet · Reconectar</button>
 <div id="psinred" hidden><div><img src="icono-192.png" alt=""><b>Sin internet</b><p>Puedes jugar contra la máquina mientras tanto.</p><p>Las monedas, la tienda y las partidas en línea vuelven cuando haya internet.</p><button class="bt oro" id="sinjugar">🎱 Jugar sin conexión</button><button class="bt azul" id="sinotra">Intentar de nuevo con internet</button><i id="sinmsg"></i></div></div>
 <div id="app">
@@ -5614,12 +5618,23 @@ openHome();
   // 23 dic 2026 (video del dueño, app de prueba 36): al terminar el «Cargando…» el inicio aparecía de golpe (cambio de 0.15 s, se veía
   // el logo medio transparente encima del inicio, como un parpadeo). Ahora la salida es en dos pasos: primero se apagan el logo y la
   // barrita y queda el fondo oscuro limpio (0.3 s), y después el fondo se aclara y deja ver el inicio (0.45 s). Lo mismo al volver.
-  window.salirSuave=function(el,listo){const hijos=[...el.children];hijos.forEach(k=>{k.style.transition='opacity .3s ease';k.style.opacity='0'});
-    setTimeout(()=>{el.style.transition='opacity .45s ease';el.style.opacity='0';setTimeout(()=>{hijos.forEach(k=>{k.style.transition='';k.style.opacity=''});listo&&listo()},480)},320)};
+  // 23 dic 2026 (último video del dueño): los dos pasos (apagar el logo, quedar oscuro, aparecer el inicio) se veían como un «apaga y
+  // prende». Ahora es UN solo desvanecido lento y parejo (0.8 s): el inicio ya está dibujado debajo y va apareciendo mientras el
+  // «Cargando…» se va, sin quedarse oscuro y sin cambio brusco.
+  window.salirSuave=function(el,listo){el.style.transition='opacity .8s cubic-bezier(.45,0,.25,1)';requestAnimationFrame(()=>{el.style.opacity='0'});
+    setTimeout(()=>{listo&&listo()},830)};
+  // 24 dic 2026 (pista del dueño: solo pasa en la app, igual que el parpadeo al volver de Clanes al inicio que se arregló antes).
+  // En la app (visor de Android) el inicio tarda mucho más en pintarse que en Chrome. Antes el inicio se mostraba (se quitaba
+  // «cargando») solo al final, y tenía 0.2–0.45 s para pintarse antes de que se fuera el «Cargando…»: en la app no le alcanzaba y
+  // al irse el «Cargando…» el inicio terminaba de pintarse a la vista («apaga y prende»). Ahora el inicio se muestra DEBAJO del
+  // «Cargando…» (que es sólido y va en su propia capa) en cuanto el logo ya está puesto, y tiene casi todo el tiempo de la carga
+  // para pintarse; al final, se espera al menos 1.2 s desde que se mostró.
+  let tVisto=0;const mostrarDebajo=()=>{if(tVisto||getComputedStyle($('cargain')).opacity!=='1')return;tVisto=performance.now();document.body.classList.remove('cargando')};
   let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';
-    setTimeout(()=>{document.body.classList.remove('cargando');listoParaVer($('home'),()=>salirSuave(c,()=>c.remove()))},150)};
+    setTimeout(()=>{if(!tVisto){tVisto=performance.now();document.body.classList.remove('cargando')}
+      setTimeout(()=>listoParaVer($('home'),()=>salirSuave(c,()=>c.remove())),Math.max(0,1200-(performance.now()-tVisto)))},150)};
   const listo=i=>i.complete;   // terminó de bajar (o falló: no se espera para siempre)
-  const mirar=()=>{if(hecho)return;const L=lista(),ok=L.filter(listo).length,fu=!document.fonts||document.fonts.status==='loaded',cu=!window.CARGA_CUENTA;
+  const mirar=()=>{if(hecho)return;if(performance.now()>900)mostrarDebajo();const L=lista(),ok=L.filter(listo).length,fu=!document.fonts||document.fonts.status==='loaded',cu=!window.CARGA_CUENTA;
     // 23 dic 2026 (pedido del dueño): la carga dura como mínimo 3 s (desde que se abre) y la barrita avanza pareja en ese tiempo
     const tot=L.length+2,va=ok+(fu?1:0)+(cu?1:0),tmin=Math.min(1,performance.now()/3000);bar.style.width=Math.max(8,Math.round(95*Math.min(va/tot,tmin)))+'%';
     if((va===tot&&document.readyState==='complete'&&performance.now()-t0>500&&performance.now()>=3000)||performance.now()-t0>12000)return fin();setTimeout(mirar,120)};
