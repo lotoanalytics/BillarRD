@@ -5614,8 +5614,11 @@ openHome();
   // 23 dic 2026 (video del dueño, app de prueba 36): al terminar el «Cargando…» el inicio aparecía de golpe (cambio de 0.15 s, se veía
   // el logo medio transparente encima del inicio, como un parpadeo). Ahora la salida es en dos pasos: primero se apagan el logo y la
   // barrita y queda el fondo oscuro limpio (0.3 s), y después el fondo se aclara y deja ver el inicio (0.45 s). Lo mismo al volver.
-  window.salirSuave=function(el,listo){const hijos=[...el.children];hijos.forEach(k=>{k.style.transition='opacity .3s ease';k.style.opacity='0'});
-    setTimeout(()=>{el.style.transition='opacity .45s ease';el.style.opacity='0';setTimeout(()=>{hijos.forEach(k=>{k.style.transition='';k.style.opacity=''});listo&&listo()},480)},320)};
+  // 23 dic 2026 (último video del dueño): los dos pasos (apagar el logo, quedar oscuro, aparecer el inicio) se veían como un «apaga y
+  // prende». Ahora es UN solo desvanecido lento y parejo (0.8 s): el inicio ya está dibujado debajo y va apareciendo mientras el
+  // «Cargando…» se va, sin quedarse oscuro y sin cambio brusco.
+  window.salirSuave=function(el,listo){el.style.transition='opacity .8s cubic-bezier(.45,0,.25,1)';requestAnimationFrame(()=>{el.style.opacity='0'});
+    setTimeout(()=>{listo&&listo()},830)};
   let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';
     setTimeout(()=>{document.body.classList.remove('cargando');listoParaVer($('home'),()=>salirSuave(c,()=>c.remove()))},150)};
   const listo=i=>i.complete;   // terminó de bajar (o falló: no se espera para siempre)

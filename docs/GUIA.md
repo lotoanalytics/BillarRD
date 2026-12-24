@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — v350 (solo en prueba por ahora): salida del «Cargando…» en un solo desvanecido
+Último video del dueño (versión 39): la salida en dos pasos de v349 (logo fuera → oscuro → inicio) se ve como un «apaga y prende». Grabado desde la galería: el reloj del video muestra que es una sola salida (00:03 «Cargando…» → 00:04 inicio). Ahora `salirSuave` hace un solo desvanecido parejo de 0.8 s sobre el inicio ya dibujado. Está en `web/prueba/` y en la rama `sin-conexion` (v350). Al juego de todos se pasa cuando el dueño lo apruebe. Es solo web: llega a la app de Play sin subir otra versión.
+
 ### 23 dic 2026 — Versión para Play: se pasa la rama `sin-conexion` (v349 + app de prueba 38) a `main`
 El dueño pidió dejar lista la versión tal como se probó en la app de prueba 38: modo sin internet (pantalla «Sin internet» automática, solo máquina, Tienda bloqueada), Cancelar sin cuenta, tapa del arranque y «Cargando…» al volver (mínimo 3 s, salida en dos pasos). **Pendiente sin resolver:** según el dueño, al volver de otra app todavía se ve un parpadeo o fantasma del «Cargando…» (videos del 23 dic). Las causas que se encontraron y arreglaron no lo quitaron del todo. Antes de volver a tocarlo hay que medirlo en un celular, no adivinar.
 
