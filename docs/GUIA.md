@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 24 dic 2026 — v350–v352 pasadas al juego de todos
+El dueño aprobó en la app de prueba: la salida del «Cargando…» en un solo desvanecido (v350), el inicio pintándose debajo del «Cargando…» (v351) y el «Cargando…» que tapa mientras gira la pantalla (v352). Se pasan a `web/jugar/`. Es solo web: llega a la app de Play (versión 39) sin subir otra versión.
+
 ### 24 dic 2026 — v352 (solo en prueba por ahora): el «Cargando…» tapa también mientras gira la pantalla
 Video y pista del dueño (app de Play 39): mientras sale el «Cargando…» aparece de repente una franja del inicio, un segundo. Solo pasa si al salir el celular se puso parado y al volver gira a acostado; si se queda acostado, no pasa. En el video, en un cuadro parado, se ve el inicio arriba y el «Cargando…» abajo: mientras el celular gira, el «Cargando…» (en su capa, del tamaño de la pantalla) tapa solo el tamaño de antes. Arreglo: `#carga` y `#cargavuelta` son un cuadrado de 110vmax centrado (`left/top:50%` + `translate(-50%,-50%)`), que tapa la pantalla entera parada o acostada. El fondo es sólido `#04070f` con el mismo degradado medido en vw/vh, y el logo sigue en el centro. Probado girando 800×360 ↔ 360×800 durante la carga y durante la vuelta: sin franja, sin errores.
 
