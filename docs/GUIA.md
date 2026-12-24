@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 24 dic 2026 — v353 (en prueba): «Invita y gana» abierta al abrir el juego
+Pedido del dueño: cada vez que se abre el juego, solo al abrir y no al volver de otra app, sale abierta la ventana del evento «Invita y gana» (`#pinv`, `abrirInvita`). La carga del arranque avisa `cargalista` al irse. Si está «Entrar con Google», la ventana sale cuando esa se cierra (máx. 2 min); si hay otra ventana, un menú o una partida, espera a que el inicio esté libre. Sin internet (`SINRED`) no sale. Probado: espera a «Entrar», sale tras «Jugar sin cuenta», sale al abrir otra vez, no sale al volver de otra app ni sin internet.
+
 ### 24 dic 2026 — v350–v352 pasadas al juego de todos
 El dueño aprobó en la app de prueba: la salida del «Cargando…» en un solo desvanecido (v350), el inicio pintándose debajo del «Cargando…» (v351) y el «Cargando…» que tapa mientras gira la pantalla (v352). Se pasan a `web/jugar/`. Es solo web: llega a la app de Play (versión 39) sin subir otra versión.
 
