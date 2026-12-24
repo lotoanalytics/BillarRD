@@ -20,6 +20,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v349 / app de prueba 37 · 23 dic 2026 — Salida suave del «Cargando…» (salirSuave): logo fuera 0.3 s, después el fondo oscuro deja ver el inicio 0.45 s
 - v348 / app de prueba 36 · 23 dic 2026 — El aviso «listo» del juego a la app nunca llegaba (addJavascriptInterface no entra en la página ya abierta): la tapa esperaba siempre el máximo y el juego no sabía que estaba en la app (avisos dobles). Ahora el juego pide https://localhost/__listo (la app lo ve) y la tapa es el visor transparente (sin franja)
 - v347 / app de prueba 35 · 23 dic 2026 — Al volver desde la lista de apps el celular pausa y reanuda otra vez; esa segunda vuelta («0») quitaba el «Cargando…» a medio camino → mientras corren sus 3 s no lo toca nada
 - v346 / app de prueba 34 · 23 dic 2026 — Al volver se veía el inicio partido con el «Cargando…» (la foto que el celular toma al salir era el inicio) → la app avisa al salir (onPause, `__sale`) y el «Cargando…» se pone antes; no se pone si el jugador acaba de tocar algo (compra, Google, compartir)
