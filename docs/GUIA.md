@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — Versión para Play: se pasa la rama `sin-conexion` (v349 + app de prueba 38) a `main`
+El dueño pidió dejar lista la versión tal como se probó en la app de prueba 38: modo sin internet (pantalla «Sin internet» automática, solo máquina, Tienda bloqueada), Cancelar sin cuenta, tapa del arranque y «Cargando…» al volver (mínimo 3 s, salida en dos pasos). **Pendiente sin resolver:** según el dueño, al volver de otra app todavía se ve un parpadeo o fantasma del «Cargando…» (videos del 23 dic). Las causas que se encontraron y arreglaron no lo quitaron del todo. Antes de volver a tocarlo hay que medirlo en un celular, no adivinar.
+
 ### 23 dic 2026 — App de prueba 38: la foto al salir, oscura
 Video del dueño (app de prueba 36, volviendo desde la lista de apps): el «Cargando…» salía medio transparente con el inicio detrás, como un fantasma. La animación de vuelta del celular mezcla la foto que tomó al salir (en la lista de apps se ve: era el inicio) con la pantalla nueva. El `__sale()` del juego no se alcanzaba a pintar antes de la foto. Ahora `onPause` pone el visor transparente (`setAlpha(0)`, inmediato): la foto queda del fondo oscuro y la mezcla es oscuro con oscuro. Si hubo un toque en el juego en los últimos 1.5 s (`dispatchTouchEvent`: compra, Google, compartir), no se tapa. Si la app no llegó a irse (`onResume` sin `onStop`), se destapa enseguida.
 
