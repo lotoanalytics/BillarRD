@@ -16,6 +16,7 @@ Cómo se actualiza: al arreglar algo, se cambian solo las líneas de «Cómo fun
 
 ## Cambios (los más nuevos arriba)
 
+- v353 · 24 dic 2026 — Al abrir el juego sale abierta la ventana «Invita y gana» (no al volver de otra app, no sin internet; espera a que se cierre «Entrar con Google»)
 - v338 · 23 dic 2026 — La foto de galería salía solo en el celular donde se puso → se guarda en la cuenta y sale igual en la web, la app y para los demás (necesita el servidor)
 - v320 · 21 dic 2026 — El ícono escogido como foto volvía a la foto de Google al entrar → se guarda en la cuenta al momento y se trae de ahí al entrar
 - v317 · 21 dic 2026 — Jugadores reales en Amigos/Buscar: «Nivel · división (o Sin liga) · provincia», como los de prueba; el servidor manda la provincia también de quien no tiene liga

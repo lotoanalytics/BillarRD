@@ -5632,7 +5632,7 @@ openHome();
   let tVisto=0;const mostrarDebajo=()=>{if(tVisto||getComputedStyle($('cargain')).opacity!=='1')return;tVisto=performance.now();document.body.classList.remove('cargando')};
   let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';
     setTimeout(()=>{if(!tVisto){tVisto=performance.now();document.body.classList.remove('cargando')}
-      setTimeout(()=>listoParaVer($('home'),()=>salirSuave(c,()=>c.remove())),Math.max(0,1200-(performance.now()-tVisto)))},150)};
+      setTimeout(()=>listoParaVer($('home'),()=>salirSuave(c,()=>{c.remove();dispatchEvent(new Event('cargalista'))})),Math.max(0,1200-(performance.now()-tVisto)))},150)};
   const listo=i=>i.complete;   // terminó de bajar (o falló: no se espera para siempre)
   const mirar=()=>{if(hecho)return;if(performance.now()>900)mostrarDebajo();const L=lista(),ok=L.filter(listo).length,fu=!document.fonts||document.fonts.status==='loaded',cu=!window.CARGA_CUENTA;
     // 23 dic 2026 (pedido del dueño): la carga dura como mínimo 3 s (desde que se abre) y la barrita avanza pareja en ese tiempo
@@ -5927,6 +5927,15 @@ $('cfgusar').onclick=()=>{const r=COFRE_TOCO;if(!r)return;
   if(r.gema){$('cfgana').hidden=true;$('pcofre').classList.remove('abriendo');const k=TACO_BASE[tacoSel]?tacoSel:0;if(!k){toast('Escoge un taco de la tienda y ponle la gema en 💎 GEMAS');return}abrirGemas(k);return}if(r.mesa!=null){useTheme(r.mesa);servidorUsar('mesa:'+r.mesa)}else if(r.taco!=null)useTaco(r.taco);else usePMarco(r.marco);
   toast('Ahora usas: '+cofreNombre(r));$('cfgana').hidden=true;$('pcofre').classList.remove('abriendo')};
 $('evreg').onclick=abrirInvita;$('pinvx').onclick=()=>{$('pinv').hidden=true};
+/* 24 dic 2026 (pedido del dueño): cada vez que se abre el juego (solo al abrir, no al volver de otra app), cuando termina el
+   «Cargando…» sale abierta la ventana del evento «Invita y gana». Si está la pantalla de «Entrar con Google», sale cuando se cierra.
+   Sin internet no sale (el evento necesita internet). Si el jugador ya está en otra cosa (partida, menú, otra ventana), no se mete. */
+addEventListener('cargalista',()=>{const t0=Date.now();
+  const libre=()=>!$('home').hidden&&!document.body.classList.contains('menuab')&&[...document.querySelectorAll('.pcta,#pinv,#pcofre,#pcompra,#prev,#over,#soon,#psinred,#cargavuelta')].every(e=>e.hidden);
+  const mirar=()=>{if(SINRED||Date.now()-t0>120000)return;
+    if(!$('pentrar').hidden||!libre()){setTimeout(mirar,500);return}
+    abrirInvita()};
+  setTimeout(mirar,400)},{once:true});
 $('pinv').addEventListener('click',e=>{if(e.target.id==='pinv')$('pinv').hidden=true});
 $('ivwa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(TXT_INV()),'_blank');
 $('ivfb').onclick=()=>window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(enlaceInv()),'_blank');
