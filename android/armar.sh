@@ -250,6 +250,9 @@ public class MainActivity extends BridgeActivity {
         super.onResume();
         pantallaLista = false;
         if (estuvoParada && !esperarPagina) { esperarPagina = true; volviendo = true; ponerCortina(); }
+        // no llegó a irse (solo hubo una ventana encima un momento): se destapa enseguida
+        else if (!estuvoParada && tapadoAlSalir && !esperarPagina) { try { getBridge().getWebView().setAlpha(1f); } catch (Exception e) {} }
+        tapadoAlSalir = false;
         // 23 dic 2026 (pedido del dueño): al volver de otra app, la tapa espera a que el juego enseñe «Cargando…» en su sitio, y el juego
         // lo quita cuando todo está acomodado. Se le dice al juego cuánto tiempo estuvo fuera.
         { final long fuera = estuvoParada ? System.currentTimeMillis() - tParada : 0; try { getBridge().getWebView().evaluateJavascript("window.__vuelve&&window.__vuelve(" + fuera + ")", null); } catch (Exception e) {} }
@@ -262,7 +265,23 @@ public class MainActivity extends BridgeActivity {
     public void onPause() {
         tParada = System.currentTimeMillis();
         try { getBridge().getWebView().evaluateJavascript("window.__sale&&window.__sale()", null); } catch (Exception e) {}   // antes de pausar el visor
+        // 23 dic 2026 (video del dueño, app de prueba 36): al volver se veía el «Cargando…» medio transparente con el inicio detrás.
+        // Es la animación del celular: mezcla la foto del juego que tomó al salir (el inicio) con la pantalla nueva («Cargando…»).
+        // El «Cargando…» del juego no alcanzaba a pintarse antes de esa foto. Ahora la app pone el visor transparente al salir (eso es
+        // inmediato): la foto queda del fondo oscuro, y al volver la mezcla es oscuro con oscuro, sin el inicio detrás.
+        // Si el jugador acaba de tocar el juego (abre una compra, Google, compartir: ventanas encima), no se tapa.
+        if (System.currentTimeMillis() - ultimoToque > 1500) {
+            try { WebView w = getBridge().getWebView(); w.animate().cancel(); w.setAlpha(0f); tapadoAlSalir = true; } catch (Exception e) {}
+        }
         super.onPause();
+    }
+
+    private long ultimoToque = 0;
+    private boolean tapadoAlSalir = false;
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        ultimoToque = System.currentTimeMillis();
+        return super.dispatchTouchEvent(ev);
     }
 
     @Override

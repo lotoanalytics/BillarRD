@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 23 dic 2026 — App de prueba 38: la foto al salir, oscura
+Video del dueño (app de prueba 36, volviendo desde la lista de apps): el «Cargando…» salía medio transparente con el inicio detrás, como un fantasma. La animación de vuelta del celular mezcla la foto que tomó al salir (en la lista de apps se ve: era el inicio) con la pantalla nueva. El `__sale()` del juego no se alcanzaba a pintar antes de la foto. Ahora `onPause` pone el visor transparente (`setAlpha(0)`, inmediato): la foto queda del fondo oscuro y la mezcla es oscuro con oscuro. Si hubo un toque en el juego en los últimos 1.5 s (`dispatchTouchEvent`: compra, Google, compartir), no se tapa. Si la app no llegó a irse (`onResume` sin `onStop`), se destapa enseguida.
+
 ### 23 dic 2026 — v349: salida del «Cargando…» sin parpadeo
 Video del dueño (app de prueba 36): al terminar el «Cargando…» el inicio aparecía de golpe, como un parpadeo. La carga se quitaba en 0.15 s y durante ese instante se veía el logo medio transparente encima del inicio (iluminado). Ahora `salirSuave(el,listo)`: primero se apagan el logo, la barrita y el texto (0.3 s) y queda el fondo oscuro limpio; después el fondo se desvanece (0.45 s) y el inicio aparece desde lo oscuro. Se usa en la carga del arranque y en `#cargavuelta`. Filmado en la computadora cuadro por cuadro.
 
