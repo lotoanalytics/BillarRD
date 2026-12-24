@@ -1,14 +1,20 @@
 # Arma la app de Android cada vez que cambia algo en la carpeta "android" (o a mano).
 # 13 dic 2026 (regla del dueño): la app solo se instala desde Google Play. Ya no se publica ningún APK en la página;
 # solo queda el paquete para Google Play (se descarga desde GitHub → Actions).
+# 23 dic 2026: excepción pedida por el dueño: la APP DE PRUEBA (aparte) se baja desde su panel de dueño (Releases «prueba»).
 name: Armar app de Android
 on:
   push:
     branches: [main]
     paths: ['android/**', '.github/workflows/armar-app.yml']
   workflow_dispatch:
+    inputs:
+      prueba:
+        description: 'Armar la APP DE PRUEBA (APK para instalar directo, aparte de la de Play)'
+        type: boolean
+        default: false
 permissions:
-  contents: read
+  contents: write   # 23 dic 2026: para dejar la app de prueba en «Releases» (descarga directa desde el panel del dueño)
 concurrency: { group: armar-app, cancel-in-progress: true }
 jobs:
   armar:
@@ -24,7 +30,20 @@ jobs:
           VERSION: ${{ github.run_number }}
           LLAVE_APP: ${{ secrets.LLAVE_APP }}
           CLAVE_LLAVE: ${{ secrets.CLAVE_LLAVE }}
-        run: bash android/armar.sh 2>&1 | tee registro.txt
+          PRUEBA: ${{ inputs.prueba && '1' || '' }}
+        run: set -o pipefail; bash android/armar.sh 2>&1 | tee registro.txt   # 23 dic 2026: si el armado falla, que la corrida salga en rojo (antes el «tee» lo tapaba)
+      - name: Subir la app de prueba para instalar
+        uses: actions/upload-artifact@v4
+        if: ${{ inputs.prueba }}
+        with: { name: BillarRD-PRUEBA-instalar, path: /tmp/BillarRD-Prueba.apk, retention-days: 30 }
+      - name: Dejar la app de prueba para bajarla desde el panel del dueño
+        if: ${{ inputs.prueba }}
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          # Siempre el mismo enlace: https://github.com/lotoanalytics/BillarRD/releases/download/prueba/BillarRD-Prueba.apk
+          gh release view prueba >/dev/null 2>&1 || gh release create prueba --title "App de prueba (no es la de Play)" --notes "APK de prueba para instalar directo. Se reemplaza en cada armado de prueba." --prerelease --target "$GITHUB_SHA"
+          gh release upload prueba /tmp/BillarRD-Prueba.apk --clobber
+          gh release edit prueba --notes "APK de prueba para instalar directo (versión $GITHUB_RUN_NUMBER). Se reemplaza en cada armado de prueba."
       - name: Guardar el paquete para Google Play
         if: ${{ hashFiles('android/android/app/build/outputs/bundle/release/app-release.aab') != '' }}
         run: cp /tmp/BillarRD-tienda.aab ./BillarRD-tienda.aab

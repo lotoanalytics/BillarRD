@@ -7,11 +7,25 @@ cd "$(dirname "$0")"
 SITIO=$(tr -d ' \n\r' < sitio.txt)
 if [ "$SITIO" = "PENDIENTE" ] || [ -z "$SITIO" ]; then echo "Falta la dirección del juego en android/sitio.txt"; exit 1; fi
 node -e "const f='capacitor.config.json',c=require('./'+f);c.server.url='$SITIO'.replace(/\/$/,'')+'/jugar/';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+# 23 dic 2026 (regla del dueño: lo que necesita app nueva se prueba primero): con PRUEBA=1 se arma la APP DE PRUEBA, aparte de la de Play:
+# otro paquete (com.billarrd.prueba, se instala al lado de la de Play), nombre «Billar RD Prueba», abre /prueba/ y se firma con una
+# llave fija de depuración (android/prueba-depuracion.keystore, no es secreta) para poder instalar una encima de otra.
+# No sale paquete para Play. En la de prueba NO funcionan: entrar con Google, Play Juegos ni compras (son del paquete de Play).
+if [ "$PRUEBA" = "1" ]; then
+  node -e "const f='capacitor.config.json',c=require('./'+f);c.appId='com.billarrd.prueba';c.appName='Billar RD Prueba';c.server.url='$SITIO'.replace(/\/$/,'')+'/prueba/';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+  sed -i 's#/jugar/#/prueba/#g' www/index.html
+  mkdir -p ~/.android && cp prueba-depuracion.keystore ~/.android/debug.keystore
+  LLAVE_APP=""; CLAVE_LLAVE=""
+  echo "APP DE PRUEBA: $(node -p "require('./capacitor.config.json').appId") abre $(node -p "require('./capacitor.config.json').server.url")"
+fi
 echo "La app abrirá: $(node -p "require('./capacitor.config.json').server.url")"
 # 19 dic 2026 (v298): copia del juego DENTRO de la app para jugar contra la máquina sin internet (www/juego/, lista en sinred.txt)
 rm -rf www/juego && mkdir -p www/juego
 grep -v '^#' sinred.txt | while read -r f; do [ -n "$f" ] && [ -f "../web/jugar/$f" ] && mkdir -p "www/juego/$(dirname "$f")" && cp "../web/jugar/$f" "www/juego/$f"; done
 echo "Copia sin internet: $(find www/juego -type f | wc -l) archivos, $(du -sh www/juego | cut -f1)"
+# 23 dic 2026 (lo vio el dueño): en la app de prueba, «Volvió el internet · Reconectar» de la copia mandaba al juego de todos (/jugar/,
+# la versión vieja) y ahí ya no se enteraba si se iba el internet otra vez. En la de prueba, la copia vuelve a /prueba/.
+if [ "$PRUEBA" = "1" ]; then sed -i 's#guaninstudio.com/jugar/#guaninstudio.com/prueba/#g' www/juego/index.html; echo "Copia de prueba vuelve a: $(grep -o 'guaninstudio.com/prueba/' www/juego/index.html | head -1)"; fi
 npm install --no-audit --no-fund
 npx cap add android
 npx @capacitor/assets generate --android --iconBackgroundColor '#050913' --splashBackgroundColor '#050913' || echo "AVISO: no se pudo generar el ícono"
@@ -20,6 +34,9 @@ npx cap sync android
 M=android/app/src/main/AndroidManifest.xml
 sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' $M
 grep -n "screenOrientation" $M || true
+# 23 dic 2026: permiso para saber si hay internet (vigilarRed); es normal, no le sale ningún aviso al jugador
+grep -q ACCESS_NETWORK_STATE $M || sed -i '0,/<uses-permission/s##<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    &#' $M
+grep -c ACCESS_NETWORK_STATE $M || true
 mkdir -p android/app/src/main/res/values && printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="splash_fondo">#050913</color>\n</resources>\n' > android/app/src/main/res/values/splash_fondo.xml
 sed -i 's#<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">#&\n        <item name="windowSplashScreenBackground">@color/splash_fondo</item>#' android/app/src/main/res/values/styles.xml || true
 # Pantalla completa: se esconden la barra de arriba (hora, batería) y la de abajo (flechita, botones).
@@ -31,6 +48,7 @@ $PAQ
 
 import android.content.Context;
 import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.os.Bundle;
@@ -42,6 +60,10 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import android.net.Uri;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import java.io.InputStream;
@@ -58,9 +80,55 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         pantallaCompleta();
         afinarVisor();
+        esperarPagina = true;
+        ponerCortina();
         copiaLocal();
         sinInternet();
+        vigilarRed();
     }
+
+    // 23 dic 2026 (el dueño probó la app de prueba: se le fue el internet y el juego seguía dejando «Buscar partida»).
+    // El visor de Android no se entera solo de que se fue el internet: aquí la app vigila la conexión (que de verdad
+    // llegue a internet, no solo el wifi encendido) y se lo avisa al visor; el juego recibe «offline»/«online» y decide.
+    private void vigilarRed() {
+        try {
+            final ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            cm.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
+                @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities nc) { hilo.post(() -> avisarRed()); }
+                @Override public void onLost(Network n) { hilo.post(() -> avisarRed()); }
+            });
+        } catch (Exception e) {
+            // si algo falla, igual queda la revisión cada 2 s
+        }
+    }
+
+    // 23 dic 2026 (el dueño probó con modo avión: la primera vez salió el aviso y la segunda no). El aviso del visor no es seguro;
+    // por eso, mientras la app está en pantalla, cada 2 s se mira si hay internet de verdad y se le dice al juego (window.__red).
+    private boolean hayRed() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null || cm.getActiveNetwork() == null) return false;
+            NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (Exception e) { return true; }   // si no se puede saber, no se molesta al jugador
+    }
+    private void avisarRed() {
+        try {
+            boolean hay = hayRed();
+            WebView w = getBridge().getWebView();
+            w.setNetworkAvailable(hay);
+            w.evaluateJavascript("window.__red&&window.__red(" + hay + ")", null);
+        } catch (Exception e) {}
+    }
+    private boolean revisando = false;
+    private final Runnable revisarRed = new Runnable() {
+        @Override public void run() {
+            if (!revisando) return;
+            avisarRed();
+            hilo.postDelayed(this, 2000);
+        }
+    };
 
     // 19 dic 2026 (v298, «sin conexión la pantalla se queda negra»): si al abrir no hay internet, la app no intenta bajar el juego
     // (se quedaba negra esperando): abre la página de la app con «Jugar contra la máquina» (copia del juego dentro de la app).
@@ -76,11 +144,23 @@ public class MainActivity extends BridgeActivity {
                     try {
                         Uri u = req.getUrl();
                         if ("localhost".equalsIgnoreCase(u.getHost())) {
+                            // 23 dic 2026: el juego avisa «ya está el Cargando… en su sitio» pidiendo https://localhost/__listo
+                            // (funciona desde la primera carga; el aviso de antes, addJavascriptInterface, no llegaba a la página ya abierta)
+                            if ("/__listo".equals(u.getPath())) {
+                                hilo.post(() -> listoJuego());
+                                return new WebResourceResponse("image/gif", null, 204, "No Content", new java.util.HashMap<String, String>(), new java.io.ByteArrayInputStream(new byte[0]));
+                            }
                             WebResourceResponse r = archivoLocal(u.getPath());
                             if (r != null) return r;
                         }
                     } catch (Exception e) {}
                     return super.shouldInterceptRequest(view, req);
+                }
+
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    super.onPageFinished(view, url);
+                    try { if (url != null && url.startsWith("https://localhost/") && !url.contains("/juego/")) hilo.postDelayed(() -> listoJuego(), 200); } catch (Exception e) {}
                 }
 
                 // 22 dic 2026 (versión 19): al tocar «Jugar sin conexión» Capacitor abría https://localhost/juego/ en Chrome
@@ -169,6 +249,99 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         pantallaLista = false;
+        if (estuvoParada && !esperarPagina) { esperarPagina = true; volviendo = true; ponerCortina(); }
+        // no llegó a irse (solo hubo una ventana encima un momento): se destapa enseguida
+        else if (!estuvoParada && tapadoAlSalir && !esperarPagina) { try { getBridge().getWebView().setAlpha(1f); } catch (Exception e) {} }
+        tapadoAlSalir = false;
+        // 23 dic 2026 (pedido del dueño): al volver de otra app, la tapa espera a que el juego enseñe «Cargando…» en su sitio, y el juego
+        // lo quita cuando todo está acomodado. Se le dice al juego cuánto tiempo estuvo fuera.
+        { final long fuera = estuvoParada ? System.currentTimeMillis() - tParada : 0; try { getBridge().getWebView().evaluateJavascript("window.__vuelve&&window.__vuelve(" + fuera + ")", null); } catch (Exception e) {} }
+        revisando = true; hilo.removeCallbacks(revisarRed); hilo.postDelayed(revisarRed, 1000);
+        estuvoParada = false;
+    }
+
+    // 23 dic 2026: al salir (antes de que el celular tome la foto del juego para la lista de apps) se pone el «Cargando…»
+    @Override
+    public void onPause() {
+        tParada = System.currentTimeMillis();
+        try { getBridge().getWebView().evaluateJavascript("window.__sale&&window.__sale()", null); } catch (Exception e) {}   // antes de pausar el visor
+        // 23 dic 2026 (video del dueño, app de prueba 36): al volver se veía el «Cargando…» medio transparente con el inicio detrás.
+        // Es la animación del celular: mezcla la foto del juego que tomó al salir (el inicio) con la pantalla nueva («Cargando…»).
+        // El «Cargando…» del juego no alcanzaba a pintarse antes de esa foto. Ahora la app pone el visor transparente al salir (eso es
+        // inmediato): la foto queda del fondo oscuro, y al volver la mezcla es oscuro con oscuro, sin el inicio detrás.
+        // Si el jugador acaba de tocar el juego (abre una compra, Google, compartir: ventanas encima), no se tapa.
+        if (System.currentTimeMillis() - ultimoToque > 1500) {
+            try { WebView w = getBridge().getWebView(); w.animate().cancel(); w.setAlpha(0f); tapadoAlSalir = true; } catch (Exception e) {}
+        }
+        super.onPause();
+    }
+
+    private long ultimoToque = 0;
+    private boolean tapadoAlSalir = false;
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        ultimoToque = System.currentTimeMillis();
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        estuvoParada = true;   // solo cuando la app se fue de verdad (no con la ventana de compra o de Google encima)
+        revisando = false; hilo.removeCallbacks(revisarRed);
+    }
+
+    // 23 dic 2026 (videos del dueño comparando con 8 Ball Pool): al abrir, y al volver de otra app, el juego se veía un momento
+    // desacomodado (franja, logo corrido) y se acomodaba de golpe; 8 Ball Pool enseña una pantalla negra limpia y entra ya en su sitio.
+    // CORTINA: una tapa del mismo oscuro que el juego encima de todo. Se quita (desvanecido corto) cuando el visor dejó de cambiar
+    // de tamaño: 250 ms después del último cambio, 350 ms si no cambia nada, y como máximo 1.5 s.
+    private boolean estuvoParada = false;
+    private final Handler hilo = new Handler(Looper.getMainLooper());
+    // 23 dic 2026 (video del dueño, app de prueba 35: una franja azul en la orilla al abrir y el «Cargando…» que no salía al abrir).
+    // LA TAPA: en vez de una vista encima (que a veces dejaba una franja sin tapar mientras el celular giraba la pantalla), ahora se
+    // hace TRANSPARENTE el visor del juego y se ve el fondo de la ventana, del mismo color que la pantalla de entrada. El juego sigue
+    // dibujando debajo. Se destapa cuando el juego avisa que el «Cargando…» está en su sitio (listoJuego).
+    private final Runnable quitarCortina = () -> {
+        try {
+            WebView w = getBridge().getWebView();
+            w.animate().cancel();
+            if (w.getAlpha() < 1f) w.animate().alpha(1f).setDuration(180).start();
+        } catch (Exception e) {}
+    };
+    private final Runnable quitarSiempre = () -> { esperarPagina = false; quitarCortina.run(); };
+    private boolean esperarPagina = false;
+    private boolean volviendo = false;
+    private long tParada = 0;
+    private boolean oyendoTamano = false;
+    void listoJuego() { if (esperarPagina) { esperarPagina = false; hilo.removeCallbacks(quitarSiempre); quitarCortina.run(); } }
+    private void ponerCortina() {
+        try {
+            WebView w = getBridge().getWebView();
+            getWindow().getDecorView().setBackgroundColor(0xFF050913);
+            try { findViewById(android.R.id.content).setBackgroundColor(0xFF050913); } catch (Exception e) {}
+            if (!oyendoTamano) {
+                oyendoTamano = true;
+                w.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> {
+                    if (!esperarPagina && v.getAlpha() < 1f && (r - l != orr - ol || b - t != ob - ot)) {
+                        hilo.removeCallbacks(quitarCortina);
+                        hilo.postDelayed(quitarCortina, 250);
+                    }
+                });
+            }
+            w.animate().cancel();
+            w.setAlpha(0f);
+            hilo.removeCallbacks(quitarCortina);
+            hilo.removeCallbacks(quitarSiempre);
+            if (esperarPagina) {
+                hilo.postDelayed(quitarSiempre, volviendo ? 4000 : 6000);
+                volviendo = false;
+            } else {
+                hilo.postDelayed(quitarCortina, 350);
+                hilo.postDelayed(quitarSiempre, 1500);
+            }
+        } catch (Exception e) {
+            // si algo falla, la app sigue normal sin la tapa
+        }
     }
 
     private void pantallaCompleta() {
@@ -261,6 +434,7 @@ V=${VERSION:-1}
 sed -i "s/versionCode [0-9]*/versionCode $V/; s/versionName \"[^\"]*\"/versionName \"1.$V\"/" android/app/build.gradle
 grep -n "versionCode\|versionName" android/app/build.gradle
 cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+if [ "$PRUEBA" = "1" ]; then cp app/build/outputs/apk/debug/app-debug.apk /tmp/BillarRD-Prueba.apk && echo "App de prueba lista (versión $V)"; fi
 # 13 dic 2026: paquete para Google Play (.aab), firmado con la llave de subida. La llave NO está en GitHub:
 # llega por los secretos del repositorio (LLAVE_APP en base64 y CLAVE_LLAVE). Sin ellos, solo se arma el APK de prueba.
 if [ -n "$LLAVE_APP" ] && [ -n "$CLAVE_LLAVE" ]; then

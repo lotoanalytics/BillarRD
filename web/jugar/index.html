@@ -1445,11 +1445,14 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
 #mback[hidden],#prev #pvback[hidden]{display:none!important}
 #mback:active,#prev #pvback:active,.cvolver:active,#ptvol:active{transform:scale(.94)}
 
-/* 23 dic 2026: modo sin conexión (copia del juego dentro de la app): solo contra la máquina, sin monedas */
-html.sinred .hcoin,html.sinred #htop,html.sinred #hev,html.sinred #hside,html.sinred #milogros,
-html.sinred #mlist .mi[data-p="buzon"],html.sinred #mlist .mi[data-p="amigos"],html.sinred #mlist .mi[data-p="clanes"],html.sinred #mlist .mi[data-p="tienda"],html.sinred #mlist .mi[data-p="prov"]{display:none!important}
-html.sinred .hcard:not([data-m="maquina"]){filter:grayscale(1) brightness(.6)}
-html.sinred .hcard:not([data-m="maquina"])::after{content:'📡 Sin internet';position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;padding:4px 10px;border-radius:999px;background:#000c;color:#fff;font:800 12px system-ui;white-space:nowrap}
+/* 23 dic 2026: modo sin conexión: todo se queda donde va; solo el botón para volver con internet (en la copia de la app) */
+#volvred{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;padding:9px 16px;border-radius:999px;border:1px solid #7fc0ff;background:linear-gradient(#4aa3ff,#1f6fe0);color:#fff;font:800 14px system-ui;box-shadow:0 4px 14px #000a}
+#volvred[hidden]{display:none}
+/* 23 dic 2026 (regla del dueño): cuando se cae el internet sale sola esta pantalla, igual a la de la app («Sin internet») */
+#psinred{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 60%,#050913 100%);color:#e8eefc;font:16px system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}
+#psinred[hidden]{display:none}#psinred img{width:84px;height:84px;border-radius:20px;margin-bottom:10px}#psinred b{display:block;font-size:26px;color:#ffd23f;margin-bottom:6px}#psinred p{margin:0 0 6px;color:#b9c6e4}
+#psinred .bt{display:block;width:min(340px,86vw);margin:14px auto 0;padding:15px 20px;border:0;border-radius:14px;font:900 17px system-ui,sans-serif;cursor:pointer}
+#psinred .oro{background:linear-gradient(180deg,#ffe066,#ffc21a);color:#1a1400;box-shadow:0 6px 18px #ffc21a44}#psinred .azul{background:#14264a;color:#fff;border:1px solid #2d4a7a}#psinred i{display:block;min-height:22px;margin-top:10px;color:#ffb3b3;font-style:normal}
 </style>
 </head>
 <body class="cargando">
@@ -1466,10 +1469,25 @@ html.sinred .hcard:not([data-m="maquina"])::after{content:'📡 Sin internet';po
   </div>
 </div>
 <script>(function(){var c=document.getElementById('cargain'),t0=Date.now(),w=0,h=0,igual=0;
-  function ver(){c.style.opacity='1'}
+  // 23 dic 2026 (videos del dueño): en la app, la tapa de la app espera a que el logo esté cargado y puesto en su sitio; recién
+  // entonces se le avisa y la tapa se desvanece con el logo ya ahí (sin el fondo vacío de antes).
+  // El aviso es pedir https://localhost/__listo: la app lo ve y se destapa (v348: el aviso de antes, por addJavascriptInterface,
+  // nunca llegaba a la página porque la app lo ponía después de abrirla; por eso la tapa esperaba siempre hasta el máximo).
+  window.__enApp=function(){return !!(window.Capacitor&&(typeof Capacitor.isNativePlatform!=='function'||Capacitor.isNativePlatform()))||(location.protocol==='https:'&&location.hostname==='localhost'&&!location.port)};
+  window.__appListo=function(){if(!window.__enApp())return;try{var i=new Image();i.src='https://localhost/__listo?'+Date.now()}catch(e){}};
+  function ver(){var A=window.__enApp();if(!A){c.style.opacity='1';return}
+    var im=c.querySelector('img'),hecho=0;function listo(){if(hecho)return;hecho=1;c.style.transition='none';c.style.opacity='1';
+      requestAnimationFrame(function(){requestAnimationFrame(function(){window.__appListo()})})}
+    if(im&&!(im.complete&&im.naturalWidth)){im.addEventListener('load',listo);im.addEventListener('error',listo);setTimeout(listo,2500)}
+    else if(im&&im.decode)im.decode().then(listo,listo);else listo()}
   function mira(){var W=innerWidth,H=innerHeight;if(W===w&&H===h)igual++;else{igual=0;w=W;h=H}
     if((igual>=3&&W>=H)||Date.now()-t0>1500){ver();return}setTimeout(mira,60)}
   mira()})()</script>
+<!-- 23 dic 2026 (pedido del dueño): al volver de otra app sale la pantalla de «Cargando…» hasta que todo está otra vez en su sitio -->
+<div id="cargavuelta" hidden style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 55%,#04070f 100%)"><img src="img/logo_billar_rd2.webp" alt="BILLAR RD" style="width:min(470px,62vw,90vh);height:auto;display:block"><div style="width:min(240px,50vw);height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden"><i id="cvbar" style="display:block;height:100%;width:8%;border-radius:6px;background:linear-gradient(90deg,#ffd84a,#ff9d2e);transition:width .45s"></i></div><div style="font:600 14px system-ui,Roboto,sans-serif;color:#9fb2d6">Cargando…</div></div>
+<style>#cargavuelta[hidden]{display:none!important}</style>
+<button id="volvred" hidden>📶 Volvió el internet · Reconectar</button>
+<div id="psinred" hidden><div><img src="icono-192.png" alt=""><b>Sin internet</b><p>Puedes jugar contra la máquina mientras tanto.</p><p>Las monedas, la tienda y las partidas en línea vuelven cuando haya internet.</p><button class="bt oro" id="sinjugar">🎱 Jugar sin conexión</button><button class="bt azul" id="sinotra">Intentar de nuevo con internet</button><i id="sinmsg"></i></div></div>
 <div id="app">
   <div id="top">
     <button id="reyes"><span class="abic">🚪</span>Abandonar</button>
@@ -1513,7 +1531,7 @@ html.sinred .hcard:not([data-m="maquina"])::after{content:'📡 Sin internet';po
     <button class="hcard" data-m="maquina" style="--g:#cfd8e6"><img alt="" src="img/modo_maquina.webp"><span class="ht"><b>JUGAR CON LA MÁQUINA</b><small>Práctica libre, escoge la dificultad</small></span></button>
     <button class="hcard" data-m="online" style="--g:#3fa8ff"><span class="hlock" data-need="online"></span><img alt="" src="img/modo_online.webp"><span class="ht"><b>BUSCAR PARTIDA</b><small>Juega en línea contra gente de tu nivel</small></span></button>
     <button class="hcard" data-m="reyes" style="--g:#ffcf4a"><span class="hlock" data-need="reyes"></span><img alt="" src="img/modo_reyes.webp"><span class="ht"><b>MAPA DE REYES</b><small>Reta a los Guardianes de las 32 provincias</small></span></button>
-    <button class="hcard" data-m="torneo" style="--g:#ffc83d"><img alt="" src="img/modo_torneo2.webp"><span class="ht"><b>TORNEO DE CLANES</b><small>Los domingos de 7:00 a. m. a 12:00 de la noche</small></span></button>
+    <button class="hcard" data-m="torneo" style="--g:#ffc83d"><span class="hlock" data-need="torneo"></span><img alt="" src="img/modo_torneo2.webp"><span class="ht"><b>TORNEO DE CLANES</b><small>Los domingos de 7:00 a. m. a 12:00 de la noche</small></span></button>
     <div class="hcdots" id="hcdots"><i data-i="0"></i><i data-i="1"></i><i data-i="2"></i><i data-i="3"></i></div>
   </div>
   <div class="hside" id="hside">
@@ -1637,11 +1655,17 @@ html.sinred .hcard:not([data-m="maquina"])::after{content:'📡 Sin internet';po
 <script>
 {
 const $=id=>document.getElementById(id);
-/* 23 dic 2026 (pedido del dueño): MODO SIN CONEXIÓN. Es la copia del juego que va dentro de la app (https://localhost/juego/).
-   Ahí solo se juega contra la máquina y sin monedas: no se ven las monedas, Tienda, Colección, Provincia, eventos, amigos ni clan,
-   y Buscar partida, el Mapa de Reyes y el Torneo dicen que necesitan internet. */
-const SINRED=location.protocol==='https:'&&location.hostname==='localhost'&&!location.port&&location.pathname.indexOf('/juego/')===0;
-if(SINRED)document.documentElement.classList.add('sinred');
+/* 23 dic 2026 (reglas del dueño): MODO SIN CONEXIÓN. Pasa en la copia del juego que va dentro de la app (https://localhost/juego/,
+   COPIA) y también cuando el celular se queda sin internet con el juego abierto (navigator.onLine), sin cerrar el juego.
+   Todo se queda donde va (como sin cuenta de Google), pero solo se juega contra la máquina y sin monedas: lo que necesita
+   internet (Buscar partida, Mapa de Reyes, Torneo, amigos, clan, Buzón, eventos, comprar, gemas, Logros) avisa «Sin conexión».
+   Cuando vuelve el internet, todo se abre otra vez solo (en la COPIA sale un botón para entrar al juego completo). */
+const COPIA=location.protocol==='https:'&&location.hostname==='localhost'&&!location.port&&location.pathname.indexOf('/juego/')===0;
+// 23 dic 2026 (el dueño probó con modo avión y a veces no se enteraba): en la app, la app misma le dice al juego cada 2 s si hay
+// internet de verdad (window.__red). Eso manda; el aviso del visor (navigator.onLine) queda solo para el navegador.
+let RED_APP=null;const sinRed=()=>RED_APP===null?navigator.onLine===false:!RED_APP;
+let SINRED=COPIA||sinRed();
+document.documentElement.classList.toggle('sinred',SINRED);
 const W=500,H=1000,M=55,R=15;   // 10 dic 2026: bolas de radio 15 (antes 13), la misma medida de 8 Ball Pool (6 % del ancho de la mesa)   // M: ancho de la madera (55 desde el 10 dic 2026, medido en 8 Ball Pool; antes 40)
 /* TRONERAS: una sola geometría para el dibujo y para la física (así la bola entra donde se ve el hueco).
    Esquinas: la goma termina a PC=36 de la esquina (boca de ~2 bolas) y la quijada baja a 45° hasta el hueco.
@@ -4229,14 +4253,16 @@ function mostrarVS(b,info,ms){const a=yoVS();a.yo=1;VSJ={b};$('vsk').textContent
     o.classList.add('sale');setTimeout(()=>{o.hidden=true;o.classList.remove('sale');VSJ=null},340)};
   mostrarVS.t=setTimeout(cerrar,ms||2900)}
 function actualizarVS(b){if(!VSJ||$('pvs').hidden)return;Object.assign(VSJ.b,b);$('vsb').innerHTML=jugVS(VSJ.b,1);$('vsb').style.animation='none'}
-function buscarCasual(){if(CUENTA.yo&&enLinea.vivo)return enLinea.buscar(APUESTA_ID?APUESTA:0,APUESTA_ID,buscarCasualMaquina);buscarCasualMaquina()}
+function buscarCasual(){if(CUENTA.yo&&enLinea.vivo)return enLinea.buscar(APUESTA_ID?APUESTA:0,APUESTA_ID,buscarCasualMaquina);BUSCA.cancel=false;buscarCasualMaquina(true)}
 /* 14 dic 2026 (regla del dueño): la máquina de «Buscar partida» (cuando no aparece una persona):
    - De Platino para arriba (Platino, Diamante, Retador y Reyes): la DIFÍCIL, la misma de «Jugar con la máquina → Difícil».
    - De Oro para abajo o sin división todavía: una fácil más fuerte que la de práctica (ver BUSCA_RUIDO): no falla a propósito los tiros que se ven fáciles. */
 const maquinaDificil=()=>{try{return soyRey()||soyRetador()||LIGA.l>=3}catch(_){return false}};
-function buscarCasualMaquina(){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
+function buscarCasualMaquina(directo){const mio=nivelDe(STATS.xp).n,sube=CAS.racha>=5?4:CAS.racha>=3?2:CAS.racha<=-3?-1:0,nv=Math.max(1,mio+sube+((Math.random()*3|0)-1)),
   jc=escogerJugador('nv',nv),nvr=nivelDe(jc.xp).n,dif=nvr<8?0:nvr<18?1:nvr<30?2:3,rival={id:jc.id,n:jc.n,prov:jc.prov,col:jc.col,foto:jc.foto,nv:nvr,tit:'Nivel '+nvr,casual:true};
-  abrirBusca('PARTIDA NORMAL');$('lbx').hidden=true;const ya=(Date.now()-BUSCA.t0)/1000,espera=ya>=6?500:1800+Math.random()*2400;   // si ya buscó personas, enseguida; si no, unos segundos como una búsqueda
+  abrirBusca('PARTIDA NORMAL');$('lbx').hidden=true;const ya=(Date.now()-BUSCA.t0)/1000,espera=ya>=6?500:1800+Math.random()*2400;
+  // 23 dic 2026 (lo vio el dueño en la app de prueba, que entra sin cuenta): sin cuenta se va directo a la máquina y no salía «Cancelar»
+  if(directo){$('lbx').textContent='Cancelar';$('lbx').hidden=false;$('lbx').onclick=()=>{BUSCA.cancel=true;cerrarBusca();G.challenge=null;G.provGame=null;G.liga=null;openHome();toast('Búsqueda cancelada')}}   // si ya buscó personas, enseguida; si no, unos segundos como una búsqueda
   const ei=typeof jc.esc==='number'?Math.floor(jc.esc/3):-1,ap=APUESTA;
   // 14 dic 2026 (lo vio el dueño): primero sale la pantalla VS tapando todo y DESPUÉS, detrás, se arma la mesa. Antes se veía un instante la mesa y un brinco feo antes del VS.
   setTimeout(()=>{if(BUSCA.cancel)return;mostrarVS({n:rival.n,foto:rival.foto,col:rival.col,nv:nvr,rango:ei>=0?{img:ESCUDO[ei]||'',n:escalonTxt(jc.esc)}:null},{monto:ap});
@@ -4387,8 +4413,8 @@ function drawHome(){window.__name=NAME;try{revisarLogros()}catch(_){}try{drawRan
   $('hname').value=NAME;
 
   const nv=nivelDe(STATS.xp);$('hlvl').textContent='Nivel '+nv.n;$('hxp').style.width=(nv.resto/nv.falta*100)+'%';$('hxp').parentNode.title=nv.max?'Nivel máximo':nv.resto+' / '+nv.falta+' XP';$('hw').textContent=STATS.w;$('hcoin').textContent=fmtM(STATS.monedas);
-  hcards.forEach(c=>{const m=c.dataset.m,need=nivelNec(m),lk=c.querySelector('.hlock');c.classList.toggle('lock',bloqueado(m)||(SINRED&&m!=='maquina'));
-    if(lk)lk.textContent=need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
+  hcards.forEach(c=>{const m=c.dataset.m,need=nivelNec(m),lk=c.querySelector('.hlock');c.classList.toggle('lock',bloqueado(m));
+    if(lk)lk.textContent=SINRED&&m!=='maquina'?'📡 Sin internet':need>1?(bloqueado(m)?'🔒 Nivel '+need:nv.n>=need?'':'Nivel '+need+' · abierto en prueba'):''});
   const r=myRank();$('hking').hidden=!r&&!soyRetador();if(r)$('hking').textContent='Rey '+romano(r)+(r===1?' · Rey de Reyes':'');else if(soyRetador())$('hking').textContent='Retador · '+LIGA.rp+' pts';
   $('hpf').innerHTML=pfHTML(r,'',110);updHA();requestAnimationFrame(applyPMarco);
   {const hf=$('hfrom'),mp=typeof MYPROV==='string'?MYPROV:'';hf.hidden=!mp;if(mp)hf.textContent='De '+mp;const tp=$('htprov');if(tp)tp.textContent=mp||'Escoge la tuya'}
@@ -4441,8 +4467,39 @@ function elegirFoto(){let o=$('picon');if(!o){o=document.createElement('div');o.
   o.querySelector('.pigrid').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;FOTO=b.dataset.ic;try{localStorage.setItem('billar_foto',FOTO)}catch(_){}o.hidden=true;fotoCambio();subirFoto({icono:FOTO})}}
 function fotoCambio(deServidor){try{drawMap()}catch(_){}const av=document.querySelector('#p0 .av');if(av)av.dataset.k='';window.updHA&&window.updHA();if(!$('home').hidden)drawHome()
   if(!deServidor)try{subirProgreso(true)}catch(_){}}   // v320: el ícono se guarda en la cuenta al momento (no al minuto)
+function avisoSinRed(){$('soont').textContent='📡 Sin conexión';$('soonp').textContent='Sin internet solo puedes jugar contra la máquina. Lo demás vuelve solo cuando regrese el internet.';$('soon').hidden=false}
+// lo que necesita internet: con SINRED se frena el toque antes que nadie y sale el aviso
+// 23 dic 2026 (regla del dueño): sin internet la Tienda tampoco abre (sale el aviso); Colección, Provincia y Ajustes sí
+document.addEventListener('click',e=>{if(!SINRED)return;const t=e.target;if(!t||!t.closest)return;
+  const pv=t.closest('#pvuse');const bloq=t.closest('#hside,#evreg,#evcofre,#milogros,#pvgema,#mlist .mi[data-p="buzon"],#mlist .mi[data-p="amigos"],#mlist .mi[data-p="clanes"],#htop [data-p="tienda"],#mlist .mi[data-p="tienda"]')||(pv&&pv.dataset.accion!=='usar');
+  if(bloq){e.preventDefault();e.stopImmediatePropagation();avisoSinRed()}},true);
+function ponerRed(){const antes=SINRED;SINRED=COPIA||sinRed();document.documentElement.classList.toggle('sinred',SINRED);
+  const v=$('volvred');if(v&&COPIA)v.hidden=sinRed();
+  if(antes!==SINRED){try{drawHome()}catch(_){}if(SINRED)toast('📡 Sin internet: solo puedes jugar contra la máquina');else toast('📶 Volvió el internet')}}
+/* 23 dic 2026 (regla del dueño, probando la app de prueba): si se cae el internet con el juego abierto, sale sola la pantalla
+   «Sin internet» (no antes). «Intentar de nuevo con internet»: si ya hay internet entra al juego normal; si no, se queda ahí.
+   «Jugar sin conexión»: solo contra la máquina, sin monedas. Ya no se puede quedar en el inicio y entrar a «Buscar partida».
+   - Se espera 3 s seguidos sin internet (un corte de un segundo no saca a nadie).
+   - Si está jugando contra la máquina, no se le corta la partida: la pantalla sale al terminar (al volver al inicio).
+   - En la app: abre la pantalla «Sin internet» de la app (la misma de cuando se abre sin internet); en el navegador, esta. */
+let SINRED_ELIGIO=false,SINRED_PEND=false,SINRED_T=0;
+function enPartidaMaquina(){try{return $('home').hidden&&$('lbusca').hidden&&!G.online&&G.state!=='over'}catch(_){return false}}
+function mostrarSinRed(){if(COPIA||SINRED_ELIGIO||!sinRed())return;
+  if(enPartidaMaquina()){SINRED_PEND=true;return}SINRED_PEND=false;
+  if(!$('lbusca').hidden){try{BUSCA.cancel=true;cerrarBusca()}catch(_){}}
+  if(enAppNativa){location.href='https://localhost/index.html';return}
+  $('sinmsg').textContent='';$('psinred').hidden=false}
+function vigilarSinRed(){clearTimeout(SINRED_T);if(sinRed()){if(!COPIA&&!SINRED_ELIGIO)SINRED_T=setTimeout(mostrarSinRed,3000)}else{SINRED_PEND=false;SINRED_ELIGIO=false}}
+$('sinjugar').onclick=()=>{SINRED_ELIGIO=true;$('psinred').hidden=true;ponerRed();try{$('soon').hidden=true;openHome()}catch(_){}};
+$('sinotra').onclick=async()=>{const m=$('sinmsg');m.textContent='Probando…';let hay=!sinRed();
+  if(hay){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store',signal:c.signal});clearTimeout(t)}catch(_){hay=false}}
+  if(hay){location.reload();return}m.textContent='Todavía no hay internet. Revisa el wifi o los datos y prueba otra vez.'};
+window.__red=h=>{h=!!h;if(RED_APP===h)return;RED_APP=h;ponerRed();vigilarSinRed()};
+addEventListener('offline',ponerRed);addEventListener('online',ponerRed);addEventListener('offline',vigilarSinRed);addEventListener('online',vigilarSinRed);
+if(!COPIA&&sinRed())setTimeout(mostrarSinRed,1500);   // abrió el juego (guardado en el celular) ya sin internet
+if($('volvred'))$('volvred').onclick=()=>{location.href='https://billar.guaninstudio.com/jugar/'};   // en la copia sale solo cuando el celular avisa que volvió el internet (no al abrir: con wifi sin internet engañaría)
 function homePlay(){audio();const m=hcards[homeMode].dataset.m;
-  if(SINRED&&m!=='maquina'){$('soont').textContent='📡 Sin conexión';$('soonp').textContent='Sin internet solo puedes jugar contra la máquina. Buscar partida, el Mapa de Reyes y el Torneo vuelven cuando haya internet.';$('soon').hidden=false;return}
+  if(SINRED&&m!=='maquina'){avisoSinRed();return}
   if(bloqueado(m)){$('soont').textContent='🔒 Nivel '+nivelNec(m);$('soonp').textContent=(m==='online'?'Buscar partida':'El Mapa de Reyes')+' se abre en el nivel '+nivelNec(m)+'. Juega con la máquina para ganar experiencia y subir de nivel.';$('soon').hidden=false;return}
   if(m==='torneo'){abrirTorneoPantalla();return}   // 19 dic 2026: la pantalla del Torneo de Clanes (Buscar torneo)
   if(m==='reyes'){$('home').hidden=true;openMap()}
@@ -4499,7 +4556,7 @@ function updHA(){updRival();const av=document.querySelector('#p0 .av');if(!av)re
    if(nA){const k='mira|'+nA;if(av.dataset.k!==k){av.dataset.k=k;av.classList.add('pfon');av.innerHTML=pfHTML(0,'',52,null,{n:nA,foto:''})}return}}window.__name=NAME;const r=myRank(),key=r+'|'+(FOTO?FOTO.length:0)+'|'+NAME;
   if(av.dataset.k===key)return;av.dataset.k=key;av.classList.add('pfon');av.style.backgroundImage='';av.innerHTML=pfHTML(r,'',52)}
 window.updHA=updHA;
-function openHome(){document.body.classList.remove('gfondo');$('mapa').hidden=true;$('over').hidden=true;$('home').hidden=false;drawHome();requestAnimationFrame(()=>goCard(homeMode,false))}
+function openHome(){if(SINRED_PEND&&sinRed()){SINRED_PEND=false;setTimeout(mostrarSinRed,0)}document.body.classList.remove('gfondo');$('mapa').hidden=true;$('over').hidden=true;$('home').hidden=false;drawHome();requestAnimationFrame(()=>goCard(homeMode,false))}
 /* ---------- menú ---------- */
 let MYPROV='';try{MYPROV=localStorage.getItem('billar_prov')||''}catch(_){}
 window.setMyProv=n=>{MYPROV=n;try{localStorage.setItem('billar_prov',n)}catch(_){}drawHome()};
@@ -5554,12 +5611,18 @@ openHome();
   // 14 dic 2026 (tercer video del dueño): mientras carga, el inicio está escondido del todo (antes se asomaba la imagen del bar sola,
   // y al final el letrero «BILLAR RD» se desvanecía encima del inicio, mezclados). Al terminar: se muestra el inicio DEBAJO de la
   // pantalla de carga, se espera a que el celular lo tenga pintado y sus fotos preparadas, y la carga se quita rápido (0.15 s).
+  // 23 dic 2026 (video del dueño, app de prueba 36): al terminar el «Cargando…» el inicio aparecía de golpe (cambio de 0.15 s, se veía
+  // el logo medio transparente encima del inicio, como un parpadeo). Ahora la salida es en dos pasos: primero se apagan el logo y la
+  // barrita y queda el fondo oscuro limpio (0.3 s), y después el fondo se aclara y deja ver el inicio (0.45 s). Lo mismo al volver.
+  window.salirSuave=function(el,listo){const hijos=[...el.children];hijos.forEach(k=>{k.style.transition='opacity .3s ease';k.style.opacity='0'});
+    setTimeout(()=>{el.style.transition='opacity .45s ease';el.style.opacity='0';setTimeout(()=>{hijos.forEach(k=>{k.style.transition='';k.style.opacity=''});listo&&listo()},480)},320)};
   let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';
-    setTimeout(()=>{document.body.classList.remove('cargando');listoParaVer($('home'),()=>{c.style.transition='opacity .15s';c.style.opacity='0';setTimeout(()=>c.remove(),200)})},150)};
+    setTimeout(()=>{document.body.classList.remove('cargando');listoParaVer($('home'),()=>salirSuave(c,()=>c.remove()))},150)};
   const listo=i=>i.complete;   // terminó de bajar (o falló: no se espera para siempre)
   const mirar=()=>{if(hecho)return;const L=lista(),ok=L.filter(listo).length,fu=!document.fonts||document.fonts.status==='loaded',cu=!window.CARGA_CUENTA;
-    const tot=L.length+2,va=ok+(fu?1:0)+(cu?1:0);bar.style.width=Math.max(8,Math.round(95*va/tot))+'%';
-    if((va===tot&&document.readyState==='complete'&&performance.now()-t0>500)||performance.now()-t0>12000)return fin();setTimeout(mirar,120)};
+    // 23 dic 2026 (pedido del dueño): la carga dura como mínimo 3 s (desde que se abre) y la barrita avanza pareja en ese tiempo
+    const tot=L.length+2,va=ok+(fu?1:0)+(cu?1:0),tmin=Math.min(1,performance.now()/3000);bar.style.width=Math.max(8,Math.round(95*Math.min(va/tot,tmin)))+'%';
+    if((va===tot&&document.readyState==='complete'&&performance.now()-t0>500&&performance.now()>=3000)||performance.now()-t0>12000)return fin();setTimeout(mirar,120)};
   mirar()})();
 /* ===================== CUENTA (entrar con Google) Y SERVIDOR =====================
    El servidor es el dueño de las monedas y de lo que compra cada jugador (decisión del dueño, 8 dic 2026).
@@ -5641,6 +5704,45 @@ function aplicarCorregido(c){try{for(const k in c)if(typeof c[k]==='string')loca
   console.warn('El servidor corrigió el progreso:',Object.keys(c).join(', '))}catch(e){console.error(e)}}
 setInterval(()=>subirProgreso(),60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)subirProgreso(true)});
+/* 23 dic 2026 (pedido del dueño): al salir a otra app y volver, el juego se acomodaba de golpe delante del jugador. Ahora, al volver,
+   sale la pantalla de «Cargando…» (la misma de la entrada) y se quita cuando la pantalla dejó de cambiar de tamaño y está de lado.
+   El juego NO se reinicia: la partida, la búsqueda o lo que estuviera abierto sigue igual debajo. En la app, la tapa de la app
+   espera el aviso (__appListo) para destaparse con el logo ya en su sitio. */
+(function(){let tFuera=0,vez=0;const cv=$('cargavuelta'),bar=$('cvbar'),MIN=3000;
+  // 23 dic 2026 (videos del dueño, app de prueba 32): a veces el «Cargando…» salía, se quitaba y volvía a salir unos segundos (llegaban
+  // dos avisos de «volvió»: el del visor y el de la app), y otras veces no salía. Ahora hay UNA sola fuente: en la app manda la app
+  // (window.__vuelve(ms) en onResume, con el tiempo que estuvo fuera; la tapa de la app tapa mientras tanto); en el navegador, el
+  // aviso de «oculto/visible». Y dura como mínimo 3 s con la barrita llenándose pareja (pedido del dueño).
+  const enApp=()=>window.__enApp();
+  let corriendo=false,yaListo=false;   // 23 dic 2026: true mientras dura el «Cargando…» de una vuelta (sus 3 s)
+  function poner(){corriendo=false;vez++;[...cv.children].forEach(k=>{k.style.transition='none';k.style.opacity=''});bar.style.transition='none';bar.style.width='8%';cv.style.transition='none';cv.style.opacity='1';cv.hidden=false}
+  function correr(){corriendo=true;yaListo=false;const yo=vez,t0=Date.now();let w=0,h=0,igual=0;
+    requestAnimationFrame(()=>{if(yo!==vez)return;bar.style.transition='width '+(MIN/1000)+'s linear';bar.style.width='100%'});
+    const mira=()=>{if(yo!==vez)return;const W=innerWidth,H=innerHeight;if(W===w&&H===h)igual++;else{igual=0;w=W;h=H}
+      if(!((igual>=4&&W>=H)||Date.now()-t0>2500)){setTimeout(mira,60);return}
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{if(yo!==vez)return;yaListo=true;window.__appListo();
+        setTimeout(()=>{if(yo!==vez)return;corriendo=false;salirSuave(cv,()=>{if(yo===vez)cv.hidden=true})},Math.max(0,MIN-(Date.now()-t0)))}))};
+    mira()}
+  // 23 dic 2026 (video del dueño, app de prueba 33): al volver se veía un instante el inicio partido con el «Cargando…» (la animación
+  // del celular usa una foto del juego tomada al salir, y esa foto era el inicio). Ahora la app avisa al SALIR (onPause, __sale) y el
+  // «Cargando…» se pone antes de que el celular tome la foto. Si el jugador acaba de tocar algo (compra, entrar con Google, compartir,
+  // logros: ventanas de Google encima del juego), no se pone.
+  let toque=0;addEventListener('pointerdown',()=>{toque=Date.now()},true);
+  // 23 dic 2026 (video del dueño, app de prueba 34): al volver, el celular a veces pausa y reanuda la app otra vez enseguida (la
+  // animación de la lista de apps). Esa segunda reanudación llegaba como «no se fue» (0) y quitaba el «Cargando…» de golpe a medio
+  // camino: se veía el inicio y a veces otra vez el «Cargando…». Ahora, mientras corren los 3 s, esos avisos no lo tocan.
+  window.__sale=()=>{if(corriendo||document.getElementById('carga')||Date.now()-toque<2000||!cv.hidden)return;poner()};
+  // la app: volvió después de «ms» fuera (0 = solo hubo una ventana encima, no se fue del juego)
+  window.__vuelve=ms=>{if(document.getElementById('carga'))return;
+    if(corriendo){if(yaListo)window.__appListo();return}   // ya corre su «Cargando…»: no se toca (si ya estaba puesto en su sitio, se destapa la app)
+    if(!ms||ms<400){if(!cv.hidden){vez++;cv.hidden=true}window.__appListo();return}
+    if(cv.hidden)poner();correr()};
+  // el navegador (sin la app)
+  document.addEventListener('visibilitychange',()=>{if(enApp()||document.getElementById('carga'))return;
+    if(document.hidden){tFuera=Date.now();poner();return}
+    if(!tFuera)return;const fuera=Date.now()-tFuera;tFuera=0;
+    if(fuera<400){vez++;cv.hidden=true;return}
+    correr()})})();
 // entrar con Google
 async function entrarConGoogle(cred){$('pentmsg').textContent='Entrando…';
   try{const r=await api('POST','/api/entrar',{credencial:cred});CUENTA.pase=r.pase;try{localStorage.setItem('billar_pase',r.pase)}catch(_){}
