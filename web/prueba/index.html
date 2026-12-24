@@ -1426,7 +1426,11 @@ body.prevon #top,body.prevon #pbar,body.prevon #wheel,body.prevon #spinw,body.pr
    la animación no hay que repintar nada. Escondidas (display:none) no gastan nada. */
 .card,.fbox,.dbox,.cmenu,#pvs>:not(.vsrayos),#subida,.mdraw{will-change:transform,opacity;backface-visibility:hidden}
 .mdim{animation:none}   /* el menú es a pantalla completa: esta sombra no se ve, y su animación hacía lo mismo al terminar */
-#carga{will-change:opacity;transform:translateZ(0);contain:strict}   /* la pantalla de carga encima de todo, en su capa: no deja asomar el inicio */
+#carga{will-change:opacity;transform:translate(-50%,-50%) translateZ(0);contain:strict}   /* la pantalla de carga encima de todo, en su capa: no deja asomar el inicio */
+/* 24 dic 2026 (video y pista del dueño, app de Play): al volver con el celular parado, mientras la pantalla gira de parada a acostada
+   el «Cargando…» tapaba solo el tamaño de antes y por un instante se veía una franja del inicio. Ahora el «Cargando…» es un cuadrado
+   del lado más largo de la pantalla (110vmax), centrado: tapa la pantalla entera parada o acostada, aunque el giro vaya a medias.
+   El logo y la barrita siguen en el centro. */
 #menu.prep,#fprof.prep{opacity:.011!important;pointer-events:none!important}
 #menu.prep .card,#fprof.prep .fbox{animation:none}
 #mpanel.prep{position:absolute;inset:0;z-index:3;opacity:.011;pointer-events:none}
@@ -1458,7 +1462,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
 </head>
 <body class="cargando">
 <!-- 14 dic 2026: pantalla de carga. Tapa todo mientras el celular arma el juego (antes se veía un instante la mesa azul con «Máquina» y el inicio a medio cargar). -->
-<div id="carga" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 55%,#04070f 100%);transition:opacity .35s">
+<div id="carga" style="position:fixed;left:50%;top:50%;width:110vmax;height:110vmax;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#04070f radial-gradient(ellipse 72vw 75vh at 50% calc(50% - 20vh),#1d2f57 0%,#0b1328 55%,#04070f 100%) no-repeat;transition:opacity .35s">
   <!-- 22 dic 2026 (lo vio el dueño en la app de Play): el logo y la barrita entraban en una esquina y después se acomodaban en el centro.
        La app abre un instante con otro tamaño (antes de ponerse de lado y esconder las barras del celular) y el juego lo dibujaba ahí.
        Ahora todo arranca invisible y aparece cuando la pantalla ya está de lado y dejó de cambiar de tamaño (máximo 1.5 s). -->
@@ -1485,8 +1489,8 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
     if((igual>=3&&W>=H)||Date.now()-t0>1500){ver();return}setTimeout(mira,60)}
   mira()})()</script>
 <!-- 23 dic 2026 (pedido del dueño): al volver de otra app sale la pantalla de «Cargando…» hasta que todo está otra vez en su sitio -->
-<div id="cargavuelta" hidden style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 55%,#04070f 100%)"><img src="img/logo_billar_rd2.webp" alt="BILLAR RD" style="width:min(470px,62vw,90vh);height:auto;display:block"><div style="width:min(240px,50vw);height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden"><i id="cvbar" style="display:block;height:100%;width:8%;border-radius:6px;background:linear-gradient(90deg,#ffd84a,#ff9d2e);transition:width .45s"></i></div><div style="font:600 14px system-ui,Roboto,sans-serif;color:#9fb2d6">Cargando…</div></div>
-<style>#cargavuelta[hidden]{display:none!important}#cargavuelta{will-change:opacity;transform:translateZ(0);contain:strict}   /* 24 dic 2026: en su propia capa, como #carga (regla del 14 dic: lo que se desvanece va en su capa; si no, Android la quita al terminar y repinta a la vista) */</style>
+<div id="cargavuelta" hidden style="position:fixed;left:50%;top:50%;width:110vmax;height:110vmax;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#04070f radial-gradient(ellipse 72vw 75vh at 50% calc(50% - 20vh),#1d2f57 0%,#0b1328 55%,#04070f 100%) no-repeat"><img src="img/logo_billar_rd2.webp" alt="BILLAR RD" style="width:min(470px,62vw,90vh);height:auto;display:block"><div style="width:min(240px,50vw);height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden"><i id="cvbar" style="display:block;height:100%;width:8%;border-radius:6px;background:linear-gradient(90deg,#ffd84a,#ff9d2e);transition:width .45s"></i></div><div style="font:600 14px system-ui,Roboto,sans-serif;color:#9fb2d6">Cargando…</div></div>
+<style>#cargavuelta[hidden]{display:none!important}#cargavuelta{will-change:opacity;transform:translate(-50%,-50%) translateZ(0);contain:strict}   /* 24 dic 2026: en su propia capa, como #carga (regla del 14 dic: lo que se desvanece va en su capa; si no, Android la quita al terminar y repinta a la vista) */</style>
 <button id="volvred" hidden>📶 Volvió el internet · Reconectar</button>
 <div id="psinred" hidden><div><img src="icono-192.png" alt=""><b>Sin internet</b><p>Puedes jugar contra la máquina mientras tanto.</p><p>Las monedas, la tienda y las partidas en línea vuelven cuando haya internet.</p><button class="bt oro" id="sinjugar">🎱 Jugar sin conexión</button><button class="bt azul" id="sinotra">Intentar de nuevo con internet</button><i id="sinmsg"></i></div></div>
 <div id="app">
