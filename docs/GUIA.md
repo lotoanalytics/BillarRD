@@ -227,6 +227,9 @@ Mesas de todos y de la Tienda: Clásica (tema 0), Futurista (tema 1), Dragón Ro
 
 ## 8. Historial de cambios (con el porqué)
 
+### 24 dic 2026 — v351 (solo en prueba por ahora): el inicio se pinta debajo del «Cargando…» con tiempo
+Pista del dueño: el «apaga y prende» al terminar el «Cargando…» **solo pasa en la app**, no en el navegador, igual que el parpadeo al volver de Clanes al inicio que se arregló antes (v309, v232, v234: en la app el visor de Android pinta mucho más lento y, si algo se desvanece sin su propia capa, Android la quita al final y repinta a la vista). Causa: el inicio estaba escondido (`body.cargando`) hasta el final y solo tenía 0.2–0.45 s (`listoParaVer`) para pintarse antes de irse el «Cargando…». En la app no le alcanzaba y terminaba de pintarse a la vista. Arreglo: (1) en cuanto el logo está puesto (desde 0.9 s) se quita `cargando` y el inicio se pinta debajo del «Cargando…» sólido (en su capa); al final se espera al menos 1.2 s desde que se mostró; (2) `#cargavuelta` en su propia capa como `#carga` (`will-change:opacity`, `translateZ(0)`, `contain:strict`). Probado: el inicio debajo desde ~2 s, empieza a irse a ~3.6 s, sin asomarse (foto a mitad de carga), sin errores.
+
 ### 23 dic 2026 — v350 (solo en prueba por ahora): salida del «Cargando…» en un solo desvanecido
 Último video del dueño (versión 39): la salida en dos pasos de v349 (logo fuera → oscuro → inicio) se ve como un «apaga y prende». Grabado desde la galería: el reloj del video muestra que es una sola salida (00:03 «Cargando…» → 00:04 inicio). Ahora `salirSuave` hace un solo desvanecido parejo de 0.8 s sobre el inicio ya dibujado. Está en `web/prueba/` y en la rama `sin-conexion` (v350). Al juego de todos se pasa cuando el dueño lo apruebe. Es solo web: llega a la app de Play sin subir otra versión.
 

@@ -1485,7 +1485,7 @@ body.gfondo #wrap{border-radius:16px;background:var(--gf) center 35%/cover no-re
   mira()})()</script>
 <!-- 23 dic 2026 (pedido del dueño): al volver de otra app sale la pantalla de «Cargando…» hasta que todo está otra vez en su sitio -->
 <div id="cargavuelta" hidden style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#1d2f57 0%,#0b1328 55%,#04070f 100%)"><img src="img/logo_billar_rd2.webp" alt="BILLAR RD" style="width:min(470px,62vw,90vh);height:auto;display:block"><div style="width:min(240px,50vw);height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden"><i id="cvbar" style="display:block;height:100%;width:8%;border-radius:6px;background:linear-gradient(90deg,#ffd84a,#ff9d2e);transition:width .45s"></i></div><div style="font:600 14px system-ui,Roboto,sans-serif;color:#9fb2d6">Cargando…</div></div>
-<style>#cargavuelta[hidden]{display:none!important}</style>
+<style>#cargavuelta[hidden]{display:none!important}#cargavuelta{will-change:opacity;transform:translateZ(0);contain:strict}   /* 24 dic 2026: en su propia capa, como #carga (regla del 14 dic: lo que se desvanece va en su capa; si no, Android la quita al terminar y repinta a la vista) */</style>
 <button id="volvred" hidden>📶 Volvió el internet · Reconectar</button>
 <div id="psinred" hidden><div><img src="icono-192.png" alt=""><b>Sin internet</b><p>Puedes jugar contra la máquina mientras tanto.</p><p>Las monedas, la tienda y las partidas en línea vuelven cuando haya internet.</p><button class="bt oro" id="sinjugar">🎱 Jugar sin conexión</button><button class="bt azul" id="sinotra">Intentar de nuevo con internet</button><i id="sinmsg"></i></div></div>
 <div id="app">
@@ -5619,10 +5619,18 @@ openHome();
   // «Cargando…» se va, sin quedarse oscuro y sin cambio brusco.
   window.salirSuave=function(el,listo){el.style.transition='opacity .8s cubic-bezier(.45,0,.25,1)';requestAnimationFrame(()=>{el.style.opacity='0'});
     setTimeout(()=>{listo&&listo()},830)};
+  // 24 dic 2026 (pista del dueño: solo pasa en la app, igual que el parpadeo al volver de Clanes al inicio que se arregló antes).
+  // En la app (visor de Android) el inicio tarda mucho más en pintarse que en Chrome. Antes el inicio se mostraba (se quitaba
+  // «cargando») solo al final, y tenía 0.2–0.45 s para pintarse antes de que se fuera el «Cargando…»: en la app no le alcanzaba y
+  // al irse el «Cargando…» el inicio terminaba de pintarse a la vista («apaga y prende»). Ahora el inicio se muestra DEBAJO del
+  // «Cargando…» (que es sólido y va en su propia capa) en cuanto el logo ya está puesto, y tiene casi todo el tiempo de la carga
+  // para pintarse; al final, se espera al menos 1.2 s desde que se mostró.
+  let tVisto=0;const mostrarDebajo=()=>{if(tVisto||getComputedStyle($('cargain')).opacity!=='1')return;tVisto=performance.now();document.body.classList.remove('cargando')};
   let hecho=false;const fin=()=>{if(hecho)return;hecho=true;bar.style.width='100%';
-    setTimeout(()=>{document.body.classList.remove('cargando');listoParaVer($('home'),()=>salirSuave(c,()=>c.remove()))},150)};
+    setTimeout(()=>{if(!tVisto){tVisto=performance.now();document.body.classList.remove('cargando')}
+      setTimeout(()=>listoParaVer($('home'),()=>salirSuave(c,()=>c.remove())),Math.max(0,1200-(performance.now()-tVisto)))},150)};
   const listo=i=>i.complete;   // terminó de bajar (o falló: no se espera para siempre)
-  const mirar=()=>{if(hecho)return;const L=lista(),ok=L.filter(listo).length,fu=!document.fonts||document.fonts.status==='loaded',cu=!window.CARGA_CUENTA;
+  const mirar=()=>{if(hecho)return;if(performance.now()>900)mostrarDebajo();const L=lista(),ok=L.filter(listo).length,fu=!document.fonts||document.fonts.status==='loaded',cu=!window.CARGA_CUENTA;
     // 23 dic 2026 (pedido del dueño): la carga dura como mínimo 3 s (desde que se abre) y la barrita avanza pareja en ese tiempo
     const tot=L.length+2,va=ok+(fu?1:0)+(cu?1:0),tmin=Math.min(1,performance.now()/3000);bar.style.width=Math.max(8,Math.round(95*Math.min(va/tot,tmin)))+'%';
     if((va===tot&&document.readyState==='complete'&&performance.now()-t0>500&&performance.now()>=3000)||performance.now()-t0>12000)return fin();setTimeout(mirar,120)};
